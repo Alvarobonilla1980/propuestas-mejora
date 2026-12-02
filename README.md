@@ -13,22 +13,31 @@ Herramientas para rellenar la ficha **"Propuesta de mejora" (IQ-MLV-064)** sin p
 
 ## La app
 
-Abre `app/index.html` en el navegador, o publícala con GitHub Pages (Settings → Pages → Branch `main`, carpeta `/` → la app queda en `https://<usuario>.github.io/<repositorio>/app/`).
+**Ábrela aquí: https://alvarobonilla1980.github.io/propuestas-mejora/**
 
-Qué hace según dónde la abras:
+Funciona como una app del móvil, por pasos: tus datos → la mejora (escrita o dictada, con fotos) → revisar → imprimir. La ficha se ve en todo momento con el botón de arriba a la derecha.
 
-| Función | Como artifact en claude.ai | Abierta desde GitHub o el ordenador |
+### Ponerla en el móvil
+
+- **iPhone (Safari):** abre el enlace, pulsa Compartir y “Añadir a pantalla de inicio”.
+- **Android (Chrome):** abre el enlace y pulsa “Instalar” en la app, o menú ⋮ → “Instalar aplicación”.
+
+Queda con su icono, se abre a pantalla completa y funciona también sin conexión. Tus datos y el borrador se guardan en el móvil (las fotos no).
+
+### Qué hace según dónde la abras
+
+| Función | Como artifact en claude.ai | Desde GitHub o instalada en el móvil |
 |---|---|---|
-| Rellenar datos, textos y casillas a mano | Sí | Sí |
+| Datos, textos y casillas | Sí | Sí |
 | Fotos (cámara o galería) y vista previa de la ficha | Sí | Sí |
 | Descargar PDF e imagen para imprimir | Sí | Sí |
-| Propuesta preparada "Plataforma de flejado" | Sí | Sí |
-| Redactar Antes/Después, marcar fotos, boceto del después y estimar inversión/ahorro con Claude | Sí | No (necesita Claude) |
-| Dictar por voz con el botón de la app | Sí, en Chrome y en la app de escritorio | No; usa el micrófono del teclado del móvil |
+| Guardar borrador y propuesta preparada “Plataforma de flejado” | Sí | Sí |
+| Redactar Antes/Después, marcar fotos, boceto del después y estimar inversión y ahorro con Claude | Sí | No (necesita Claude) |
+| Botón “Dictar por voz” | Sí, en Chrome y en la app de escritorio | No; usa el micrófono del teclado |
 
-Las funciones de Claude usan la cuenta de Claude de quien abre la app, así que solo funcionan dentro de claude.ai. Fuera de claude.ai la app funciona en modo manual.
+Para imprimir: descarga el PDF, ábrelo e imprime a **tamaño real (100 %)** en A4.
 
-Para imprimir: descarga el PDF, ábrelo e imprime a **tamaño real (100 %)**. La ficha cabe en una hoja A4.
+Al cambiar la app, sube también el número de `VERSION` en `app/sw.js` para que los móviles cojan la nueva versión.
 
 ## La skill
 

@@ -2,197 +2,339 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Propuestas de mejora</title>
+<meta name="theme-color" content="#0a5aa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mejoras">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: herramienta de planta, directa, sin adornos; habla como un compañero de turno.
-   IDEA: la propia ficha IQ-MLV-064 que se rellena en papel, aquí guiada paso a paso.
-   PICTURE: la vista previa de la ficha A4, que se va rellenando a la vista.
-   COLOUR and TYPE: blanco, tinta casi negra, azul de la ficha, amarillo de seguridad para la acción principal. Barlow.
-   LAYOUT: una sola columna tranquila; en pantallas anchas la ficha queda a la derecha y fija. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#121417);--card:light-dark(#fff,#1b1e23);--ink:light-dark(#16181b,#eef0f3);--mute:light-dark(#5b626b,#a3aab3);--line:light-dark(#d9dde2,#2e333a);--blue:light-dark(#0a5aa8,#5aa7f0);--yel:#f5c400;--red:#c62828;--grn:#1b8a4a}
+/* VOICE: herramienta de turno, clara y tranquila; frases cortas, de tú.
+   IDEA: la ficha IQ-MLV-064 en papel, convertida en una app de pasos como las de nómina o fichaje.
+   PICTURE: la propia ficha A4 que se va rellenando; en el móvil, a pantalla completa con un toque.
+   COLOUR and TYPE: azul de la ficha como marca, blanco, tinta casi negra, amarillo de seguridad solo para la acción principal. Barlow.
+   LAYOUT: barra superior azul, pasos arriba, una columna de tarjetas y botones grandes fijos abajo; en escritorio la ficha queda a la derecha. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f7,#0d1014);--card:light-dark(#ffffff,#171b21);--ink:light-dark(#121820,#eef1f5);--mute:light-dark(#5b6573,#9ba4b0);
+--line:light-dark(#dde3ea,#29303a);--brand:light-dark(#0a5aa8,#4f9fe8);--brand2:light-dark(#08457f,#2f7fcb);--tint:light-dark(#e6f0fa,#13263a);
+--yel:#f5c400;--yel2:#d9ad00;--red:light-dark(#c62828,#ff6b6b);--ok:light-dark(#15803d,#4ade80);--field:light-dark(#f8fafc,#0f1318);
+--shadow:0 1px 2px rgba(16,24,40,.06),0 6px 18px rgba(16,24,40,.06);--r:18px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-header{padding:20px max(4vw,16px) 8px}
-h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;text-wrap:balance}
-header p{margin:0;color:var(--mute)}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:12px max(4vw,16px) 48px;max-width:1240px;margin:auto}
-@media(min-width:980px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,520px)}.side{position:sticky;top:16px;align-self:start}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-.card h2{font-size:22px;margin:0 0 12px;line-height:1.15}
-label{display:block;font-weight:600;margin:10px 0 4px}
-input[type=text],input[type=date],textarea,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:light-dark(#fff,#111316);color:var(--ink)}
-textarea{min-height:120px;resize:vertical}
-input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
-.seg{display:flex;gap:8px;flex-wrap:wrap}
-.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-weight:500;cursor:pointer;user-select:none}
-.chk input{width:20px;height:20px;accent-color:var(--blue)}
-.grp{margin:12px 0 4px;font-weight:700}
-button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button.main{background:var(--yel);border-color:#c9a200;color:#16181b}
-button.blue{background:var(--blue);border-color:var(--blue);color:#fff}
-button:disabled{opacity:.55;cursor:default}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:12px}
-.ph{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:light-dark(#fafafa,#111316)}
-.ph canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
-.ph .ctl{padding:8px;display:grid;gap:6px}
-.ph select{padding:8px;font-size:15px}
-.ph button{min-height:36px;font-size:14px;padding:0 10px}
-.note{font-size:14px;color:var(--mute);margin:8px 0 0}
-.status{font-weight:600;margin-top:10px;min-height:1.5em}
-.status.err{color:var(--red)}
-.prev{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
-.prev canvas{display:block;width:100%;height:auto}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
 .hide{display:none!important}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.mark{width:36px;height:36px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:none}
+.top h1{font-size:19px;line-height:1.1;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+svg{flex:none}
+@media(max-width:400px){.top h1{font-size:17px}.top small{font-size:12px}#btnFicha span{display:none}}
+.top small{display:block;font-size:13px;opacity:.85;font-weight:500}
+.top .sp{flex:1}
+.iconbtn{background:rgba(255,255,255,.16);border:0;color:#fff;min-height:40px;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer}
+.iconbtn:hover{background:rgba(255,255,255,.26)}
+
+/* pasos */
+.steps{position:sticky;top:calc(env(safe-area-inset-top) + 56px);z-index:15;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px max(10px,env(safe-area-inset-left));overflow-x:auto;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.step{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 10px;border:0;border-radius:12px;background:none;color:var(--mute);font-weight:600;cursor:pointer;white-space:nowrap}
+.step b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--line);color:var(--mute)}
+.step.on{background:var(--tint);color:var(--brand)}.step.on b{background:var(--brand);color:#fff}
+.step.done b{background:var(--ok);color:#fff}
+.step:disabled{opacity:.45;cursor:default}
+@media(max-width:520px){.step span{display:none}.step.on span{display:inline}}
+
+/* estructura */
+.wrap{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:18px max(14px,env(safe-area-inset-left)) calc(110px + env(safe-area-inset-bottom))}
+@media(min-width:1024px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,480px);padding-bottom:40px}.side{position:sticky;top:130px;align-self:start}}
+.screen{display:none;animation:in .22s ease-out}.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.screen{animation:none}}
+h2{font-size:clamp(24px,4.5vw,32px);line-height:1.1;margin:4px 0 6px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h3{font-size:18px;margin:0 0 4px}
+.card .sub{color:var(--mute);font-size:15px;margin:0 0 10px}
+label.f{display:block;font-weight:600;margin:12px 0 6px;font-size:15px}
+input[type=text],input[type=date],textarea,select{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--field)}
+textarea{min-height:110px;resize:vertical;line-height:1.45}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.pill:focus-within,.seg label:focus-within{outline:3px solid color-mix(in srgb,var(--brand) 45%,transparent);outline-offset:2px;border-color:var(--brand)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+
+/* botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;font-size:16px}
+.btn:hover{border-color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.pri:hover{background:var(--brand2)}
+.btn.go{background:var(--yel);border-color:var(--yel2);color:#151515}.btn.go:hover{background:#ffd31a}
+.btn.ghost{background:none;border-color:transparent;color:var(--brand)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btns>.btn{flex:1 1 180px}
+.link{background:none;border:0;color:var(--brand);font-weight:700;cursor:pointer;padding:10px 0;min-height:44px}
+
+/* inicio */
+.hero{background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;border-radius:22px;padding:24px 20px;margin-bottom:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero h2{color:#fff;margin:0 0 6px}
+.hero p{margin:0 0 18px;opacity:.9;max-width:46ch}
+.hero svg.deco{position:absolute;right:-18px;bottom:-30px;width:120px;opacity:.13}
+.hero .btn{position:relative}
+.tile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px;cursor:pointer;box-shadow:var(--shadow)}
+.tile:hover{border-color:var(--brand)}
+.tile img,.tile .ph0{width:76px;height:58px;object-fit:cover;border-radius:10px;flex:none;background:var(--tint)}
+.tile .t{flex:1}.tile .t b{display:block;font-size:17px}.tile .t span{color:var(--mute);font-size:14px}
+.chev{color:var(--mute);flex:none}
+.sec{font-size:14px;font-weight:700;color:var(--mute);margin:18px 4px 8px}
+
+/* píldoras */
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--field);font-weight:600;cursor:pointer;user-select:none;font-size:15px}
+.pill input{position:absolute;opacity:0;pointer-events:none}
+.pill i{width:18px;height:18px;border-radius:6px;border:2px solid var(--mute);display:grid;place-items:center;flex:none}
+.pill:has(input:checked){background:var(--tint);border-color:var(--brand);color:var(--brand)}
+.pill:has(input:checked) i{background:var(--brand);border-color:var(--brand)}
+.pill:has(input:checked) i::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.seg{display:flex;background:var(--field);border:1.5px solid var(--line);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg label{flex:1 1 auto;position:relative;text-align:center;min-height:42px;display:grid;place-items:center;padding:0 12px;border-radius:10px;font-weight:600;cursor:pointer;font-size:15px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--card);color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+
+/* fotos */
+.addph{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.addph .btn{min-height:64px;flex-direction:column;gap:2px;font-size:15px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+.ph{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--field);position:relative}
+.ph canvas{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.ph .x{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.ph .roles{display:flex;gap:4px;padding:6px}
+.ph .roles button{flex:1;min-height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:700;cursor:pointer;padding:0 4px}
+.ph .roles button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--mute);margin-top:10px}
 .mic{display:inline-flex;align-items:center;gap:8px}
 .mic.on{background:var(--red);border-color:var(--red);color:#fff}
-.partial{font-style:italic;color:var(--mute);min-height:0;margin:4px 0}
-.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mute)}
-@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.partial{font-style:italic;color:var(--mute);margin:4px 0}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.status{font-weight:600;margin-top:10px;min-height:0}
+.status:empty{display:none}
+.status.err{color:var(--red)}
+.status.busy::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid var(--brand);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ficha */
+.paper{background:#fff;border-radius:10px;box-shadow:0 10px 30px rgba(16,24,40,.18);overflow:hidden}
+.paper canvas{display:block;width:100%;height:auto}
+.side .card{padding:14px}
+.side h3{display:flex;justify-content:space-between;align-items:center}
+@media(max-width:1023px){.side{display:none}}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(8,12,18,.95);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px)}
+.sheet.on{display:flex}
+.sheet .bar{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:4px 4px 10px;font-weight:700}
+.sheet .scroll{overflow:auto;flex:1;border-radius:10px}
+.printprev{max-width:420px;margin:0 auto 14px}
+
+/* barra inferior */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;gap:10px}
+.dock .btn{flex:1}
+.dock .back{flex:0 0 auto;min-width:110px}
+@media(min-width:1024px){.dock{position:static;background:none;backdrop-filter:none;border:0;padding:6px 0 0;max-width:none}}
+.install{display:flex;gap:12px;align-items:center}
+.install p{margin:0;font-size:15px}
 </style>
 </head>
 <body>
-<header>
-  <h1>Propuestas de mejora</h1>
-  <p>Rellena tus datos, cuenta la mejora y añade fotos. Claude redacta el Antes y el Después, prepara el boceto y te deja la ficha lista para imprimir.</p>
+<header class="top">
+  <div class="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5" fill="none" stroke="#0a5aa8" stroke-width="2"/><rect x="9" y="2.5" width="6" height="4" rx="1.2" fill="#0a5aa8"/><path d="M8.5 13.5l2.4 2.4 4.6-5" fill="none" stroke="#f5c400" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div><h1>Propuestas de mejora</h1><small>Ficha IQ-MLV-064</small></div>
+  <div class="sp"></div>
+  <button class="iconbtn" id="btnHome" type="button" aria-label="Inicio"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>
+  <button class="iconbtn" id="btnFicha" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 12h8M9 16h8" stroke="currentColor" stroke-width="2"/></svg><span>Ficha</span></button>
 </header>
+<nav class="steps hide" id="steps" aria-label="Pasos">
+  <button class="step" data-go="1" type="button"><b>1</b><span>Tus datos</span></button>
+  <button class="step" data-go="2" type="button"><b>2</b><span>La mejora</span></button>
+  <button class="step" data-go="3" type="button"><b>3</b><span>Revisar</span></button>
+  <button class="step" data-go="4" type="button"><b>4</b><span>Imprimir</span></button>
+</nav>
 
 <div class="wrap">
 <main>
-  <section class="card" id="sGuardadas">
-    <h2>Propuestas preparadas</h2>
-    <p class="note" style="margin:0 0 4px">Ábrela para revisarla, cambiar lo que quieras e imprimirla.</p>
-    <div class="btns" id="presetBtns"></div>
+  <!-- 0 · INICIO -->
+  <section class="screen on" data-s="0">
+    <div class="hero">
+      <svg class="deco" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M8.5 13.5l2.4 2.4 4.6-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      <h2 id="hola">¿Qué quieres mejorar hoy?</h2>
+      <p>Cuenta tu idea con tus palabras o por voz y añade fotos. La app redacta el Antes y el Después y te deja la ficha lista para imprimir.</p>
+      <button class="btn go" id="btnStart" type="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Nueva propuesta</button>
+    </div>
+    <div id="draftBox" class="hide">
+      <div class="sec">Sin terminar</div>
+      <button class="tile" id="btnDraft" type="button"><span class="ph0" aria-hidden="true" style="display:grid;place-items:center;color:var(--brand)"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="t"><b>Continuar el borrador</b><span id="draftTxt"></span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    </div>
+    <div class="sec">Propuestas preparadas</div>
+    <div id="presetList"></div>
     <div class="status" id="st0" aria-live="polite"></div>
-  </section>
-  <section class="card" id="sDatos">
-    <h2>Tus datos</h2>
-    <label for="nombre">Nombre y apellidos</label>
-    <input type="text" id="nombre" autocomplete="name">
-    <div class="row">
-      <div><label for="turno">Turno</label><input type="text" id="turno"></div>
-      <div><label for="encargado">Encargado</label><input type="text" id="encargado"></div>
+    <div class="card install hide" id="installCard">
+      <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;color:var(--brand)"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v7m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <p id="installTxt">Ponla en tu móvil: en Safari pulsa Compartir y “Añadir a pantalla de inicio”. En Android, menú ⋮ y “Instalar aplicación”.</p>
+      <button class="btn pri hide" id="btnInstall" type="button">Instalar</button>
     </div>
-    <div class="row">
-      <div><label for="numero">Número (si lo sabes)</label><input type="text" id="numero"></div>
-      <div><label for="fecha">Fecha de emisión</label><input type="date" id="fecha"></div>
-    </div>
-    <div class="grp">Clase de mejora</div>
-    <div class="seg">
-      <label class="chk"><input type="radio" name="clase" value="individual">Individual</label>
-      <label class="chk"><input type="radio" name="clase" value="colectiva">Colectiva</label>
-      <label class="chk"><input type="radio" name="clase" value="" checked>Sin marcar</label>
-    </div>
-    <p class="note">Tu nombre, turno y encargado se recuerdan en este navegador para la próxima vez.</p>
   </section>
 
-  <section class="card" id="sMejora">
-    <h2>¿Qué mejora quieres proponer?</h2>
-    <label for="idea">Cuéntalo con tus palabras: cómo está ahora, qué problema da y qué quieres cambiar</label>
-    <div class="btns dict hide"><button type="button" class="mic" data-for="idea"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Dictar por voz</span></button></div>
-    <div class="partial" id="partial_idea" aria-live="polite"></div>
-    <textarea id="idea" placeholder="Ejemplo: para flejar los embalajes no hay nada, la elevadora tiene que subirlos o hay que tirarse al suelo. Quiero una plataforma para subir el embalaje y poder flejarlo."></textarea>
-    <p class="note" id="hintVoz">Para hablar en vez de escribir, toca el cuadro y pulsa el micrófono del teclado del móvil.</p>
-    <div class="grp">Fotos</div>
-    <div class="btns">
-      <button type="button" id="btnCam">Hacer foto</button>
-      <button type="button" id="btnGal">Añadir desde galería</button>
-    </div>
-    <input type="file" id="fCam" accept="image/*" capture="environment" class="hide">
-    <input type="file" id="fGal" accept="image/*" multiple class="hide">
-    <div class="drop" id="drop" hidden>También puedes arrastrar las fotos aquí.</div>
-    <div class="photos" id="photos"></div>
-    <div class="btns">
-      <button type="button" class="main" id="btnRedactar">Redactar con Claude</button>
-      <button type="button" id="btnManual">Lo escribo yo</button>
-    </div>
-    <div class="status" id="st1" aria-live="polite"></div>
-  </section>
-
-  <section class="card hide" id="sRevisar">
-    <h2>Revisa y ajusta</h2>
-    <label for="antes">Antes</label>
-    <textarea id="antes"></textarea>
-    <label for="despues">Después</label>
-    <textarea id="despues"></textarea>
-
-    <div class="grp">Cómo quedaría (foto del Después)</div>
-    <div class="seg" id="modoDesp">
-      <label class="chk"><input type="radio" name="desp" value="boceto" checked>Boceto sobre la foto</label>
-      <label class="chk"><input type="radio" name="desp" value="foto">Usar mi foto del después</label>
-      <label class="chk"><input type="radio" name="desp" value="nada">Sin imagen</label>
-    </div>
-    <p class="note">El boceto marca sobre la foto del antes, en verde, lo que se propone cambiar. Si tienes una foto real del después, asígnale el papel “Después” en las fotos.</p>
-
-    <div class="grp">El objetivo principal es mejorar</div>
-    <div class="seg" id="gObj"></div>
-    <div class="grp">Necesita la colaboración de</div>
-    <div class="seg" id="gCol"></div>
-    <div class="grp">Para</div>
-    <div class="seg" id="gPara"></div>
-
-    <div class="grp">Análisis económico</div>
-    <div class="seg">
-      <label class="chk"><input type="radio" name="valor" value="no" checked>No se puede valorar</label>
-      <label class="chk"><input type="radio" name="valor" value="si">Se puede valorar</label>
-      <label class="chk"><input type="radio" name="valor" value="">Dejar en blanco</label>
-    </div>
-    <div class="hide" id="rowEuros">
+  <!-- 1 · DATOS -->
+  <section class="screen" data-s="1">
+    <h2>Tus datos</h2><p class="lead">Se guardan en este móvil para la próxima vez.</p>
+    <div class="card">
+      <label class="f" for="nombre">Nombre y apellidos</label>
+      <input type="text" id="nombre" autocomplete="name" placeholder="Nombre y apellidos">
       <div class="row">
-        <div><label for="inversion">Inversión (euros)</label><input type="text" id="inversion" inputmode="decimal"></div>
-        <div><label for="ahorro">Ahorro o beneficio anual (euros)</label><input type="text" id="ahorro" inputmode="decimal"></div>
+        <div><label class="f" for="turno">Turno</label><input type="text" id="turno" placeholder="A, B, C…"></div>
+        <div><label class="f" for="encargado">Encargado</label><input type="text" id="encargado"></div>
       </div>
-      <label for="calculo">Cómo se ha calculado</label>
-      <textarea id="calculo" style="min-height:90px"></textarea>
-      <div class="btns"><button type="button" id="btnCalc">Calcular con Claude</button></div>
-      <p class="note">Al marcar “Se puede valorar”, Claude estima la inversión y el ahorro y explica las cifras. Revísalas y ajústalas a los datos reales. La explicación sale en la página de anexo.</p>
-      <div class="status" id="stCalc" aria-live="polite"></div>
     </div>
-    <div id="boxMotivo"><label for="motivo">Motivo por el que no se puede valorar</label>
-    <textarea id="motivo" style="min-height:70px"></textarea></div>
-    <label for="coment">Comentarios</label>
-    <input type="text" id="coment">
-
-    <label for="cambios">¿Quieres que Claude cambie algo?</label>
-    <input type="text" id="cambios" placeholder="Ejemplo: quita lo de la distancia y añade el riesgo de atropello">
-    <div class="btns dict hide"><button type="button" class="mic" data-for="cambios"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Dictar por voz</span></button></div>
-    <div class="partial" id="partial_cambios" aria-live="polite"></div>
-    <div class="btns">
-      <button type="button" id="btnCambios">Pedir cambios</button>
-      <button type="button" id="btnRehacer">Rehacer el boceto</button>
+    <div class="card">
+      <h3>Clase de mejora</h3>
+      <div class="seg" role="radiogroup" aria-label="Clase de mejora">
+        <label><input type="radio" name="clase" value="individual">Individual</label>
+        <label><input type="radio" name="clase" value="colectiva">Colectiva</label>
+        <label><input type="radio" name="clase" value="" checked>Sin marcar</label>
+      </div>
+      <div class="row">
+        <div><label class="f" for="numero">Número (opcional)</label><input type="text" id="numero"></div>
+        <div><label class="f" for="fecha">Fecha de emisión</label><input type="date" id="fecha"></div>
+      </div>
     </div>
-    <div class="status" id="st2" aria-live="polite"></div>
   </section>
 
-  <section class="card hide" id="sImprimir">
-    <h2>Imprimir</h2>
-    <label class="chk"><input type="checkbox" id="anexo">Añadir una página de anexo con las fotos en grande</label>
-    <div class="btns">
-      <button type="button" class="main" id="btnPdf">Descargar PDF para imprimir</button>
-      <button type="button" id="btnPng">Descargar la ficha como imagen</button>
-      <button type="button" id="btnNueva">Empezar otra propuesta</button>
+  <!-- 2 · MEJORA -->
+  <section class="screen" data-s="2">
+    <h2>Tu mejora</h2><p class="lead">Cómo está ahora, qué problema da y qué quieres cambiar.</p>
+    <div class="card">
+      <div class="btns dict hide" style="margin:0 0 8px"><button type="button" class="btn mic block" data-for="idea"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Dictar por voz</span></button></div>
+      <div class="partial" id="partial_idea" aria-live="polite"></div>
+      <label class="f hide" for="idea">Tu idea</label>
+      <textarea id="idea" placeholder="Ejemplo: para flejar los embalajes no hay nada, la elevadora tiene que subirlos o hay que tirarse al suelo. Quiero una plataforma para subir el embalaje y poder flejarlo."></textarea>
+      <p class="note" id="hintVoz">Para hablar en vez de escribir, toca el cuadro y pulsa el micrófono del teclado.</p>
     </div>
-    <p class="note">Abre el PDF e imprímelo a tamaño real (100 %). La ficha cabe en una hoja A4.</p>
-    <div class="status" id="st3" aria-live="polite"></div>
+    <div class="card">
+      <h3>Fotos</h3><p class="sub">La primera se usa como “Antes”. Puedes cambiarlo debajo de cada foto.</p>
+      <div class="addph">
+        <button type="button" class="btn" id="btnCam"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Hacer foto</button>
+        <button type="button" class="btn" id="btnGal"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 16l5-5 4 4 3-3 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Galería</button>
+      </div>
+      <input type="file" id="fCam" accept="image/*" capture="environment" class="hide">
+      <input type="file" id="fGal" accept="image/*" multiple class="hide">
+      <div class="drop" id="drop" hidden>O arrastra las fotos aquí.</div>
+      <div class="photos" id="photos"></div>
+    </div>
+    <div class="card hide" id="noClaude"><h3>Modo manual</h3><p class="sub" style="margin:0">Fuera de claude.ai la app no puede usar Claude. Pulsa “Revisar” y escribe tú el Antes y el Después; la ficha se rellena igual.</p></div>
+    <button type="button" class="btn go block" id="btnRedactar"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z" fill="currentColor"/></svg>Redactar con Claude</button>
+    <div class="status" id="st1" aria-live="polite"></div>
+    <div style="text-align:center"><button type="button" class="link" id="btnManual">Prefiero escribirlo yo</button></div>
   </section>
+
+  <!-- 3 · REVISAR -->
+  <section class="screen" data-s="3">
+    <h2>Revisa y ajusta</h2><p class="lead">Cambia lo que quieras; la ficha se actualiza sola.</p>
+    <div class="card">
+      <h3>Descripción</h3>
+      <label class="f" for="antes">Antes</label><textarea id="antes"></textarea>
+      <label class="f" for="despues">Después</label><textarea id="despues"></textarea>
+    </div>
+    <div class="card">
+      <h3>Imagen del Después</h3>
+      <div class="seg" id="modoDesp" role="radiogroup" aria-label="Imagen del después">
+        <label><input type="radio" name="desp" value="boceto" checked>Boceto</label>
+        <label><input type="radio" name="desp" value="foto">Mi foto</label>
+        <label><input type="radio" name="desp" value="nada">Sin imagen</label>
+      </div>
+      <p class="note">El boceto marca en verde, sobre la foto del antes, lo que se propone. Si tienes una foto real del después, márcala como “Después” en el paso 2.</p>
+    </div>
+    <div class="card">
+      <h3>El objetivo es mejorar</h3><div class="pills" id="gObj"></div>
+      <h3 style="margin-top:16px">Colaboración de</h3><div class="pills" id="gCol"></div>
+      <h3 style="margin-top:16px">Para</h3><div class="pills" id="gPara"></div>
+    </div>
+    <div class="card">
+      <h3>Valoración económica</h3>
+      <div class="seg" role="radiogroup" aria-label="Valoración económica">
+        <label><input type="radio" name="valor" value="si">Se puede valorar</label>
+        <label><input type="radio" name="valor" value="no" checked>No se puede</label>
+        <label><input type="radio" name="valor" value="">En blanco</label>
+      </div>
+      <div class="hide" id="rowEuros">
+        <div class="row">
+          <div><label class="f" for="inversion">Inversión (€)</label><input type="text" id="inversion" inputmode="decimal"></div>
+          <div><label class="f" for="ahorro">Ahorro o beneficio al año (€)</label><input type="text" id="ahorro" inputmode="decimal"></div>
+        </div>
+        <label class="f" for="calculo">Cómo se ha calculado</label>
+        <textarea id="calculo" style="min-height:90px"></textarea>
+        <div class="btns"><button type="button" class="btn" id="btnCalc">Calcular con Claude</button></div>
+        <p class="note">Al marcar “Se puede valorar”, Claude estima la inversión y el ahorro. Ajusta las cifras a los datos reales. La explicación sale en el anexo.</p>
+        <div class="status" id="stCalc" aria-live="polite"></div>
+      </div>
+      <div id="boxMotivo"><label class="f" for="motivo">Por qué no se puede valorar</label><textarea id="motivo" style="min-height:70px"></textarea></div>
+    </div>
+    <div class="card">
+      <label class="f" for="coment" style="margin-top:0">Comentarios</label>
+      <input type="text" id="coment">
+    </div>
+    <div class="card" id="cardCambios">
+      <h3>¿Cambiamos algo?</h3><p class="sub">Dile a Claude qué quieres cambiar.</p>
+      <div class="btns dict hide" style="margin:0 0 8px"><button type="button" class="btn mic" data-for="cambios"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Dictar por voz</span></button></div>
+      <div class="partial" id="partial_cambios" aria-live="polite"></div>
+      <input type="text" id="cambios" placeholder="Ej.: quita lo de la distancia y añade el riesgo de atropello">
+      <div class="btns">
+        <button type="button" class="btn pri" id="btnCambios">Pedir cambios</button>
+        <button type="button" class="btn" id="btnRehacer">Rehacer el boceto</button>
+      </div>
+      <div class="status" id="st2" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 4 · IMPRIMIR -->
+  <section class="screen" data-s="4">
+    <h2>Lista para imprimir</h2><p class="lead">Descarga el PDF e imprímelo a tamaño real (100 %) en A4.</p>
+    <div class="printprev"><div class="paper"><canvas class="ficha" width="827" height="1169" aria-label="Ficha de la propuesta"></canvas></div></div>
+    <div class="card">
+      <label class="pill" style="width:100%"><input type="checkbox" id="anexo"><i></i>Añadir página de anexo con fotos y cálculo</label>
+      <div class="btns">
+        <button type="button" class="btn go" id="btnPdf"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Descargar PDF</button>
+        <button type="button" class="btn" id="btnPng">Guardar como imagen</button>
+      </div>
+      <div class="status" id="st3" aria-live="polite"></div>
+    </div>
+    <button type="button" class="btn ghost block" id="btnNueva">Empezar otra propuesta</button>
+  </section>
+<div class="dock hide" id="dock">
+  <button type="button" class="btn back" id="btnBack">Atrás</button>
+  <button type="button" class="btn pri" id="btnNext">Siguiente</button>
+</div>
 </main>
 
 <aside class="side">
   <div class="card">
-    <h2>Vista previa de la ficha</h2>
-    <div class="prev"><canvas id="pv" width="827" height="1169" aria-label="Vista previa de la ficha de propuesta de mejora"></canvas></div>
-    <p class="note">Se actualiza mientras escribes.</p>
+    <h3>Vista previa <span class="note" style="margin:0">Se actualiza al escribir</span></h3>
+    <div class="paper"><canvas class="ficha" id="pv" width="827" height="1169" aria-label="Vista previa de la ficha"></canvas></div>
   </div>
 </aside>
 </div>
 
-<img id="logo" alt="" hidden src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAA7CAYAAAA+XsUpAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAK8AAACvABQqw0mAAABBF0RVh0WE1MOmNvbS5hZG9iZS54bXAAPD94cGFja2V0IGJlZ2luPSIgICAiIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNC4xLWMwMzQgNDYuMjcyOTc2LCBTYXQgSmFuIDI3IDIwMDcgMjI6Mzc6MzcgICAgICAgICI+CiAgIDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgICAgIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiCiAgICAgICAgICAgIHhtbG5zOnhhcD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyI+CiAgICAgICAgIDx4YXA6Q3JlYXRvclRvb2w+QWRvYmUgRmlyZXdvcmtzIENTMzwveGFwOkNyZWF0b3JUb29sPgogICAgICAgICA8eGFwOkNyZWF0ZURhdGU+MjAxNC0xMS0xMVQxNjowMjozNVo8L3hhcDpDcmVhdGVEYXRlPgogICAgICAgICA8eGFwOk1vZGlmeURhdGU+MjAxNC0xMS0xMVQxNjozNDo1MFo8L3hhcDpNb2RpZnlEYXRlPgogICAgICA8L3JkZjpEZXNjcmlwdGlvbj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIj4KICAgICAgICAgPGRjOmZvcm1hdD5pbWFnZS9wbmc8L2RjOmZvcm1hdD4KICAgICAgPC9yZGY6RGVzY3JpcHRpb24+CiAgIDwvcmRmOlJERj4KPC94OnhtcG1ldGE+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAghHrncgAAABZ0RVh0Q3JlYXRpb24gVGltZQAxMS8xMS8xNO+qV8cAAAAYdEVYdFNvZnR3YXJlAEFkb2JlIEZpcmV3b3Jrc0+zH04AAA5/SURBVHic7Z17bBzFHce/dtaOIwfunAek5OFzohAednwJNO2WpDlTaNU2yGcgFMIfuUD7B20lm4pWrLAURy3sH5HwWYhCBcFnUV4lKOcUkYaXz0nULVDkc0zTRJD4gpJAIKnvcKw8vLH7x8z49vb26TsH+zIfKYr3MTO/3ZvfzG9mfvPbotHRUXA4HGOEnFL3CUEAfgABAJUAfJqrSQC9ABIAYgCiqFGTOZXH4Vxiitz2IH/fFVh+4uyc+35R+e5t6ui0LAWbMe38jHLh3DKT5J0gihJxLyqHc+lxrCCCpPgAtHpKhupSw+UeAKgoHUytvqq3X3/vgWTVnOs9idP3V709UHf1x95ZpYNVxUUjHs0tCQCbUKPGcn4CDmcCcaQggqQ0AWhdMvP4sTllyaHb5330dcPCPfCUDpbMn3FqfkmxukCfZmS0OPWfVFXfG58HEFy4R13uPbxCpyQAEAVRFG56cSYllgoiSIoXQPuSmcdvftz/l89+eo3yHQvzyZSR0eLUxdHiQSNFAhAHUZK423w5nInGVEGocnQ9Vt1xprk6UllSrC6cQDmSAOq4knAmG4YKIkiK90bvkdeCC/bO2LL8+TVmiYfUskNnL04/y45tBuh2cCXhTDrMpnnbm6s7Stcvej9LOXoHlu7bvP/BK948fkstgCxl8JQMpX67bHvf5poXagzGHFZ4AexAn7CCj0k4k4Vi/QlBUhofq+6Ys37R+wHt+a6TK7uv3fnasZt2vbCaKochqeFyz9tfrJpT+kq3p+vkym6X8vgAtLtMw+FMGBkmliApvjsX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">
 
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Ficha">
+  <div class="bar"><span>Vista previa de la ficha</span><button class="iconbtn" id="btnCloseSheet" type="button">Cerrar</button></div>
+  <div class="scroll"><div class="paper"><canvas class="ficha" width="827" height="1169" aria-label="Ficha a pantalla completa"></canvas></div></div>
+</div>
+
+<img id="logo" alt="" hidden src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAA7CAYAAAA+XsUpAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAK8AAACvABQqw0mAAABBF0RVh0WE1MOmNvbS5hZG9iZS54bXAAPD94cGFja2V0IGJlZ2luPSIgICAiIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNC4xLWMwMzQgNDYuMjcyOTc2LCBTYXQgSmFuIDI3IDIwMDcgMjI6Mzc6MzcgICAgICAgICI+CiAgIDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgICAgIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiCiAgICAgICAgICAgIHhtbG5zOnhhcD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyI+CiAgICAgICAgIDx4YXA6Q3JlYXRvclRvb2w+QWRvYmUgRmlyZXdvcmtzIENTMzwveGFwOkNyZWF0b3JUb29sPgogICAgICAgICA8eGFwOkNyZWF0ZURhdGU+MjAxNC0xMS0xMVQxNjowMjozNVo8L3hhcDpDcmVhdGVEYXRlPgogICAgICAgICA8eGFwOk1vZGlmeURhdGU+MjAxNC0xMS0xMVQxNjozNDo1MFo8L3hhcDpNb2RpZnlEYXRlPgogICAgICA8L3JkZjpEZXNjcmlwdGlvbj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIj4KICAgICAgICAgPGRjOmZvcm1hdD5pbWFnZS9wbmc8L2RjOmZvcm1hdD4KICAgICAgPC9yZGY6RGVzY3JpcHRpb24+CiAgIDwvcmRmOlJERj4KPC94OnhtcG1ldGE+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAghHrncgAAABZ0RVh0Q3JlYXRpb24gVGltZQAxMS8xMS8xNO+qV8cAAAAYdEVYdFNvZnR3YXJlAEFkb2JlIEZpcmV3b3Jrc0+zH04AAA5/SURBVHic7Z17bBzFHce/dtaOIwfunAek5OFzohAednwJNO2WpDlTaNU2yGcgFMIfuUD7B20lm4pWrLAURy3sH5HwWYhCBcFnUV4lKOcUkYaXz0nULVDkc0zTRJD4gpJAIKnvcKw8vLH7x8z49vb26TsH+zIfKYr3MTO/3ZvfzG9mfvPbotHRUXA4HGOEnFL3CUEAfgABAJUAfJqrSQC9ABIAYgCiqFGTOZXH4Vxiitz2IH/fFVh+4uyc+35R+e5t6ui0LAWbMe38jHLh3DKT5J0gihJxLyqHc+lxrCCCpPgAtHpKhupSw+UeAKgoHUytvqq3X3/vgWTVnOs9idP3V709UHf1x95ZpYNVxUUjHs0tCQCbUKPGcn4CDmcCcaQggqQ0AWhdMvP4sTllyaHb5330dcPCPfCUDpbMn3FqfkmxukCfZmS0OPWfVFXfG58HEFy4R13uPbxCpyQAEAVRFG56cSYllgoiSIoXQPuSmcdvftz/l89+eo3yHQvzyZSR0eLUxdHiQSNFAhAHUZK423w5nInGVEGocnQ9Vt1xprk6UllSrC6cQDmSAOq4knAmG4YKIkiK90bvkdeCC/bO2LL8+TVmiYfUskNnL04/y45tBuh2cCXhTDrMpnnbm6s7Stcvej9LOXoHlu7bvP/BK948fkstgCxl8JQMpX67bHvf5poXagzGHFZ4AexAn7CCj0k4k4Vi/QlBUhofq+6Ys37R+wHt+a6TK7uv3fnasZt2vbCaKochqeFyz9tfrJpT+kq3p+vkym6X8vgAtLtMw+FMGBkmliApvjsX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">
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -204,7 +346,7 @@ const S={photos:[],obj:new Set(),col:new Set(),para:new Set(),marcas:[],boceto:[
 let sample=null, downloads=null, imgLimits=null;
 
 /* ---------- checkboxes ---------- */
-function chips(el,list,set){el.innerHTML=list.map(([k,t])=>`<label class="chk"><input type="checkbox" value="${k}">${t}</label>`).join('');
+function chips(el,list,set){el.innerHTML=list.map(([k,t])=>`<label class="pill"><input type="checkbox" value="${k}"><i></i>${t}</label>`).join('');
   el.querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?set.add(i.value):set.delete(i.value);draw()});}
 function syncChips(el,set){el.querySelectorAll('input').forEach(i=>i.checked=set.has(i.value))}
 chips($('gObj'),OBJ,S.obj);chips($('gCol'),COL,S.col);chips($('gPara'),PARA,S.para);
@@ -233,17 +375,15 @@ function renderPhotos(){
   S.photos.forEach((p,i)=>{
     const d=document.createElement('div');d.className='ph';
     const c=document.createElement('canvas');c.width=400;c.height=300;
-    const cx=c.getContext('2d');cx.fillStyle='#eee';cx.fillRect(0,0,400,300);
+    const cx=c.getContext('2d');cx.fillStyle='#e9edf2';cx.fillRect(0,0,400,300);
     const r=fit(p.img,0,0,400,300);cx.drawImage(p.img,r.x,r.y,r.w,r.h);
-    if(i===S.fotoAntes||p.role==='antes')drawMarks(cx,r,S.marcas,'r',0.5);
-    const ctl=document.createElement('div');ctl.className='ctl';
-    const lb=document.createElement('span');lb.textContent='Foto '+(i+1);lb.style.fontWeight='600';
-    const sel=document.createElement('select');sel.setAttribute('aria-label','Uso de la foto '+(i+1));
-    sel.innerHTML=ROLES.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');sel.value=p.role;
-    sel.onchange=()=>{if(sel.value==='antes'||sel.value==='despues')S.photos.forEach(q=>{if(q!==p&&q.role===sel.value)q.role='anexo'});p.role=sel.value;if(p.role==='despues')setRadio('desp','foto');renderPhotos();draw()};
-    const del=document.createElement('button');del.type='button';del.textContent='Quitar';
-    del.onclick=()=>{S.photos.splice(i,1);renderPhotos();draw()};
-    ctl.append(lb,sel,del);d.append(c,ctl);box.append(d);
+    if(p.role==='antes')drawMarks(cx,r,S.marcas,'r');
+    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label','Quitar foto '+(i+1));
+    x.onclick=()=>{S.photos.splice(i,1);renderPhotos();draw();saveDraftSoon()};
+    const roles=document.createElement('div');roles.className='roles';
+    [['antes','Antes'],['despues','Después'],['anexo','Anexo']].forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=p.role===k?'on':'';b.setAttribute('aria-pressed',p.role===k);
+      b.onclick=()=>{if(k!=='anexo')S.photos.forEach(q=>{if(q!==p&&q.role===k)q.role='anexo'});p.role=k;if(k==='despues')setRadio('desp','foto');renderPhotos();draw()};roles.append(b)});
+    d.append(c,x,roles);box.append(d);
   });
 }
 const roleIdx=r=>S.photos.findIndex(p=>p.role===r);
@@ -363,19 +503,19 @@ function drawAnexo(cx){
     cx.fillText(`CÁLCULO ESTIMADO (orientativo) – Inversión: ${$('inversion').value} € · Ahorro anual: ${$('ahorro').value} €`,45,y0);
     cx.font='12px Arial,sans-serif';wrap(cx,calcTxt,737).slice(0,10).forEach((l,i)=>cx.fillText(l,45,y0+24+i*16))}
 }
-const pv=$('pv'),pcx=pv.getContext('2d');
-let raf=0;function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const K=pv.clientWidth?Math.min(2,Math.max(1,pv.clientWidth*devicePixelRatio/827)):1;pv.width=827*K;pv.height=1169*K;pcx.setTransform(K,0,0,K,0,0);drawForm(pcx)})}
-document.addEventListener('input',e=>{if(KEEP.includes(e.target.id))save();draw()});
-document.addEventListener('change',e=>{syncValor();draw();
+const canv=[...document.querySelectorAll('canvas.ficha')];
+let raf=0;function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{for(const c of canv){if(!c.clientWidth)continue;const K=Math.min(2.2,Math.max(1,c.clientWidth*devicePixelRatio/827));c.width=Math.round(827*K);c.height=Math.round(1169*K);const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);drawForm(x)}})}
+document.addEventListener('input',e=>{if(KEEP.includes(e.target.id)){save();hola()}draw();saveDraftSoon()});
+document.addEventListener('change',e=>{syncValor();draw();saveDraftSoon();
   if(e.target.name==='valor'&&e.target.value==='si'&&!$('inversion').value.trim()&&!$('ahorro').value.trim()&&sample)calc()});
 function syncValor(){const v=val('valor');$('rowEuros').classList.toggle('hide',v!=='si');$('boxMotivo').classList.toggle('hide',v!=='no')}
 
-$('logo').onload=draw;new ResizeObserver(draw).observe(pv);
+$('logo').onload=draw;{const ro=new ResizeObserver(draw);canv.forEach(c=>ro.observe(c))}
 if(document.fonts)document.fonts.ready.then(draw);
 draw();
 
 /* ---------- Claude ---------- */
-function setSt(id,t,err){const e=$(id);e.textContent=t;e.classList.toggle('err',!!err)}
+function setSt(id,t,err,busy){const e=$(id);e.textContent=t;e.classList.toggle('err',!!err);e.classList.toggle('busy',!!busy)}
 function errMsg(e){const c=e&&e.code;return c==='not_granted'?'No se ha dado permiso para usar Claude. Puedes escribir el texto tú mismo.':c==='rate_limited'?'Demasiadas peticiones seguidas. Espera un poco y vuelve a intentarlo.':c==='invalid_json'?'La respuesta no ha salido bien. Pulsa otra vez.':c==='image_rejected'?'Alguna foto no se ha podido enviar. Prueba con otra.':c==='session_expired'?'Tienes que volver a iniciar sesión en Claude.':'No se ha podido contactar con Claude. Vuelve a intentarlo.'}
 async function photoBlobs(){const out=[];for(const p of S.photos.slice(0,(imgLimits&&imgLimits.maxCount)||5)){const im=p.img,s=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}return out}
 const EJEMPLO=`Ejemplo de estilo (otra propuesta):
@@ -431,13 +571,13 @@ function apply(r,soloBoceto){
   renderPhotos();show();syncValor();draw();
 }
 function actual(){return{antes:$('antes').value,despues:$('despues').value,objetivos:[...S.obj],colaboracion:[...S.col],para:[...S.para],valorable:val('valor'),inversion:$('inversion').value,ahorro:$('ahorro').value,calculo:$('calculo').value,motivo:$('motivo').value,comentarios:$('coment').value,fotoAntes:roleIdx('antes')+1,fotoDespues:roleIdx('despues')+1,marcasAntes:S.marcas,boceto:S.boceto}}
-function show(){$('sRevisar').classList.remove('hide');$('sImprimir').classList.remove('hide')}
+function show(){reached=4;paintSteps()}
 let busy=false;
 async function run(btn,st,fn){if(busy)return;if(!sample){setSt(st,'Claude no está disponible aquí. Puedes escribir el texto tú mismo.',true);return}
-  busy=true;btn.disabled=true;setSt(st,'Claude está redactando la propuesta… (puede tardar un minuto)');
-  try{await fn();setSt(st,'Listo. Revisa el texto y la vista previa.')}catch(e){setSt(st,errMsg(e),true)}finally{busy=false;btn.disabled=false}}
+  busy=true;btn.disabled=true;setSt(st,'Claude está trabajando… puede tardar un minuto',false,true);
+  try{await fn();setSt(st,'Listo.')}catch(e){setSt(st,errMsg(e),true)}finally{busy=false;btn.disabled=false}}
 $('btnRedactar').onclick=()=>{if(!$('idea').value.trim()){setSt('st1','Primero cuenta qué mejora quieres.',true);$('idea').focus();return}
-  run($('btnRedactar'),'st1',async()=>{apply(await ask());$('sRevisar').scrollIntoView({behavior:'smooth'})})};
+  run($('btnRedactar'),'st1',async()=>{apply(await ask());go(3)})};
 async function calc(){
   if(!sample){setSt('stCalc','Claude no está disponible aquí. Escribe las cifras tú mismo.',true);return}
   await run($('btnCalc'),'stCalc',async()=>{
@@ -453,7 +593,7 @@ Responde SOLO con JSON: {"inversion":"1.200","ahorro":"3.300","calculo":"explica
   });
 }
 $('btnCalc').onclick=calc;
-$('btnManual').onclick=()=>{show();if(!$('antes').value)$('antes').value='ANTES: ';if(!$('despues').value)$('despues').value='DESPUÉS: ';$('antes').focus();draw()};
+$('btnManual').onclick=()=>{show();if(!$('antes').value)$('antes').value='ANTES: ';if(!$('despues').value)$('despues').value='DESPUÉS: ';go(3)};
 $('btnCambios').onclick=()=>{const pide=$('cambios').value.trim();if(!pide){setSt('st2','Escribe qué quieres cambiar.',true);return}
   run($('btnCambios'),'st2',async()=>{apply(await ask({actual:actual(),pide}));$('cambios').value=''})};
 $('btnRehacer').onclick=()=>{if(roleIdx('antes')<0){setSt('st2','Para el boceto hace falta una foto marcada como “Antes”.',true);return}
@@ -487,15 +627,16 @@ $('btnPdf').onclick=async()=>{setSt('st3','Preparando el PDF…');const pages=[a
   await saveFile(fname('pdf'),new Blob([buildPdf(pages)]),'st3')};
 $('btnPng').onclick=async()=>{const K=2.4;const c=document.createElement('canvas');c.width=Math.round(827*K);c.height=Math.round(1169*K);const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);drawForm(x);
   const b=await new Promise(r=>c.toBlob(r,'image/png'));await saveFile(fname('png'),b,'st3')};
-$('btnNueva').onclick=()=>{S.photos=[];S.marcas=[];S.boceto=[];S.obj.clear();S.col.clear();S.para.clear();['idea','antes','despues','motivo','coment','cambios','numero','inversion','ahorro','calculo'].forEach(k=>$(k).value='');
+function resetAll(){S.photos=[];S.marcas=[];S.boceto=[];S.obj.clear();S.col.clear();S.para.clear();['idea','antes','despues','motivo','coment','cambios','numero','inversion','ahorro','calculo'].forEach(k=>$(k).value='');
   syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);setRadio('clase','');setRadio('desp','boceto');setRadio('valor','no');
-  $('sRevisar').classList.add('hide');$('sImprimir').classList.add('hide');['st1','st2','st3'].forEach(s=>setSt(s,''));renderPhotos();draw();window.scrollTo({top:0,behavior:'smooth'})};
+  ['st1','st2','st3'].forEach(s=>setSt(s,''));renderPhotos();syncValor();draw();clearDraft();reached=1}
+$('btnNueva').onclick=()=>{resetAll();go($('nombre').value.trim()?2:1)};
 
 
 
 /* ---------- propuestas preparadas ---------- */
 const PRESETS=[{
-  nombreBoton:'Plataforma de flejado',
+  nombreBoton:'Plataforma de flejado',sub:'Colectiva · Seguridad, ergonomía · 1.200 €',
   datos:{nombre:'Álvaro Bonilla Peñarrubia',turno:'A',encargado:'Jose Arnau'},
   clase:'colectiva',
   idea:'Para flejar los embalajes no hay nada: la elevadora tiene que subir el embalaje o hay que tirarse al suelo. Quiero una plataforma anclada al suelo para subir el embalaje y flejarlo, con la flejadora y un cubo de basura en la misma plataforma y una chapa de seguridad atrás.',
@@ -518,11 +659,14 @@ async function openPreset(p){
   S.marcas=[];S.boceto=[];S.photos=[];
   try{for(const [src,role] of p.fotos)S.photos.push({img:await loadSrc(src),role})}catch(e){setSt('st0','No se han podido cargar las fotos de esta propuesta.',true)}
   setRadio('desp',p.desp);renderPhotos();show();syncValor();draw();
-  if(!$('st0').classList.contains('err'))setSt('st0','Propuesta abierta. Revisa la vista previa y pulsa “Descargar PDF para imprimir”.');
-  $('sImprimir').scrollIntoView({behavior:'smooth'});
+  if(!$('st0').classList.contains('err'))setSt('st0','');
+  go(4);
 }
-$('presetBtns').innerHTML='';
-PRESETS.forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent='Abrir: '+p.nombreBoton;b.onclick=()=>openPreset(p);$('presetBtns').append(b)});
+PRESETS.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='tile';
+  const im=document.createElement('img');im.src=p.fotos[p.fotos.length-1][0];im.alt='';
+  const t=document.createElement('span');t.className='t';const tb=document.createElement('b');tb.textContent=p.nombreBoton;const ts=document.createElement('span');ts.textContent=p.sub||'Lista para revisar e imprimir';t.append(tb,ts);
+  b.append(im,t);b.insertAdjacentHTML('beforeend','<svg class="chev" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>');
+  b.onclick=()=>openPreset(p);$('presetList').append(b)});
 
 /* ---------- dictado por voz ---------- */
 (async()=>{let d=null;try{if(window.claude)d=await claude.use('dictation')}catch(e){}
@@ -550,8 +694,60 @@ PRESETS.forEach(p=>{const b=document.createElement('button');b.type='button';b.t
 (async()=>{try{if(!window.claude)throw 0;
   const [s,d]=await Promise.all([claude.use('sample'),claude.use('downloads')]);sample=s;downloads=d;
   if(sample){const l=await sample.limits().catch(()=>null);imgLimits=l&&l.images||null}
-  if(!sample){$('btnRedactar').disabled=true;setSt('st1','Claude no está disponible en esta vista: usa “Lo escribo yo”.')}
-}catch(e){$('btnRedactar').disabled=true;setSt('st1','Claude no está disponible en esta vista: usa “Lo escribo yo”.')}})();
+  if(!sample)noClaude();
+}catch(e){noClaude()}})();
+function noClaude(){['btnRedactar','btnManual','cardCambios','btnCalc'].forEach(k=>$(k)&&$(k).classList.add('hide'));
+  const b=document.querySelector('input[name=desp][value=boceto]');if(b)b.closest('label').classList.add('hide');if(val('desp')==='boceto')setRadio('desp','foto');
+  $('noClaude').classList.remove('hide');draw()}
+/* ---------- navegación ---------- */
+let cur=0,reached=1;
+const stepBtns=[...document.querySelectorAll('.step')];
+function paintSteps(){stepBtns.forEach(b=>{const n=+b.dataset.go;b.classList.toggle('on',n===cur);b.classList.toggle('done',n<cur);b.disabled=n>reached;b.setAttribute('aria-current',n===cur?'step':'false')})}
+const NEXT={1:'Siguiente',2:'Revisar',3:'Ver ficha e imprimir'};
+function go(n){cur=n;reached=Math.max(reached,n);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',+s.dataset.s===n));
+  $('steps').classList.toggle('hide',n===0);$('dock').classList.toggle('hide',n===0);
+  $('btnBack').textContent=n===1?'Inicio':'Atrás';$('btnNext').classList.toggle('hide',n===4);$('btnNext').textContent=NEXT[n]||'';
+  if(n===0)showDraftTile();
+  paintSteps();window.scrollTo(0,0);draw();saveDraftSoon()}
+stepBtns.forEach(b=>b.onclick=()=>go(+b.dataset.go));
+$('btnBack').onclick=()=>go(Math.max(0,cur-1));
+$('btnNext').onclick=()=>{if(cur===2&&!$('antes').value.trim()&&!$('despues').value.trim()){if(!$('antes').value)$('antes').value='ANTES: ';if(!$('despues').value)$('despues').value='DESPUÉS: '}
+  go(cur+1)};
+$('btnHome').onclick=()=>go(0);
+$('btnStart').onclick=()=>{resetAll();go($('nombre').value.trim()?2:1)};
+$('btnFicha').onclick=()=>{$('sheet').classList.add('on');draw()};
+$('btnCloseSheet').onclick=()=>$('sheet').classList.remove('on');
+$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').classList.remove('on')};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').classList.remove('on')});
+function hola(){const n=$('nombre').value.trim().split(/\s+/)[0];$('hola').textContent=n?`Hola, ${n}. ¿Qué quieres mejorar hoy?`:'¿Qué quieres mejorar hoy?'}
+hola();
+
+/* ---------- borrador ---------- */
+const DKEYS=['idea','antes','despues','motivo','coment','inversion','ahorro','calculo','numero','fecha'];
+let dT=0;function saveDraftSoon(){clearTimeout(dT);dT=setTimeout(saveDraft,400)}
+function saveDraft(){try{if(!$('idea').value.trim()&&!$('antes').value.replace(/^ANTES:\s*/,'').trim()){localStorage.removeItem('pm_borrador');return}
+  const d={step:cur||2};DKEYS.forEach(k=>d[k]=$(k).value);d.obj=[...S.obj];d.col=[...S.col];d.para=[...S.para];d.clase=val('clase');d.valor=val('valor');d.desp=val('desp');
+  localStorage.setItem('pm_borrador',JSON.stringify(d))}catch(e){}}
+function loadDraft(){try{return JSON.parse(localStorage.getItem('pm_borrador')||'null')}catch(e){return null}}
+function clearDraft(){try{localStorage.removeItem('pm_borrador')}catch(e){}}
+function showDraftTile(){const d=loadDraft();$('draftBox').classList.toggle('hide',!d);if(d)$('draftTxt').textContent=((d.idea||d.antes||'').slice(0,60)+'…')+' · las fotos no se guardan'}
+$('btnDraft').onclick=()=>{const d=loadDraft();if(!d)return;resetAll();DKEYS.forEach(k=>$(k).value=d[k]||'');
+  (d.obj||[]).forEach(k=>S.obj.add(k));(d.col||[]).forEach(k=>S.col.add(k));(d.para||[]).forEach(k=>S.para.add(k));
+  syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);
+  setRadio('clase',d.clase||'');setRadio('valor',d.valor||'no');setRadio('desp',d.desp||'boceto');syncValor();
+  reached=d.antes?4:2;go(Math.min(d.step||2,4))};
+showDraftTile();
+
+/* ---------- instalar en el móvil ---------- */
+const inClaude=!!window.claude||window.top!==window.self;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(!inClaude&&!standalone)$('installCard').classList.remove('hide');
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInstall').classList.remove('hide');$('installTxt').textContent='Instálala en tu móvil para abrirla como una app, también sin conexión.'});
+$('btnInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('installCard').classList.add('hide')};
+if('serviceWorker' in navigator&&!inClaude&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
 }
 </script>
 </body>
