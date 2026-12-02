@@ -1,7 +1,7 @@
 // Guarda la app para que funcione sin conexión. Cambia VERSION al publicar cambios.
-const VERSION = 'mejoras-v2';
+const VERSION = 'mejoras-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
-               './icon-maskable.png', './pre_antes.jpg', './pre_despues.jpg'];
+               './icon-maskable.png', './apple-touch-icon.png', './pre_antes.jpg', './pre_despues.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
