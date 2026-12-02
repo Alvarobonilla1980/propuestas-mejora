@@ -34,7 +34,7 @@ Para imprimir: descarga el PDF, ábrelo e imprime a **tamaño real (100 %)**. La
 
 Para que Claude haga estas propuestas siguiendo siempre los mismos pasos:
 
-- **claude.ai**: Configuración → Capacidades → Skills → subir `skills/propuesta-de-mejora.zip`.
+- **claude.ai**: descarga [propuesta-de-mejora.zip](https://github.com/Alvarobonilla1980/propuestas-mejora/raw/main/skills/propuesta-de-mejora.zip) y súbelo en Personalizar → Skills → "+" → "Crear skill" → "Subir una skill". Necesita tener activada la ejecución de código.
 - **Claude Code**: copia la carpeta `skills/propuesta-de-mejora` a `.claude/skills/` de tu proyecto (o a `~/.claude/skills/`).
 
 Los scripts necesitan Python 3, Pillow, LibreOffice y `pdfseparate` (poppler-utils). El fotomontaje de ejemplo usa también OpenCV y NumPy.
