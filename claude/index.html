@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mejoras</title>
+<meta name="theme-color" content="#0a5aa8">
+<meta name="apple-mobile-web-app-title" content="Mejoras">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+// Abre la app de propuestas de mejora en claude.ai (con Claude dentro).
+var APP = 'https://claude.ai/artifact/WkbKTgFN8AhtxvGcMmRFKY';
+var q = location.search;
+var listo = false; try { listo = localStorage.getItem('mejoras_icono') === '1'; } catch (e) {}
+if (q.indexOf('ajustes') < 0 && (q.indexOf('auto') >= 0 || listo)) location.replace(APP);
+</script>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;font:17px/1.5 system-ui,-apple-system,sans-serif;background:#0a5aa8;color:#fff;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px)}
+main{max-width:460px;width:100%}
+img{width:88px;height:88px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+h1{font-size:30px;line-height:1.1;margin:18px 0 8px}
+p{margin:0 0 14px;opacity:.92}
+.card{background:#fff;color:#16181b;border-radius:18px;padding:18px;margin:18px 0}
+.card h2{font-size:18px;margin:0 0 8px}
+ol{margin:0;padding-left:22px}li{margin:6px 0}
+a.btn,button{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:14px;border:0;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;margin-top:10px}
+a.btn{background:#f5c400;color:#151515}
+button{background:rgba(255,255,255,.16);color:#fff}
+.tab{display:flex;gap:6px;margin-bottom:10px}.tab b{flex:1;text-align:center;padding:8px;border-radius:10px;background:#eef2f7;font-size:15px;cursor:pointer}.tab b.on{background:#0a5aa8;color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <img src="icon-192.png" alt="">
+  <h1>Propuestas de mejora</h1>
+  <p>Este acceso abre la app en claude.ai, con Claude dentro para redactar, marcar las fotos y calcular la inversión.</p>
+  <a class="btn" id="abrir" href="https://claude.ai/artifact/WkbKTgFN8AhtxvGcMmRFKY">Abrir la app</a>
+  <div class="card">
+    <h2>Ponla en la pantalla de inicio</h2>
+    <div class="tab"><b class="on" data-t="ios">iPhone</b><b data-t="and">Android</b></div>
+    <ol id="ios">
+      <li>Abre esta página en <strong>Safari</strong>.</li>
+      <li>Pulsa <strong>Compartir</strong> (el cuadrado con la flecha).</li>
+      <li>Elige <strong>“Añadir a pantalla de inicio”</strong> y pulsa <strong>Añadir</strong>.</li>
+      <li>Vuelve aquí y pulsa <strong>“Ya la he añadido”</strong>.</li>
+    </ol>
+    <ol id="and" hidden>
+      <li>Abre esta página en <strong>Chrome</strong>.</li>
+      <li>Pulsa el menú <strong>⋮</strong> y <strong>“Añadir a pantalla de inicio”</strong>.</li>
+      <li>Elige <strong>“Crear acceso directo”</strong> si te lo pregunta y pulsa <strong>Añadir</strong>.</li>
+    </ol>
+  </div>
+  <button id="listo" type="button">Ya la he añadido</button>
+  <p style="margin-top:14px;font-size:14px;opacity:.8">Necesitas tener iniciada tu sesión de Claude en ese navegador. Para volver a ver esta página, añade ?ajustes al final de la dirección.</p>
+</main>
+<script>
+document.querySelectorAll('.tab b').forEach(function (b) {
+  b.onclick = function () {
+    document.querySelectorAll('.tab b').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.getElementById('ios').hidden = b.dataset.t !== 'ios';
+    document.getElementById('and').hidden = b.dataset.t !== 'and';
+  };
+});
+if (/android/i.test(navigator.userAgent)) document.querySelector('.tab b[data-t=and]').click();
+document.getElementById('listo').onclick = function () {
+  try { localStorage.setItem('mejoras_icono', '1'); } catch (e) {}
+  location.replace(document.getElementById('abrir').href);
+};
+</script>
+</body>
+</html>
