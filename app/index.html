@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuestas de mejora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de planta, directa, sin adornos; habla como un compañero de turno.
+   IDEA: la propia ficha IQ-MLV-064 que se rellena en papel, aquí guiada paso a paso.
+   PICTURE: la vista previa de la ficha A4, que se va rellenando a la vista.
+   COLOUR and TYPE: blanco, tinta casi negra, azul de la ficha, amarillo de seguridad para la acción principal. Barlow.
+   LAYOUT: una sola columna tranquila; en pantallas anchas la ficha queda a la derecha y fija. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#121417);--card:light-dark(#fff,#1b1e23);--ink:light-dark(#16181b,#eef0f3);--mute:light-dark(#5b626b,#a3aab3);--line:light-dark(#d9dde2,#2e333a);--blue:light-dark(#0a5aa8,#5aa7f0);--yel:#f5c400;--red:#c62828;--grn:#1b8a4a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px max(4vw,16px) 8px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:12px max(4vw,16px) 48px;max-width:1240px;margin:auto}
+@media(min-width:980px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,520px)}.side{position:sticky;top:16px;align-self:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{font-size:22px;margin:0 0 12px;line-height:1.15}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input[type=text],input[type=date],textarea,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:light-dark(#fff,#111316);color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-weight:500;cursor:pointer;user-select:none}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.grp{margin:12px 0 4px;font-weight:700}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--yel);border-color:#c9a200;color:#16181b}
+button.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:12px}
+.ph{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:light-dark(#fafafa,#111316)}
+.ph canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
+.ph .ctl{padding:8px;display:grid;gap:6px}
+.ph select{padding:8px;font-size:15px}
+.ph button{min-height:36px;font-size:14px;padding:0 10px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.status{font-weight:600;margin-top:10px;min-height:1.5em}
+.status.err{color:var(--red)}
+.prev{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.prev canvas{display:block;width:100%;height:auto}
+.hide{display:none!important}
+.mic{display:inline-flex;align-items:center;gap:8px}
+.mic.on{background:var(--red);border-color:var(--red);color:#fff}
+.partial{font-style:italic;color:var(--mute);min-height:0;margin:4px 0}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Propuestas de mejora</h1>
+  <p>Rellena tus datos, cuenta la mejora y añade fotos. Claude redacta el Antes y el Después, prepara el boceto y te deja la ficha lista para imprimir.</p>
+</header>
+
+<div class="wrap">
+<main>
+  <section class="card" id="sGuardadas">
+    <h2>Propuestas preparadas</h2>
+    <p class="note" style="margin:0 0 4px">Ábrela para revisarla, cambiar lo que quieras e imprimirla.</p>
+    <div class="btns" id="presetBtns"></div>
+    <div class="status" id="st0" aria-live="polite"></div>
+  </section>
+  <section class="card" id="sDatos">
+    <h2>Tus datos</h2>
+    <label for="nombre">Nombre y apellidos</label>
+    <input type="text" id="nombre" autocomplete="name">
+    <div class="row">
+      <div><label for="turno">Turno</label><input type="text" id="turno"></div>
+      <div><label for="encargado">Encargado</label><input type="text" id="encargado"></div>
+    </div>
+    <div class="row">
+      <div><label for="numero">Número (si lo sabes)</label><input type="text" id="numero"></div>
+      <div><label for="fecha">Fecha de emisión</label><input type="date" id="fecha"></div>
+    </div>
+    <div class="grp">Clase de mejora</div>
+    <div class="seg">
+      <label class="chk"><input type="radio" name="clase" value="individual">Individual</label>
+      <label class="chk"><input type="radio" name="clase" value="colectiva">Colectiva</label>
+      <label class="chk"><input type="radio" name="clase" value="" checked>Sin marcar</label>
+    </div>
+    <p class="note">Tu nombre, turno y encargado se recuerdan en este navegador para la próxima vez.</p>
+  </section>
+
+  <section class="card" id="sMejora">
+    <h2>¿Qué mejora quieres proponer?</h2>
+    <label for="idea">Cuéntalo con tus palabras: cómo está ahora, qué problema da y qué quieres cambiar</label>
+    <div class="btns dict hide"><button type="button" class="mic" data-for="idea"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Dictar por voz</span></button></div>
+    <div class="partial" id="partial_idea" aria-live="polite"></div>
+    <textarea id="idea" placeholder="Ejemplo: para flejar los embalajes no hay nada, la elevadora tiene que subirlos o hay que tirarse al suelo. Quiero una plataforma para subir el embalaje y poder flejarlo."></textarea>
+    <p class="note" id="hintVoz">Para hablar en vez de escribir, toca el cuadro y pulsa el micrófono del teclado del móvil.</p>
+    <div class="grp">Fotos</div>
+    <div class="btns">
+      <button type="button" id="btnCam">Hacer foto</button>
+      <button type="button" id="btnGal">Añadir desde galería</button>
+    </div>
+    <input type="file" id="fCam" accept="image/*" capture="environment" class="hide">
+    <input type="file" id="fGal" accept="image/*" multiple class="hide">
+    <div class="drop" id="drop" hidden>También puedes arrastrar las fotos aquí.</div>
+    <div class="photos" id="photos"></div>
+    <div class="btns">
+      <button type="button" class="main" id="btnRedactar">Redactar con Claude</button>
+      <button type="button" id="btnManual">Lo escribo yo</button>
+    </div>
+    <div class="status" id="st1" aria-live="polite"></div>
+  </section>
+
+  <section class="card hide" id="sRevisar">
+    <h2>Revisa y ajusta</h2>
+    <label for="antes">Antes</label>
+    <textarea id="antes"></textarea>
+    <label for="despues">Después</label>
+    <textarea id="despues"></textarea>
+
+    <div class="grp">Cómo quedaría (foto del Después)</div>
+    <div class="seg" id="modoDesp">
+      <label class="chk"><input type="radio" name="desp" value="boceto" checked>Boceto sobre la foto</label>
+      <label class="chk"><input type="radio" name="desp" value="foto">Usar mi foto del después</label>
+      <label class="chk"><input type="radio" name="desp" value="nada">Sin imagen</label>
+    </div>
+    <p class="note">El boceto marca sobre la foto del antes, en verde, lo que se propone cambiar. Si tienes una foto real del después, asígnale el papel “Después” en las fotos.</p>
+
+    <div class="grp">El objetivo principal es mejorar</div>
+    <div class="seg" id="gObj"></div>
+    <div class="grp">Necesita la colaboración de</div>
+    <div class="seg" id="gCol"></div>
+    <div class="grp">Para</div>
+    <div class="seg" id="gPara"></div>
+
+    <div class="grp">Análisis económico</div>
+    <div class="seg">
+      <label class="chk"><input type="radio" name="valor" value="no" checked>No se puede valorar</label>
+      <label class="chk"><input type="radio" name="valor" value="si">Se puede valorar</label>
+      <label class="chk"><input type="radio" name="valor" value="">Dejar en blanco</label>
+    </div>
+    <div class="hide" id="rowEuros">
+      <div class="row">
+        <div><label for="inversion">Inversión (euros)</label><input type="text" id="inversion" inputmode="decimal"></div>
+        <div><label for="ahorro">Ahorro o beneficio anual (euros)</label><input type="text" id="ahorro" inputmode="decimal"></div>
+      </div>
+      <label for="calculo">Cómo se ha calculado</label>
+      <textarea id="calculo" style="min-height:90px"></textarea>
+      <div class="btns"><button type="button" id="btnCalc">Calcular con Claude</button></div>
+      <p class="note">Al marcar “Se puede valorar”, Claude estima la inversión y el ahorro y explica las cifras. Revísalas y ajústalas a los datos reales. La explicación sale en la página de anexo.</p>
+      <div class="status" id="stCalc" aria-live="polite"></div>
+    </div>
+    <div id="boxMotivo"><label for="motivo">Motivo por el que no se puede valorar</label>
+    <textarea id="motivo" style="min-height:70px"></textarea></div>
+    <label for="coment">Comentarios</label>
+    <input type="text" id="coment">
+
+    <label for="cambios">¿Quieres que Claude cambie algo?</label>
+    <input type="text" id="cambios" placeholder="Ejemplo: quita lo de la distancia y añade el riesgo de atropello">
+    <div class="btns dict hide"><button type="button" class="mic" data-for="cambios"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Dictar por voz</span></button></div>
+    <div class="partial" id="partial_cambios" aria-live="polite"></div>
+    <div class="btns">
+      <button type="button" id="btnCambios">Pedir cambios</button>
+      <button type="button" id="btnRehacer">Rehacer el boceto</button>
+    </div>
+    <div class="status" id="st2" aria-live="polite"></div>
+  </section>
+
+  <section class="card hide" id="sImprimir">
+    <h2>Imprimir</h2>
+    <label class="chk"><input type="checkbox" id="anexo">Añadir una página de anexo con las fotos en grande</label>
+    <div class="btns">
+      <button type="button" class="main" id="btnPdf">Descargar PDF para imprimir</button>
+      <button type="button" id="btnPng">Descargar la ficha como imagen</button>
+      <button type="button" id="btnNueva">Empezar otra propuesta</button>
+    </div>
+    <p class="note">Abre el PDF e imprímelo a tamaño real (100 %). La ficha cabe en una hoja A4.</p>
+    <div class="status" id="st3" aria-live="polite"></div>
+  </section>
+</main>
+
+<aside class="side">
+  <div class="card">
+    <h2>Vista previa de la ficha</h2>
+    <div class="prev"><canvas id="pv" width="827" height="1169" aria-label="Vista previa de la ficha de propuesta de mejora"></canvas></div>
+    <p class="note">Se actualiza mientras escribes.</p>
+  </div>
+</aside>
+</div>
+
+<img id="logo" alt="" hidden src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAA7CAYAAAA+XsUpAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAK8AAACvABQqw0mAAABBF0RVh0WE1MOmNvbS5hZG9iZS54bXAAPD94cGFja2V0IGJlZ2luPSIgICAiIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNC4xLWMwMzQgNDYuMjcyOTc2LCBTYXQgSmFuIDI3IDIwMDcgMjI6Mzc6MzcgICAgICAgICI+CiAgIDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgICAgIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiCiAgICAgICAgICAgIHhtbG5zOnhhcD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyI+CiAgICAgICAgIDx4YXA6Q3JlYXRvclRvb2w+QWRvYmUgRmlyZXdvcmtzIENTMzwveGFwOkNyZWF0b3JUb29sPgogICAgICAgICA8eGFwOkNyZWF0ZURhdGU+MjAxNC0xMS0xMVQxNjowMjozNVo8L3hhcDpDcmVhdGVEYXRlPgogICAgICAgICA8eGFwOk1vZGlmeURhdGU+MjAxNC0xMS0xMVQxNjozNDo1MFo8L3hhcDpNb2RpZnlEYXRlPgogICAgICA8L3JkZjpEZXNjcmlwdGlvbj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIj4KICAgICAgICAgPGRjOmZvcm1hdD5pbWFnZS9wbmc8L2RjOmZvcm1hdD4KICAgICAgPC9yZGY6RGVzY3JpcHRpb24+CiAgIDwvcmRmOlJERj4KPC94OnhtcG1ldGE+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAghHrncgAAABZ0RVh0Q3JlYXRpb24gVGltZQAxMS8xMS8xNO+qV8cAAAAYdEVYdFNvZnR3YXJlAEFkb2JlIEZpcmV3b3Jrc0+zH04AAA5/SURBVHic7Z17bBzFHce/dtaOIwfunAek5OFzohAednwJNO2WpDlTaNU2yGcgFMIfuUD7B20lm4pWrLAURy3sH5HwWYhCBcFnUV4lKOcUkYaXz0nULVDkc0zTRJD4gpJAIKnvcKw8vLH7x8z49vb26TsH+zIfKYr3MTO/3ZvfzG9mfvPbotHRUXA4HGOEnFL3CUEAfgABAJUAfJqrSQC9ABIAYgCiqFGTOZXH4Vxiitz2IH/fFVh+4uyc+35R+e5t6ui0LAWbMe38jHLh3DKT5J0gihJxLyqHc+lxrCCCpPgAtHpKhupSw+UeAKgoHUytvqq3X3/vgWTVnOs9idP3V709UHf1x95ZpYNVxUUjHs0tCQCbUKPGcn4CDmcCcaQggqQ0AWhdMvP4sTllyaHb5330dcPCPfCUDpbMn3FqfkmxukCfZmS0OPWfVFXfG58HEFy4R13uPbxCpyQAEAVRFG56cSYllgoiSIoXQPuSmcdvftz/l89+eo3yHQvzyZSR0eLUxdHiQSNFAhAHUZK423w5nInGVEGocnQ9Vt1xprk6UllSrC6cQDmSAOq4knAmG4YKIkiK90bvkdeCC/bO2LL8+TVmiYfUskNnL04/y45tBuh2cCXhTDrMpnnbm6s7Stcvej9LOXoHlu7bvP/BK948fkstgCxl8JQMpX67bHvf5poXagzGHFZ4AexAn7CCj0k4k4Vi/QlBUhofq+6Ys37R+wHt+a6TK7uv3fnasZt2vbCaKochqeFyz9tfrJpT+kq3p+vkym6X8vgAtLtMw+FMGBkmliApvjsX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">
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const OBJ=[['calidad','La calidad del producto'],['seguridad','La seguridad en el trabajo'],['ergonomia','Ergonomía'],['indirecto','Mejora proceso indirecto'],['cliente','Servicio al Cliente int/ext'],['productivo','Mejora proceso productivo'],['ambiente','M.Ambiente'],['orden','Orden y limpieza'],['otros','Otros']];
+const COL=[['produccion','Producción'],['logistica','Logística'],['mantenimiento','Mantenimiento'],['calidad','Calidad'],['administracion','Administración'],['nopreciso','No es preciso']];
+const PARA=[['documentacion','Modificar documentación'],['accion','Realizar la acción'],['inversion','Analizar inversión']];
+const ROLES=[['antes','Antes'],['despues','Después'],['anexo','Solo anexo'],['no','No usar']];
+const S={photos:[],obj:new Set(),col:new Set(),para:new Set(),marcas:[],boceto:[],fotoAntes:-1,fotoDespues:-1};
+let sample=null, downloads=null, imgLimits=null;
+
+/* ---------- checkboxes ---------- */
+function chips(el,list,set){el.innerHTML=list.map(([k,t])=>`<label class="chk"><input type="checkbox" value="${k}">${t}</label>`).join('');
+  el.querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?set.add(i.value):set.delete(i.value);draw()});}
+function syncChips(el,set){el.querySelectorAll('input').forEach(i=>i.checked=set.has(i.value))}
+chips($('gObj'),OBJ,S.obj);chips($('gCol'),COL,S.col);chips($('gPara'),PARA,S.para);
+
+/* ---------- remembered data ---------- */
+const KEEP=['nombre','turno','encargado'];
+try{const m=JSON.parse(localStorage.getItem('pm_datos')||'{}');KEEP.forEach(k=>{if(m[k])$(k).value=m[k]})}catch(e){}
+function save(){try{const m={};KEEP.forEach(k=>m[k]=$(k).value);localStorage.setItem('pm_datos',JSON.stringify(m))}catch(e){}}
+const val=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value||'';
+
+/* ---------- photos ---------- */
+function loadFile(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u})}
+async function addFiles(files){
+  for(const f of files){if(!f.type.startsWith('image/'))continue;
+    try{const im=await loadFile(f);S.photos.push({img:im,role:S.photos.length===0?'antes':'anexo'})}catch(e){setSt('st1','No se ha podido abrir una de las fotos.',true)}}
+  renderPhotos();draw();
+}
+$('btnCam').onclick=()=>$('fCam').click();$('btnGal').onclick=()=>$('fGal').click();
+$('fCam').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+$('fGal').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+const drop=$('drop');if(matchMedia('(pointer:fine)').matches)drop.hidden=false;
+drop.ondragover=e=>{e.preventDefault()};drop.ondrop=e=>{e.preventDefault();addFiles([...e.dataTransfer.files])};
+
+function renderPhotos(){
+  const box=$('photos');box.innerHTML='';
+  S.photos.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='ph';
+    const c=document.createElement('canvas');c.width=400;c.height=300;
+    const cx=c.getContext('2d');cx.fillStyle='#eee';cx.fillRect(0,0,400,300);
+    const r=fit(p.img,0,0,400,300);cx.drawImage(p.img,r.x,r.y,r.w,r.h);
+    if(i===S.fotoAntes||p.role==='antes')drawMarks(cx,r,S.marcas,'r',0.5);
+    const ctl=document.createElement('div');ctl.className='ctl';
+    const lb=document.createElement('span');lb.textContent='Foto '+(i+1);lb.style.fontWeight='600';
+    const sel=document.createElement('select');sel.setAttribute('aria-label','Uso de la foto '+(i+1));
+    sel.innerHTML=ROLES.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');sel.value=p.role;
+    sel.onchange=()=>{if(sel.value==='antes'||sel.value==='despues')S.photos.forEach(q=>{if(q!==p&&q.role===sel.value)q.role='anexo'});p.role=sel.value;if(p.role==='despues')setRadio('desp','foto');renderPhotos();draw()};
+    const del=document.createElement('button');del.type='button';del.textContent='Quitar';
+    del.onclick=()=>{S.photos.splice(i,1);renderPhotos();draw()};
+    ctl.append(lb,sel,del);d.append(c,ctl);box.append(d);
+  });
+}
+const roleIdx=r=>S.photos.findIndex(p=>p.role===r);
+function setRadio(n,v){const i=document.querySelector(`input[name=${n}][value="${v}"]`);if(i)i.checked=true}
+
+/* ---------- drawing helpers ---------- */
+function fit(img,x,y,w,h){const s=Math.min(w/img.naturalWidth,h/img.naturalHeight);const W=img.naturalWidth*s,H=img.naturalHeight*s;return{x:x+(w-W)/2,y:y+(h-H)/2,w:W,h:H}}
+function tag(cx,txt,x,y,col,fs,maxX){cx.font=`bold ${fs}px Barlow,Arial,sans-serif`;const tw=cx.measureText(txt).width;const pad=fs*.35;
+  if(maxX!=null&&x+tw+pad*2>maxX)x=Math.max(0,maxX-tw-pad*2);
+  cx.fillStyle=col;cx.fillRect(x,y-fs-pad,tw+pad*2,fs+pad*1.6);cx.fillStyle='#fff';cx.textBaseline='alphabetic';cx.fillText(txt,x+pad,y-pad*.2)}
+function clamp01(v){v=Number(v);return isFinite(v)?Math.min(1,Math.max(0,v)):0}
+function drawMarks(cx,r,list,kind,k){
+  const col=kind==='r'?'#d32020':'#169046', fs=Math.max(8,r.w*0.034), lw=Math.max(1.5,r.w*0.007);
+  for(const m of list||[]){
+    const x=r.x+clamp01(m.x)*r.w,y=r.y+clamp01(m.y)*r.h,w=clamp01(m.w)*r.w,h=clamp01(m.h)*r.h;
+    cx.lineWidth=lw;cx.strokeStyle=col;cx.setLineDash(kind==='g'?[lw*3,lw*2]:[]);
+    if(m.tipo==='flecha'){const x2=r.x+clamp01(m.x2)*r.w,y2=r.y+clamp01(m.y2)*r.h;cx.setLineDash([]);cx.lineWidth=lw*1.6;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x2,y2);cx.stroke();
+      const a=Math.atan2(y2-y,x2-x),L=lw*6;cx.fillStyle=col;cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-L*Math.cos(a-.45),y2-L*Math.sin(a-.45));cx.lineTo(x2-L*Math.cos(a+.45),y2-L*Math.sin(a+.45));cx.fill();
+      if(m.texto)tag(cx,String(m.texto).slice(0,40),Math.min(x,x2),Math.min(y,y2),col,fs,r.x+r.w);continue}
+    if(m.tipo!=='texto'&&w>2&&h>2){if(kind==='g'){cx.fillStyle='rgba(30,170,80,.28)';cx.fillRect(x,y,w,h)}cx.strokeRect(x,y,w,h)}
+    cx.setLineDash([]);
+    if(m.texto){const ty=(m.tipo==='texto'||y-fs*1.4<r.y)?Math.max(y,r.y)+fs*1.3:y;tag(cx,String(m.texto).slice(0,40),x,ty,col,fs,r.x+r.w)}
+  }
+  cx.setLineDash([]);
+}
+function photoBlock(cx,role,x,y,w,h){
+  if(role==='antes'){const i=roleIdx('antes');if(i<0)return;const r=fit(S.photos[i].img,x,y,w,h);cx.drawImage(S.photos[i].img,r.x,r.y,r.w,r.h);drawMarks(cx,r,S.marcas,'r');return}
+  const modo=val('desp');
+  if(modo==='foto'){const i=roleIdx('despues');if(i<0)return;const r=fit(S.photos[i].img,x,y,w,h);cx.drawImage(S.photos[i].img,r.x,r.y,r.w,r.h);return}
+  if(modo==='boceto'){const i=roleIdx('antes');if(i<0||!S.boceto.length)return;const r=fit(S.photos[i].img,x,y,w,h);cx.drawImage(S.photos[i].img,r.x,r.y,r.w,r.h);drawMarks(cx,r,S.boceto,'g');
+    const fs=Math.max(7,r.w*.026);cx.font=`bold ${fs}px Barlow,Arial,sans-serif`;const t='Boceto orientativo',tw=cx.measureText(t).width;cx.fillStyle='rgba(60,60,60,.85)';cx.fillRect(r.x+r.w-tw-fs,r.y+r.h-fs*1.6,tw+fs*.8,fs*1.4);cx.fillStyle='#fff';cx.fillText(t,r.x+r.w-tw-fs*.6,r.y+r.h-fs*.5)}
+}
+function wrap(cx,text,maxW){const out=[];for(const para of String(text||'').split('\n')){let line='';for(const w of para.split(/\s+/)){if(!w)continue;const t=line?line+' '+w:w;if(cx.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}out.push(line)}return out}
+
+/* ---------- the form (reference units: 827 x 1169 = A4 at 100 dpi) ---------- */
+function drawForm(cx){
+  const F='Arial,Helvetica,sans-serif';
+  cx.fillStyle='#fff';cx.fillRect(0,0,827,1169);cx.strokeStyle='#000';cx.fillStyle='#000';cx.lineWidth=1.1;cx.setLineDash([]);
+  const L=(x1,y1,x2,y2)=>{cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke()};
+  const T=(t,x,y,fs,b,al)=>{cx.font=`${b?'bold ':''}${fs}px ${F}`;cx.textAlign=al||'left';cx.textBaseline='middle';cx.fillStyle='#000';cx.fillText(t,x,y)};
+  const B=(x,y,on)=>{cx.lineWidth=1;cx.strokeRect(x,y,11,11);if(on){cx.lineWidth=1.4;L(x+2,y+2,x+9,y+9);L(x+9,y+2,x+2,y+9)}cx.lineWidth=1.1};
+  cx.strokeRect(41,62,754,1048);
+  // header
+  L(213,62,213,125);L(608,62,608,125);L(41,125,795,125);
+  const lg=$('logo');if(lg.complete&&lg.naturalWidth)cx.drawImage(lg,50,70,145,145*lg.naturalHeight/lg.naturalWidth);
+  T('PROPUESTA DE MEJORA',410,93,30,true,'center');
+  T('Numero:',636,73,11,true);T($('numero').value,690,73,12,false);
+  T('Fecha emisión:',611,105,11,true);T(fmtDate($('fecha').value),700,105,12,false);
+  // persona
+  T('Persona que propone la mejora:',45,137,15,true);
+  T('NOMBRE Y APELLIDOS:',45,158,13);L(210,169,560,169);T($('nombre').value,214,161,14,true);
+  T('TURNO :',56,186,13);L(126,196,206,196);T($('turno').value,132,189,14,true);
+  T('ENCARGADO:',216,186,13);L(313,196,560,196);T($('encargado').value,317,189,14,true);
+  L(608,125,608,209);T('Clase de mejora:',700,137,15,true,'center');
+  T('INDIVIDUAL',623,158,13);B(746,153,val('clase')==='individual');T('COLECTIVA',623,185,13);B(746,184,val('clase')==='colectiva');
+  L(41,209,795,209);
+  // objetivo
+  T('El objetivo principal de la acción es mejorar:',45,222,15,true);
+  const o=k=>S.obj.has(k);
+  B(50,237,o('calidad'));T('La calidad del producto',87,244,11);B(220,237,o('seguridad'));T('La seguridad en el trabajo',262,244,11);
+  B(475,237,o('ergonomia'));T('Ergonomía',516,244,11);B(598,240,o('indirecto'));T('Mejora proceso indirecto',636,244,11);
+  B(50,264,o('cliente'));T('Servicio al Cliente int/ext',80,271,11);B(220,264,o('productivo'));T('Mejora proceso productivo',260,271,11);
+  B(451,266,o('ambiente'));T('M.Ambiente',480,271,11);B(573,264,o('orden'));T('Orden y limpieza',611,271,11);B(729,264,o('otros'));T('Otros',760,271,11);
+  L(41,290,795,290);T('Breve Descripción de la mejora:',418,304,16,true,'center');L(41,318,795,318);
+  T('Antes',228,331,16,true,'center');T('Después',605,331,16,true,'center');L(415,318,415,687);
+  // antes / despues
+  for(const [txt,x0,role] of [[$('antes').value,45,'antes'],[$('despues').value,419,'despues']]){
+    const w=366;let fs=12.5,lines;
+    do{cx.font=`${fs}px ${F}`;lines=wrap(cx,txt,w);fs-=0.5}while(lines.length*fs*1.25>120&&fs>8.5);
+    fs+=0.5;cx.textAlign='left';cx.textBaseline='top';cx.fillStyle='#000';
+    lines.forEach((l,i)=>cx.fillText(l,x0,344+i*fs*1.22));
+    const top=txt.trim()?344+lines.length*fs*1.22+6:344;
+    cx.save();cx.beginPath();cx.rect(x0-2,top,w+4,661-top);cx.clip();photoBlock(cx,role,x0,top,w,661-top);cx.restore();
+  }
+  L(41,665,795,665);T('. Adjuntar Anexos.(Fotografías)',503,676,13);L(41,687,795,687);
+  T('Análisis de la mejora ( A realizar por el emisor con la colaboración de su responsable directo)',418,709,14,true,'center');
+  L(41,731,795,731);L(124,731,124,838);L(415,731,415,782);L(124,782,795,782);
+  T('La mejora:',50,784,13);T('Se puede valorar económicamente.',131,756,13);
+  T('Estimar inversión',418,741,13);cx.font=`10px ${F}`;cx.fillText('(si procede)',536,742);
+  T('Estimar ahorro anual',418,764,13);cx.strokeRect(632,733,100,19);cx.strokeRect(632,757,100,19);T('(euros)',734,741,13);T('(euros)',734,764,13);
+  const v=val('valor');
+  if(v==='si'){T($('inversion').value,682,743,12,false,'center');T($('ahorro').value,682,767,12,false,'center')}
+  T('No se puede valorar económicamente.',270,802,13,false,'center');T('Explicar motivo.',270,819,13,false,'center');
+  cx.setLineDash([1,2]);L(420,800,795,800);L(420,821,795,821);cx.setLineDash([]);
+  if(v==='no'){cx.font=`10.5px ${F}`;cx.textAlign='left';cx.textBaseline='alphabetic';wrap(cx,$('motivo').value,368).slice(0,3).forEach((l,i)=>cx.fillText(l,422,797+i*13))}
+  L(41,838,795,838);L(310,838,310,879);
+  T('Considera que necesita la',176,849,15,true,'center');T('colaboración de:',176,868,15,true,'center');
+  const c=k=>S.col.has(k);
+  T('PRODUCCIÓN',326,849,11);B(404,843,c('produccion'));T('LOGÍSTICA',452,849,11);B(521,843,c('logistica'));T('MANTENIMIENTO',611,849,11);B(725,843,c('mantenimiento'));
+  T('CALIDAD',337,870,11);B(386,864,c('calidad'));T('ADMINISTRACIÓN',413,870,11);B(526,864,c('administracion'));T('NO ES PRECISO',620,870,11);B(729,864,c('nopreciso'));
+  L(41,879,795,879);L(212,879,212,901);T('Para:',127,889,15,true,'center');
+  const p=k=>S.para.has(k);
+  T('Modificar documentación',215,890,11.5,true);B(387,884,p('documentacion'));T('Realizar la acción',459,890,11.5,true);B(581,884,p('accion'));T('Analizar inversión',629,890,11.5,true);B(759,884,p('inversion'));
+  L(41,901,795,901);T('Comentarios (si proceden):',45,912,13,true);
+  cx.font=`11px ${F}`;let cm=$('coment').value;while(cx.measureText(cm).width>555&&cm.length)cm=cm.slice(0,-1);T(cm,235,912,11);
+  L(41,922,795,922);T('Decisión sobre la acción.',45,935,15,true);L(41,947,795,947);
+  B(88,955,false);B(88,979,false);B(88,1003,false);T('Realización Inmediata',130,960,13);T('Realización a corto plazo',130,984,13);T('Realización a largo plazo',130,1008,13);
+  L(310,947,310,1019);T('No realizable',313,960,13);B(340,981,false);T('Motivo:',418,960,13);
+  L(41,1019,795,1019);L(41,1040,795,1040);[212,415,513,608].forEach(x=>L(x,1019,x,1110));
+  T('Realizado por:',45,1029,13,true);T('Responsable',313,1029,13,false,'center');T('Fecha prevista',418,1029,13);T('Fecha Real',561,1029,13,false,'center');T('Firma Emisor:',611,1029,13,true);
+  T('IQ-MLV-064',413,1157,10,false,'center');
+}
+function fmtDate(s){if(!s)return'';const [y,m,d]=s.split('-');return `${d}/${m}/${y}`}
+function drawAnexo(cx){
+  cx.fillStyle='#fff';cx.fillRect(0,0,827,1169);cx.fillStyle='#000';cx.font='bold 18px Arial,sans-serif';cx.textBaseline='middle';cx.textAlign='left';
+  cx.fillText('ANEXO – FOTOGRAFÍAS',45,70);
+  const items=[];const ia=roleIdx('antes');if(ia>=0)items.push(['Antes','antes']);
+  if(val('desp')!=='nada'&&(roleIdx('despues')>=0&&val('desp')==='foto'||val('desp')==='boceto'&&S.boceto.length&&ia>=0))items.push(['Después','despues']);
+  S.photos.forEach((p,i)=>{if(p.role==='anexo')items.push(['Foto '+(i+1),i])});
+  const calcTxt=val('valor')==='si'?$('calculo').value.trim():'';
+  const big=items.length<=2;const cellW=big?737:360,cellH=big?(calcTxt?410:500):(calcTxt?260:330);
+  items.slice(0,big?2:6).forEach(([t,k],n)=>{const col=big?0:n%2,row=big?n:Math.floor(n/2);const x=45+col*(cellW+17),y=100+row*(cellH+40);
+    cx.fillStyle='#000';cx.font='bold 14px Arial,sans-serif';cx.fillText(t,x,y+8);
+    if(typeof k==='number'){const r=fit(S.photos[k].img,x,y+20,cellW,cellH);cx.drawImage(S.photos[k].img,r.x,r.y,r.w,r.h)}else photoBlock(cx,k,x,y+20,cellW,cellH)});
+  if(calcTxt){const n=Math.min(items.length,big?2:6);const y0=big?100+Math.max(1,n)*(cellH+40)+10:100+Math.ceil(n/2)*(cellH+40)+10;
+    cx.fillStyle='#000';cx.textBaseline='top';cx.textAlign='left';cx.font='bold 14px Arial,sans-serif';
+    cx.fillText(`CÁLCULO ESTIMADO (orientativo) – Inversión: ${$('inversion').value} € · Ahorro anual: ${$('ahorro').value} €`,45,y0);
+    cx.font='12px Arial,sans-serif';wrap(cx,calcTxt,737).slice(0,10).forEach((l,i)=>cx.fillText(l,45,y0+24+i*16))}
+}
+const pv=$('pv'),pcx=pv.getContext('2d');
+let raf=0;function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const K=pv.clientWidth?Math.min(2,Math.max(1,pv.clientWidth*devicePixelRatio/827)):1;pv.width=827*K;pv.height=1169*K;pcx.setTransform(K,0,0,K,0,0);drawForm(pcx)})}
+document.addEventListener('input',e=>{if(KEEP.includes(e.target.id))save();draw()});
+document.addEventListener('change',e=>{syncValor();draw();
+  if(e.target.name==='valor'&&e.target.value==='si'&&!$('inversion').value.trim()&&!$('ahorro').value.trim()&&sample)calc()});
+function syncValor(){const v=val('valor');$('rowEuros').classList.toggle('hide',v!=='si');$('boxMotivo').classList.toggle('hide',v!=='no')}
+
+$('logo').onload=draw;new ResizeObserver(draw).observe(pv);
+if(document.fonts)document.fonts.ready.then(draw);
+draw();
+
+/* ---------- Claude ---------- */
+function setSt(id,t,err){const e=$(id);e.textContent=t;e.classList.toggle('err',!!err)}
+function errMsg(e){const c=e&&e.code;return c==='not_granted'?'No se ha dado permiso para usar Claude. Puedes escribir el texto tú mismo.':c==='rate_limited'?'Demasiadas peticiones seguidas. Espera un poco y vuelve a intentarlo.':c==='invalid_json'?'La respuesta no ha salido bien. Pulsa otra vez.':c==='image_rejected'?'Alguna foto no se ha podido enviar. Prueba con otra.':c==='session_expired'?'Tienes que volver a iniciar sesión en Claude.':'No se ha podido contactar con Claude. Vuelve a intentarlo.'}
+async function photoBlobs(){const out=[];for(const p of S.photos.slice(0,(imgLimits&&imgLimits.maxCount)||5)){const im=p.img,s=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}return out}
+const EJEMPLO=`Ejemplo de estilo (otra propuesta):
+"ANTES: No hay ningún medio para flejar los embalajes. La elevadora tiene que levantar el embalaje mientras se fleja, o el operario se tumba en el suelo para pasar el fleje por debajo del palé, con mala postura y riesgo de que las elevadoras no le vean y le atropellen."
+"DESPUÉS: Instalar una plataforma para colocar el embalaje a una altura cómoda, con ranuras para pasar el fleje por debajo del palé. El operario fleja de pie, sin tumbarse en el suelo, y se evita levantar el embalaje con la elevadora mientras se fleja, con el riesgo que eso conlleva."`;
+const FORMATO=`Responde SOLO con un objeto JSON con estas claves:
+{"antes": "ANTES: ... (máx. 55 palabras)",
+ "despues": "DESPUÉS: ... (máx. 55 palabras)",
+ "objetivos": [claves de: ${OBJ.map(x=>x[0]).join(', ')}],
+ "colaboracion": [claves de: ${COL.map(x=>x[0]).join(', ')}],
+ "para": [claves de: ${PARA.map(x=>x[0]).join(', ')}],
+ "valorable": "si" si se puede estimar razonablemente una inversión y un ahorro o beneficio en euros, "no" si no,
+ "inversion": "importe estimado en euros, formato español sin símbolo (ej. 1.200), o vacío",
+ "ahorro": "ahorro o beneficio anual estimado en euros, mismo formato, o vacío",
+ "calculo": "si es valorable: cómo se han calculado ambas cifras, con las suposiciones (cantidades por turno, minutos, €/h, días) dichas claramente como suposiciones, máx. 90 palabras",
+ "motivo": "si no es valorable, por qué (máx. 30 palabras)",
+ "comentarios": "máx. 14 palabras",
+ "fotoAntes": número de foto (empezando en 1) que mejor muestra la situación actual, o 0 si no hay,
+ "fotoDespues": número de foto que muestre ya la situación mejorada, o 0 si ninguna,
+ "marcasAntes": [hasta 3 {"tipo":"caja","x":0-1,"y":0-1,"w":0-1,"h":0-1,"texto":"máx. 5 palabras en MAYÚSCULAS"}] señalando el problema en la foto del antes,
+ "boceto": [hasta 4 elementos {"tipo":"caja"|"flecha"|"texto","x","y","w","h","x2","y2","texto"}] dibujados SOBRE la foto del antes para mostrar cómo quedaría: cajas donde iría lo nuevo (con su nombre), flechas de movimiento (x,y origen -> x2,y2 destino)}
+Coordenadas normalizadas 0-1 respecto a la foto (x,y = esquina superior izquierda). Sé preciso con dónde está cada cosa en la foto.`;
+async function ask(extra){
+  const fotos=S.photos.length;
+  let p=`Eres un compañero que ayuda a un operario de un almacén logístico (ILUNION Facility Services) a rellenar su ficha "Propuesta de mejora" (IQ-MLV-064).
+Escribe en español de España, claro, correcto y profesional, sin exagerar ni inventar datos, cifras ni distancias que el operario no haya dado, salvo en la estimación económica, donde puedes suponer cifras razonables siempre que las expliques como suposiciones en la clave calculo. Para la inversión usa precios actuales de España (material y mano de obra de taller a 30-45 €/h); para el ahorro, horas de trabajo a unos 30 €/h y 220 días laborables al año. Corrige faltas y mayúsculas del texto del operario. Usa el vocabulario del operario (por ejemplo, si dice "embalajes" no digas "contenedores").
+${EJEMPLO}
+
+Lo que cuenta el operario:
+"""${$('idea').value.trim()}"""
+${fotos?`Te adjunto ${fotos} foto(s), en orden: Foto 1 a Foto ${fotos}.`:'No hay fotos.'}
+${FORMATO}`;
+  if(extra)p+=`\n\nPropuesta actual (JSON):\n${JSON.stringify(extra.actual)}\n\nEl operario pide este cambio: """${extra.pide}"""\nDevuelve la propuesta completa con el cambio aplicado y todo lo demás igual.`;
+  const opt={modelTier:'default',cache:false};
+  if(fotos&&imgLimits)opt.images=await photoBlobs();
+  return sample.json(p,opt);
+}
+function apply(r,soloBoceto){
+  const arr=a=>Array.isArray(a)?a:[];
+  if(!soloBoceto){
+    $('antes').value=String(r.antes||'');$('despues').value=String(r.despues||'');
+    S.obj.clear();arr(r.objetivos).forEach(k=>OBJ.some(x=>x[0]===k)&&S.obj.add(k));
+    S.col.clear();arr(r.colaboracion).forEach(k=>COL.some(x=>x[0]===k)&&S.col.add(k));
+    S.para.clear();arr(r.para).forEach(k=>PARA.some(x=>x[0]===k)&&S.para.add(k));
+    syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);
+    setRadio('valor',r.valorable==='si'?'si':'no');$('motivo').value=String(r.motivo||'');$('inversion').value=String(r.inversion||'');$('ahorro').value=String(r.ahorro||'');$('calculo').value=String(r.calculo||'');$('coment').value=String(r.comentarios||'');
+    const fa=(r.fotoAntes|0)-1,fd=(r.fotoDespues|0)-1;
+    if(fa>=0&&fa<S.photos.length){S.photos.forEach(p=>{if(p.role==='antes')p.role='anexo'});S.photos[fa].role='antes'}
+    if(fd>=0&&fd<S.photos.length&&fd!==fa){S.photos.forEach(p=>{if(p.role==='despues')p.role='anexo'});S.photos[fd].role='despues';setRadio('desp','foto')}
+    S.marcas=arr(r.marcasAntes).slice(0,3);
+  }
+  S.boceto=arr(r.boceto).slice(0,4);
+  renderPhotos();show();syncValor();draw();
+}
+function actual(){return{antes:$('antes').value,despues:$('despues').value,objetivos:[...S.obj],colaboracion:[...S.col],para:[...S.para],valorable:val('valor'),inversion:$('inversion').value,ahorro:$('ahorro').value,calculo:$('calculo').value,motivo:$('motivo').value,comentarios:$('coment').value,fotoAntes:roleIdx('antes')+1,fotoDespues:roleIdx('despues')+1,marcasAntes:S.marcas,boceto:S.boceto}}
+function show(){$('sRevisar').classList.remove('hide');$('sImprimir').classList.remove('hide')}
+let busy=false;
+async function run(btn,st,fn){if(busy)return;if(!sample){setSt(st,'Claude no está disponible aquí. Puedes escribir el texto tú mismo.',true);return}
+  busy=true;btn.disabled=true;setSt(st,'Claude está redactando la propuesta… (puede tardar un minuto)');
+  try{await fn();setSt(st,'Listo. Revisa el texto y la vista previa.')}catch(e){setSt(st,errMsg(e),true)}finally{busy=false;btn.disabled=false}}
+$('btnRedactar').onclick=()=>{if(!$('idea').value.trim()){setSt('st1','Primero cuenta qué mejora quieres.',true);$('idea').focus();return}
+  run($('btnRedactar'),'st1',async()=>{apply(await ask());$('sRevisar').scrollIntoView({behavior:'smooth'})})};
+async function calc(){
+  if(!sample){setSt('stCalc','Claude no está disponible aquí. Escribe las cifras tú mismo.',true);return}
+  await run($('btnCalc'),'stCalc',async()=>{
+    const p=`Estima la valoración económica de esta propuesta de mejora de un almacén logístico en España (2026).
+Propuesta:
+${$('antes').value}
+${$('despues').value}
+Lo que contó el operario: «${$('idea').value}»
+Inversión: coste de material y mano de obra de un taller (30-45 €/h), con precios actuales de España. Ahorro o beneficio anual: tiempo de trabajo ahorrado a unos 30 €/h y 220 días laborables, u otros ahorros claros. Si faltan datos (cuántas veces al día, minutos), supón cifras razonables y dilo claramente como suposición.
+Responde SOLO con JSON: {"inversion":"1.200","ahorro":"3.300","calculo":"explicación breve, máx. 90 palabras, con las suposiciones y la operación del ahorro"} (importes en formato español, sin símbolo €).`;
+    const r=await sample.json(p,{modelTier:'default',cache:false});
+    $('inversion').value=String(r.inversion||'');$('ahorro').value=String(r.ahorro||'');$('calculo').value=String(r.calculo||'');draw();
+  });
+}
+$('btnCalc').onclick=calc;
+$('btnManual').onclick=()=>{show();if(!$('antes').value)$('antes').value='ANTES: ';if(!$('despues').value)$('despues').value='DESPUÉS: ';$('antes').focus();draw()};
+$('btnCambios').onclick=()=>{const pide=$('cambios').value.trim();if(!pide){setSt('st2','Escribe qué quieres cambiar.',true);return}
+  run($('btnCambios'),'st2',async()=>{apply(await ask({actual:actual(),pide}));$('cambios').value=''})};
+$('btnRehacer').onclick=()=>{if(roleIdx('antes')<0){setSt('st2','Para el boceto hace falta una foto marcada como “Antes”.',true);return}
+  run($('btnRehacer'),'st2',async()=>{setRadio('desp','boceto');apply(await ask({actual:actual(),pide:'Rehaz solo el boceto del después sobre la foto del antes, más claro y bien colocado. No cambies los textos.'}),true)})};
+
+/* ---------- PDF / PNG ---------- */
+function pageJpeg(fn){const K=2.4;const c=document.createElement('canvas');c.width=Math.round(827*K);c.height=Math.round(1169*K);const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);fn(x);
+  return new Promise(r=>c.toBlob(b=>b.arrayBuffer().then(a=>r({bytes:new Uint8Array(a),w:c.width,h:c.height})),'image/jpeg',.9))}
+function buildPdf(pages){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const push=d=>{const b=typeof d==='string'?enc.encode(d):d;parts.push(b);len+=b.length};
+  const obj=(n,body)=>{offs[n]=len;push(`${n} 0 obj\n`);body();push('\nendobj\n')};
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const n=pages.length,kids=pages.map((_,i)=>`${3+i*3} 0 R`).join(' ');
+  obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>push(`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`));
+  pages.forEach((p,i)=>{const b=3+i*3,cs=`q 595.28 0 0 841.89 0 0 cm /Im0 Do Q`;
+    obj(b,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${b+2} 0 R >> >> /Contents ${b+1} 0 R >>`));
+    obj(b+1,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(b+2,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`);push(p.bytes);push('\nendstream')})});
+  const total=3+n*3,x=len;let xr=`xref\n0 ${total}\n0000000000 65535 f \n`;for(let i=1;i<total;i++)xr+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  push(xr+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
+  const out=new Uint8Array(len);let o=0;for(const b of parts){out.set(b,o);o+=b.length}return out}
+function fname(ext){const n=($('despues').value||$('idea').value).replace(/^DESPUÉS:\s*/i,'').split(/\s+/).slice(0,5).join('_').normalize('NFD').replace(/[^\w]/g,'');return `Propuesta_de_mejora${n?'_'+n:''}.${ext}`}
+async function saveFile(name,data,st){if(!downloads){
+    try{const blob=data instanceof Blob?data:new Blob([data]);const url=URL.createObjectURL(blob);const el=document.createElement('a');el.href=url;el.download=name;document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      setSt(st,'Archivo descargado. Ábrelo e imprímelo a tamaño real (100 %).')}catch(e){setSt(st,'No se ha podido descargar el archivo.',true)}return}
+  try{await downloads.save({filename:name,data});setSt(st,'Archivo guardado. Ábrelo e imprímelo a tamaño real (100 %).')}
+  catch(e){setSt(st,e&&e.code==='declined'?'Descarga cancelada.':e&&e.code==='host_unavailable'?'Esta app del móvil no puede guardar archivos. Ábrela en un navegador o en el ordenador.':'No se ha podido guardar el archivo.',e&&e.code!=='declined')}}
+$('btnPdf').onclick=async()=>{setSt('st3','Preparando el PDF…');const pages=[await pageJpeg(drawForm)];if($('anexo').checked)pages.push(await pageJpeg(drawAnexo));
+  await saveFile(fname('pdf'),new Blob([buildPdf(pages)]),'st3')};
+$('btnPng').onclick=async()=>{const K=2.4;const c=document.createElement('canvas');c.width=Math.round(827*K);c.height=Math.round(1169*K);const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);drawForm(x);
+  const b=await new Promise(r=>c.toBlob(r,'image/png'));await saveFile(fname('png'),b,'st3')};
+$('btnNueva').onclick=()=>{S.photos=[];S.marcas=[];S.boceto=[];S.obj.clear();S.col.clear();S.para.clear();['idea','antes','despues','motivo','coment','cambios','numero','inversion','ahorro','calculo'].forEach(k=>$(k).value='');
+  syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);setRadio('clase','');setRadio('desp','boceto');setRadio('valor','no');
+  $('sRevisar').classList.add('hide');$('sImprimir').classList.add('hide');['st1','st2','st3'].forEach(s=>setSt(s,''));renderPhotos();draw();window.scrollTo({top:0,behavior:'smooth'})};
+
+
+
+/* ---------- propuestas preparadas ---------- */
+const PRESETS=[{
+  nombreBoton:'Plataforma de flejado',
+  datos:{nombre:'Álvaro Bonilla Peñarrubia',turno:'A',encargado:'Jose Arnau'},
+  clase:'colectiva',
+  idea:'Para flejar los embalajes no hay nada: la elevadora tiene que subir el embalaje o hay que tirarse al suelo. Quiero una plataforma anclada al suelo para subir el embalaje y flejarlo, con la flejadora y un cubo de basura en la misma plataforma y una chapa de seguridad atrás.',
+  antes:'ANTES: No hay ningún medio para flejar los embalajes. La elevadora tiene que levantar el embalaje mientras se fleja, o el operario se tumba en el suelo para pasar el fleje por debajo del palé, con mala postura y riesgo de que las elevadoras no le vean y le atropellen.',
+  despues:'DESPUÉS: Instalar una plataforma anclada al suelo para colocar el embalaje a una altura cómoda, con ranuras para pasar el fleje por debajo del palé y una chapa de seguridad en la parte trasera. En la misma plataforma irán la flejadora y un cubo de basura para los restos de fleje. El operario fleja de pie, sin tumbarse en el suelo, y se evita levantar el embalaje con la elevadora mientras se fleja, con el riesgo que eso conlleva.',
+  obj:['seguridad','ergonomia','ambiente','orden'],col:['mantenimiento'],para:[],
+  valor:'si',motivo:'',inversion:'1.200',ahorro:'3.300',
+  calculo:'Inversión ≈ 1.200 € por plataforma: estructura de tubo de acero con tablero de chapa antideslizante y ranuras, 6 placas base y 12 anclajes M12 al suelo, chapa de seguridad trasera, pintura de seguridad y mano de obra de un taller (material ≈ 450-750 € + mano de obra ≈ 400-800 €). Si la fabrica Mantenimiento, baja a ≈ 500-750 €. Ahorro ≈ 3.300 €/año: se supone que se flejan unos 10 embalajes al día y que en cada uno la elevadora queda parada unos 3 minutos (≈ 0,5 h/día). 0,5 h × 30 €/h × 220 días ≈ 3.300 €. Se recupera en unos 4-5 meses. No incluye el beneficio de evitar accidentes ni bajas. Ajustar con el número real de flejados por turno.',
+  coment:'Anclar la plataforma al suelo y señalizar la zona de flejado. Ver anexo.',
+  fotos:[['pre_antes.jpg','antes'],['pre_despues.jpg','despues']],desp:'foto'
+}];
+function loadSrc(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
+async function openPreset(p){
+  setSt('st0','Abriendo…');
+  for(const [k,v] of Object.entries(p.datos))if(!$(k).value.trim())$(k).value=v;save();
+  setRadio('clase',p.clase);$('idea').value=p.idea;$('antes').value=p.antes;$('despues').value=p.despues;
+  S.obj.clear();p.obj.forEach(k=>S.obj.add(k));S.col.clear();p.col.forEach(k=>S.col.add(k));S.para.clear();p.para.forEach(k=>S.para.add(k));
+  syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);
+  setRadio('valor',p.valor);$('motivo').value=p.motivo;$('inversion').value=p.inversion||'';$('ahorro').value=p.ahorro||'';$('calculo').value=p.calculo||'';$('coment').value=p.coment;
+  S.marcas=[];S.boceto=[];S.photos=[];
+  try{for(const [src,role] of p.fotos)S.photos.push({img:await loadSrc(src),role})}catch(e){setSt('st0','No se han podido cargar las fotos de esta propuesta.',true)}
+  setRadio('desp',p.desp);renderPhotos();show();syncValor();draw();
+  if(!$('st0').classList.contains('err'))setSt('st0','Propuesta abierta. Revisa la vista previa y pulsa “Descargar PDF para imprimir”.');
+  $('sImprimir').scrollIntoView({behavior:'smooth'});
+}
+$('presetBtns').innerHTML='';
+PRESETS.forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent='Abrir: '+p.nombreBoton;b.onclick=()=>openPreset(p);$('presetBtns').append(b)});
+
+/* ---------- dictado por voz ---------- */
+(async()=>{let d=null;try{if(window.claude)d=await claude.use('dictation')}catch(e){}
+  if(!d)return;
+  document.querySelectorAll('.dict').forEach(x=>x.classList.remove('hide'));
+  $('hintVoz').textContent='Pulsa “Dictar por voz” y habla. Vuelve a pulsar para parar.';
+  let target=null;
+  const btns=[...document.querySelectorAll('.mic')];
+  const paint=on=>btns.forEach(b=>{const me=on&&b.dataset.for===target;b.classList.toggle('on',me);b.querySelector('span').textContent=me?'Parar el dictado':'Dictar por voz'});
+  d.onPartial(({text})=>{if(target)$('partial_'+target).textContent=text});
+  d.onFinal(({text})=>{if(!target)return;const f=$(target);f.value=f.value?f.value+text:text.trimStart();$('partial_'+target).textContent='';f.dispatchEvent(new Event('input',{bubbles:true}))});
+  d.onState(({state,reason})=>{const on=state!=='idle';paint(on);if(!on){if(target)$('partial_'+target).textContent='';
+    if(reason==='not_granted'||reason==='unavailable'){document.querySelectorAll('.dict').forEach(x=>x.classList.add('hide'));$('hintVoz').textContent='El dictado no está disponible. Puedes usar el micrófono del teclado del móvil.'}}});
+  btns.forEach(b=>b.onclick=()=>{
+    if(d.active()&&target===b.dataset.for){d.stop();return}
+    const go=()=>{target=b.dataset.for;paint(true);d.start({language:'es'}).catch(e=>{paint(false);
+      if(e&&e.code==='not_granted'){document.querySelectorAll('.dict').forEach(x=>x.classList.add('hide'));$('hintVoz').textContent='No se ha dado permiso para el micrófono. Puedes escribir o usar el micrófono del teclado.'}
+      else if(e&&e.code!=='stopped'&&e.code!=='dismissed'){setSt(b.dataset.for==='idea'?'st1':'st2','No se ha podido iniciar el dictado. Vuelve a intentarlo.',true)}})};
+    if(d.active()){target=b.dataset.for;return}
+    go();
+  });
+})();
+
+/* ---------- capabilities ---------- */
+(async()=>{try{if(!window.claude)throw 0;
+  const [s,d]=await Promise.all([claude.use('sample'),claude.use('downloads')]);sample=s;downloads=d;
+  if(sample){const l=await sample.limits().catch(()=>null);imgLimits=l&&l.images||null}
+  if(!sample){$('btnRedactar').disabled=true;setSt('st1','Claude no está disponible en esta vista: usa “Lo escribo yo”.')}
+}catch(e){$('btnRedactar').disabled=true;setSt('st1','Claude no está disponible en esta vista: usa “Lo escribo yo”.')}})();
+}
+</script>
+</body>
+</html>
