@@ -9,6 +9,7 @@ Herramientas para rellenar la ficha **"Propuesta de mejora" (IQ-MLV-064)** sin p
 | `app/` | App web de una sola página: tus datos, la mejora (escrita o dictada), fotos, vista previa de la ficha y descarga del PDF A4. |
 | `skills/propuesta-de-mejora/` | Skill para Claude: cómo redactar la propuesta, marcar las fotos, hacer el fotomontaje del después, estimar inversión y ahorro, y rellenar la ficha Excel original con LibreOffice. |
 | `skills/propuesta-de-mejora.zip` | La misma skill empaquetada, lista para subir a Claude. |
+| `worker/` | Servidor intermedio para Cloudflare que conecta la app con ChatGPT. Ver [GUIA_CHATGPT.md](GUIA_CHATGPT.md). |
 | `ejemplos/` | Dos propuestas ya hechas (página 1 en PDF): carro LH a mitad de línea y plataforma de flejado. |
 
 ## La app
@@ -32,7 +33,9 @@ Queda con su icono, se abre a pantalla completa y funciona también sin conexió
 | Fotos (cámara o galería) y vista previa de la ficha | Sí | Sí |
 | Descargar PDF e imagen para imprimir | Sí | Sí |
 | Guardar borrador y propuesta preparada “Plataforma de flejado” | Sí | Sí |
-| Redactar Antes/Después, marcar fotos, boceto del después y estimar inversión y ahorro con Claude | Sí | No (necesita Claude) |
+| Redactar Antes/Después y estimar inversión y ahorro con IA | Sí, con Claude | Sí, con ChatGPT si lo conectas ([guía](GUIA_CHATGPT.md)) |
+| Marcar el problema en la foto y boceto del después | Sí, con Claude | Solo con Claude |
+| Foto realista del después creada por IA | No | Sí, con ChatGPT si lo conectas |
 | Botón “Dictar por voz” | Sí, en Chrome y en la app de escritorio | No; usa el micrófono del teclado |
 
 Para imprimir: descarga el PDF, ábrelo e imprime a **tamaño real (100 %)** en A4.

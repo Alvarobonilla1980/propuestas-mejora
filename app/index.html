@@ -139,6 +139,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .sheet.on{display:flex}
 .sheet .bar{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:4px 4px 10px;font-weight:700}
 .sheet .scroll{overflow:auto;flex:1;border-radius:10px}
+#ajustes .card{color:var(--ink)}
 .printprev{max-width:420px;margin:0 auto 14px}
 
 /* barra inferior */
@@ -155,6 +156,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
   <div class="mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2.5a6.5 6.5 0 0 0-3.6 11.9c.6.4.9 1 .9 1.7V17h5.4v-.9c0-.7.3-1.3.9-1.7A6.5 6.5 0 0 0 12 2.5z" fill="#f5c400"/><path d="M8.9 8.9l2.1 2.1 3.9-3.9" fill="none" stroke="#08457f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><rect x="9.2" y="18.2" width="5.6" height="1.5" rx=".75" fill="#0a5aa8"/><rect x="10.2" y="20.6" width="3.6" height="1.4" rx=".7" fill="#0a5aa8"/></svg></div>
   <div><h1>Propuestas de mejora</h1><small>Ficha IQ-MLV-064</small></div>
   <div class="sp"></div>
+  <button class="iconbtn hide" id="btnAjustes" type="button" aria-label="Ajustes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
   <button class="iconbtn" id="btnHome" type="button" aria-label="Inicio"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>
   <button class="iconbtn" id="btnFicha" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 12h8M9 16h8" stroke="currentColor" stroke-width="2"/></svg><span>Ficha</span></button>
 </header>
@@ -236,7 +238,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
       <div class="photos" id="photos"></div>
     </div>
     <div class="card hide" id="noClaude"><h3>Modo manual</h3><p class="sub" style="margin:0">Fuera de claude.ai la app no puede usar Claude. Pulsa “Revisar” y escribe tú el Antes y el Después; la ficha se rellena igual.</p></div>
-    <button type="button" class="btn go block" id="btnRedactar"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z" fill="currentColor"/></svg>Redactar con Claude</button>
+    <button type="button" class="btn go block" id="btnRedactar"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z" fill="currentColor"/></svg><span id="lblRedactar">Redactar con Claude</span></button>
     <div class="status" id="st1" aria-live="polite"></div>
     <div style="text-align:center"><button type="button" class="link" id="btnManual">Prefiero escribirlo yo</button></div>
   </section>
@@ -257,6 +259,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
         <label><input type="radio" name="desp" value="nada">Sin imagen</label>
       </div>
       <p class="note">El boceto marca en verde, sobre la foto del antes, lo que se propone. Si tienes una foto real del después, márcala como “Después” en el paso 2.</p>
+      <div class="hide" id="boxFotoIA">
+        <div class="btns"><button type="button" class="btn go" id="btnFotoIA"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor"/></svg>Crear foto del después con ChatGPT</button></div>
+        <p class="note">ChatGPT edita la foto del antes según el texto del Después. Tarda alrededor de un minuto. Sale rotulada como “Imagen generada con IA · orientativa”.</p>
+        <div class="status" id="stFoto" aria-live="polite"></div>
+      </div>
     </div>
     <div class="card">
       <h3>El objetivo es mejorar</h3><div class="pills" id="gObj"></div>
@@ -332,6 +339,24 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Ficha">
   <div class="bar"><span>Vista previa de la ficha</span><button class="iconbtn" id="btnCloseSheet" type="button">Cerrar</button></div>
   <div class="scroll"><div class="paper"><canvas class="ficha" width="827" height="1169" aria-label="Ficha a pantalla completa"></canvas></div></div>
+</div>
+
+<div class="sheet" id="ajustes" role="dialog" aria-modal="true" aria-label="Ajustes">
+  <div class="bar"><span>Ajustes</span><button class="iconbtn" id="btnCloseAjustes" type="button">Cerrar</button></div>
+  <div class="scroll"><div class="card" style="max-width:560px;margin:0 auto">
+    <h3>Conectar con ChatGPT</h3>
+    <p class="sub">Con tu servidor de Cloudflare, la app redacta el texto, estima la inversión y crea la foto del después con ChatGPT. Cómo crearlo: archivo GUIA_CHATGPT.md del repositorio.</p>
+    <label class="f" for="oaUrl">Dirección del servidor</label>
+    <input type="text" id="oaUrl" inputmode="url" autocomplete="off" placeholder="https://propuestas-chatgpt.tu-usuario.workers.dev">
+    <label class="f" for="oaToken">Clave de la app (APP_TOKEN)</label>
+    <input type="text" id="oaToken" autocomplete="off" placeholder="La contraseña que pusiste en Cloudflare">
+    <div class="btns">
+      <button type="button" class="btn pri" id="btnOaSave">Guardar y probar</button>
+      <button type="button" class="btn" id="btnOaOff">Desconectar</button>
+    </div>
+    <div class="status" id="stOa" aria-live="polite"></div>
+    <p class="note">La dirección y la clave se guardan solo en este móvil. Tu clave de OpenAI se queda en Cloudflare y la app no la ve. Cada uso se cobra en tu cuenta de OpenAI.</p>
+  </div></div>
 </div>
 
 <img id="logo" alt="" hidden src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAA7CAYAAAA+XsUpAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAK8AAACvABQqw0mAAABBF0RVh0WE1MOmNvbS5hZG9iZS54bXAAPD94cGFja2V0IGJlZ2luPSIgICAiIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNC4xLWMwMzQgNDYuMjcyOTc2LCBTYXQgSmFuIDI3IDIwMDcgMjI6Mzc6MzcgICAgICAgICI+CiAgIDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgICAgIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiCiAgICAgICAgICAgIHhtbG5zOnhhcD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyI+CiAgICAgICAgIDx4YXA6Q3JlYXRvclRvb2w+QWRvYmUgRmlyZXdvcmtzIENTMzwveGFwOkNyZWF0b3JUb29sPgogICAgICAgICA8eGFwOkNyZWF0ZURhdGU+MjAxNC0xMS0xMVQxNjowMjozNVo8L3hhcDpDcmVhdGVEYXRlPgogICAgICAgICA8eGFwOk1vZGlmeURhdGU+MjAxNC0xMS0xMVQxNjozNDo1MFo8L3hhcDpNb2RpZnlEYXRlPgogICAgICA8L3JkZjpEZXNjcmlwdGlvbj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIj4KICAgICAgICAgPGRjOmZvcm1hdD5pbWFnZS9wbmc8L2RjOmZvcm1hdD4KICAgICAgPC9yZGY6RGVzY3JpcHRpb24+CiAgIDwvcmRmOlJERj4KPC94OnhtcG1ldGE+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAghHrncgAAABZ0RVh0Q3JlYXRpb24gVGltZQAxMS8xMS8xNO+qV8cAAAAYdEVYdFNvZnR3YXJlAEFkb2JlIEZpcmV3b3Jrc0+zH04AAA5/SURBVHic7Z17bBzFHce/dtaOIwfunAek5OFzohAednwJNO2WpDlTaNU2yGcgFMIfuUD7B20lm4pWrLAURy3sH5HwWYhCBcFnUV4lKOcUkYaXz0nULVDkc0zTRJD4gpJAIKnvcKw8vLH7x8z49vb26TsH+zIfKYr3MTO/3ZvfzG9mfvPbotHRUXA4HGOEnFL3CUEAfgABAJUAfJqrSQC9ABIAYgCiqFGTOZXH4Vxiitz2IH/fFVh+4uyc+35R+e5t6ui0LAWbMe38jHLh3DKT5J0gihJxLyqHc+lxrCCCpPgAtHpKhupSw+UeAKgoHUytvqq3X3/vgWTVnOs9idP3V709UHf1x95ZpYNVxUUjHs0tCQCbUKPGcn4CDmcCcaQggqQ0AWhdMvP4sTllyaHb5330dcPCPfCUDpbMn3FqfkmxukCfZmS0OPWfVFXfG58HEFy4R13uPbxCpyQAEAVRFG56cSYllgoiSIoXQPuSmcdvftz/l89+eo3yHQvzyZSR0eLUxdHiQSNFAhAHUZK423w5nInGVEGocnQ9Vt1xprk6UllSrC6cQDmSAOq4knAmG4YKIkiK90bvkdeCC/bO2LL8+TVmiYfUskNnL04/y45tBuh2cCXhTDrMpnnbm6s7Stcvej9LOXoHlu7bvP/BK948fkstgCxl8JQMpX67bHvf5poXagzGHFZ4AexAn7CCj0k4k4Vi/QlBUhofq+6Ys37R+wHt+a6TK7uv3fnasZt2vbCaKochqeFyz9tfrJpT+kq3p+vkym6X8vgAtLtMw+FMGBkmliApvjsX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">
@@ -412,7 +437,7 @@ function drawMarks(cx,r,list,kind,k){
 function photoBlock(cx,role,x,y,w,h){
   if(role==='antes'){const i=roleIdx('antes');if(i<0)return;const r=fit(S.photos[i].img,x,y,w,h);cx.drawImage(S.photos[i].img,r.x,r.y,r.w,r.h);drawMarks(cx,r,S.marcas,'r');return}
   const modo=val('desp');
-  if(modo==='foto'){const i=roleIdx('despues');if(i<0)return;const r=fit(S.photos[i].img,x,y,w,h);cx.drawImage(S.photos[i].img,r.x,r.y,r.w,r.h);return}
+  if(modo==='foto'){const i=roleIdx('despues');if(i<0)return;const r=fit(S.photos[i].img,x,y,w,h);cx.drawImage(S.photos[i].img,r.x,r.y,r.w,r.h);if(S.photos[i].ia)stamp(cx,r,'Imagen generada con IA · orientativa');return}
   if(modo==='boceto'){const i=roleIdx('antes');if(i<0||!S.boceto.length)return;const r=fit(S.photos[i].img,x,y,w,h);cx.drawImage(S.photos[i].img,r.x,r.y,r.w,r.h);drawMarks(cx,r,S.boceto,'g');
     const fs=Math.max(7,r.w*.026);cx.font=`bold ${fs}px Barlow,Arial,sans-serif`;const t='Boceto orientativo',tw=cx.measureText(t).width;cx.fillStyle='rgba(60,60,60,.85)';cx.fillRect(r.x+r.w-tw-fs,r.y+r.h-fs*1.6,tw+fs*.8,fs*1.4);cx.fillStyle='#fff';cx.fillText(t,r.x+r.w-tw-fs*.6,r.y+r.h-fs*.5)}
 }
@@ -507,7 +532,7 @@ const canv=[...document.querySelectorAll('canvas.ficha')];
 let raf=0;function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{for(const c of canv){if(!c.clientWidth)continue;const K=Math.min(2.2,Math.max(1,c.clientWidth*devicePixelRatio/827));c.width=Math.round(827*K);c.height=Math.round(1169*K);const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);drawForm(x)}})}
 document.addEventListener('input',e=>{if(KEEP.includes(e.target.id)){save();hola()}draw();saveDraftSoon()});
 document.addEventListener('change',e=>{syncValor();draw();saveDraftSoon();
-  if(e.target.name==='valor'&&e.target.value==='si'&&!$('inversion').value.trim()&&!$('ahorro').value.trim()&&sample)calc()});
+  if(e.target.name==='valor'&&e.target.value==='si'&&!$('inversion').value.trim()&&!$('ahorro').value.trim()&&aiOn())calc()});
 function syncValor(){const v=val('valor');$('rowEuros').classList.toggle('hide',v!=='si');$('boxMotivo').classList.toggle('hide',v!=='no')}
 
 $('logo').onload=draw;{const ro=new ResizeObserver(draw);canv.forEach(c=>ro.observe(c))}
@@ -516,7 +541,7 @@ draw();
 
 /* ---------- Claude ---------- */
 function setSt(id,t,err,busy){const e=$(id);e.textContent=t;e.classList.toggle('err',!!err);e.classList.toggle('busy',!!busy)}
-function errMsg(e){const c=e&&e.code;return c==='not_granted'?'No se ha dado permiso para usar Claude. Puedes escribir el texto tú mismo.':c==='rate_limited'?'Demasiadas peticiones seguidas. Espera un poco y vuelve a intentarlo.':c==='invalid_json'?'La respuesta no ha salido bien. Pulsa otra vez.':c==='image_rejected'?'Alguna foto no se ha podido enviar. Prueba con otra.':c==='session_expired'?'Tienes que volver a iniciar sesión en Claude.':'No se ha podido contactar con Claude. Vuelve a intentarlo.'}
+function errMsg(e){const c=e&&e.code;if(c==='openai')return 'ChatGPT: '+e.message;if(c==='bad_json')return 'La respuesta no ha salido bien. Pulsa otra vez.';if(e instanceof TypeError)return 'No se puede conectar con el servidor de ChatGPT. Revisa la dirección en Ajustes y la conexión.';return c==='not_granted'?'No se ha dado permiso para usar Claude. Puedes escribir el texto tú mismo.':c==='rate_limited'?'Demasiadas peticiones seguidas. Espera un poco y vuelve a intentarlo.':c==='invalid_json'?'La respuesta no ha salido bien. Pulsa otra vez.':c==='image_rejected'?'Alguna foto no se ha podido enviar. Prueba con otra.':c==='session_expired'?'Tienes que volver a iniciar sesión en Claude.':'No se ha podido contactar con Claude. Vuelve a intentarlo.'}
 async function photoBlobs(){const out=[];for(const p of S.photos.slice(0,(imgLimits&&imgLimits.maxCount)||5)){const im=p.img,s=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}return out}
 const EJEMPLO=`Ejemplo de estilo (otra propuesta):
 "ANTES: No hay ningún medio para flejar los embalajes. La elevadora tiene que levantar el embalaje mientras se fleja, o el operario se tumba en el suelo para pasar el fleje por debajo del palé, con mala postura y riesgo de que las elevadoras no le vean y le atropellen."
@@ -551,7 +576,8 @@ ${FORMATO}`;
   if(extra)p+=`\n\nPropuesta actual (JSON):\n${JSON.stringify(extra.actual)}\n\nEl operario pide este cambio: """${extra.pide}"""\nDevuelve la propuesta completa con el cambio aplicado y todo lo demás igual.`;
   const opt={modelTier:'default',cache:false};
   if(fotos&&imgLimits)opt.images=await photoBlobs();
-  return sample.json(p,opt);
+  if(sample)return sample.json(p,opt);
+  return aiJson(p,true);
 }
 function apply(r,soloBoceto){
   const arr=a=>Array.isArray(a)?a:[];
@@ -573,13 +599,13 @@ function apply(r,soloBoceto){
 function actual(){return{antes:$('antes').value,despues:$('despues').value,objetivos:[...S.obj],colaboracion:[...S.col],para:[...S.para],valorable:val('valor'),inversion:$('inversion').value,ahorro:$('ahorro').value,calculo:$('calculo').value,motivo:$('motivo').value,comentarios:$('coment').value,fotoAntes:roleIdx('antes')+1,fotoDespues:roleIdx('despues')+1,marcasAntes:S.marcas,boceto:S.boceto}}
 function show(){reached=4;paintSteps()}
 let busy=false;
-async function run(btn,st,fn){if(busy)return;if(!sample){setSt(st,'Claude no está disponible aquí. Puedes escribir el texto tú mismo.',true);return}
-  busy=true;btn.disabled=true;setSt(st,'Claude está trabajando… puede tardar un minuto',false,true);
+async function run(btn,st,fn){if(busy)return;if(!aiOn()){setSt(st,'La IA no está disponible aquí. Puedes escribir el texto tú mismo.',true);return}
+  busy=true;btn.disabled=true;setSt(st,'La IA está trabajando… puede tardar un minuto',false,true);
   try{await fn();setSt(st,'Listo.')}catch(e){setSt(st,errMsg(e),true)}finally{busy=false;btn.disabled=false}}
 $('btnRedactar').onclick=()=>{if(!$('idea').value.trim()){setSt('st1','Primero cuenta qué mejora quieres.',true);$('idea').focus();return}
   run($('btnRedactar'),'st1',async()=>{apply(await ask());go(3)})};
 async function calc(){
-  if(!sample){setSt('stCalc','Claude no está disponible aquí. Escribe las cifras tú mismo.',true);return}
+  if(!aiOn()){setSt('stCalc','Claude no está disponible aquí. Escribe las cifras tú mismo.',true);return}
   await run($('btnCalc'),'stCalc',async()=>{
     const p=`Estima la valoración económica de esta propuesta de mejora de un almacén logístico en España (2026).
 Propuesta:
@@ -588,7 +614,7 @@ ${$('despues').value}
 Lo que contó el operario: «${$('idea').value}»
 Inversión: coste de material y mano de obra de un taller (30-45 €/h), con precios actuales de España. Ahorro o beneficio anual: tiempo de trabajo ahorrado a unos 30 €/h y 220 días laborables, u otros ahorros claros. Si faltan datos (cuántas veces al día, minutos), supón cifras razonables y dilo claramente como suposición.
 Responde SOLO con JSON: {"inversion":"1.200","ahorro":"3.300","calculo":"explicación breve, máx. 90 palabras, con las suposiciones y la operación del ahorro"} (importes en formato español, sin símbolo €).`;
-    const r=await sample.json(p,{modelTier:'default',cache:false});
+    const r=sample?await sample.json(p,{modelTier:'default',cache:false}):await aiJson(p,false);
     $('inversion').value=String(r.inversion||'');$('ahorro').value=String(r.ahorro||'');$('calculo').value=String(r.calculo||'');draw();
   });
 }
@@ -696,9 +722,47 @@ PRESETS.forEach(p=>{const b=document.createElement('button');b.type='button';b.c
   if(sample){const l=await sample.limits().catch(()=>null);imgLimits=l&&l.images||null}
   if(!sample)noClaude();
 }catch(e){noClaude()}})();
-function noClaude(){['btnRedactar','btnManual','cardCambios','btnCalc'].forEach(k=>$(k)&&$(k).classList.add('hide'));
-  const b=document.querySelector('input[name=desp][value=boceto]');if(b)b.closest('label').classList.add('hide');if(val('desp')==='boceto')setRadio('desp','foto');
-  $('noClaude').classList.remove('hide');draw()}
+function noClaude(){refreshAI()}
+/* ---------- ChatGPT (servidor propio en Cloudflare) ---------- */
+function oaCfg(){try{const c=JSON.parse(localStorage.getItem('pm_openai')||'null');return c&&c.url&&c.token?c:null}catch(e){return null}}
+function aiOn(){return !!sample||!!oaCfg()}
+async function oaCall(path,body){const c=oaCfg();if(!c)throw{code:'openai',message:'no está conectado. Ve a Ajustes.'};
+  const r=await fetch(c.url.replace(/\/+$/,'')+path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-app-token':c.token},body:body?JSON.stringify(body):undefined});
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok)throw{code:'openai',message:d.error||('error '+r.status)};return d}
+function parseJson(t){t=String(t||'');try{return JSON.parse(t)}catch(e){}const m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m){try{return JSON.parse(m[1])}catch(e){}}
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}throw{code:'bad_json'}}
+function imgData(im,max){const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}
+async function aiJson(prompt,withImages){const images=withImages?S.photos.slice(0,5).map(p=>imgData(p.img,1280)):[];
+  const d=await oaCall('/texto',{prompt:prompt+'\n\nResponde únicamente con el objeto JSON, sin ningún texto antes ni después.',images});return parseJson(d.text)}
+function stamp(cx,r,t){const fs=Math.max(7,r.w*.026);cx.font=`bold ${fs}px Barlow,Arial,sans-serif`;const tw=cx.measureText(t).width;cx.fillStyle='rgba(60,60,60,.85)';cx.fillRect(r.x+r.w-tw-fs,r.y+r.h-fs*1.6,tw+fs*.8,fs*1.4);cx.fillStyle='#fff';cx.textBaseline='alphabetic';cx.textAlign='left';cx.fillText(t,r.x+r.w-tw-fs*.6,r.y+r.h-fs*.5)}
+function refreshAI(){const on=aiOn(),oa=!sample&&!!oaCfg();
+  ['btnRedactar','btnManual','cardCambios','btnCalc'].forEach(k=>$(k).classList.toggle('hide',!on));
+  const bo=document.querySelector('input[name=desp][value=boceto]').closest('label');bo.classList.toggle('hide',!on);if(!on&&val('desp')==='boceto')setRadio('desp','foto');
+  $('noClaude').classList.toggle('hide',on);$('lblRedactar').textContent=oa?'Redactar con ChatGPT':'Redactar con Claude';
+  $('btnCalc').textContent=oa?'Calcular con ChatGPT':'Calcular con Claude';
+  $('boxFotoIA').classList.toggle('hide',!oaCfg()||!!window.claude);draw()}
+$('btnFotoIA').onclick=async()=>{const i=roleIdx('antes');
+  if(i<0){setSt('stFoto','Hace falta una foto marcada como “Antes” en el paso 2.',true);return}
+  if(!$('despues').value.replace(/^DESPUÉS:\s*/i,'').trim()){setSt('stFoto','Escribe primero el texto del Después.',true);return}
+  const btn=$('btnFotoIA');btn.disabled=true;setSt('stFoto','ChatGPT está creando la foto… tarda alrededor de un minuto',false,true);
+  try{const prompt=`Edita esta foto real de un almacén logístico para mostrar cómo quedaría después de aplicar esta propuesta de mejora:
+${$('despues').value}
+Añade o cambia solo lo necesario para la mejora, con tamaño y perspectiva realistas. Mantén igual todo lo demás: estanterías, suelo, luz, encuadre y objetos que no cambian. Resultado fotorrealista, sin textos, rótulos ni marcas de agua.`;
+    const d=await oaCall('/imagen',{prompt,image:imgData(S.photos[i].img,1536)});
+    const im=await loadSrc(d.image);S.photos.forEach(q=>{if(q.role==='despues')q.role='anexo'});S.photos.push({img:im,role:'despues',ia:true});
+    setRadio('desp','foto');renderPhotos();draw();setSt('stFoto','Foto creada. Si no te convence, pulsa otra vez para crear otra.')}
+  catch(e){setSt('stFoto',errMsg(e),true)}finally{btn.disabled=false}};
+function openAjustes(){const c=oaCfg()||{};$('oaUrl').value=c.url||'';$('oaToken').value=c.token||'';setSt('stOa','');$('ajustes').classList.add('on')}
+$('btnAjustes').onclick=openAjustes;$('btnCloseAjustes').onclick=()=>$('ajustes').classList.remove('on');
+$('btnOaSave').onclick=async()=>{let url=$('oaUrl').value.trim(),token=$('oaToken').value.trim();
+  if(!/^https:\/\//.test(url)||!token){setSt('stOa','Pon la dirección (empieza por https://) y la clave.',true);return}
+  try{localStorage.setItem('pm_openai',JSON.stringify({url,token}))}catch(e){setSt('stOa','Este navegador no deja guardar los ajustes.',true);return}
+  setSt('stOa','Probando la conexión…',false,true);
+  try{const d=await oaCall('/ping');setSt('stOa',`Conectado. Texto: ${d.texto} · Imagen: ${d.imagen}`);refreshAI()}
+  catch(e){setSt('stOa',errMsg(e),true)}};
+$('btnOaOff').onclick=()=>{try{localStorage.removeItem('pm_openai')}catch(e){}$('oaUrl').value='';$('oaToken').value='';setSt('stOa','Desconectado.');refreshAI()};
+
 /* ---------- navegación ---------- */
 let cur=0,reached=1;
 const stepBtns=[...document.querySelectorAll('.step')];
@@ -743,6 +807,7 @@ showDraftTile();
 const inClaude=!!window.claude||window.top!==window.self;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 if(!inClaude&&!standalone)$('installCard').classList.remove('hide');
+if(!inClaude)$('btnAjustes').classList.remove('hide');
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInstall').classList.remove('hide');$('installTxt').textContent='Instálala en tu móvil para abrirla como una app, también sin conexión.'});
 $('btnInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('installCard').classList.add('hide')};
