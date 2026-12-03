@@ -52,7 +52,10 @@ svg{flex:none}
 .step.done b{background:var(--ok);color:#fff}
 .step:disabled{opacity:.45;cursor:default}
 .savest{flex:none;align-self:center;font-size:13px;font-weight:600;color:var(--ok);padding:0 6px;white-space:nowrap}
-.savest:empty{display:none}.savest.err{color:var(--red)}
+.savest:empty{display:none}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.badge.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.badge.on{background:var(--tint);color:var(--brand)}.savest.err{color:var(--red)}
 @media(max-width:520px){.savest{font-size:12px;padding:0 2px}}
 @media(max-width:520px){.step span{display:none}.step.on span{display:inline}}
 
@@ -182,6 +185,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
       <p>Cuenta tu idea con tus palabras o por voz y añade fotos. La app redacta el Antes y el Después y te deja la ficha lista para imprimir.</p>
       <button class="btn go" id="btnStart" type="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Nueva propuesta</button>
     </div>
+    <div class="status" id="st0" aria-live="polite" style="margin:0 4px 12px"></div>
     <div id="draftBox" class="hide">
       <div class="sec">Sin terminar</div>
       <button class="tile" id="btnDraft" type="button"><span class="ph0" aria-hidden="true" style="display:grid;place-items:center;color:var(--brand)"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="t"><b>Continuar el borrador</b><span id="draftTxt"></span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
@@ -192,7 +196,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
     </div>
     <div class="sec" id="presetSec">Propuestas preparadas</div>
     <div id="presetList"></div>
-    <div class="status" id="st0" aria-live="polite"></div>
     <div class="card install hide" id="installCard">
       <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;color:var(--brand)"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v7m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <p id="installTxt">Ponla en tu móvil: en Safari pulsa Compartir y “Añadir a pantalla de inicio”. En Android, menú ⋮ y “Instalar aplicación”.</p>
@@ -321,6 +324,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
   <!-- 4 · IMPRIMIR -->
   <section class="screen" data-s="4">
     <h2>Lista para imprimir</h2><p class="lead">Descarga el PDF e imprímelo a tamaño real (100 %) en A4.</p>
+    <div class="card hide" id="cerradaBox" style="border-color:var(--ok)">
+      <h3 style="color:var(--ok)">Propuesta cerrada</h3>
+      <p class="sub" id="cerradaTxt" style="margin:0 0 4px"></p>
+      <div class="btns"><button type="button" class="btn" id="btnReabrir">Reabrir para editar</button></div>
+    </div>
     <div class="printprev"><div class="paper"><canvas class="ficha" width="827" height="1169" aria-label="Ficha de la propuesta"></canvas></div></div>
     <div class="card">
       <label class="pill" style="width:100%"><input type="checkbox" id="anexo"><i></i>Añadir página de anexo con fotos y cálculo</label>
@@ -330,6 +338,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
       </div>
       <div class="status" id="st3" aria-live="polite"></div>
     </div>
+    <button type="button" class="btn pri block" id="btnCerrar" style="margin-bottom:10px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Guardar y cerrar propuesta</button>
+    <div class="status" id="stCerrar" aria-live="polite"></div>
     <button type="button" class="btn ghost block" id="btnNueva">Empezar otra propuesta</button>
     <button type="button" class="btn ghost block" id="btnBorrar" style="color:var(--red)">Borrar esta propuesta</button>
   </section>
@@ -667,7 +677,7 @@ $('btnPdf').onclick=async()=>{setSt('st3','Preparando el PDF…');const pages=[a
   await saveFile(fname('pdf'),new Blob([buildPdf(pages)]),'st3')};
 $('btnPng').onclick=async()=>{const K=2.4;const c=document.createElement('canvas');c.width=Math.round(827*K);c.height=Math.round(1169*K);const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);drawForm(x);
   const b=await new Promise(r=>c.toBlob(r,'image/png'));await saveFile(fname('png'),b,'st3')};
-function resetAll(){$('nombre').value=NOMBRE_DEF;S.id=null;S.creada=null;S.presetId=null;S.savedRefs=[];lastSig='';setSave('');S.photos=[];S.marcas=[];S.boceto=[];S.obj.clear();S.col.clear();S.para.clear();['idea','antes','despues','motivo','coment','cambios','numero','inversion','ahorro','calculo'].forEach(k=>$(k).value='');
+function resetAll(){$('nombre').value=NOMBRE_DEF;S.id=null;S.estado='abierta';S.cerradaEn=null;S.creada=null;S.presetId=null;S.savedRefs=[];lastSig='';setSave('');S.photos=[];S.marcas=[];S.boceto=[];S.obj.clear();S.col.clear();S.para.clear();['idea','antes','despues','motivo','coment','cambios','numero','inversion','ahorro','calculo'].forEach(k=>$(k).value='');
   syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);setRadio('clase','');setRadio('desp','boceto');setRadio('valor','no');
   ['st1','st2','st3'].forEach(s=>setSt(s,''));renderPhotos();syncValor();draw();clearDraft();reached=1}
 $('btnNueva').onclick=()=>{resetAll();go(1)};
@@ -793,12 +803,14 @@ $('btnOaOff').onclick=()=>{try{localStorage.removeItem('pm_openai')}catch(e){}$(
 /* ---------- navegación ---------- */
 let cur=0,reached=1;
 const stepBtns=[...document.querySelectorAll('.step')];
-function paintSteps(){stepBtns.forEach(b=>{const n=+b.dataset.go;b.classList.toggle('on',n===cur);b.classList.toggle('done',n<cur);b.disabled=n>reached;b.setAttribute('aria-current',n===cur?'step':'false')})}
+function paintSteps(){stepBtns.forEach(b=>{const n=+b.dataset.go;b.classList.toggle('on',n===cur);b.classList.toggle('done',n<cur);b.disabled=n>reached||(cerrada()&&n<4);b.setAttribute('aria-current',n===cur?'step':'false')})}
 const NEXT={1:'Siguiente',2:'Revisar',3:'Ver ficha e imprimir'};
-function go(n){cur=n;reached=Math.max(reached,n);
+function go(n){if(cerrada()&&n>0&&n<4)n=4;cur=n;reached=Math.max(reached,n);
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',+s.dataset.s===n));
   $('steps').classList.toggle('hide',n===0);$('dock').classList.toggle('hide',n===0);
-  $('btnBack').textContent=n===1?'Inicio':'Atrás';$('btnNext').classList.toggle('hide',n===4);$('btnNext').textContent=NEXT[n]||'';
+  $('btnBack').textContent=n===1?'Inicio':'Atrás';
+  const ce=cerrada();$('cerradaBox').classList.toggle('hide',!ce);$('btnCerrar').classList.toggle('hide',ce);if(n===4&&ce)$('dock').classList.add('hide');
+  if(ce)$('cerradaTxt').textContent='Cerrada el '+fmtFecha(S.cerradaEn||Date.now())+'. Puedes descargarla e imprimirla. Para cambiar algo, reábrela.';$('btnNext').classList.toggle('hide',n===4);$('btnNext').textContent=NEXT[n]||'';
   if(n===0){showDraftTile();renderList()}
   paintSteps();window.scrollTo(0,0);draw();saveDraftSoon()}
 stepBtns.forEach(b=>b.onclick=()=>go(+b.dataset.go));
@@ -880,7 +892,7 @@ function makeIdbStore(){return new Promise((res,rej)=>{const o=indexedDB.open('m
 const FIELDS=['nombre','turno','encargado','numero','fecha','idea','antes','despues','motivo','coment','inversion','ahorro','calculo'];
 function snapshot(){const d={};FIELDS.forEach(k=>d[k]=$(k).value);
   return Object.assign(d,{obj:[...S.obj],col:[...S.col],para:[...S.para],clase:val('clase'),valor:val('valor'),desp:val('desp'),
-    marcas:S.marcas,boceto:S.boceto,anexo:$('anexo').checked,presetId:S.presetId||null,
+    marcas:S.marcas,boceto:S.boceto,anexo:$('anexo').checked,presetId:S.presetId||null,estado:S.estado||'abierta',cerradaEn:S.cerradaEn||null,
     fotos:S.photos.map(p=>({k:p.ref||(p.key||(p.key=rid())),role:p.role,ia:!!p.ia}))})}
 function hasContent(){return !!($('idea').value.trim()||$('antes').value.replace(/^ANTES:\s*/i,'').trim()||$('despues').value.replace(/^DESPUÉS:\s*/i,'').trim()||S.photos.length)}
 function titulo(){const t=($('despues').value.replace(/^DESPUÉS:\s*/i,'')||$('idea').value||$('antes').value.replace(/^ANTES:\s*/i,'')).trim().split(/\s+/).slice(0,8).join(' ');return t?(t.length>60?t.slice(0,60)+'…':t):'Propuesta sin título'}
@@ -917,18 +929,22 @@ async function renderList(){
   pts.forEach(t=>t.classList.toggle('hide',used.has(t.dataset.preset)));$('presetSec').classList.toggle('hide',!pts.some(t=>!t.classList.contains('hide')));
   box.innerHTML='';
   if(!recs.length){const p=document.createElement('p');p.className='note';p.style.margin='0 4px 8px';p.textContent='Aún no tienes ninguna. Se guardan solas al hacer una propuesta.';box.append(p);return}
-  for(const r of recs){const b=document.createElement('button');b.type='button';b.className='tile';
+  const grupos=[['En curso',recs.filter(r=>r.estado!=='cerrada')],['Cerradas',recs.filter(r=>r.estado==='cerrada')]];
+  for(const [nom,lista] of grupos){if(!lista.length)continue;
+   if(grupos[0][1].length&&grupos[1][1].length){const h=document.createElement('div');h.className='sec';h.style.margin='6px 4px 6px';h.textContent=nom;box.append(h)}
+   for(const r of lista){const b=document.createElement('button');b.type='button';b.className='tile';
     const im=document.createElement('img');im.alt='';if(typeof r.thumb==='string'&&r.thumb.startsWith('data:image/'))im.src=r.thumb;
     const t=document.createElement('span');t.className='t';const tb=document.createElement('b');tb.textContent=String(r.titulo||'Propuesta');
-    const ts=document.createElement('span');ts.textContent=[fmtFecha(r.actualizada),r.clase==='colectiva'?'Colectiva':r.clase==='individual'?'Individual':'',r.valor==='si'&&r.inversion?r.inversion+' €':''].filter(Boolean).join(' · ');
+    const ts=document.createElement('span');ts.textContent=[fmtFecha(r.estado==='cerrada'&&r.cerradaEn?r.cerradaEn:r.actualizada),r.clase==='colectiva'?'Colectiva':r.clase==='individual'?'Individual':'',r.valor==='si'&&r.inversion?r.inversion+' €':''].filter(Boolean).join(' · ');
     t.append(tb,ts);b.append(im,t);b.insertAdjacentHTML('beforeend','<svg class="chev" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>');
-    b.onclick=()=>openRecord(r.id);box.append(b)}
+    const bd=document.createElement('span');bd.className='badge '+(r.estado==='cerrada'?'ok':'on');bd.textContent=r.estado==='cerrada'?'Cerrada':'En curso';ts.prepend(bd);
+    b.onclick=()=>openRecord(r.id);box.append(b)}}
 }
 async function openRecord(id){
   if(!store)return;loadingRec=true;setSt('st0','Abriendo…',false,true);
   try{const r=await store.get(id);if(!r)throw 0;
     resetAll();FIELDS.forEach(k=>{if(k in r)$(k).value=String(r[k]??'')});save();hola();
-    S.id=r.id;S.creada=r.creada;S.presetId=r.presetId||null;S.marcas=Array.isArray(r.marcas)?r.marcas:[];S.boceto=Array.isArray(r.boceto)?r.boceto:[];
+    S.id=r.id;S.creada=r.creada;S.presetId=r.presetId||null;S.estado=r.estado==='cerrada'?'cerrada':'abierta';S.cerradaEn=r.cerradaEn||null;S.marcas=Array.isArray(r.marcas)?r.marcas:[];S.boceto=Array.isArray(r.boceto)?r.boceto:[];
     (r.obj||[]).forEach(k=>S.obj.add(k));(r.col||[]).forEach(k=>S.col.add(k));(r.para||[]).forEach(k=>S.para.add(k));
     syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);
     setRadio('clase',r.clase||'');setRadio('valor',r.valor??'no');setRadio('desp',r.desp||'boceto');$('anexo').checked=!!r.anexo;
@@ -953,6 +969,17 @@ $('btnBorrar').onclick=async()=>{
   if(store){showDraftTile=()=>$('draftBox').classList.add('hide');$('draftBox').classList.add('hide')}
   renderList();
 })();
+
+function cerrada(){return S.estado==='cerrada'}
+async function guardarYa(){clearTimeout(sT);for(let i=0;i<50&&saving;i++)await new Promise(r=>setTimeout(r,100));await doSave()}
+$('btnCerrar').onclick=async()=>{
+  if(!hasContent()){setSt('stCerrar','La propuesta está vacía.',true);return}
+  if(!store){setSt('stCerrar','En este navegador no se pueden guardar propuestas.',true);return}
+  const btn=$('btnCerrar');btn.disabled=true;S.estado='cerrada';S.cerradaEn=Date.now();setSt('stCerrar','Guardando…',false,true);
+  await guardarYa();btn.disabled=false;
+  if($('saveSt').classList.contains('err')){S.estado='abierta';S.cerradaEn=null;setSt('stCerrar','No se ha podido guardar. Inténtalo otra vez.',true);return}
+  setSt('stCerrar','');go(0);setSt('st0','Propuesta cerrada y guardada en “Mis propuestas”.')};
+$('btnReabrir').onclick=()=>{S.estado='abierta';S.cerradaEn=null;saveSoon();go(3)};
 
 }
 </script>
