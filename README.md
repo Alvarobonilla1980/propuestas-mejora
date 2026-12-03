@@ -23,7 +23,7 @@ Funciona como una app del móvil, por pasos: tus datos → la mejora (escrita o 
 - **iPhone (Safari):** abre el enlace, pulsa Compartir y “Añadir a pantalla de inicio”.
 - **Android (Chrome):** abre el enlace y pulsa “Instalar” en la app, o menú ⋮ → “Instalar aplicación”.
 
-Queda con su icono, se abre a pantalla completa y funciona también sin conexión. Tus datos y el borrador se guardan en el móvil (las fotos no).
+Queda con su icono, se abre a pantalla completa y funciona también sin conexión. Las propuestas se guardan solas, con sus fotos, dentro del móvil.
 
 ### Qué hace según dónde la abras
 
@@ -32,7 +32,8 @@ Queda con su icono, se abre a pantalla completa y funciona también sin conexió
 | Datos, textos y casillas | Sí | Sí |
 | Fotos (cámara o galería) y vista previa de la ficha | Sí | Sí |
 | Descargar PDF e imagen para imprimir | Sí | Sí |
-| Guardar borrador y propuesta preparada “Plataforma de flejado” | Sí | Sí |
+| Guardar las propuestas (con fotos) y abrirlas otra vez desde “Mis propuestas” | Sí, en tu cuenta de Claude | Sí, dentro del móvil |
+| Propuesta preparada “Plataforma de flejado” | Sí | Sí |
 | Redactar Antes/Después y estimar inversión y ahorro con IA | Sí, con Claude | Sí, con ChatGPT si lo conectas ([guía](GUIA_CHATGPT.md)) |
 | Marcar el problema en la foto y boceto del después | Sí, con Claude | Solo con Claude |
 | Foto realista del después creada por IA | No | Sí, con ChatGPT si lo conectas |

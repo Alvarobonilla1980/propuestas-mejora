@@ -51,6 +51,9 @@ svg{flex:none}
 .step.on{background:var(--tint);color:var(--brand)}.step.on b{background:var(--brand);color:#fff}
 .step.done b{background:var(--ok);color:#fff}
 .step:disabled{opacity:.45;cursor:default}
+.savest{flex:none;align-self:center;font-size:13px;font-weight:600;color:var(--ok);padding:0 6px;white-space:nowrap}
+.savest:empty{display:none}.savest.err{color:var(--red)}
+@media(max-width:520px){.savest{font-size:12px;padding:0 2px}}
 @media(max-width:520px){.step span{display:none}.step.on span{display:inline}}
 
 /* estructura */
@@ -166,6 +169,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
   <button class="step" data-go="2" type="button"><b>2</b><span>La mejora</span></button>
   <button class="step" data-go="3" type="button"><b>3</b><span>Revisar</span></button>
   <button class="step" data-go="4" type="button"><b>4</b><span>Imprimir</span></button>
+  <span class="savest" id="saveSt" aria-live="polite"></span>
 </nav>
 
 <div class="wrap">
@@ -182,7 +186,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
       <div class="sec">Sin terminar</div>
       <button class="tile" id="btnDraft" type="button"><span class="ph0" aria-hidden="true" style="display:grid;place-items:center;color:var(--brand)"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="t"><b>Continuar el borrador</b><span id="draftTxt"></span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
     </div>
-    <div class="sec">Propuestas preparadas</div>
+    <div id="myBox" class="hide">
+      <div class="sec">Mis propuestas<span id="myCount"></span></div>
+      <div id="myList"></div>
+    </div>
+    <div class="sec" id="presetSec">Propuestas preparadas</div>
     <div id="presetList"></div>
     <div class="status" id="st0" aria-live="polite"></div>
     <div class="card install hide" id="installCard">
@@ -322,6 +330,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
       <div class="status" id="st3" aria-live="polite"></div>
     </div>
     <button type="button" class="btn ghost block" id="btnNueva">Empezar otra propuesta</button>
+    <button type="button" class="btn ghost block" id="btnBorrar" style="color:var(--red)">Borrar esta propuesta</button>
   </section>
 <div class="dock hide" id="dock">
   <button type="button" class="btn back" id="btnBack">Atrás</button>
@@ -532,7 +541,7 @@ function drawAnexo(cx){
     cx.font='12px Arial,sans-serif';wrap(cx,calcTxt,737).slice(0,10).forEach((l,i)=>cx.fillText(l,45,y0+24+i*16))}
 }
 const canv=[...document.querySelectorAll('canvas.ficha')];
-let raf=0;function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{for(const c of canv){if(!c.clientWidth)continue;const K=Math.min(2.2,Math.max(1,c.clientWidth*devicePixelRatio/827));c.width=Math.round(827*K);c.height=Math.round(1169*K);const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);drawForm(x)}drawDesp()})}
+let raf=0;function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{for(const c of canv){if(!c.clientWidth)continue;const K=Math.min(2.2,Math.max(1,c.clientWidth*devicePixelRatio/827));c.width=Math.round(827*K);c.height=Math.round(1169*K);const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);drawForm(x)}drawDesp();saveSoon()})}
 document.addEventListener('input',e=>{if(KEEP.includes(e.target.id)){save();hola()}draw();saveDraftSoon()});
 document.addEventListener('change',e=>{syncValor();draw();saveDraftSoon();
   if(e.target.name==='valor'&&e.target.value==='si'&&!$('inversion').value.trim()&&!$('ahorro').value.trim()&&aiOn())calc()});
@@ -656,7 +665,7 @@ $('btnPdf').onclick=async()=>{setSt('st3','Preparando el PDF…');const pages=[a
   await saveFile(fname('pdf'),new Blob([buildPdf(pages)]),'st3')};
 $('btnPng').onclick=async()=>{const K=2.4;const c=document.createElement('canvas');c.width=Math.round(827*K);c.height=Math.round(1169*K);const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);drawForm(x);
   const b=await new Promise(r=>c.toBlob(r,'image/png'));await saveFile(fname('png'),b,'st3')};
-function resetAll(){S.photos=[];S.marcas=[];S.boceto=[];S.obj.clear();S.col.clear();S.para.clear();['idea','antes','despues','motivo','coment','cambios','numero','inversion','ahorro','calculo'].forEach(k=>$(k).value='');
+function resetAll(){S.id=null;S.creada=null;S.presetId=null;S.savedRefs=[];lastSig='';setSave('');S.photos=[];S.marcas=[];S.boceto=[];S.obj.clear();S.col.clear();S.para.clear();['idea','antes','despues','motivo','coment','cambios','numero','inversion','ahorro','calculo'].forEach(k=>$(k).value='');
   syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);setRadio('clase','');setRadio('desp','boceto');setRadio('valor','no');
   ['st1','st2','st3'].forEach(s=>setSt(s,''));renderPhotos();syncValor();draw();clearDraft();reached=1}
 $('btnNueva').onclick=()=>{resetAll();go($('nombre').value.trim()?2:1)};
@@ -665,7 +674,7 @@ $('btnNueva').onclick=()=>{resetAll();go($('nombre').value.trim()?2:1)};
 
 /* ---------- propuestas preparadas ---------- */
 const PRESETS=[{
-  nombreBoton:'Plataforma de flejado',sub:'Colectiva · Seguridad, ergonomía · 1.200 €',
+  id:'flejado',nombreBoton:'Plataforma de flejado',sub:'Colectiva · Seguridad, ergonomía · 1.200 €',
   datos:{nombre:'Álvaro Bonilla Peñarrubia',turno:'A',encargado:'Jose Arnau'},
   clase:'colectiva',
   idea:'Para flejar los embalajes no hay nada: la elevadora tiene que subir el embalaje o hay que tirarse al suelo. Quiero una plataforma anclada al suelo para subir el embalaje y flejarlo, con la flejadora y un cubo de basura en la misma plataforma y una chapa de seguridad atrás.',
@@ -679,6 +688,8 @@ const PRESETS=[{
 }];
 function loadSrc(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
 async function openPreset(p){
+  if(store){try{const ex=(await store.list()||[]).find(r=>r&&r.presetId===p.id);if(ex)return openRecord(ex.id)}catch(e){}}
+  resetAll();S.presetId=p.id;loadingRec=true;
   setSt('st0','Abriendo…');
   for(const [k,v] of Object.entries(p.datos))if(!$(k).value.trim())$(k).value=v;save();
   setRadio('clase',p.clase);$('idea').value=p.idea;$('antes').value=p.antes;$('despues').value=p.despues;
@@ -689,13 +700,13 @@ async function openPreset(p){
   try{for(const [src,role] of p.fotos)S.photos.push({img:await loadSrc(src),role})}catch(e){setSt('st0','No se han podido cargar las fotos de esta propuesta.',true)}
   setRadio('desp',p.desp);renderPhotos();show();syncValor();draw();
   if(!$('st0').classList.contains('err'))setSt('st0','');
-  go(4);
+  loadingRec=false;go(4);saveSoon();
 }
 PRESETS.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='tile';
   const im=document.createElement('img');im.src=p.fotos[p.fotos.length-1][0];im.alt='';
   const t=document.createElement('span');t.className='t';const tb=document.createElement('b');tb.textContent=p.nombreBoton;const ts=document.createElement('span');ts.textContent=p.sub||'Lista para revisar e imprimir';t.append(tb,ts);
   b.append(im,t);b.insertAdjacentHTML('beforeend','<svg class="chev" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>');
-  b.onclick=()=>openPreset(p);$('presetList').append(b)});
+  b.dataset.preset=p.id||'';b.onclick=()=>openPreset(p);$('presetList').append(b)});
 
 /* ---------- dictado por voz ---------- */
 (async()=>{let d=null;try{if(window.claude)d=await claude.use('dictation')}catch(e){}
@@ -786,7 +797,7 @@ function go(n){cur=n;reached=Math.max(reached,n);
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',+s.dataset.s===n));
   $('steps').classList.toggle('hide',n===0);$('dock').classList.toggle('hide',n===0);
   $('btnBack').textContent=n===1?'Inicio':'Atrás';$('btnNext').classList.toggle('hide',n===4);$('btnNext').textContent=NEXT[n]||'';
-  if(n===0)showDraftTile();
+  if(n===0){showDraftTile();renderList()}
   paintSteps();window.scrollTo(0,0);draw();saveDraftSoon()}
 stepBtns.forEach(b=>b.onclick=()=>go(+b.dataset.go));
 $('btnBack').onclick=()=>go(Math.max(0,cur-1));
@@ -826,6 +837,120 @@ let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInstall').classList.remove('hide');$('installTxt').textContent='Instálala en tu móvil para abrirla como una app, también sin conexión.'});
 $('btnInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('installCard').classList.add('hide')};
 if('serviceWorker' in navigator&&!inClaude&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- propuestas guardadas ---------- */
+var store=null,loadingRec=false,lastSig='',saving=false,again=false,sT=0;
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function toBlobJpeg(im,max,q){const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q||.85))}
+function blobToDataUrl(b){return new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)})}
+
+/* claude.ai: datos en db (privados de cada persona) y fotos en assets */
+async function makeClaudeStore(){
+  const [db,user,assets]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('assets')]);
+  if(!db||!user)return null;const uid=await user.id();if(!uid)return null;
+  const col=db.collection('data/users/'+uid);
+  return{kind:'claude',
+    async list(){const s=await col.where('tipo','==','propuesta').get();return s.docs.map(d=>d.data())},
+    async get(id){const d=await col.doc(id).get();return d.exists?d.data():null},
+    async save(rec){await col.doc(rec.id).set(rec)},
+    async remove(id){await col.doc(id).delete()},
+    async putPhoto(im){
+      if(assets){try{const r=await assets.upload(await toBlobJpeg(im,1600),{type:'image/jpeg'});return 'a:'+r.id}catch(e){}}
+      const ref='foto_'+rid();await col.doc(ref).set({tipo:'foto',data:await blobToDataUrl(await toBlobJpeg(im,1000,.72))});return ref},
+    async loadPhoto(ref){if(ref.startsWith('a:'))return loadSrc('/_blob/'+ref.slice(2));const d=await col.doc(ref).get();if(!d.exists)throw 0;return loadSrc(String(d.data().data))},
+    async removePhoto(ref){if(ref.startsWith('a:')){if(assets)await assets.delete(ref.slice(2))}else await col.doc(ref).delete()}};
+}
+/* GitHub y móvil: todo dentro del propio navegador (IndexedDB) */
+function makeIdbStore(){return new Promise((res,rej)=>{const o=indexedDB.open('mejoras',1);
+  o.onupgradeneeded=()=>{o.result.createObjectStore('propuestas',{keyPath:'id'});o.result.createObjectStore('fotos',{keyPath:'id'})};
+  o.onerror=()=>rej(o.error);
+  o.onsuccess=()=>{const db=o.result;
+    const tx=(st,mode,fn)=>new Promise((ok,ko)=>{const t=db.transaction(st,mode);const r=fn(t.objectStore(st));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)});
+    res({kind:'local',
+      list:()=>tx('propuestas','readonly',s=>s.getAll()),
+      get:id=>tx('propuestas','readonly',s=>s.get(id)),
+      save:rec=>tx('propuestas','readwrite',s=>s.put(rec)),
+      remove:id=>tx('propuestas','readwrite',s=>s.delete(id)),
+      async putPhoto(im){const ref='i'+rid();const blob=await toBlobJpeg(im,1600);await tx('fotos','readwrite',s=>s.put({id:ref,blob}));return ref},
+      async loadPhoto(ref){const r=await tx('fotos','readonly',s=>s.get(ref));if(!r)throw 0;return loadSrc(URL.createObjectURL(r.blob))},
+      removePhoto:ref=>tx('fotos','readwrite',s=>s.delete(ref))})}})}
+
+const FIELDS=['nombre','turno','encargado','numero','fecha','idea','antes','despues','motivo','coment','inversion','ahorro','calculo'];
+function snapshot(){const d={};FIELDS.forEach(k=>d[k]=$(k).value);
+  return Object.assign(d,{obj:[...S.obj],col:[...S.col],para:[...S.para],clase:val('clase'),valor:val('valor'),desp:val('desp'),
+    marcas:S.marcas,boceto:S.boceto,anexo:$('anexo').checked,presetId:S.presetId||null,
+    fotos:S.photos.map(p=>({k:p.ref||(p.key||(p.key=rid())),role:p.role,ia:!!p.ia}))})}
+function hasContent(){return !!($('idea').value.trim()||$('antes').value.replace(/^ANTES:\s*/i,'').trim()||$('despues').value.replace(/^DESPUÉS:\s*/i,'').trim()||S.photos.length)}
+function titulo(){const t=($('despues').value.replace(/^DESPUÉS:\s*/i,'')||$('idea').value||$('antes').value.replace(/^ANTES:\s*/i,'')).trim().split(/\s+/).slice(0,8).join(' ');return t?(t.length>60?t.slice(0,60)+'…':t):'Propuesta sin título'}
+function thumb(){const c=document.createElement('canvas');c.width=240;c.height=180;const x=c.getContext('2d');x.fillStyle='#e6f0fa';x.fillRect(0,0,240,180);
+  if(roleIdx('despues')>=0||(val('desp')==='boceto'&&S.boceto.length))photoBlock(x,'despues',0,0,240,180);else photoBlock(x,'antes',0,0,240,180);
+  return c.toDataURL('image/jpeg',.7)}
+function setSave(t,err){const e=$('saveSt');if(!e)return;e.textContent=t;e.classList.toggle('err',!!err)}
+function saveSoon(){if(!store||loadingRec)return;clearTimeout(sT);sT=setTimeout(doSave,1200)}
+async function doSave(){
+  if(!store||loadingRec||!hasContent())return;
+  const sig=JSON.stringify(snapshot());if(sig===lastSig)return;
+  if(saving){again=true;return}saving=true;setSave('Guardando…');
+  try{
+    for(const p of S.photos)if(!p.ref)p.ref=await store.putPhoto(p.img);
+    if(!S.id){S.id='p_'+rid();S.creada=Date.now()}
+    const snap=snapshot();snap.fotos=S.photos.map(p=>({ref:p.ref,role:p.role,ia:!!p.ia}));
+    const rec=Object.assign(snap,{id:S.id,tipo:'propuesta',creada:S.creada||Date.now(),actualizada:Date.now(),titulo:titulo(),thumb:thumb()});
+    await store.save(rec);
+    const keep=new Set(rec.fotos.map(f=>f.ref));
+    for(const r of S.savedRefs||[])if(!keep.has(r))store.removePhoto(r).catch(()=>{});
+    S.savedRefs=[...keep];lastSig=JSON.stringify(snapshot());setSave('Guardada');
+  }catch(e){setSave(e&&e.code==='quota_exceeded'?'Sin espacio para guardar':'No se ha podido guardar',true)}
+  finally{saving=false;if(again){again=false;saveSoon()}}
+}
+function fmtFecha(ms){try{return new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})}catch(e){return''}}
+async function renderList(){
+  const box=$('myList');if(!box)return;
+  if(!store){$('myBox').classList.add('hide');return}
+  $('myBox').classList.remove('hide');
+  let recs=[];try{recs=(await store.list()||[]).filter(r=>r&&r.tipo==='propuesta')}catch(e){box.textContent='No se han podido cargar tus propuestas.';return}
+  recs.sort((a,b)=>(b.actualizada||0)-(a.actualizada||0));
+  $('myCount').textContent=recs.length?` (${recs.length})`:'';
+  const used=new Set(recs.map(r=>r.presetId).filter(Boolean));const pts=[...document.querySelectorAll('#presetList .tile')];
+  pts.forEach(t=>t.classList.toggle('hide',used.has(t.dataset.preset)));$('presetSec').classList.toggle('hide',!pts.some(t=>!t.classList.contains('hide')));
+  box.innerHTML='';
+  if(!recs.length){const p=document.createElement('p');p.className='note';p.style.margin='0 4px 8px';p.textContent='Aún no tienes ninguna. Se guardan solas al hacer una propuesta.';box.append(p);return}
+  for(const r of recs){const b=document.createElement('button');b.type='button';b.className='tile';
+    const im=document.createElement('img');im.alt='';if(typeof r.thumb==='string'&&r.thumb.startsWith('data:image/'))im.src=r.thumb;
+    const t=document.createElement('span');t.className='t';const tb=document.createElement('b');tb.textContent=String(r.titulo||'Propuesta');
+    const ts=document.createElement('span');ts.textContent=[fmtFecha(r.actualizada),r.clase==='colectiva'?'Colectiva':r.clase==='individual'?'Individual':'',r.valor==='si'&&r.inversion?r.inversion+' €':''].filter(Boolean).join(' · ');
+    t.append(tb,ts);b.append(im,t);b.insertAdjacentHTML('beforeend','<svg class="chev" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>');
+    b.onclick=()=>openRecord(r.id);box.append(b)}
+}
+async function openRecord(id){
+  if(!store)return;loadingRec=true;setSt('st0','Abriendo…',false,true);
+  try{const r=await store.get(id);if(!r)throw 0;
+    resetAll();FIELDS.forEach(k=>{if(k in r)$(k).value=String(r[k]??'')});save();hola();
+    S.id=r.id;S.creada=r.creada;S.presetId=r.presetId||null;S.marcas=Array.isArray(r.marcas)?r.marcas:[];S.boceto=Array.isArray(r.boceto)?r.boceto:[];
+    (r.obj||[]).forEach(k=>S.obj.add(k));(r.col||[]).forEach(k=>S.col.add(k));(r.para||[]).forEach(k=>S.para.add(k));
+    syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);
+    setRadio('clase',r.clase||'');setRadio('valor',r.valor??'no');setRadio('desp',r.desp||'boceto');$('anexo').checked=!!r.anexo;
+    S.photos=[];let falta=0;
+    for(const f of r.fotos||[]){try{S.photos.push({img:await store.loadPhoto(f.ref),ref:f.ref,role:f.role,ia:!!f.ia})}catch(e){falta++}}
+    S.savedRefs=S.photos.map(p=>p.ref);
+    renderPhotos();syncValor();reached=4;lastSig=JSON.stringify(snapshot());setSave('Guardada');
+    setSt('st0',falta?'Alguna foto no se ha podido cargar.':'',!!falta);go(4);
+  }catch(e){setSt('st0','No se ha podido abrir la propuesta.',true)}
+  finally{loadingRec=false}
+}
+let borrarArmado=0;
+$('btnBorrar').onclick=async()=>{
+  if(!S.id){resetAll();go(0);return}
+  if(Date.now()-borrarArmado>4000){borrarArmado=Date.now();$('btnBorrar').textContent='Pulsa otra vez para borrarla del todo';return}
+  borrarArmado=0;$('btnBorrar').textContent='Borrar esta propuesta';
+  try{const refs=S.savedRefs||[];await store.remove(S.id);for(const r of refs)store.removePhoto(r).catch(()=>{})}catch(e){setSt('st3','No se ha podido borrar.',true);return}
+  resetAll();go(0)};
+(async()=>{
+  try{if(window.claude)store=await makeClaudeStore()}catch(e){store=null}
+  if(!store&&window.indexedDB){try{store=await makeIdbStore()}catch(e){store=null}}
+  if(store){showDraftTile=()=>$('draftBox').classList.add('hide');$('draftBox').classList.add('hide')}
+  renderList();
+})();
 
 }
 </script>
