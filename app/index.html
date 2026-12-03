@@ -141,6 +141,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .sheet .scroll{overflow:auto;flex:1;border-radius:10px}
 #ajustes .card{color:var(--ink)}
 .printprev{max-width:420px;margin:0 auto 14px}
+#pvDesp{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#e9edf2}
 
 /* barra inferior */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;gap:10px}
@@ -253,6 +254,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
     </div>
     <div class="card">
       <h3>Imagen del Después</h3>
+      <div class="paper" style="margin:8px 0 12px;position:relative"><canvas id="pvDesp" width="800" height="600" aria-label="Imagen del después"></canvas></div>
       <div class="seg" id="modoDesp" role="radiogroup" aria-label="Imagen del después">
         <label><input type="radio" name="desp" value="boceto" checked>Boceto</label>
         <label><input type="radio" name="desp" value="foto">Mi foto</label>
@@ -354,6 +356,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
       <button type="button" class="btn pri" id="btnOaSave">Guardar y probar</button>
       <button type="button" class="btn" id="btnOaOff">Desconectar</button>
     </div>
+    <label class="pill" style="width:100%;margin-top:12px"><input type="checkbox" id="oaAuto" checked><i></i>Crear la foto del después automáticamente al redactar</label>
     <div class="status" id="stOa" aria-live="polite"></div>
     <p class="note">La dirección y la clave se guardan solo en este móvil. Tu clave de OpenAI se queda en Cloudflare y la app no la ve. Cada uso se cobra en tu cuenta de OpenAI.</p>
   </div></div>
@@ -529,7 +532,7 @@ function drawAnexo(cx){
     cx.font='12px Arial,sans-serif';wrap(cx,calcTxt,737).slice(0,10).forEach((l,i)=>cx.fillText(l,45,y0+24+i*16))}
 }
 const canv=[...document.querySelectorAll('canvas.ficha')];
-let raf=0;function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{for(const c of canv){if(!c.clientWidth)continue;const K=Math.min(2.2,Math.max(1,c.clientWidth*devicePixelRatio/827));c.width=Math.round(827*K);c.height=Math.round(1169*K);const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);drawForm(x)}})}
+let raf=0;function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{for(const c of canv){if(!c.clientWidth)continue;const K=Math.min(2.2,Math.max(1,c.clientWidth*devicePixelRatio/827));c.width=Math.round(827*K);c.height=Math.round(1169*K);const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);drawForm(x)}drawDesp()})}
 document.addEventListener('input',e=>{if(KEEP.includes(e.target.id)){save();hola()}draw();saveDraftSoon()});
 document.addEventListener('change',e=>{syncValor();draw();saveDraftSoon();
   if(e.target.name==='valor'&&e.target.value==='si'&&!$('inversion').value.trim()&&!$('ahorro').value.trim()&&aiOn())calc()});
@@ -593,7 +596,7 @@ function apply(r,soloBoceto){
     if(fd>=0&&fd<S.photos.length&&fd!==fa){S.photos.forEach(p=>{if(p.role==='despues')p.role='anexo'});S.photos[fd].role='despues';setRadio('desp','foto')}
     S.marcas=arr(r.marcasAntes).slice(0,3);
   }
-  S.boceto=arr(r.boceto).slice(0,4);
+  S.boceto=arr(r.boceto).slice(0,4);if(roleIdx('despues')<0&&S.boceto.length)setRadio('desp','boceto');
   renderPhotos();show();syncValor();draw();
 }
 function actual(){return{antes:$('antes').value,despues:$('despues').value,objetivos:[...S.obj],colaboracion:[...S.col],para:[...S.para],valorable:val('valor'),inversion:$('inversion').value,ahorro:$('ahorro').value,calculo:$('calculo').value,motivo:$('motivo').value,comentarios:$('coment').value,fotoAntes:roleIdx('antes')+1,fotoDespues:roleIdx('despues')+1,marcasAntes:S.marcas,boceto:S.boceto}}
@@ -603,7 +606,7 @@ async function run(btn,st,fn){if(busy)return;if(!aiOn()){setSt(st,'La IA no est�
   busy=true;btn.disabled=true;setSt(st,'La IA está trabajando… puede tardar un minuto',false,true);
   try{await fn();setSt(st,'Listo.')}catch(e){setSt(st,errMsg(e),true)}finally{busy=false;btn.disabled=false}}
 $('btnRedactar').onclick=()=>{if(!$('idea').value.trim()){setSt('st1','Primero cuenta qué mejora quieres.',true);$('idea').focus();return}
-  run($('btnRedactar'),'st1',async()=>{apply(await ask());go(3)})};
+  run($('btnRedactar'),'st1',async()=>{apply(await ask());go(3);autoFoto()})};
 async function calc(){
   if(!aiOn()){setSt('stCalc','Claude no está disponible aquí. Escribe las cifras tú mismo.',true);return}
   await run($('btnCalc'),'stCalc',async()=>{
@@ -621,7 +624,7 @@ Responde SOLO con JSON: {"inversion":"1.200","ahorro":"3.300","calculo":"explica
 $('btnCalc').onclick=calc;
 $('btnManual').onclick=()=>{show();if(!$('antes').value)$('antes').value='ANTES: ';if(!$('despues').value)$('despues').value='DESPUÉS: ';go(3)};
 $('btnCambios').onclick=()=>{const pide=$('cambios').value.trim();if(!pide){setSt('st2','Escribe qué quieres cambiar.',true);return}
-  run($('btnCambios'),'st2',async()=>{apply(await ask({actual:actual(),pide}));$('cambios').value=''})};
+  run($('btnCambios'),'st2',async()=>{const prev=$('despues').value;apply(await ask({actual:actual(),pide}));$('cambios').value='';if($('despues').value!==prev)autoFoto()})};
 $('btnRehacer').onclick=()=>{if(roleIdx('antes')<0){setSt('st2','Para el boceto hace falta una foto marcada como “Antes”.',true);return}
   run($('btnRehacer'),'st2',async()=>{setRadio('desp','boceto');apply(await ask({actual:actual(),pide:'Rehaz solo el boceto del después sobre la foto del antes, más claro y bien colocado. No cambies los textos.'}),true)})};
 
@@ -742,18 +745,29 @@ function refreshAI(){const on=aiOn(),oa=!sample&&!!oaCfg();
   $('noClaude').classList.toggle('hide',on);$('lblRedactar').textContent=oa?'Redactar con ChatGPT':'Redactar con Claude';
   $('btnCalc').textContent=oa?'Calcular con ChatGPT':'Calcular con Claude';
   $('boxFotoIA').classList.toggle('hide',!oaCfg()||!!window.claude);draw()}
-$('btnFotoIA').onclick=async()=>{const i=roleIdx('antes');
+function autoOn(){try{return localStorage.getItem('pm_autofoto')!=='0'}catch(e){return true}}
+function autoFoto(){if(window.claude||!oaCfg()||!autoOn()||roleIdx('antes')<0)return;
+  if(S.photos.some(p=>p.role==='despues'&&!p.ia))return;crearFotoIA()}
+let fotoBusy=false;
+function drawDesp(){const c=$('pvDesp');if(!c||!c.clientWidth)return;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#e9edf2';x.fillRect(0,0,800,600);
+  photoBlock(x,'despues',0,0,800,600);
+  const vacio=val('desp')==='nada'||(val('desp')==='foto'&&roleIdx('despues')<0)||(val('desp')==='boceto'&&(!S.boceto.length||roleIdx('antes')<0));
+  if(fotoBusy||vacio){x.fillStyle=fotoBusy?'rgba(10,20,35,.55)':'rgba(0,0,0,0)';x.fillRect(0,0,800,600);x.fillStyle=fotoBusy?'#fff':'#5b6573';x.font='bold 30px Barlow,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';
+    x.fillText(fotoBusy?'Creando la foto del después…':'Aún no hay imagen del después',400,300);x.textAlign='left'}}
+$('btnFotoIA').onclick=()=>crearFotoIA();
+async function crearFotoIA(){if(fotoBusy)return;const i=roleIdx('antes');
   if(i<0){setSt('stFoto','Hace falta una foto marcada como “Antes” en el paso 2.',true);return}
   if(!$('despues').value.replace(/^DESPUÉS:\s*/i,'').trim()){setSt('stFoto','Escribe primero el texto del Después.',true);return}
-  const btn=$('btnFotoIA');btn.disabled=true;setSt('stFoto','ChatGPT está creando la foto… tarda alrededor de un minuto',false,true);
+  const btn=$('btnFotoIA');btn.disabled=true;fotoBusy=true;draw();setSt('stFoto','ChatGPT está creando la foto del después… tarda alrededor de un minuto',false,true);
   try{const prompt=`Edita esta foto real de un almacén logístico para mostrar cómo quedaría después de aplicar esta propuesta de mejora:
 ${$('despues').value}
 Añade o cambia solo lo necesario para la mejora, con tamaño y perspectiva realistas. Mantén igual todo lo demás: estanterías, suelo, luz, encuadre y objetos que no cambian. Resultado fotorrealista, sin textos, rótulos ni marcas de agua.`;
     const d=await oaCall('/imagen',{prompt,image:imgData(S.photos[i].img,1536)});
-    const im=await loadSrc(d.image);S.photos.forEach(q=>{if(q.role==='despues')q.role='anexo'});S.photos.push({img:im,role:'despues',ia:true});
-    setRadio('desp','foto');renderPhotos();draw();setSt('stFoto','Foto creada. Si no te convence, pulsa otra vez para crear otra.')}
-  catch(e){setSt('stFoto',errMsg(e),true)}finally{btn.disabled=false}};
-function openAjustes(){const c=oaCfg()||{};$('oaUrl').value=c.url||'';$('oaToken').value=c.token||'';setSt('stOa','');$('ajustes').classList.add('on')}
+    const im=await loadSrc(d.image);S.photos=S.photos.filter(q=>!q.ia);S.photos.forEach(q=>{if(q.role==='despues')q.role='anexo'});S.photos.push({img:im,role:'despues',ia:true});
+    setRadio('desp','foto');renderPhotos();setSt('stFoto','Foto creada. Si no te convence, pulsa el botón para crear otra.')}
+  catch(e){setSt('stFoto',errMsg(e),true)}finally{btn.disabled=false;fotoBusy=false;draw()}}
+$('oaAuto').onchange=()=>{try{localStorage.setItem('pm_autofoto',$('oaAuto').checked?'1':'0')}catch(e){}};
+function openAjustes(){const c=oaCfg()||{};$('oaUrl').value=c.url||'';$('oaToken').value=c.token||'';$('oaAuto').checked=autoOn();setSt('stOa','');$('ajustes').classList.add('on')}
 $('btnAjustes').onclick=openAjustes;$('btnCloseAjustes').onclick=()=>$('ajustes').classList.remove('on');
 $('btnOaSave').onclick=async()=>{let url=$('oaUrl').value.trim(),token=$('oaToken').value.trim();
   if(!/^https:\/\//.test(url)||!token){setSt('stOa','Pon la dirección (empieza por https://) y la clave.',true);return}

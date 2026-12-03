@@ -45,7 +45,7 @@ Hacen falta dos cosas: una **clave de OpenAI** y un **servidor intermedio gratui
 A partir de ahí:
 
 - En el paso 2, el botón pasa a ser **"Redactar con ChatGPT"**.
-- En el paso 3, en "Imagen del Después", aparece **"Crear foto del después con ChatGPT"**. La foto sale rotulada como *Imagen generada con IA · orientativa*. Si no te convence, pulsa otra vez.
+- Al redactar, la app **crea sola la foto del después** y la enseña en grande en el paso 3, en "Imagen del Después". Sale rotulada como *Imagen generada con IA · orientativa*. Si no te convence, pulsa "Crear foto del después con ChatGPT" para hacer otra. Si pides cambios y cambia el texto del Después, la foto se vuelve a crear. Esto se puede desactivar en Ajustes.
 
 ## Si algo falla
 
