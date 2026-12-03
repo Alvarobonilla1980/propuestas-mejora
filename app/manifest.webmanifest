@@ -1,5 +1,5 @@
 {
-  "name": "Propuestas de mejora",
+  "name": "Mejoras · Propuestas de mejora",
   "short_name": "Mejoras",
   "description": "Rellena la ficha de propuesta de mejora (IQ-MLV-064) con fotos y descárgala para imprimir.",
   "lang": "es",
@@ -10,8 +10,21 @@
   "background_color": "#eef2f7",
   "theme_color": "#0a5aa8",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

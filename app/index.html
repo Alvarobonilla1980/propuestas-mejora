@@ -115,6 +115,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .seg label:has(input:checked){background:var(--card);color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 
 /* fotos */
+.q textarea{min-height:84px}
+.qh{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.qn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:15px;margin-top:1px}
+.q:has(textarea:not(:placeholder-shown)) .qn{background:var(--ok)}
+.qtools{display:flex;justify-content:flex-end;margin-top:8px}.qtools:has(.dict.hide){display:none}
 .addph{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .addph .btn{min-height:64px;flex-direction:column;gap:2px;font-size:15px}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
@@ -161,7 +166,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 <body>
 <header class="top">
   <div class="mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2.5a6.5 6.5 0 0 0-3.6 11.9c.6.4.9 1 .9 1.7V17h5.4v-.9c0-.7.3-1.3.9-1.7A6.5 6.5 0 0 0 12 2.5z" fill="#f5c400"/><path d="M8.9 8.9l2.1 2.1 3.9-3.9" fill="none" stroke="#08457f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><rect x="9.2" y="18.2" width="5.6" height="1.5" rx=".75" fill="#0a5aa8"/><rect x="10.2" y="20.6" width="3.6" height="1.4" rx=".7" fill="#0a5aa8"/></svg></div>
-  <div><h1>Propuestas de mejora</h1><small>Ficha IQ-MLV-064</small></div>
+  <div><h1>Mejoras</h1><small>Propuestas · IQ-MLV-064</small></div>
   <div class="sp"></div>
   <button class="iconbtn hide" id="btnAjustes" type="button" aria-label="Ajustes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
   <button class="iconbtn" id="btnHome" type="button" aria-label="Inicio"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>
@@ -231,14 +236,27 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 
   <!-- 2 · MEJORA -->
   <section class="screen" data-s="2">
-    <h2>Tu mejora</h2><p class="lead">Cómo está ahora, qué problema da y qué quieres cambiar.</p>
-    <div class="card">
-      <div class="btns dict hide" style="margin:0 0 8px"><button type="button" class="btn mic block" data-for="idea"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Dictar por voz</span></button></div>
-      <div class="partial" id="partial_idea" aria-live="polite"></div>
-      <label class="f hide" for="idea">Tu idea</label>
-      <textarea id="idea" placeholder="Ejemplo: para flejar los embalajes no hay nada, la elevadora tiene que subirlos o hay que tirarse al suelo. Quiero una plataforma para subir el embalaje y poder flejarlo."></textarea>
-      <p class="note" id="hintVoz">Para hablar en vez de escribir, toca el cuadro y pulsa el micrófono del teclado.</p>
+    <h2>Tu mejora</h2><p class="lead">Responde a estas tres preguntas con tus palabras. No hace falta escribir bien: la app lo redacta.</p>
+    <div class="card q">
+      <div class="qh"><b class="qn">1</b><div><label class="f" for="q1" style="margin:0">¿Cómo está ahora?</label><p class="sub" style="margin:0">Qué hay, dónde está, cómo se hace hoy.</p></div></div>
+      <textarea id="q1" rows="3" placeholder="Ej.: No hay ningún sitio para flejar los embalajes."></textarea>
+      <div class="qtools"><div class="btns dict hide" style="margin:0"><button type="button" class="btn mic" data-for="q1"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Dictar por voz</span></button></div></div>
+      <div class="partial" id="partial_q1" aria-live="polite"></div>
     </div>
+    <div class="card q">
+      <div class="qh"><b class="qn">2</b><div><label class="f" for="q2" style="margin:0">¿Qué problema da?</label><p class="sub" style="margin:0">Riesgos, posturas, tiempo perdido, desorden…</p></div></div>
+      <textarea id="q2" rows="3" placeholder="Ej.: Hay que tirarse al suelo o usar la elevadora para levantar el embalaje: mala postura y riesgo de atropello."></textarea>
+      <div class="qtools"><div class="btns dict hide" style="margin:0"><button type="button" class="btn mic" data-for="q2"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Dictar por voz</span></button></div></div>
+      <div class="partial" id="partial_q2" aria-live="polite"></div>
+    </div>
+    <div class="card q">
+      <div class="qh"><b class="qn">3</b><div><label class="f" for="q3" style="margin:0">¿Qué propones?</label><p class="sub" style="margin:0">Qué cambiarías y cómo quedaría.</p></div></div>
+      <textarea id="q3" rows="3" placeholder="Ej.: Una plataforma anclada al suelo para subir el embalaje y flejarlo de pie, con la flejadora al lado."></textarea>
+      <div class="qtools"><div class="btns dict hide" style="margin:0"><button type="button" class="btn mic" data-for="q3"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Dictar por voz</span></button></div></div>
+      <div class="partial" id="partial_q3" aria-live="polite"></div>
+    </div>
+    <textarea id="idea" class="hide" aria-hidden="true" tabindex="-1"></textarea>
+    <p class="note" id="hintVoz" style="margin:-4px 4px 14px">Para hablar en vez de escribir, toca un cuadro y pulsa el micrófono del teclado.</p>
     <div class="card">
       <h3>Fotos</h3><p class="sub">La primera se usa como “Antes”. Puedes cambiarlo debajo de cada foto.</p>
       <div class="addph">
@@ -626,7 +644,7 @@ let busy=false;
 async function run(btn,st,fn){if(busy)return;if(!aiOn()){setSt(st,'La IA no está disponible aquí. Puedes escribir el texto tú mismo.',true);return}
   busy=true;btn.disabled=true;setSt(st,'La IA está trabajando… puede tardar un minuto',false,true);
   try{await fn();setSt(st,'Listo.')}catch(e){setSt(st,errMsg(e),true)}finally{busy=false;btn.disabled=false}}
-$('btnRedactar').onclick=()=>{if(!$('idea').value.trim()){setSt('st1','Primero cuenta qué mejora quieres.',true);$('idea').focus();return}
+$('btnRedactar').onclick=()=>{composeIdea();if(!$('idea').value.trim()){setSt('st1','Responde al menos a una de las tres preguntas.',true);$('q1').focus();return}
   run($('btnRedactar'),'st1',async()=>{apply(await ask());go(3);autoFoto()})};
 async function calc(){
   if(!aiOn()){setSt('stCalc','Claude no está disponible aquí. Escribe las cifras tú mismo.',true);return}
@@ -677,7 +695,7 @@ $('btnPdf').onclick=async()=>{setSt('st3','Preparando el PDF…');const pages=[a
   await saveFile(fname('pdf'),new Blob([buildPdf(pages)]),'st3')};
 $('btnPng').onclick=async()=>{const K=2.4;const c=document.createElement('canvas');c.width=Math.round(827*K);c.height=Math.round(1169*K);const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);drawForm(x);
   const b=await new Promise(r=>c.toBlob(r,'image/png'));await saveFile(fname('png'),b,'st3')};
-function resetAll(){$('nombre').value=NOMBRE_DEF;S.id=null;S.estado='abierta';S.cerradaEn=null;S.creada=null;S.presetId=null;S.savedRefs=[];lastSig='';setSave('');S.photos=[];S.marcas=[];S.boceto=[];S.obj.clear();S.col.clear();S.para.clear();['idea','antes','despues','motivo','coment','cambios','numero','inversion','ahorro','calculo'].forEach(k=>$(k).value='');
+function resetAll(){$('nombre').value=NOMBRE_DEF;S.id=null;S.estado='abierta';S.cerradaEn=null;S.creada=null;S.presetId=null;S.savedRefs=[];lastSig='';setSave('');S.photos=[];S.marcas=[];S.boceto=[];S.obj.clear();S.col.clear();S.para.clear();['idea','q1','q2','q3','antes','despues','motivo','coment','cambios','numero','inversion','ahorro','calculo'].forEach(k=>$(k).value='');
   syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);setRadio('clase','');setRadio('desp','boceto');setRadio('valor','no');
   ['st1','st2','st3'].forEach(s=>setSt(s,''));renderPhotos();syncValor();draw();clearDraft();reached=1}
 $('btnNueva').onclick=()=>{resetAll();go(1)};
@@ -689,7 +707,7 @@ const PRESETS=[{
   id:'flejado',nombreBoton:'Plataforma de flejado',sub:'Colectiva · Seguridad, ergonomía · 1.200 €',
   datos:{nombre:'Álvaro Bonilla Peñarrubia',turno:'A',encargado:'Jose Arnau'},
   clase:'colectiva',
-  idea:'Para flejar los embalajes no hay nada: la elevadora tiene que subir el embalaje o hay que tirarse al suelo. Quiero una plataforma anclada al suelo para subir el embalaje y flejarlo, con la flejadora y un cubo de basura en la misma plataforma y una chapa de seguridad atrás.',
+  idea:'Cómo está ahora: No hay ningún medio para flejar los embalajes.\nQué problema da: La elevadora tiene que subir el embalaje mientras se fleja, o hay que tirarse al suelo: mala postura y riesgo de atropello.\nQué se propone: Una plataforma anclada al suelo para subir el embalaje y flejarlo de pie, con la flejadora y un cubo de basura en la misma plataforma y una chapa de seguridad atrás.',
   antes:'ANTES: No hay ningún medio para flejar los embalajes. La elevadora tiene que levantar el embalaje mientras se fleja, o el operario se tumba en el suelo para pasar el fleje por debajo del palé, con mala postura y riesgo de que las elevadoras no le vean y le atropellen.',
   despues:'DESPUÉS: Instalar una plataforma anclada al suelo para colocar el embalaje a una altura cómoda, con ranuras para pasar el fleje por debajo del palé y una chapa de seguridad en la parte trasera. En la misma plataforma irán la flejadora y un cubo de basura para los restos de fleje. El operario fleja de pie, sin tumbarse en el suelo, y se evita levantar el embalaje con la elevadora mientras se fleja, con el riesgo que eso conlleva.',
   obj:['seguridad','ergonomia','ambiente','orden'],col:['mantenimiento'],para:[],
@@ -704,7 +722,7 @@ async function openPreset(p){
   resetAll();S.presetId=p.id;loadingRec=true;
   setSt('st0','Abriendo…');
   for(const [k,v] of Object.entries(p.datos))if(!$(k).value.trim())$(k).value=v;save();
-  setRadio('clase',p.clase);$('idea').value=p.idea;$('antes').value=p.antes;$('despues').value=p.despues;
+  setRadio('clase',p.clase);$('idea').value=p.idea;fillQs();$('antes').value=p.antes;$('despues').value=p.despues;
   S.obj.clear();p.obj.forEach(k=>S.obj.add(k));S.col.clear();p.col.forEach(k=>S.col.add(k));S.para.clear();p.para.forEach(k=>S.para.add(k));
   syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);
   setRadio('valor',p.valor);$('motivo').value=p.motivo;$('inversion').value=p.inversion||'';$('ahorro').value=p.ahorro||'';$('calculo').value=p.calculo||'';$('coment').value=p.coment;
@@ -812,7 +830,7 @@ function go(n){if(cerrada()&&n>0&&n<4)n=4;cur=n;reached=Math.max(reached,n);
   const ce=cerrada();$('cerradaBox').classList.toggle('hide',!ce);$('btnCerrar').classList.toggle('hide',ce);if(n===4&&ce)$('dock').classList.add('hide');
   if(ce)$('cerradaTxt').textContent='Cerrada el '+fmtFecha(S.cerradaEn||Date.now())+'. Puedes descargarla e imprimirla. Para cambiar algo, reábrela.';$('btnNext').classList.toggle('hide',n===4);$('btnNext').textContent=NEXT[n]||'';
   if(n===0){showDraftTile();renderList()}
-  paintSteps();window.scrollTo(0,0);draw();saveDraftSoon()}
+  paintSteps();window.scrollTo(0,0);draw();saveDraftSoon();if(n===2)requestAnimationFrame(growQs)}
 stepBtns.forEach(b=>b.onclick=()=>go(+b.dataset.go));
 $('btnBack').onclick=()=>go(Math.max(0,cur-1));
 $('btnNext').onclick=()=>{if(cur===2&&!$('antes').value.trim()&&!$('despues').value.trim()){if(!$('antes').value)$('antes').value='ANTES: ';if(!$('despues').value)$('despues').value='DESPUÉS: '}
@@ -835,7 +853,7 @@ function saveDraft(){try{if(!$('idea').value.trim()&&!$('antes').value.replace(/
 function loadDraft(){try{return JSON.parse(localStorage.getItem('pm_borrador')||'null')}catch(e){return null}}
 function clearDraft(){try{localStorage.removeItem('pm_borrador')}catch(e){}}
 function showDraftTile(){const d=loadDraft();$('draftBox').classList.toggle('hide',!d);if(d)$('draftTxt').textContent=((d.idea||d.antes||'').slice(0,60)+'…')+' · las fotos no se guardan'}
-$('btnDraft').onclick=()=>{const d=loadDraft();if(!d)return;resetAll();DKEYS.forEach(k=>$(k).value=d[k]||'');
+$('btnDraft').onclick=()=>{const d=loadDraft();if(!d)return;resetAll();DKEYS.forEach(k=>$(k).value=d[k]||'');fillQs();
   (d.obj||[]).forEach(k=>S.obj.add(k));(d.col||[]).forEach(k=>S.col.add(k));(d.para||[]).forEach(k=>S.para.add(k));
   syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);
   setRadio('clase',d.clase||'');setRadio('valor',d.valor||'no');setRadio('desp',d.desp||'boceto');syncValor();
@@ -943,7 +961,7 @@ async function renderList(){
 async function openRecord(id){
   if(!store)return;loadingRec=true;setSt('st0','Abriendo…',false,true);
   try{const r=await store.get(id);if(!r)throw 0;
-    resetAll();FIELDS.forEach(k=>{if(k in r)$(k).value=String(r[k]??'')});save();hola();
+    resetAll();FIELDS.forEach(k=>{if(k in r)$(k).value=String(r[k]??'')});fillQs();save();hola();
     S.id=r.id;S.creada=r.creada;S.presetId=r.presetId||null;S.estado=r.estado==='cerrada'?'cerrada':'abierta';S.cerradaEn=r.cerradaEn||null;S.marcas=Array.isArray(r.marcas)?r.marcas:[];S.boceto=Array.isArray(r.boceto)?r.boceto:[];
     (r.obj||[]).forEach(k=>S.obj.add(k));(r.col||[]).forEach(k=>S.col.add(k));(r.para||[]).forEach(k=>S.para.add(k));
     syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);
@@ -980,6 +998,15 @@ $('btnCerrar').onclick=async()=>{
   if($('saveSt').classList.contains('err')){S.estado='abierta';S.cerradaEn=null;setSt('stCerrar','No se ha podido guardar. Inténtalo otra vez.',true);return}
   setSt('stCerrar','');go(0);setSt('st0','Propuesta cerrada y guardada en “Mis propuestas”.')};
 $('btnReabrir').onclick=()=>{S.estado='abierta';S.cerradaEn=null;saveSoon();go(3)};
+
+/* ---------- preguntas guiadas ---------- */
+const QS=[['q1','Cómo está ahora'],['q2','Qué problema da'],['q3','Qué se propone']];
+function composeIdea(){$('idea').value=QS.map(([k,l])=>{const v=$(k).value.trim();return v?l+': '+v:''}).filter(Boolean).join('\n')}
+function fillQs(){const t=$('idea').value;QS.forEach(([k])=>$(k).value='');if(!t.trim())return;let hit=false;
+  for(const line of t.split('\n')){const m=QS.find(([k,l])=>line.startsWith(l+':'));if(m){$(m[0]).value=line.slice(m[1].length+1).trim();hit=true}}
+  if(!hit)$('q1').value=t.trim();requestAnimationFrame(growQs)}
+function growQs(){QS.forEach(([k])=>{const t=$(k);t.style.height='auto';t.style.height=Math.max(84,t.scrollHeight+4)+'px'})}
+QS.forEach(([k])=>$(k).addEventListener('input',()=>{composeIdea();growQs()}));
 
 }
 </script>
