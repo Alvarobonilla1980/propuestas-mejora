@@ -202,10 +202,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 
   <!-- 1 · DATOS -->
   <section class="screen" data-s="1">
-    <h2>Tus datos</h2><p class="lead">Se guardan en este móvil para la próxima vez.</p>
+    <h2>Tus datos</h2><p class="lead">Comprueba el nombre. El turno y el encargado se recuerdan para la próxima vez.</p>
     <div class="card">
       <label class="f" for="nombre">Nombre y apellidos</label>
       <input type="text" id="nombre" autocomplete="name" placeholder="Nombre y apellidos">
+      <p class="note" style="margin-top:6px">Cada propuesta nueva empieza con tu nombre. Si es de otra persona, cámbialo aquí; solo cambia en esta propuesta.</p>
       <div class="row">
         <div><label class="f" for="turno">Turno</label><input type="text" id="turno" placeholder="A, B, C…"></div>
         <div><label class="f" for="encargado">Encargado</label><input type="text" id="encargado"></div>
@@ -389,8 +390,9 @@ function syncChips(el,set){el.querySelectorAll('input').forEach(i=>i.checked=set
 chips($('gObj'),OBJ,S.obj);chips($('gCol'),COL,S.col);chips($('gPara'),PARA,S.para);
 
 /* ---------- remembered data ---------- */
-const KEEP=['nombre','turno','encargado'];
+const KEEP=['turno','encargado'];const NOMBRE_DEF='Álvaro Bonilla Peñarrubia';
 try{const m=JSON.parse(localStorage.getItem('pm_datos')||'{}');KEEP.forEach(k=>{if(m[k])$(k).value=m[k]})}catch(e){}
+$('nombre').value=NOMBRE_DEF;
 function save(){try{const m={};KEEP.forEach(k=>m[k]=$(k).value);localStorage.setItem('pm_datos',JSON.stringify(m))}catch(e){}}
 const val=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value||'';
 
@@ -665,10 +667,10 @@ $('btnPdf').onclick=async()=>{setSt('st3','Preparando el PDF…');const pages=[a
   await saveFile(fname('pdf'),new Blob([buildPdf(pages)]),'st3')};
 $('btnPng').onclick=async()=>{const K=2.4;const c=document.createElement('canvas');c.width=Math.round(827*K);c.height=Math.round(1169*K);const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);drawForm(x);
   const b=await new Promise(r=>c.toBlob(r,'image/png'));await saveFile(fname('png'),b,'st3')};
-function resetAll(){S.id=null;S.creada=null;S.presetId=null;S.savedRefs=[];lastSig='';setSave('');S.photos=[];S.marcas=[];S.boceto=[];S.obj.clear();S.col.clear();S.para.clear();['idea','antes','despues','motivo','coment','cambios','numero','inversion','ahorro','calculo'].forEach(k=>$(k).value='');
+function resetAll(){$('nombre').value=NOMBRE_DEF;S.id=null;S.creada=null;S.presetId=null;S.savedRefs=[];lastSig='';setSave('');S.photos=[];S.marcas=[];S.boceto=[];S.obj.clear();S.col.clear();S.para.clear();['idea','antes','despues','motivo','coment','cambios','numero','inversion','ahorro','calculo'].forEach(k=>$(k).value='');
   syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);setRadio('clase','');setRadio('desp','boceto');setRadio('valor','no');
   ['st1','st2','st3'].forEach(s=>setSt(s,''));renderPhotos();syncValor();draw();clearDraft();reached=1}
-$('btnNueva').onclick=()=>{resetAll();go($('nombre').value.trim()?2:1)};
+$('btnNueva').onclick=()=>{resetAll();go(1)};
 
 
 
@@ -804,7 +806,7 @@ $('btnBack').onclick=()=>go(Math.max(0,cur-1));
 $('btnNext').onclick=()=>{if(cur===2&&!$('antes').value.trim()&&!$('despues').value.trim()){if(!$('antes').value)$('antes').value='ANTES: ';if(!$('despues').value)$('despues').value='DESPUÉS: '}
   go(cur+1)};
 $('btnHome').onclick=()=>go(0);
-$('btnStart').onclick=()=>{resetAll();go($('nombre').value.trim()?2:1)};
+$('btnStart').onclick=()=>{resetAll();go(1)};
 $('btnFicha').onclick=()=>{$('sheet').classList.add('on');draw()};
 $('btnCloseSheet').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').classList.remove('on')};
