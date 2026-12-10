@@ -34,6 +34,8 @@ const fd={save:async({filename})=>{window.__guardado=filename;return{status:'sav
 window.claude={use:async n=>n==='sample'?fs:n==='downloads'?fd:null};
 """ % json.dumps(RESPUESTA)
 
+NOMBRE = "localStorage.setItem('pm_nombre','Ana Prueba López');"
+
 fallos = []
 
 
@@ -47,6 +49,7 @@ async def nueva_pagina(b, init=None):
     pg = await b.new_page(viewport={'width': 390, 'height': 844})
     errores = []
     pg.on('pageerror', lambda e: errores.append(str(e)))
+    await pg.add_init_script(NOMBRE)
     if init:
         await pg.add_init_script(init)
     await pg.goto(URL)
@@ -54,11 +57,33 @@ async def nueva_pagina(b, init=None):
     return pg, errores
 
 
+async def prueba_bienvenida(b):
+    print('Bienvenida: la primera vez pide el nombre')
+    pg = await b.new_page(viewport={'width': 390, 'height': 844})
+    err = []
+    pg.on('pageerror', lambda e: err.append(str(e)))
+    await pg.goto(URL); await pg.wait_for_timeout(600)
+    comprobar(await pg.is_visible('#bienvenida'), 'sale la bienvenida')
+    await pg.click('#btnBvOk')
+    comprobar('Escribe tu nombre' in await pg.inner_text('#stBv'), 'no deja seguir sin nombre')
+    await pg.fill('#bvNombre', 'Luis  Pérez'); await pg.fill('#bvTurno', 'B'); await pg.click('#btnBvOk')
+    comprobar(await pg.is_hidden('#bienvenida'), 'se cierra al poner el nombre')
+    comprobar(await pg.inner_text('#hola') == 'Hola, Luis. ¿Qué quieres mejorar hoy?', 'saluda con el nombre')
+    await pg.reload(); await pg.wait_for_timeout(600)
+    comprobar(await pg.is_hidden('#bienvenida'), 'no vuelve a salir')
+    await pg.click('#btnStart')
+    comprobar(await pg.input_value('#nombre') == 'Luis Pérez' and await pg.input_value('#turno') == 'B', 'nombre y turno en la propuesta')
+    await pg.click('#btnAjustes'); await pg.click('#btnCambiarNombre'); await pg.fill('#bvNombre', 'Luis Pérez Gil'); await pg.click('#btnBvOk')
+    comprobar(await pg.inner_text('#ajNombre') == 'Luis Pérez Gil', 'se cambia el nombre en Ajustes')
+    comprobar(not err, 'sin errores de JavaScript ' + str(err))
+    await pg.close()
+
+
 async def prueba_claude(b):
     print('Flujo con Claude (simulado)')
     pg, err = await nueva_pagina(b, CLAUDE_SIMULADO)
     await pg.click('#btnStart')
-    comprobar(await pg.input_value('#nombre') == 'Álvaro Bonilla Peñarrubia', 'nombre por defecto')
+    comprobar(await pg.input_value('#nombre') == 'Ana Prueba López', 'nombre guardado por defecto')
     await pg.click('#btnNext')
     await pg.fill('#q1', 'no hay nada para flejar'); await pg.fill('#q3', 'una plataforma')
     await pg.set_input_files('#fGal', [FOTO]); await pg.wait_for_timeout(500)
@@ -117,6 +142,7 @@ async def prueba_chatgpt(b):
     pg = await b.new_page(viewport={'width': 390, 'height': 844})
     err = []
     pg.on('pageerror', lambda e: err.append(str(e)))
+    await pg.add_init_script(NOMBRE)
     await pg.route('https://prueba.workers.dev/**', servidor)
     await pg.goto(URL); await pg.wait_for_timeout(600)
     await pg.click('#btnAjustes'); await pg.click('#avanzadas summary'); await pg.fill('#oaUrl', 'https://prueba.workers.dev'); await pg.fill('#oaToken', 'clave')
@@ -156,7 +182,7 @@ async def prueba_local(b):
     h = {'access-control-allow-origin': '*', 'content-type': 'text/javascript'}
     await pg.route('https://cdn.jsdelivr.net/npm/@mlc-ai/**', lambda r: r.fulfill(status=200, headers=h, body=WEBLLM_SIMULADO))
     await pg.route('https://cdn.jsdelivr.net/npm/@huggingface/**', lambda r: r.fulfill(status=200, headers=h, body=TFJS_SIMULADO))
-    await pg.add_init_script(GPU_SIMULADA)
+    await pg.add_init_script(GPU_SIMULADA); await pg.add_init_script(NOMBRE)
     await pg.goto(URL); await pg.wait_for_timeout(600)
     await pg.click('#btnAjustes')
     comprobar(await pg.is_enabled('#btnLocOn'), 'Ajustes: se puede activar la IA del móvil')
@@ -200,6 +226,7 @@ async def prueba_local(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS, executable_path=os.environ.get('CHROME') or None)
+        await prueba_bienvenida(b)
         await prueba_claude(b)
         await prueba_guardar(b)
         await prueba_chatgpt(b)

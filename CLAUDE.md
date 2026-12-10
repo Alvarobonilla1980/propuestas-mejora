@@ -8,7 +8,7 @@
 
 ### Preferencias que ya ha pedido (respétalas)
 - Casillas de la ficha **en blanco por defecto**; solo se marcan las que él pida o las que proponga la IA y él revise.
-- Nombre por defecto **Álvaro Bonilla Peñarrubia**, editable en cada propuesta (solo cambia en esa).
+- **Sin nombre fijo**: la primera vez que se abre, la hoja `#bienvenida` pide nombre (obligatorio), turno y encargado. El nombre se guarda en `localStorage pm_nombre` (`nombreDef()`) y se cambia en Ajustes → "Cambiar mi nombre". Cada propuesta empieza con ese nombre y se puede cambiar solo en esa. No pongas nombres de personas en el código.
 - Usar sus palabras: "embalajes" (no "contenedores"), "flejar".
 - Los textos de la ficha empiezan por `ANTES:` y `DESPUÉS:`; sin inventar cifras ni distancias que él no haya dado (excepto la estimación económica, explicada como suposición).
 - Cualquier foto del después que no sea real va rotulada: "Boceto orientativo", "Fotomontaje orientativo" o "Imagen generada con IA · orientativa".
