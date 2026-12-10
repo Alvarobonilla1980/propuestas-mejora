@@ -119,7 +119,7 @@ async def prueba_chatgpt(b):
     pg.on('pageerror', lambda e: err.append(str(e)))
     await pg.route('https://prueba.workers.dev/**', servidor)
     await pg.goto(URL); await pg.wait_for_timeout(600)
-    await pg.click('#btnAjustes'); await pg.fill('#oaUrl', 'https://prueba.workers.dev'); await pg.fill('#oaToken', 'clave')
+    await pg.click('#btnAjustes'); await pg.click('#avanzadas summary'); await pg.fill('#oaUrl', 'https://prueba.workers.dev'); await pg.fill('#oaToken', 'clave')
     await pg.click('#btnOaSave'); await pg.wait_for_timeout(500)
     comprobar('Conectado' in await pg.inner_text('#stOa'), 'Ajustes: conectado')
     await pg.click('#btnCloseAjustes'); await pg.click('#btnStart'); await pg.click('#btnNext')
