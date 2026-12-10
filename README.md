@@ -10,6 +10,7 @@ Herramientas para rellenar la ficha **"Propuesta de mejora" (IQ-MLV-064)** sin p
 | `skills/propuesta-de-mejora/` | Skill para Claude: cómo redactar la propuesta, marcar las fotos, hacer el fotomontaje del después, estimar inversión y ahorro, y rellenar la ficha Excel original con LibreOffice. |
 | `skills/propuesta-de-mejora.zip` | La misma skill empaquetada, lista para subir a Claude. |
 | `worker/` | Servidor intermedio para Cloudflare que conecta la app con ChatGPT. Ver [GUIA_CHATGPT.md](GUIA_CHATGPT.md). |
+| `desarrollo/` | Pruebas automáticas (`pruebas.py`) y script de los iconos. Las instrucciones para seguir trabajando con Claude Code están en `CLAUDE.md`. |
 | `ejemplos/` | Dos propuestas ya hechas (página 1 en PDF): carro LH a mitad de línea y plataforma de flejado. |
 
 ## La app

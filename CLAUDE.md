@@ -1,0 +1,83 @@
+# Propuestas de mejora: instrucciones para Claude
+
+## Quién lo usa y cómo hablarle
+
+- Álvaro Bonilla Peñarrubia, operario de un almacén logístico (ILUNION Facility Services, embalajes Ford). Turno A, encargado Jose Arnau.
+- Escribe en español, a menudo en mayúsculas, rápido y con alguna falta. **Responde siempre en español de España**, claro, sin tecnicismos, con pasos cortos. No es programador.
+- La app rellena la ficha oficial **"Propuesta de mejora" (IQ-MLV-064)** y la deja lista para imprimir.
+
+### Preferencias que ya ha pedido (respétalas)
+- Casillas de la ficha **en blanco por defecto**; solo se marcan las que él pida o las que proponga la IA y él revise.
+- Nombre por defecto **Álvaro Bonilla Peñarrubia**, editable en cada propuesta (solo cambia en esa).
+- Usar sus palabras: "embalajes" (no "contenedores"), "flejar".
+- Los textos de la ficha empiezan por `ANTES:` y `DESPUÉS:`; sin inventar cifras ni distancias que él no haya dado (excepto la estimación económica, explicada como suposición).
+- Cualquier foto del después que no sea real va rotulada: "Boceto orientativo", "Fotomontaje orientativo" o "Imagen generada con IA · orientativa".
+- Le gusta ver el resultado: después de un cambio visual, haz capturas en tamaño móvil y revísalas.
+
+## Estructura del repositorio
+
+| Ruta | Qué es |
+|---|---|
+| `app/index.html` | **La app entera** (HTML + CSS + JS en un solo archivo, logo en base64). Es el único archivo de código que hay que editar. |
+| `app/sw.js` | Service worker para funcionar sin conexión. **Sube `VERSION`** (`mejoras-vN`) cada vez que cambies la app. |
+| `app/manifest.webmanifest`, `app/icon-*.png` | Instalación como app en el móvil. |
+| `app/pre_antes.jpg`, `app/pre_despues.jpg` | Fotos de la propuesta preparada "Plataforma de flejado". |
+| `claude/` | Página de acceso con el icono de la bombilla que abre la versión de claude.ai (para la pantalla de inicio del móvil). |
+| `worker/openai-proxy.js` | Servidor intermedio (Cloudflare Worker) para usar ChatGPT desde la app de GitHub. Guía: `GUIA_CHATGPT.md`. |
+| `skills/propuesta-de-mejora/` | Skill para Claude: rellenar la ficha Excel original con LibreOffice (`scripts/rellenar_ficha.py`), marcar fotos (`scripts/anotar_foto.py`), plantilla `.xls` y ejemplo de fotomontaje. `skills/propuesta-de-mejora.zip` es la misma skill empaquetada; **regenérala** si cambias la carpeta. |
+| `ejemplos/` | PDFs de las dos propuestas reales ya hechas. |
+| `desarrollo/pruebas.py` | Pruebas automáticas con Playwright. |
+| `desarrollo/iconos.py` | Dibuja los iconos. |
+
+## Dónde vive la app (dos sitios, el mismo `app/index.html`)
+
+1. **GitHub Pages**: https://alvarobonilla1980.github.io/propuestas-mejora/ (rama `main`, carpeta raíz; la raíz redirige a `app/`). Se actualiza sola al hacer push a `main`.
+2. **Artifact de claude.ai** (con Claude dentro): https://claude.ai/artifact/WkbKTgFN8AhtxvGcMmRFKY (slug `f0ef2713-4917-4f71-957f-fd261a64fe6b`). Archivos publicados: `index.html`, `pre_antes.jpg`, `pre_despues.jpg`. Capacidades declaradas: `sample` (con imágenes), `downloads`, `dictation`, `db`, `user`, `assets`.
+   **Claude Code no puede publicar el artifact.** Después de cambiar la app, dile a Álvaro que, en un chat de claude.ai, pida: *"Actualiza mi artefacto Propuestas de mejora con app/index.html del repositorio propuestas-mejora"*.
+
+## Cómo funciona `app/index.html`
+
+- **Pantallas** (`section.screen[data-s]`): 0 inicio · 1 tus datos · 2 la mejora (3 preguntas guiadas `#q1 #q2 #q3` → se componen en `#idea`, oculto) · 3 revisar · 4 imprimir. Navegación con `go(n)`; barra inferior `#dock`.
+- **Estado**: objeto `S` (fotos `S.photos` con `{img, role: antes|despues|anexo, ia, ref}`, casillas `S.obj/S.col/S.para`, `S.marcas`, `S.boceto`, `S.id`, `S.estado` abierta|cerrada).
+- **Ficha**: `drawForm(ctx)` dibuja la IQ-MLV-064 en un canvas con coordenadas de referencia **827×1169** (A4 a 100 ppp); `photoBlock()` pone las fotos con sus marcas. El PDF se monta a mano (`buildPdf`) con la ficha como JPEG a 2,4×.
+- **IA**:
+  - Dentro de claude.ai: `claude.use('sample')` (Claude). `ask()` pide un JSON con antes, después, casillas, valoración, `marcasAntes` y `boceto` (coordenadas 0–1 sobre la foto). `apply()` lo aplica. `calc()` estima inversión y ahorro.
+  - Fuera de claude.ai: si hay servidor configurado en Ajustes (`localStorage pm_openai`), `oaCall('/texto' | '/imagen')` va al Worker → OpenAI. `crearFotoIA()` crea la foto del después; `autoFoto()` la lanza sola al redactar.
+  - `refreshAI()` muestra u oculta botones según haya IA.
+- **Guardar**: `store` = `makeClaudeStore()` (db privada `data/users/<id>` + fotos en `assets`) dentro de claude.ai, o `makeIdbStore()` (IndexedDB) fuera. Autoguardado con `saveSoon()`/`doSave()` (firma `snapshot()` para no guardar si no cambia). Lista en `renderList()`; abrir con `openRecord()`.
+- **Dictado**: `claude.use('dictation')` (solo Chrome y escritorio dentro de claude.ai); botones `.mic[data-for=<id>]`.
+
+### Reglas del entorno de claude.ai (si tocas algo que se use allí)
+- No hay `fetch` a otros dominios, ni `window.print`, ni descargas directas: se usa `claude.use('downloads')`. Fuera de claude.ai, `window.claude` no existe y se usa `<a download>`.
+- Lo que devuelva Claude o el almacenamiento se trata como texto (`textContent`), nunca como HTML.
+- Si añades una capacidad nueva, hay que declararla desde claude.ai antes de publicar.
+
+## Probar antes de subir
+
+```bash
+pip install playwright && python3 -m playwright install chromium   # una vez
+python3 desarrollo/pruebas.py
+```
+Simula Claude y ChatGPT (no gasta nada). Si añades funciones, añade su comprobación en `pruebas.py`. Para cambios visuales, haz capturas a 390×844 (móvil) y 1280×900.
+
+## Al terminar un cambio
+1. `python3 desarrollo/pruebas.py` sin fallos.
+2. Sube `VERSION` en `app/sw.js`.
+3. Commit en español y push a `main`.
+4. Recuérdale a Álvaro actualizar el artifact de claude.ai (ver arriba).
+
+## Ideas pendientes que él ha visto (aún sin hacer)
+1. Estados después de entregar: Entregada, Aprobada, Rechazada, Realizada.
+2. Número (p. ej. PM-2026-001) y fecha de emisión automáticos al cerrar.
+3. Duplicar una propuesta.
+4. Firmar con el dedo en "Firma Emisor".
+5. Compartir el PDF por WhatsApp o correo (solo fuera de claude.ai).
+6. Buscar en "Mis propuestas".
+8. Aviso de lo que falta antes de cerrar.
+9. Aviso si el texto no cabe en la ficha.
+10. Guía de bienvenida la primera vez.
+11. PDF con texto real (más nítido) en vez de imagen.
+13. Resumen en el inicio (n.º de propuestas, cerradas, aprobadas).
+14. Icono en las propuestas sin foto.
+15. Dos fotos del antes juntas en la ficha; girar y recortar fotos.
+- App de Android (PWABuilder) o de tienda: lo está pensando. En una app de tienda no hay Claude de claude.ai; la IA iría por el Worker (ChatGPT, o añadir la API de Claude).
