@@ -7,9 +7,10 @@ Ejecutar desde la raíz del repositorio:
     python3 desarrollo/pruebas.py
 (Para usar otro Chrome: CHROME=/ruta/al/chrome python3 desarrollo/pruebas.py)
 
-Simula Claude (window.claude) y el servidor de ChatGPT, así que no gasta nada.
+Simula Claude (window.claude), el servidor de ChatGPT y la IA del móvil, así que no gasta nada.
 Comprueba: pasos, redactar con Claude, boceto, PDF, guardar/abrir/cerrar
-propuestas, preguntas guiadas y la conexión con ChatGPT.
+propuestas, preguntas guiadas, la conexión con ChatGPT, la IA del móvil
+(simulada) y el fotomontaje.
 """
 import asyncio, base64, json, os, sys
 from playwright.async_api import async_playwright
@@ -131,12 +132,78 @@ async def prueba_chatgpt(b):
     await pg.close()
 
 
+GPU_SIMULADA = "Object.defineProperty(navigator,'gpu',{value:{requestAdapter:async()=>({features:new Set()})}});"
+WEBLLM_SIMULADO = """
+export async function CreateMLCEngine(id,cfg){window.__llmId=id;cfg.initProgressCallback({progress:.5,text:'Fetching param cache[1/2]'});
+  return {unload:async()=>{},chat:{completions:{create:async r=>{window.__localPrompt=r.messages[1].content;
+    return {choices:[{message:{content:%s}}]}}}}}}
+export async function deleteModelAllInfoInCache(){window.__borrado=true}
+""" % json.dumps(json.dumps(RESPUESTA))
+TFJS_SIMULADO = """
+export class BaseStreamer{}
+export const AutoProcessor={from_pretrained:async()=>{const f=async()=>({input_ids:1});f.num_image_tokens=24;return f}};
+export const MultiModalityCausalLM={from_pretrained:async()=>({dispose:async()=>{},generate_images:async o=>{for(let i=0;i<24;i++)o.streamer.put();
+  return [{toBlob:async()=>{const c=new OffscreenCanvas(64,48);const x=c.getContext('2d');x.fillStyle='#4a8';x.fillRect(0,0,64,48);return c.convertToBlob({type:'image/jpeg'})}}]}})};
+"""
+
+
+async def prueba_local(b):
+    print('IA del móvil (simulada) y foto del después')
+    pg = await b.new_page(viewport={'width': 390, 'height': 844})
+    err = []
+    pg.on('pageerror', lambda e: err.append(str(e)))
+    pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+    h = {'access-control-allow-origin': '*', 'content-type': 'text/javascript'}
+    await pg.route('https://cdn.jsdelivr.net/npm/@mlc-ai/**', lambda r: r.fulfill(status=200, headers=h, body=WEBLLM_SIMULADO))
+    await pg.route('https://cdn.jsdelivr.net/npm/@huggingface/**', lambda r: r.fulfill(status=200, headers=h, body=TFJS_SIMULADO))
+    await pg.add_init_script(GPU_SIMULADA)
+    await pg.goto(URL); await pg.wait_for_timeout(600)
+    await pg.click('#btnAjustes')
+    comprobar(await pg.is_enabled('#btnLocOn'), 'Ajustes: se puede activar la IA del móvil')
+    await pg.click('#btnLocOn'); await pg.wait_for_timeout(500)
+    comprobar('Lista' in await pg.inner_text('#stLoc'), 'IA del móvil activada')
+    comprobar(await pg.evaluate('window.__llmId') == 'Qwen2.5-1.5B-Instruct-q4f32_1-MLC', 'modelo ligero (sin f16)')
+    await pg.click('#btnCloseAjustes'); await pg.click('#btnStart'); await pg.click('#btnNext')
+    await pg.fill('#q3', 'una plataforma'); await pg.set_input_files('#fGal', [FOTO]); await pg.wait_for_timeout(400)
+    comprobar(await pg.inner_text('#lblRedactar') == 'Redactar con la IA del móvil', 'botón Redactar con la IA del móvil')
+    await pg.click('#btnRedactar'); await pg.wait_for_timeout(800)
+    comprobar(await pg.input_value('#despues') == RESPUESTA['despues'], 'texto redactado por la IA del móvil')
+    prompt = await pg.evaluate('window.__localPrompt')
+    comprobar('"boceto"' not in prompt and 'No puedes ver las fotos' in prompt, 'a la IA del móvil no se le piden marcas ni boceto')
+    comprobar(await pg.is_hidden('#btnRehacer'), 'sin botón de boceto (la IA del móvil no ve fotos)')
+    # Foto del después desde la galería
+    await pg.set_input_files('#fDGal', [FOTO]); await pg.wait_for_timeout(500)
+    comprobar(await pg.evaluate("[...document.querySelectorAll('#photos .roles button.on')].filter(b=>b.textContent==='Después').length") == 1 and await pg.evaluate("document.querySelectorAll('#photos .ph').length") == 2, 'foto del después desde la galería')
+    # Fotomontaje
+    await pg.click('#btnMontaje'); await pg.wait_for_timeout(300)
+    comprobar(await pg.is_visible('#montaje'), 'se abre el fotomontaje')
+    await pg.set_input_files('#fMonGal', [FOTO]); await pg.wait_for_timeout(400)
+    await pg.fill('#monTxt', 'plataforma'); await pg.click('#btnMonTxt')
+    caja = await pg.locator('#monCv').bounding_box()
+    cx, cy = caja['x'] + caja['width'] / 2, caja['y'] + caja['height'] / 2
+    antes = await pg.evaluate("document.getElementById('monCv').toDataURL()")
+    await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.mouse.move(cx + 40, cy + 30, steps=4); await pg.mouse.up()
+    movido = antes != await pg.evaluate("document.getElementById('monCv').toDataURL()") and await pg.is_visible('#monCtl')
+    comprobar(movido, 'se mueve con el dedo')
+    await pg.click('#btnMonOk'); await pg.wait_for_timeout(500)
+    comprobar('Fotomontaje listo' in await pg.inner_text('#stDesp') and await pg.evaluate("[...document.querySelectorAll('#photos .roles button.on')].filter(b=>b.textContent==='Después').length") == 1, 'fotomontaje como foto del después')
+    # Imagen con la IA del móvil
+    comprobar(await pg.is_visible('#btnImgLocal'), 'botón de imagen con la IA del móvil')
+    await pg.click('#btnImgLocal'); await pg.wait_for_timeout(1500)
+    comprobar('Imagen creada' in await pg.inner_text('#stImgLocal'), 'imagen creada con la IA del móvil')
+    comprobar(await pg.evaluate("[...document.querySelectorAll('#photos .roles button.on')].filter(b=>b.textContent==='Después').length") == 1 and await pg.evaluate("document.querySelectorAll('#photos .ph').length") == 4, 'la imagen de IA pasa a ser la foto del después (el fotomontaje queda como anexo)')
+    await pg.screenshot(path=os.path.join(os.environ.get('CAPTURAS', '/tmp'), 'local_despues.png'))
+    comprobar(not err, 'sin errores de JavaScript ' + str(err))
+    await pg.close()
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS, executable_path=os.environ.get('CHROME') or None)
         await prueba_claude(b)
         await prueba_guardar(b)
         await prueba_chatgpt(b)
+        await prueba_local(b)
         await b.close()
     print('\n' + ('TODO BIEN' if not fallos else f'{len(fallos)} FALLO(S): ' + '; '.join(fallos)))
     sys.exit(1 if fallos else 0)

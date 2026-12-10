@@ -268,7 +268,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
       <div class="drop" id="drop" hidden>O arrastra las fotos aquí.</div>
       <div class="photos" id="photos"></div>
     </div>
-    <div class="card hide" id="noClaude"><h3>Modo manual</h3><p class="sub" style="margin:0">Fuera de claude.ai la app no puede usar Claude. Pulsa “Revisar” y escribe tú el Antes y el Después; la ficha se rellena igual.</p></div>
+    <div class="card hide" id="noClaude"><h3>Modo manual</h3><p class="sub" style="margin:0">Fuera de claude.ai la app no puede usar Claude. Puedes activar la IA en el móvil en Ajustes (la rueda de arriba), o pulsar “Revisar” y escribir tú el Antes y el Después; la ficha se rellena igual.</p></div>
     <button type="button" class="btn go block" id="btnRedactar"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z" fill="currentColor"/></svg><span id="lblRedactar">Redactar con Claude</span></button>
     <div class="status" id="st1" aria-live="polite"></div>
     <div style="text-align:center"><button type="button" class="link" id="btnManual">Prefiero escribirlo yo</button></div>
@@ -290,7 +290,20 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
         <label><input type="radio" name="desp" value="foto">Mi foto</label>
         <label><input type="radio" name="desp" value="nada">Sin imagen</label>
       </div>
-      <p class="note">El boceto marca en verde, sobre la foto del antes, lo que se propone. Si tienes una foto real del después, márcala como “Después” en el paso 2.</p>
+      <p class="note" id="notaBoceto">El boceto marca en verde, sobre la foto del antes, lo que se propone.</p>
+      <div class="addph" style="margin-top:12px">
+        <button type="button" class="btn" id="btnDCam"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Hacer foto</button>
+        <button type="button" class="btn" id="btnDGal"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 16l5-5 4 4 3-3 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Galería</button>
+      </div>
+      <input type="file" id="fDCam" accept="image/*" capture="environment" class="hide">
+      <input type="file" id="fDGal" accept="image/*" class="hide">
+      <button type="button" class="btn block" id="btnMontaje" style="margin-top:10px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11" y="10" width="7" height="6" rx="1" fill="currentColor"/></svg>Hacer un fotomontaje</button>
+      <div class="status" id="stDesp" aria-live="polite"></div>
+      <div class="hide" id="boxImgLocal">
+        <div class="btns"><button type="button" class="btn go" id="btnImgLocal"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z" fill="currentColor"/></svg>Crear imagen con la IA del móvil</button></div>
+        <p class="note">Experimental. La primera vez descarga unos 2 GB (mejor con wifi). La IA se inventa la imagen a partir del texto del Después, sin usar tu foto, y tarda varios minutos. Sale rotulada “Imagen generada con IA · orientativa”.</p>
+        <div class="status" id="stImgLocal" aria-live="polite"></div>
+      </div>
       <div class="hide" id="boxFotoIA">
         <div class="btns"><button type="button" class="btn go" id="btnFotoIA"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor"/></svg>Crear foto del después con ChatGPT</button></div>
         <p class="note">ChatGPT edita la foto del antes según el texto del Después. Tarda alrededor de un minuto. Sale rotulada como “Imagen generada con IA · orientativa”.</p>
@@ -383,7 +396,21 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 
 <div class="sheet" id="ajustes" role="dialog" aria-modal="true" aria-label="Ajustes">
   <div class="bar"><span>Ajustes</span><button class="iconbtn" id="btnCloseAjustes" type="button">Cerrar</button></div>
-  <div class="scroll"><div class="card" style="max-width:560px;margin:0 auto">
+  <div class="scroll"><div class="card" style="max-width:560px;margin:0 auto 14px">
+    <h3>IA en el móvil (sin internet)</h3>
+    <p class="sub">Mejora el texto y calcula la valoración sin Claude ni ChatGPT. Se descarga una vez y después funciona sin conexión y gratis. No ve las fotos.</p>
+    <div class="seg" role="radiogroup" aria-label="Tamaño de la IA">
+      <label><input type="radio" name="lmod" value="ligera" checked>Ligera (≈1 GB)</label>
+      <label><input type="radio" name="lmod" value="buena">Mejor (≈2 GB)</label>
+    </div>
+    <p class="note">Ligera: más rápida, para un móvil reciente. Mejor: escribe mejor, pero pide un móvil potente u ordenador. Descárgala con wifi.</p>
+    <div class="btns">
+      <button type="button" class="btn pri" id="btnLocOn">Descargar y activar</button>
+      <button type="button" class="btn hide" id="btnLocOff">Quitar del móvil</button>
+    </div>
+    <div class="status" id="stLoc" aria-live="polite"></div>
+    <p class="note" id="locNoGpu" hidden>Este navegador no permite la IA en el móvil. Hace falta Chrome actualizado (Android u ordenador) o Safari de iOS 26 o más nuevo.</p>
+  </div><div class="card" style="max-width:560px;margin:0 auto">
     <h3>Conectar con ChatGPT</h3>
     <p class="sub">Con tu servidor de Cloudflare, la app redacta el texto, estima la inversión y crea la foto del después con ChatGPT. Cómo crearlo: archivo GUIA_CHATGPT.md del repositorio.</p>
     <label class="f" for="oaUrl">Dirección del servidor</label>
@@ -397,6 +424,29 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
     <label class="pill" style="width:100%;margin-top:12px"><input type="checkbox" id="oaAuto" checked><i></i>Crear la foto del después automáticamente al redactar</label>
     <div class="status" id="stOa" aria-live="polite"></div>
     <p class="note">La dirección y la clave se guardan solo en este móvil. Tu clave de OpenAI se queda en Cloudflare y la app no la ve. Cada uso se cobra en tu cuenta de OpenAI.</p>
+  </div></div>
+</div>
+
+<div class="sheet" id="montaje" role="dialog" aria-modal="true" aria-label="Fotomontaje">
+  <div class="bar"><span>Fotomontaje</span><button class="iconbtn" id="btnCloseMon" type="button">Cancelar</button></div>
+  <div class="scroll"><div class="card" style="max-width:560px;margin:0 auto">
+    <canvas id="monCv" width="800" height="600" aria-label="Fotomontaje sobre la foto del antes" style="width:100%;height:auto;display:block;touch-action:none;border-radius:10px;background:#e9edf2"></canvas>
+    <p class="note">Añade la foto de lo nuevo (por ejemplo, una plataforma) y colócala con el dedo. Con dos dedos la haces más grande o la giras.</p>
+    <div class="addph">
+      <button type="button" class="btn" id="btnMonCam"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Foto de lo nuevo</button>
+      <button type="button" class="btn" id="btnMonGal"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 16l5-5 4 4 3-3 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>De la galería</button>
+    </div>
+    <input type="file" id="fMonCam" accept="image/*" capture="environment" class="hide">
+    <input type="file" id="fMonGal" accept="image/*" class="hide">
+    <label class="f" for="monTxt">Rótulo</label>
+    <div style="display:flex;gap:8px"><input type="text" id="monTxt" placeholder="Ej.: PLATAFORMA DE FLEJADO"><button type="button" class="btn" id="btnMonTxt">Añadir</button></div>
+    <div id="monCtl" hidden>
+      <label class="f" for="monSize">Tamaño</label><input type="range" id="monSize" min="3" max="120" style="width:100%">
+      <label class="f" for="monRot">Girar</label><input type="range" id="monRot" min="-180" max="180" style="width:100%">
+      <div class="btns"><button type="button" class="btn" id="btnMonDel">Quitar lo seleccionado</button></div>
+    </div>
+    <div class="btns"><button type="button" class="btn pri block" id="btnMonOk">Usar como foto del después</button></div>
+    <div class="status" id="stMon" aria-live="polite"></div>
   </div></div>
 </div>
 
@@ -479,7 +529,7 @@ function drawMarks(cx,r,list,kind,k){
 function photoBlock(cx,role,x,y,w,h){
   if(role==='antes'){const i=roleIdx('antes');if(i<0)return;const r=fit(S.photos[i].img,x,y,w,h);cx.drawImage(S.photos[i].img,r.x,r.y,r.w,r.h);drawMarks(cx,r,S.marcas,'r');return}
   const modo=val('desp');
-  if(modo==='foto'){const i=roleIdx('despues');if(i<0)return;const r=fit(S.photos[i].img,x,y,w,h);cx.drawImage(S.photos[i].img,r.x,r.y,r.w,r.h);if(S.photos[i].ia)stamp(cx,r,'Imagen generada con IA · orientativa');return}
+  if(modo==='foto'){const i=roleIdx('despues');if(i<0)return;const r=fit(S.photos[i].img,x,y,w,h);cx.drawImage(S.photos[i].img,r.x,r.y,r.w,r.h);if(S.photos[i].ia)stamp(cx,r,S.photos[i].ia==='montaje'?'Fotomontaje orientativo':'Imagen generada con IA · orientativa');return}
   if(modo==='boceto'){const i=roleIdx('antes');if(i<0||!S.boceto.length)return;const r=fit(S.photos[i].img,x,y,w,h);cx.drawImage(S.photos[i].img,r.x,r.y,r.w,r.h);drawMarks(cx,r,S.boceto,'g');
     const fs=Math.max(7,r.w*.026);cx.font=`bold ${fs}px Barlow,Arial,sans-serif`;const t='Boceto orientativo',tw=cx.measureText(t).width;cx.fillStyle='rgba(60,60,60,.85)';cx.fillRect(r.x+r.w-tw-fs,r.y+r.h-fs*1.6,tw+fs*.8,fs*1.4);cx.fillStyle='#fff';cx.fillText(t,r.x+r.w-tw-fs*.6,r.y+r.h-fs*.5)}
 }
@@ -583,7 +633,7 @@ draw();
 
 /* ---------- Claude ---------- */
 function setSt(id,t,err,busy){const e=$(id);e.textContent=t;e.classList.toggle('err',!!err);e.classList.toggle('busy',!!busy)}
-function errMsg(e){const c=e&&e.code;if(c==='openai')return 'ChatGPT: '+e.message;if(c==='bad_json')return 'La respuesta no ha salido bien. Pulsa otra vez.';if(e instanceof TypeError)return 'No se puede conectar con el servidor de ChatGPT. Revisa la dirección en Ajustes y la conexión.';return c==='not_granted'?'No se ha dado permiso para usar Claude. Puedes escribir el texto tú mismo.':c==='rate_limited'?'Demasiadas peticiones seguidas. Espera un poco y vuelve a intentarlo.':c==='invalid_json'?'La respuesta no ha salido bien. Pulsa otra vez.':c==='image_rejected'?'Alguna foto no se ha podido enviar. Prueba con otra.':c==='session_expired'?'Tienes que volver a iniciar sesión en Claude.':'No se ha podido contactar con Claude. Vuelve a intentarlo.'}
+function errMsg(e){const c=e&&e.code;if(c==='local')return e.message;if(c==='openai')return 'ChatGPT: '+e.message;if(c==='bad_json')return 'La respuesta no ha salido bien. Pulsa otra vez.';if(e instanceof TypeError)return 'No se puede conectar con el servidor de ChatGPT. Revisa la dirección en Ajustes y la conexión.';return c==='not_granted'?'No se ha dado permiso para usar Claude. Puedes escribir el texto tú mismo.':c==='rate_limited'?'Demasiadas peticiones seguidas. Espera un poco y vuelve a intentarlo.':c==='invalid_json'?'La respuesta no ha salido bien. Pulsa otra vez.':c==='image_rejected'?'Alguna foto no se ha podido enviar. Prueba con otra.':c==='session_expired'?'Tienes que volver a iniciar sesión en Claude.':'No se ha podido contactar con Claude. Vuelve a intentarlo.'}
 async function photoBlobs(){const out=[];for(const p of S.photos.slice(0,(imgLimits&&imgLimits.maxCount)||5)){const im=p.img,s=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}return out}
 const EJEMPLO=`Ejemplo de estilo (otra propuesta):
 "ANTES: No hay ningún medio para flejar los embalajes. La elevadora tiene que levantar el embalaje mientras se fleja, o el operario se tumba en el suelo para pasar el fleje por debajo del palé, con mala postura y riesgo de que las elevadoras no le vean y le atropellen."
@@ -605,21 +655,22 @@ const FORMATO=`Responde SOLO con un objeto JSON con estas claves:
  "marcasAntes": [hasta 3 {"tipo":"caja","x":0-1,"y":0-1,"w":0-1,"h":0-1,"texto":"máx. 5 palabras en MAYÚSCULAS"}] señalando el problema en la foto del antes,
  "boceto": [hasta 4 elementos {"tipo":"caja"|"flecha"|"texto","x","y","w","h","x2","y2","texto"}] dibujados SOBRE la foto del antes para mostrar cómo quedaría: cajas donde iría lo nuevo (con su nombre), flechas de movimiento (x,y origen -> x2,y2 destino)}
 Coordenadas normalizadas 0-1 respecto a la foto (x,y = esquina superior izquierda). Sé preciso con dónde está cada cosa en la foto.`;
+const FORMATO_LOCAL=FORMATO.split('\n').filter(l=>!/^\s*"(fotoAntes|fotoDespues|marcasAntes|boceto)"|^Coordenadas/.test(l)).join('\n').replace(/,\s*$/,'')+'}';
 async function ask(extra){
-  const fotos=S.photos.length;
+  const fotos=S.photos.length,loc=!sample&&locOn();
   let p=`Eres un compañero que ayuda a un operario de un almacén logístico (ILUNION Facility Services) a rellenar su ficha "Propuesta de mejora" (IQ-MLV-064).
 Escribe en español de España, claro, correcto y profesional, sin exagerar ni inventar datos, cifras ni distancias que el operario no haya dado, salvo en la estimación económica, donde puedes suponer cifras razonables siempre que las expliques como suposiciones en la clave calculo. Para la inversión usa precios actuales de España (material y mano de obra de taller a 30-45 €/h); para el ahorro, horas de trabajo a unos 30 €/h y 220 días laborables al año. Corrige faltas y mayúsculas del texto del operario. Usa el vocabulario del operario (por ejemplo, si dice "embalajes" no digas "contenedores").
 ${EJEMPLO}
 
 Lo que cuenta el operario:
 """${$('idea').value.trim()}"""
-${fotos?`Te adjunto ${fotos} foto(s), en orden: Foto 1 a Foto ${fotos}.`:'No hay fotos.'}
-${FORMATO}`;
+${loc?'(No puedes ver las fotos: guíate solo por lo que cuenta el operario.)':fotos?`Te adjunto ${fotos} foto(s), en orden: Foto 1 a Foto ${fotos}.`:'No hay fotos.'}
+${loc?FORMATO_LOCAL:FORMATO}`;
   if(extra)p+=`\n\nPropuesta actual (JSON):\n${JSON.stringify(extra.actual)}\n\nEl operario pide este cambio: """${extra.pide}"""\nDevuelve la propuesta completa con el cambio aplicado y todo lo demás igual.`;
   const opt={modelTier:'default',cache:false};
   if(fotos&&imgLimits)opt.images=await photoBlobs();
   if(sample)return sample.json(p,opt);
-  return aiJson(p,true);
+  return aiJson(p,!loc);
 }
 function apply(r,soloBoceto){
   const arr=a=>Array.isArray(a)?a:[];
@@ -642,8 +693,8 @@ function actual(){return{antes:$('antes').value,despues:$('despues').value,objet
 function show(){reached=4;paintSteps()}
 let busy=false;
 async function run(btn,st,fn){if(busy)return;if(!aiOn()){setSt(st,'La IA no está disponible aquí. Puedes escribir el texto tú mismo.',true);return}
-  busy=true;btn.disabled=true;setSt(st,'La IA está trabajando… puede tardar un minuto',false,true);
-  try{await fn();setSt(st,'Listo.')}catch(e){setSt(st,errMsg(e),true)}finally{busy=false;btn.disabled=false}}
+  busy=true;btn.disabled=true;progTo=st;setSt(st,'La IA está trabajando… puede tardar un minuto',false,true);
+  try{await fn();setSt(st,'Listo.')}catch(e){setSt(st,errMsg(e),true)}finally{busy=false;btn.disabled=false;progTo=''}}
 $('btnRedactar').onclick=()=>{composeIdea();if(!$('idea').value.trim()){setSt('st1','Responde al menos a una de las tres preguntas.',true);$('q1').focus();return}
   run($('btnRedactar'),'st1',async()=>{apply(await ask());go(3);autoFoto()})};
 async function calc(){
@@ -769,7 +820,7 @@ PRESETS.forEach(p=>{const b=document.createElement('button');b.type='button';b.c
 function noClaude(){refreshAI()}
 /* ---------- ChatGPT (servidor propio en Cloudflare) ---------- */
 function oaCfg(){try{const c=JSON.parse(localStorage.getItem('pm_openai')||'null');return c&&c.url&&c.token?c:null}catch(e){return null}}
-function aiOn(){return !!sample||!!oaCfg()}
+function aiOn(){return !!sample||!!oaCfg()||locOn()}
 async function oaCall(path,body){const c=oaCfg();if(!c)throw{code:'openai',message:'no está conectado. Ve a Ajustes.'};
   const r=await fetch(c.url.replace(/\/+$/,'')+path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-app-token':c.token},body:body?JSON.stringify(body):undefined});
   let d={};try{d=await r.json()}catch(e){}
@@ -777,18 +828,20 @@ async function oaCall(path,body){const c=oaCfg();if(!c)throw{code:'openai',messa
 function parseJson(t){t=String(t||'');try{return JSON.parse(t)}catch(e){}const m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m){try{return JSON.parse(m[1])}catch(e){}}
   const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}throw{code:'bad_json'}}
 function imgData(im,max){const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}
-async function aiJson(prompt,withImages){const images=withImages?S.photos.slice(0,5).map(p=>imgData(p.img,1280)):[];
+async function aiJson(prompt,withImages){if(locOn())return locJson(prompt);const images=withImages?S.photos.slice(0,5).map(p=>imgData(p.img,1280)):[];
   const d=await oaCall('/texto',{prompt:prompt+'\n\nResponde únicamente con el objeto JSON, sin ningún texto antes ni después.',images});return parseJson(d.text)}
 function stamp(cx,r,t){const fs=Math.max(7,r.w*.026);cx.font=`bold ${fs}px Barlow,Arial,sans-serif`;const tw=cx.measureText(t).width;cx.fillStyle='rgba(60,60,60,.85)';cx.fillRect(r.x+r.w-tw-fs,r.y+r.h-fs*1.6,tw+fs*.8,fs*1.4);cx.fillStyle='#fff';cx.textBaseline='alphabetic';cx.textAlign='left';cx.fillText(t,r.x+r.w-tw-fs*.6,r.y+r.h-fs*.5)}
-function refreshAI(){const on=aiOn(),oa=!sample&&!!oaCfg();
+function refreshAI(){const on=aiOn(),loc=!sample&&locOn(),oa=!sample&&!loc&&!!oaCfg(),vision=!!sample||(!loc&&!!oaCfg());
+  const quien=sample?'Claude':loc?'la IA del móvil':oa?'ChatGPT':'Claude';
   ['btnRedactar','btnManual','cardCambios','btnCalc'].forEach(k=>$(k).classList.toggle('hide',!on));
-  const bo=document.querySelector('input[name=desp][value=boceto]').closest('label');bo.classList.toggle('hide',!on);if(!on&&val('desp')==='boceto')setRadio('desp','foto');
-  $('noClaude').classList.toggle('hide',on);$('lblRedactar').textContent=oa?'Redactar con ChatGPT':'Redactar con Claude';
-  $('btnCalc').textContent=oa?'Calcular con ChatGPT':'Calcular con Claude';
-  $('boxFotoIA').classList.toggle('hide',!oaCfg()||!!window.claude);draw()}
+  const bo=document.querySelector('input[name=desp][value=boceto]').closest('label');bo.classList.toggle('hide',!vision);if(!vision&&val('desp')==='boceto')setRadio('desp','foto');
+  $('btnRehacer').classList.toggle('hide',!vision);$('notaBoceto').classList.toggle('hide',!vision);
+  $('noClaude').classList.toggle('hide',on);$('lblRedactar').textContent='Redactar con '+quien;
+  $('btnCalc').textContent='Calcular con '+quien;
+  $('boxFotoIA').classList.toggle('hide',!oaCfg()||!!window.claude);$('boxImgLocal').classList.toggle('hide',!hasGpu());draw()}
 function autoOn(){try{return localStorage.getItem('pm_autofoto')!=='0'}catch(e){return true}}
 function autoFoto(){if(window.claude||!oaCfg()||!autoOn()||roleIdx('antes')<0)return;
-  if(S.photos.some(p=>p.role==='despues'&&!p.ia))return;crearFotoIA()}
+  if(S.photos.some(p=>p.role==='despues'&&p.ia!==true))return;crearFotoIA()}
 let fotoBusy=false;
 function drawDesp(){const c=$('pvDesp');if(!c||!c.clientWidth)return;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#e9edf2';x.fillRect(0,0,800,600);
   photoBlock(x,'despues',0,0,800,600);
@@ -804,11 +857,138 @@ async function crearFotoIA(){if(fotoBusy)return;const i=roleIdx('antes');
 ${$('despues').value}
 Añade o cambia solo lo necesario para la mejora, con tamaño y perspectiva realistas. Mantén igual todo lo demás: estanterías, suelo, luz, encuadre y objetos que no cambian. Resultado fotorrealista, sin textos, rótulos ni marcas de agua.`;
     const d=await oaCall('/imagen',{prompt,image:imgData(S.photos[i].img,1536)});
-    const im=await loadSrc(d.image);S.photos=S.photos.filter(q=>!q.ia);S.photos.forEach(q=>{if(q.role==='despues')q.role='anexo'});S.photos.push({img:im,role:'despues',ia:true});
-    setRadio('desp','foto');renderPhotos();setSt('stFoto','Foto creada. Si no te convence, pulsa el botón para crear otra.')}
+    const im=await loadSrc(d.image);setDespues(im,true);setSt('stFoto','Foto creada. Si no te convence, pulsa el botón para crear otra.')}
   catch(e){setSt('stFoto',errMsg(e),true)}finally{btn.disabled=false;fotoBusy=false;draw()}}
+/* ---------- Foto del después: cámara, galería y fotomontaje ---------- */
+function setDespues(im,ia){if(ia)S.photos=S.photos.filter(q=>q.ia!==ia);S.photos.forEach(q=>{if(q.role==='despues')q.role='anexo'});
+  S.photos.push({img:im,role:'despues',ia:ia||false});setRadio('desp','foto');renderPhotos();draw();saveDraftSoon()}
+$('btnDCam').onclick=()=>$('fDCam').click();$('btnDGal').onclick=()=>$('fDGal').click();
+const onDFile=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{setDespues(await loadFile(f));setSt('stDesp','Foto del después puesta.')}catch(er){setSt('stDesp','No se ha podido abrir la foto.',true)}};
+$('fDCam').onchange=onDFile;$('fDGal').onchange=onDFile;
+const M={base:null,L:[],sel:-1,ptr:new Map(),g:null},monCv=$('monCv');
+$('btnMontaje').onclick=()=>{const i=roleIdx('antes');
+  if(i<0){setSt('stDesp','Para el fotomontaje hace falta una foto marcada como “Antes” en el paso 2.',true);return}
+  const im=S.photos[i].img,k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));
+  monCv.width=Math.round(im.naturalWidth*k);monCv.height=Math.round(im.naturalHeight*k);
+  M.base=im;M.L=[];M.sel=-1;M.ptr.clear();setSt('stMon','');monCtl();monDraw();$('montaje').classList.add('on')};
+$('btnCloseMon').onclick=()=>$('montaje').classList.remove('on');
+function monFont(cx,l){const fs=Math.max(8,l.s*monCv.width*.12);cx.font=`bold ${fs}px Barlow,Arial,sans-serif`;return fs}
+function lSize(l,cx){if(l.img){const w=l.s*monCv.width;return[w,w*l.img.naturalHeight/l.img.naturalWidth]}const fs=monFont(cx,l);return[cx.measureText(l.t).width+fs*.8,fs*1.4]}
+function monDraw(sel=true){const cx=monCv.getContext('2d'),W=monCv.width,H=monCv.height;cx.setTransform(1,0,0,1,0,0);cx.drawImage(M.base,0,0,W,H);
+  M.L.forEach((l,i)=>{const[w,h]=lSize(l,cx);cx.save();cx.translate(l.x,l.y);cx.rotate(l.r*Math.PI/180);
+    if(l.img)cx.drawImage(l.img,-w/2,-h/2,w,h);
+    else{const fs=monFont(cx,l);cx.fillStyle='#1f8a3b';cx.fillRect(-w/2,-h/2,w,h);cx.fillStyle='#fff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(l.t,0,fs*.05)}
+    if(sel&&i===M.sel){cx.setLineDash([W*.012,W*.008]);cx.lineWidth=Math.max(2,W*.004);cx.strokeStyle='#0a5aa8';cx.strokeRect(-w/2,-h/2,w,h)}
+    cx.restore()})}
+function monPt(e){const r=monCv.getBoundingClientRect();return{x:(e.clientX-r.left)*monCv.width/r.width,y:(e.clientY-r.top)*monCv.height/r.height}}
+function monHit(p){const cx=monCv.getContext('2d');for(let i=M.L.length-1;i>=0;i--){const l=M.L[i],[w,h]=lSize(l,cx),a=-l.r*Math.PI/180,dx=p.x-l.x,dy=p.y-l.y;
+  if(Math.abs(dx*Math.cos(a)-dy*Math.sin(a))<=w/2&&Math.abs(dx*Math.sin(a)+dy*Math.cos(a))<=h/2)return i}return -1}
+function monGesture(){const l=M.L[M.sel],ps=[...M.ptr.values()];M.g=null;if(!l)return;
+  if(ps.length===1)M.g={one:true,p:ps[0],x:l.x,y:l.y};
+  else if(ps.length>1){const[a,b]=ps;M.g={d:Math.hypot(b.x-a.x,b.y-a.y),ang:Math.atan2(b.y-a.y,b.x-a.x),s:l.s,r:l.r,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,x:l.x,y:l.y}}}
+monCv.onpointerdown=e=>{const p=monPt(e);try{monCv.setPointerCapture(e.pointerId)}catch(er){}M.ptr.set(e.pointerId,p);
+  if(M.ptr.size===1){const i=monHit(p);M.sel=i;if(i>=0){M.L.push(M.L.splice(i,1)[0]);M.sel=M.L.length-1}monCtl();monDraw()}monGesture()};
+monCv.onpointermove=e=>{if(!M.ptr.has(e.pointerId))return;M.ptr.set(e.pointerId,monPt(e));const l=M.L[M.sel],g=M.g,ps=[...M.ptr.values()];if(!l||!g)return;
+  if(g.one&&ps.length===1){l.x=g.x+ps[0].x-g.p.x;l.y=g.y+ps[0].y-g.p.y}
+  else if(!g.one&&ps.length>1){const[a,b]=ps;l.s=Math.min(1.2,Math.max(.03,g.s*Math.hypot(b.x-a.x,b.y-a.y)/(g.d||1)));l.r=g.r+(Math.atan2(b.y-a.y,b.x-a.x)-g.ang)*180/Math.PI;l.x=g.x+(a.x+b.x)/2-g.mx;l.y=g.y+(a.y+b.y)/2-g.my}
+  monCtl();monDraw()};
+monCv.onpointerup=monCv.onpointercancel=e=>{M.ptr.delete(e.pointerId);monGesture()};
+function monCtl(){const l=M.L[M.sel];$('monCtl').hidden=!l;if(l){$('monSize').value=Math.round(l.s*100);$('monRot').value=Math.round((((l.r%360)+540)%360)-180)}}
+$('monSize').oninput=e=>{const l=M.L[M.sel];if(l){l.s=e.target.value/100;monDraw()}};
+$('monRot').oninput=e=>{const l=M.L[M.sel];if(l){l.r=+e.target.value;monDraw()}};
+$('btnMonDel').onclick=()=>{if(M.sel>=0){M.L.splice(M.sel,1);M.sel=-1;monCtl();monDraw()}};
+function monAdd(l){M.L.push(Object.assign({x:monCv.width/2,y:monCv.height/2,r:0},l));M.sel=M.L.length-1;setSt('stMon','');monCtl();monDraw()}
+$('btnMonCam').onclick=()=>$('fMonCam').click();$('btnMonGal').onclick=()=>$('fMonGal').click();
+const onMonFile=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{monAdd({img:await loadFile(f),s:.4})}catch(er){setSt('stMon','No se ha podido abrir la foto.',true)}};
+$('fMonCam').onchange=onMonFile;$('fMonGal').onchange=onMonFile;
+$('btnMonTxt').onclick=()=>{const t=$('monTxt').value.trim().toUpperCase();if(!t){$('monTxt').focus();return}monAdd({t,s:.5});$('monTxt').value=''};
+$('btnMonOk').onclick=async()=>{if(!M.L.length){setSt('stMon','Añade primero algo encima de la foto.',true);return}
+  monDraw(false);const im=await loadSrc(monCv.toDataURL('image/jpeg',.9));$('montaje').classList.remove('on');
+  setDespues(im,'montaje');setSt('stDesp','Fotomontaje listo. Sale rotulado “Fotomontaje orientativo”.')};
+
+/* ---------- IA en el móvil (local, con WebGPU; los modelos se guardan en el navegador) ---------- */
+const WEBLLM='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm',TFJS='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/+esm';
+const LMOD={ligera:'Qwen2.5-1.5B-Instruct',buena:'Qwen2.5-3B-Instruct'},JANUS='onnx-community/Janus-Pro-1B-ONNX';
+function hasGpu(){return !window.claude&&!!navigator.gpu}
+function locCfg(){try{return JSON.parse(localStorage.getItem('pm_local')||'null')}catch(e){return null}}
+function locOn(){const c=locCfg();return hasGpu()&&!!(c&&LMOD[c.modelo])}
+let gpuF16=null;
+async function f16(){if(gpuF16===null){let a=null;try{a=await navigator.gpu.requestAdapter()}catch(e){}
+  if(!a)throw{code:'local',message:'Este móvil no deja usar la tarjeta gráfica para la IA.'};gpuF16=a.features.has('shader-f16')}return gpuF16}
+function pct(v){return Math.round(Math.max(0,Math.min(1,v||0))*100)+' %'}
+function locErrText(e){if(e&&e.code==='local')return e.message;const m=String(e&&e.message||e||'');
+  if(/memory|OOM|lost|allocat|Out of/i.test(m))return 'El móvil se ha quedado sin memoria para la IA. Cierra otras apps y vuelve a intentarlo, o usa la versión Ligera.';
+  if(/quota|storage|space/i.test(m))return 'No hay espacio suficiente en el móvil para guardar la IA.';
+  if(/fetch|network|import|load/i.test(m))return 'No se ha podido descargar la IA. Comprueba la conexión (mejor con wifi) y vuelve a intentarlo.';
+  return 'La IA del móvil ha fallado: '+m.slice(0,140)}
+let llm=null,llmP=null,llmId='',jan=null,janP=null,progTo='';
+function locProgress(p){if(!progTo)return;const baja=/^Fetching/i.test(p&&p.text||'');
+  setSt(progTo,(baja?'Descargando la IA del móvil… ':'Cargando la IA del móvil… ')+pct(p&&p.progress)+(baja?' (solo la primera vez)':''),false,true)}
+async function freeJanus(){if(jan){try{await jan.model.dispose()}catch(e){}}jan=null;janP=null}
+async function freeLLM(){if(llm){try{await llm.unload()}catch(e){}}llm=null;llmP=null;llmId=''}
+async function getLLM(modelo){const id=LMOD[modelo]+'-'+((await f16())?'q4f16_1':'q4f32_1')+'-MLC';
+  if(llmP&&llmId===id)return llmP;
+  await freeLLM();await freeJanus();llmId=id;
+  llmP=(async()=>{const w=await import(WEBLLM);llm=await w.CreateMLCEngine(id,{initProgressCallback:locProgress});return llm})();
+  try{return await llmP}catch(e){llmP=null;llmId='';llm=null;throw e}}
+async function locJson(prompt){
+  try{const e=await getLLM(locCfg().modelo);if(progTo)setSt(progTo,'La IA del móvil está escribiendo… puede tardar un minuto',false,true);
+    const r=await e.chat.completions.create({messages:[{role:'system',content:'Respondes siempre con un único objeto JSON válido. Escribes en español de España.'},{role:'user',content:prompt}],
+      response_format:{type:'json_object'},temperature:.3,max_tokens:1400});
+    return parseJson(r.choices[0].message.content)}
+  catch(e){if(e&&e.code==='bad_json')throw e;throw{code:'local',message:locErrText(e)}}}
+let busyLoc=false;
+function locUI(){const g=hasGpu(),c=locCfg();$('locNoGpu').hidden=g;$('btnLocOn').disabled=!g||busyLoc;$('btnLocOff').classList.toggle('hide',!c);
+  if(c&&LMOD[c.modelo])setRadio('lmod',c.modelo);
+  if(!busyLoc)setSt('stLoc',c&&g?'Activada ('+(c.modelo==='buena'?'Mejor':'Ligera')+'). Funciona sin conexión.':'')}
+$('btnLocOn').onclick=async()=>{if(busyLoc||!hasGpu())return;const modelo=val('lmod');busyLoc=true;$('btnLocOn').disabled=true;progTo='stLoc';setSt('stLoc','Preparando…',false,true);
+  try{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+    await getLLM(modelo);localStorage.setItem('pm_local',JSON.stringify({modelo}));progTo='';
+    setSt('stLoc','Lista. La IA del móvil ya está activada y funciona sin conexión.');refreshAI()}
+  catch(e){progTo='';setSt('stLoc',locErrText(e),true)}
+  finally{busyLoc=false;progTo='';$('btnLocOn').disabled=!hasGpu();$('btnLocOff').classList.toggle('hide',!locCfg())}};
+$('btnLocOff').onclick=async()=>{if(busyLoc)return;busyLoc=true;setSt('stLoc','Quitando…',false,true);
+  await freeLLM();await freeJanus();
+  try{const w=await import(WEBLLM);for(const m of Object.values(LMOD))for(const q of['q4f16_1','q4f32_1']){try{await w.deleteModelAllInfoInCache(m+'-'+q+'-MLC')}catch(e){}}}catch(e){}
+  try{await caches.delete('transformers-cache')}catch(e){}
+  try{localStorage.removeItem('pm_local');localStorage.removeItem('pm_imgia')}catch(e){}
+  busyLoc=false;refreshAI();locUI();setSt('stLoc','Quitada del móvil. Se ha liberado el espacio.')};
+async function getJanus(){if(janP)return janP;await freeLLM();
+  janP=(async()=>{const T=await import(TFJS),fp=await f16(),files={};
+    const prog=p=>{if(p&&p.status==='progress'&&p.file){files[p.file]=[p.loaded||0,p.total||0];let a=0,b=0;for(const[x,y]of Object.values(files)){a+=x;b+=y}
+      setSt('stImgLocal','Preparando la IA de imagen… '+pct(b?a/b:0)+' (la primera vez se descarga)',false,true)}};
+    const processor=await T.AutoProcessor.from_pretrained(JANUS,{progress_callback:prog});
+    const model=await T.MultiModalityCausalLM.from_pretrained(JANUS,{progress_callback:prog,
+      dtype:fp?{prepare_inputs_embeds:'q4',language_model:'q4f16',lm_head:'fp16',gen_head:'fp16',gen_img_embeds:'fp16',image_decode:'fp32'}
+              :{prepare_inputs_embeds:'fp32',language_model:'q4',lm_head:'fp32',gen_head:'fp32',gen_img_embeds:'fp32',image_decode:'fp32'},
+      device:{prepare_inputs_embeds:'wasm',language_model:'webgpu',lm_head:'webgpu',gen_head:'webgpu',gen_img_embeds:'webgpu',image_decode:'webgpu'}});
+    jan={T,processor,model};return jan})();
+  try{return await janP}catch(e){janP=null;throw e}}
+let imgBusy=false;
+$('btnImgLocal').onclick=async()=>{if(imgBusy||fotoBusy||busy)return;const desp=$('despues').value.replace(/^DESPUÉS:\s*/i,'').trim();
+  if(!desp){setSt('stImgLocal','Escribe primero el texto del Después.',true);return}
+  let ya='0';try{ya=localStorage.getItem('pm_imgia')}catch(e){}
+  if(ya!=='1'&&!confirm('La primera vez se descargan unos 2 GB y puede tardar mucho. Mejor con wifi. ¿Seguir?'))return;
+  imgBusy=true;fotoBusy=true;$('btnImgLocal').disabled=true;draw();
+  try{let en='';
+    if(aiOn()&&!sample){progTo='stImgLocal';setSt('stImgLocal','Preparando la descripción de la imagen…',false,true);
+      try{const r=await aiJson(`Write ONE sentence in English (max. 45 words) describing a realistic photo inside a logistics warehouse that shows this improvement already done. Describe only what can be seen.
+Improvement (in Spanish): """${desp}"""
+Answer only with JSON: {"en":"..."}`,false);en=String(r.en||'').trim()}catch(e){}progTo=''}
+    if(!en)en='A logistics warehouse. '+desp;
+    const J=await getJanus();try{localStorage.setItem('pm_imgia','1')}catch(e){}
+    const n=J.processor.num_image_tokens||576;let k=0;
+    class Avance extends J.T.BaseStreamer{put(){k++;if(k%12===0)setSt('stImgLocal','Creando la imagen… '+pct(k/n),false,true)}end(){}}
+    setSt('stImgLocal','Creando la imagen… 0 %',false,true);
+    const inputs=await J.processor([{role:'<|User|>',content:'Realistic photo, natural light, no text. '+en}],{chat_template:'text_to_image'});
+    const out=await J.model.generate_images({...inputs,min_new_tokens:n,max_new_tokens:n,do_sample:true,streamer:new Avance()});
+    setDespues(await loadFile(await out[0].toBlob('image/jpeg',.92)),true);
+    setSt('stImgLocal','Imagen creada. Si no te convence, pulsa otra vez para crear otra.')}
+  catch(e){setSt('stImgLocal',locErrText(e),true)}
+  finally{imgBusy=false;fotoBusy=false;progTo='';$('btnImgLocal').disabled=false;draw()}};
 $('oaAuto').onchange=()=>{try{localStorage.setItem('pm_autofoto',$('oaAuto').checked?'1':'0')}catch(e){}};
-function openAjustes(){const c=oaCfg()||{};$('oaUrl').value=c.url||'';$('oaToken').value=c.token||'';$('oaAuto').checked=autoOn();setSt('stOa','');$('ajustes').classList.add('on')}
+function openAjustes(){const c=oaCfg()||{};$('oaUrl').value=c.url||'';$('oaToken').value=c.token||'';$('oaAuto').checked=autoOn();setSt('stOa','');locUI();$('ajustes').classList.add('on')}
 $('btnAjustes').onclick=openAjustes;$('btnCloseAjustes').onclick=()=>$('ajustes').classList.remove('on');
 $('btnOaSave').onclick=async()=>{let url=$('oaUrl').value.trim(),token=$('oaToken').value.trim();
   if(!/^https:\/\//.test(url)||!token){setSt('stOa','Pon la dirección (empieza por https://) y la clave.',true);return}
@@ -911,7 +1091,7 @@ const FIELDS=['nombre','turno','encargado','numero','fecha','idea','antes','desp
 function snapshot(){const d={};FIELDS.forEach(k=>d[k]=$(k).value);
   return Object.assign(d,{obj:[...S.obj],col:[...S.col],para:[...S.para],clase:val('clase'),valor:val('valor'),desp:val('desp'),
     marcas:S.marcas,boceto:S.boceto,anexo:$('anexo').checked,presetId:S.presetId||null,estado:S.estado||'abierta',cerradaEn:S.cerradaEn||null,
-    fotos:S.photos.map(p=>({k:p.ref||(p.key||(p.key=rid())),role:p.role,ia:!!p.ia}))})}
+    fotos:S.photos.map(p=>({k:p.ref||(p.key||(p.key=rid())),role:p.role,ia:p.ia||false}))})}
 function hasContent(){return !!($('idea').value.trim()||$('antes').value.replace(/^ANTES:\s*/i,'').trim()||$('despues').value.replace(/^DESPUÉS:\s*/i,'').trim()||S.photos.length)}
 function titulo(){const t=($('despues').value.replace(/^DESPUÉS:\s*/i,'')||$('idea').value||$('antes').value.replace(/^ANTES:\s*/i,'')).trim().split(/\s+/).slice(0,8).join(' ');return t?(t.length>60?t.slice(0,60)+'…':t):'Propuesta sin título'}
 function thumb(){const c=document.createElement('canvas');c.width=240;c.height=180;const x=c.getContext('2d');x.fillStyle='#e6f0fa';x.fillRect(0,0,240,180);
@@ -926,7 +1106,7 @@ async function doSave(){
   try{
     for(const p of S.photos)if(!p.ref)p.ref=await store.putPhoto(p.img);
     if(!S.id){S.id='p_'+rid();S.creada=Date.now()}
-    const snap=snapshot();snap.fotos=S.photos.map(p=>({ref:p.ref,role:p.role,ia:!!p.ia}));
+    const snap=snapshot();snap.fotos=S.photos.map(p=>({ref:p.ref,role:p.role,ia:p.ia||false}));
     const rec=Object.assign(snap,{id:S.id,tipo:'propuesta',creada:S.creada||Date.now(),actualizada:Date.now(),titulo:titulo(),thumb:thumb()});
     await store.save(rec);
     const keep=new Set(rec.fotos.map(f=>f.ref));
@@ -967,7 +1147,7 @@ async function openRecord(id){
     syncChips($('gObj'),S.obj);syncChips($('gCol'),S.col);syncChips($('gPara'),S.para);
     setRadio('clase',r.clase||'');setRadio('valor',r.valor??'no');setRadio('desp',r.desp||'boceto');$('anexo').checked=!!r.anexo;
     S.photos=[];let falta=0;
-    for(const f of r.fotos||[]){try{S.photos.push({img:await store.loadPhoto(f.ref),ref:f.ref,role:f.role,ia:!!f.ia})}catch(e){falta++}}
+    for(const f of r.fotos||[]){try{S.photos.push({img:await store.loadPhoto(f.ref),ref:f.ref,role:f.role,ia:f.ia||false})}catch(e){falta++}}
     S.savedRefs=S.photos.map(p=>p.ref);
     renderPhotos();syncValor();reached=4;lastSig=JSON.stringify(snapshot());setSave('Guardada');
     setSt('st0',falta?'Alguna foto no se ha podido cargar.':'',!!falta);go(4);
