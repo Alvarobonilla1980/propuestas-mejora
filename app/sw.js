@@ -1,5 +1,5 @@
 // Guarda la app para que funcione sin conexión. Cambia VERSION al publicar cambios.
-const VERSION = 'mejoras-v10';
+const VERSION = 'mejoras-v11';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
                './icon-maskable.png', './apple-touch-icon.png', './pre_antes.jpg', './pre_despues.jpg'];
 self.addEventListener('install', e => {
@@ -17,7 +17,8 @@ self.addEventListener('fetch', e => {
   if (fuera && !/(gstatic|googleapis|jsdelivr)\./.test(url.hostname)) return;
   // Página: primero la red (para tener la última versión), si no hay conexión, la copia guardada.
   if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put('./index.html', c)); return r; })
+    // cache: 'no-cache' evita que el navegador enseñe una copia vieja de la página (GitHub la guarda 10 minutos).
+    e.respondWith(fetch(new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put('./index.html', c)); return r; })
       .catch(() => caches.match('./index.html')));
     return;
   }
