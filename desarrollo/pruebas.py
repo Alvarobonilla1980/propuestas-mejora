@@ -95,8 +95,37 @@ async def prueba_claude(b):
     await pg.click('#btnNext'); await pg.wait_for_timeout(400)
     await pg.click('#btnPdf'); await pg.wait_for_timeout(1500)
     comprobar(str(await pg.evaluate('window.__guardado')).endswith('.pdf'), 'descarga del PDF')
+    comprobar(await pg.is_hidden('#btnPro'), 'dentro de claude.ai no sale el botón del plan Pro')
     comprobar(not err, 'sin errores de JavaScript ' + str(err))
     await pg.close()
+
+
+async def prueba_pro(b):
+    print('Claude con el plan Pro (desde la app de GitHub)')
+    ctx = await b.new_context(viewport={'width': 390, 'height': 844})
+    await ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
+    pg = await ctx.new_page()
+    err = []
+    pg.on('pageerror', lambda e: err.append(str(e)))
+    await pg.add_init_script(NOMBRE)
+    await pg.goto(URL); await pg.wait_for_timeout(600)
+    await pg.click('#btnStart'); await pg.click('#btnNext')
+    comprobar(await pg.is_visible('#btnPro'), 'botón Redactar con Claude (mi plan Pro)')
+    await pg.fill('#q1', 'no hay nada para flejar'); await pg.fill('#q3', 'una plataforma')
+    async with ctx.expect_page() as nueva:
+        await pg.click('#btnPro')
+    abierta = await nueva.value
+    comprobar('claude.ai/artifact/' in abierta.url, 'abre la versión de claude.ai')
+    await abierta.close()
+    copiado = await pg.evaluate('navigator.clipboard.readText()')
+    comprobar(copiado == 'Cómo está ahora: no hay nada para flejar\nQué se propone: una plataforma', 'copia las respuestas')
+    comprobar('Texto copiado' in await pg.inner_text('#st1'), 'explica qué hacer en Claude')
+    # Pegar en la otra app reparte las respuestas
+    await pg.fill('#q1', ''); await pg.fill('#q3', '')
+    await pg.focus('#q1'); await pg.keyboard.press('Control+V'); await pg.wait_for_timeout(200)
+    comprobar(await pg.input_value('#q1') == 'no hay nada para flejar' and await pg.input_value('#q3') == 'una plataforma', 'al pegar se reparten las tres preguntas')
+    comprobar(not err, 'sin errores de JavaScript ' + str(err))
+    await ctx.close()
 
 
 async def prueba_guardar(b):
@@ -239,6 +268,7 @@ async def main():
         b = await p.chromium.launch(args=ARGS, executable_path=os.environ.get('CHROME') or None)
         await prueba_bienvenida(b)
         await prueba_claude(b)
+        await prueba_pro(b)
         await prueba_guardar(b)
         await prueba_chatgpt(b)
         await prueba_local(b)

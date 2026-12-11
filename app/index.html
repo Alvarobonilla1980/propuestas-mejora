@@ -269,8 +269,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
       <div class="drop" id="drop" hidden>O arrastra las fotos aquí.</div>
       <div class="photos" id="photos"></div>
     </div>
-    <div class="card hide" id="noClaude"><h3>Modo manual</h3><p class="sub" style="margin:0">Fuera de claude.ai la app no puede usar Claude. Puedes activar la IA en el móvil en Ajustes (la rueda de arriba), o pulsar “Revisar” y escribir tú el Antes y el Después; la ficha se rellena igual.</p></div>
+    <div class="card hide" id="noClaude"><h3>¿Quién lo redacta?</h3><p class="sub" style="margin:0">Pulsa abajo “Redactar con Claude (mi plan Pro)”, o activa la IA en el móvil en Ajustes (la rueda de arriba). También puedes pulsar “Revisar” y escribir tú el Antes y el Después.</p></div>
     <button type="button" class="btn go block" id="btnRedactar"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z" fill="currentColor"/></svg><span id="lblRedactar">Redactar con Claude</span></button>
+    <button type="button" class="btn block hide" id="btnPro" style="margin-top:10px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Redactar con Claude (mi plan Pro)</button>
     <div class="status" id="st1" aria-live="polite"></div>
     <div style="text-align:center"><button type="button" class="link" id="btnManual">Prefiero escribirlo yo</button></div>
   </section>
@@ -401,6 +402,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
     <h3>Tu nombre</h3>
     <p class="sub" style="margin-bottom:8px">Sale en todas las propuestas nuevas: <b id="ajNombre"></b></p>
     <div class="btns" style="margin-top:0"><button type="button" class="btn" id="btnCambiarNombre">Cambiar mi nombre</button></div>
+  </div><div class="card hide" id="cardPro" style="max-width:560px;margin:0 auto 14px">
+    <h3>Claude (tu plan Pro)</h3>
+    <p class="sub">La mejor IA: ve las fotos y hace el boceto. Usa tu plan Pro sin pagar nada más, pero necesita internet y se abre en claude.ai. Las propuestas que hagas allí se guardan allí.</p>
+    <div class="btns" style="margin-top:0"><button type="button" class="btn" id="btnAbrirPro">Abrir la versión con Claude</button></div>
   </div><div class="card" style="max-width:560px;margin:0 auto 14px">
     <h3>IA en el móvil (sin internet)</h3>
     <p class="sub">Mejora el texto y calcula la valoración sin Claude ni ChatGPT. Se descarga una vez y después funciona sin conexión y gratis. No ve las fotos.</p>
@@ -1229,6 +1234,19 @@ $('btnReabrir').onclick=()=>{S.estado='abierta';S.cerradaEn=null;saveSoon();go(3
 
 /* ---------- preguntas guiadas ---------- */
 const QS=[['q1','Cómo está ahora'],['q2','Qué problema da'],['q3','Qué se propone']];
+/* Claude con el plan Pro: solo funciona dentro de claude.ai, así que se abre allí la misma app con el texto copiado */
+const CLAUDE_URL='https://claude.ai/artifact/WkbKTgFN8AhtxvGcMmRFKY';
+if(!inClaude){$('btnPro').classList.remove('hide');$('cardPro').classList.remove('hide')}
+async function copiar(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}}
+$('btnPro').onclick=async()=>{composeIdea();const t=$('idea').value.trim();
+  if(!t){setSt('st1','Responde al menos a una de las tres preguntas.',true);$('q1').focus();return}
+  const ok=await copiar(t);window.open(CLAUDE_URL,'_blank');
+  setSt('st1',ok?'Texto copiado. En Claude pulsa “Nueva propuesta”, “Siguiente”, mantén el dedo en la primera pregunta y pulsa “Pegar”: se rellenan las tres solas. Las fotos hay que añadirlas allí otra vez.':'Se ha abierto Claude. Copia tus respuestas y pégalas allí en las preguntas. Las fotos hay que añadirlas allí otra vez.')};
+$('btnAbrirPro').onclick=()=>window.open(CLAUDE_URL,'_blank');
+/* Pegar el texto de la otra app: reparte las tres respuestas en su sitio */
+QS.forEach(([k])=>$(k).addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text')||'';
+  if(!QS.some(([,l])=>t.includes(l+':')))return;e.preventDefault();$('idea').value=t.trim();fillQs();saveDraftSoon();draw()}));
 function composeIdea(){$('idea').value=QS.map(([k,l])=>{const v=$(k).value.trim();return v?l+': '+v:''}).filter(Boolean).join('\n')}
 function fillQs(){const t=$('idea').value;QS.forEach(([k])=>$(k).value='');if(!t.trim())return;let hit=false;
   for(const line of t.split('\n')){const m=QS.find(([k,l])=>line.startsWith(l+':'));if(m){$(m[0]).value=line.slice(m[1].length+1).trim();hit=true}}
