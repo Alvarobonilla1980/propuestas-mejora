@@ -160,10 +160,11 @@ async def prueba_chatgpt(b):
 
 GPU_SIMULADA = "Object.defineProperty(navigator,'gpu',{value:{requestAdapter:async()=>({features:new Set()})}});"
 WEBLLM_SIMULADO = """
-export async function CreateMLCEngine(id,cfg){window.__llmId=id;cfg.initProgressCallback({progress:.5,text:'Fetching param cache[1/2]'});
+export async function hasModelInCache(id){return localStorage.getItem('__cache')===id}
+export async function CreateMLCEngine(id,cfg){window.__llmId=id;localStorage.setItem('__cache',id);cfg.initProgressCallback({progress:.5,text:'Fetching param cache[1/2]'});
   return {unload:async()=>{},chat:{completions:{create:async r=>{window.__localPrompt=r.messages[1].content;
     return {choices:[{message:{content:%s}}]}}}}}}
-export async function deleteModelAllInfoInCache(){window.__borrado=true}
+export async function deleteModelAllInfoInCache(){localStorage.removeItem('__cache')}
 """ % json.dumps(json.dumps(RESPUESTA))
 TFJS_SIMULADO = """
 export class BaseStreamer{}
@@ -189,6 +190,16 @@ async def prueba_local(b):
     await pg.click('#btnLocOn'); await pg.wait_for_timeout(500)
     comprobar('Lista' in await pg.inner_text('#stLoc'), 'IA del móvil activada')
     comprobar(await pg.evaluate('window.__llmId') == 'Qwen2.5-1.5B-Instruct-q4f32_1-MLC', 'modelo ligero (sin f16)')
+    comprobar(await pg.is_hidden('#btnLocOn') and await pg.is_visible('#locLista'), 'ya descargada: no ofrece descargar otra vez')
+    await pg.reload(); await pg.wait_for_timeout(600); await pg.click('#btnAjustes'); await pg.wait_for_timeout(400)
+    comprobar(await pg.is_hidden('#btnLocOn') and 'Ligera' in await pg.inner_text('#locLista'), 'al volver a abrir sigue como descargada')
+    await pg.evaluate("localStorage.removeItem('pm_local')"); await pg.reload(); await pg.wait_for_timeout(600)
+    await pg.click('#btnAjustes'); await pg.wait_for_timeout(400)
+    comprobar(await pg.is_visible('#locLista'), 'si la IA está en el móvil, la reconoce sola')
+    await pg.evaluate("localStorage.removeItem('__cache')"); await pg.reload(); await pg.wait_for_timeout(2200)
+    await pg.click('#btnAjustes'); await pg.wait_for_timeout(400)
+    comprobar(await pg.is_visible('#btnLocOn') and 'Descárgala otra vez' in await pg.inner_text('#stLoc'), 'si el móvil la borró, avisa y deja descargar')
+    await pg.click('#btnLocOn'); await pg.wait_for_timeout(500)
     await pg.click('#btnCloseAjustes'); await pg.click('#btnStart'); await pg.click('#btnNext')
     await pg.fill('#q3', 'una plataforma'); await pg.set_input_files('#fGal', [FOTO]); await pg.wait_for_timeout(400)
     comprobar(await pg.inner_text('#lblRedactar') == 'Redactar con la IA del móvil', 'botón Redactar con la IA del móvil')
