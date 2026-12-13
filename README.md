@@ -7,6 +7,7 @@ Herramientas para rellenar la ficha **"Propuesta de mejora" (IQ-MLV-064)** sin p
 | Carpeta | Qué es |
 |---|---|
 | `app/` | App web de una sola página: tus datos, la mejora (escrita o dictada), fotos, vista previa de la ficha y descarga del PDF A4. |
+| `iphone/` | **Prueba tu iPhone**: página para revisar un iPhone de segunda mano antes de comprarlo. Ábrela en Safari en ese iPhone: https://alvarobonilla1980.github.io/propuestas-mejora/iphone/ |
 | `skills/propuesta-de-mejora/` | Skill para Claude: cómo redactar la propuesta, marcar las fotos, hacer el fotomontaje del después, estimar inversión y ahorro, y rellenar la ficha Excel original con LibreOffice. |
 | `skills/propuesta-de-mejora.zip` | La misma skill empaquetada, lista para subir a Claude. |
 | `worker/` | Servidor intermedio para Cloudflare que conecta la app con ChatGPT. Ver [GUIA_CHATGPT.md](GUIA_CHATGPT.md). |

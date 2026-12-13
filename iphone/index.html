@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1115">
+<title>Prueba tu iPhone</title>
+<style>
+:root{--bg:#0f1115;--card:#1a1d24;--line:#2a2f3a;--txt:#eef1f6;--sub:#9aa3b2;--ok:#2ecc71;--ko:#ff5a5f;--skip:#8a93a3;--acc:#4da3ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:26px;margin:8px 0 4px}
+h2{font-size:22px;margin:4px 0 8px}
+p{margin:6px 0}
+.sub{color:var(--sub);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.grupo{color:var(--sub);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:22px 4px 6px}
+.item{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;color:var(--txt);font:inherit;text-align:left;cursor:pointer}
+.item .ico{font-size:24px;width:32px;text-align:center}
+.item .t{flex:1}
+.item .t small{display:block;color:var(--sub);font-size:13px}
+.chip{font-size:13px;padding:3px 9px;border-radius:99px;background:#262b35;color:var(--sub);white-space:nowrap}
+.chip.ok{background:#173b27;color:var(--ok)}.chip.ko{background:#44191b;color:var(--ko)}.chip.skip{background:#262b35;color:var(--skip)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:600 17px/1.2 inherit;font-family:inherit;margin:8px 0;cursor:pointer;background:var(--acc);color:#fff}
+.btn.sec{background:#262b35;color:var(--txt)}
+.btn.ok{background:var(--ok);color:#06240f}.btn.ko{background:var(--ko);color:#2a0507}
+.btn.peq{display:inline-block;width:auto;padding:10px 14px;font-size:15px;margin:4px 4px 4px 0}
+.btn:disabled{opacity:.45}
+.fila{display:flex;gap:8px}.fila .btn{flex:1}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.volver{background:none;border:0;color:var(--acc);font:inherit;font-size:17px;padding:8px 0;cursor:pointer}
+ol,ul{padding-left:22px;margin:6px 0}li{margin:5px 0}
+b.k{color:#ffd166;font-weight:600}
+textarea{width:100%;min-height:70px;border-radius:12px;border:1px solid var(--line);background:#11141a;color:var(--txt);font:inherit;padding:10px}
+.res{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.barra{height:14px;background:#11141a;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.barra i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
+video,img.foto{width:100%;border-radius:12px;background:#000;display:block}
+.datos{font-variant-numeric:tabular-nums;font-size:15px}
+.datos div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:5px 0}
+.nivel{width:200px;height:200px;border-radius:50%;border:2px solid var(--line);margin:12px auto;position:relative;background:radial-gradient(circle,#1d2430 0,#11141a 70%)}
+.nivel:before{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border:2px dashed #3a4252;border-radius:50%}
+.burbuja{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok)}
+.aviso{background:#2b2410;border:1px solid #5a4a14;color:#ffe08a;border-radius:12px;padding:10px 12px;font-size:15px;margin:10px 0}
+.resumen{display:flex;gap:8px;text-align:center}
+.resumen div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
+.resumen b{display:block;font-size:26px}
+#ov{position:fixed;inset:0;z-index:50;display:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#ov .msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;background:rgba(0,0,0,.55);padding:10px 14px;border-radius:12px;font-size:16px;text-align:center;pointer-events:none;width:80%;max-width:360px}
+#ov .salir{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));z-index:3;background:rgba(0,0,0,.6);color:#fff;border:1px solid #fff5;border-radius:99px;padding:8px 14px;font:inherit;font-size:15px}
+.celda{position:absolute;background:#2a2f3a;border:1px solid #0f1115}
+.celda.on{background:var(--ok)}
+.dedo{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:4px solid;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="ov"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const app = $('#app'), ov = $('#ov');
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'html') e.innerHTML = v;   // solo con textos escritos aquí, nunca con datos de fuera
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+};
+
+/* ---------- resultados guardados ---------- */
+let R = {};
+try { R = JSON.parse(localStorage.getItem('ipt_res') || '{}'); } catch (e) { R = {}; }
+const guardar = () => localStorage.setItem('ipt_res', JSON.stringify(R));
+
+/* ---------- limpiar al salir de una prueba ---------- */
+let limpiezas = [];
+const alSalir = f => limpiezas.push(f);
+function limpiar() {
+  for (const f of limpiezas) { try { f(); } catch (e) {} }
+  limpiezas = [];
+  cerrarOv();
+}
+function cerrarOv() { ov.style.display = 'none'; ov.replaceChildren(); ov.style.background = ''; ov.onclick = null; }
+
+/* ---------- audio ---------- */
+let actx = null;
+function audio() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function modoAudio(t) { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} }
+
+/* ---------- lista de pruebas ---------- */
+const PRUEBAS = [
+  { g: 'Pruebas en esta página', id: 'pantalla', ico: '🟥', t: 'Pantalla', d: 'Colores a pantalla completa: píxeles muertos, manchas y quemados', run: tPantalla },
+  { g: 'Pruebas en esta página', id: 'tactil', ico: '👆', t: 'Táctil', d: 'Pasa el dedo por toda la pantalla', run: tTactil },
+  { g: 'Pruebas en esta página', id: 'multitactil', ico: '🖐️', t: 'Varios dedos', d: 'Pon 5 dedos a la vez', run: tMulti },
+  { g: 'Pruebas en esta página', id: 'altavoces', ico: '🔊', t: 'Altavoces', d: 'Sonido por arriba y por abajo', run: tAltavoces },
+  { g: 'Pruebas en esta página', id: 'micro', ico: '🎙️', t: 'Micrófonos', d: 'Graba unos segundos y escúchalo', run: tMicro },
+  { g: 'Pruebas en esta página', id: 'camaras', ico: '📷', t: 'Cámaras', d: 'Todas las cámaras, delantera y traseras, y la linterna', run: tCamaras },
+  { g: 'Pruebas en esta página', id: 'sensores', ico: '🧭', t: 'Sensores', d: 'Giroscopio, nivel y brújula', run: tSensores },
+  { g: 'Pruebas en esta página', id: 'gps', ico: '📍', t: 'GPS', d: 'Que encuentre dónde estás', run: tGps },
+
+  { g: 'Mirar en Ajustes (lo más importante)', id: 'piezas', ico: '🔩', t: 'Piezas cambiadas', d: 'Historial de piezas y reparaciones', manual: [
+    'Abre <b class="k">Ajustes → General → Información</b>.',
+    'Baja hasta el final. Si aparece <b class="k">"Historial de piezas y reparaciones"</b>, entra y mira qué pone.',
+    '<b class="k">"Pieza original de Apple"</b>: la han cambiado, pero con pieza buena. Está bien, aunque puedes pedir rebaja.',
+    '<b class="k">"Pieza desconocida"</b> o <b class="k">"No es original"</b>: la pieza es de imitación. Ojo, sobre todo si es la pantalla o la batería.',
+    'Si no aparece ese apartado, no hay piezas cambiadas registradas.',
+  ], nota: 'Funciona en iPhone XR, XS y posteriores, con iOS 15.2 o más nuevo.' },
+  { g: 'Mirar en Ajustes (lo más importante)', id: 'bateria', ico: '🔋', t: 'Batería', d: 'Capacidad máxima y ciclos', manual: [
+    'Abre <b class="k">Ajustes → Batería → Estado y carga</b>.',
+    'Mira la <b class="k">Capacidad máxima</b>: 85 % o más está bien; entre 80 y 84 % está gastada; menos de 80 % habrá que cambiarla pronto.',
+    'Si pone <b class="k">"Servicio"</b> o <b class="k">"Batería desconocida"</b>, mal.',
+    'En iPhone 15 y posteriores, en <b class="k">Ajustes → General → Información</b> también pone el <b class="k">número de ciclos</b>. Menos de 500 está bien.',
+  ] },
+  { g: 'Mirar en Ajustes (lo más importante)', id: 'cuenta', ico: '🔒', t: 'Que no esté bloqueado', d: 'Cuenta de Apple y Buscar mi iPhone', manual: [
+    'Arriba del todo en <b class="k">Ajustes</b> <b>no</b> debe salir el nombre del vendedor ni de otra persona.',
+    'Lo mejor: que el vendedor haga delante de ti <b class="k">Ajustes → General → Transferir o restablecer → Borrar contenidos y ajustes</b>, y lo configures tú desde cero.',
+    'Si al configurarlo pide la cuenta de Apple de otra persona (<b class="k">"Bloqueo de activación"</b>), <b>no lo compres</b>: no podrás usarlo.',
+    'En <b class="k">Ajustes → General → Información</b> mira <b class="k">"Bloqueo del operador"</b>: debe poner <b class="k">"Sin restricciones de SIM"</b>.',
+  ] },
+  { g: 'Mirar en Ajustes (lo más importante)', id: 'imei', ico: '🔢', t: 'IMEI y garantía', d: 'Que coincida y no sea robado', manual: [
+    'En la app <b class="k">Teléfono</b> marca <b class="k">*#06#</b> y apunta el IMEI.',
+    'Compáralo con el de <b class="k">Ajustes → General → Información</b> y con el de la caja. Deben ser iguales.',
+    'Mira el modelo y la garantía en la web de Apple: <b class="k">checkcoverage.apple.com</b> (con el número de serie).',
+    'Si no coincide, desconfía.',
+  ] },
+  { g: 'Mirar en Ajustes (lo más importante)', id: 'truetone', ico: '🌗', t: 'True Tone (pantalla original)', d: 'Si falta, la pantalla puede ser de imitación', manual: [
+    'Abre <b class="k">Ajustes → Pantalla y brillo</b>.',
+    'Debe aparecer el interruptor <b class="k">True Tone</b> (desde el iPhone 8). Si no aparece, es muy probable que la pantalla se haya cambiado.',
+    'Sube el brillo al máximo: debe verse bien a la luz del día.',
+  ] },
+
+  { g: 'Probar a mano', id: 'faceid', ico: '🙂', t: 'Face ID o Touch ID', d: 'Desbloqueo con la cara o la huella', manual: [
+    'Abre <b class="k">Ajustes → Face ID y código</b> (o Touch ID y código).',
+    'Configura tu cara o tu huella y luego bloquea y desbloquea el móvil varias veces.',
+    'Si pone <b class="k">"Face ID no está disponible"</b> o no deja configurarlo, mal (suele ser caro de arreglar).',
+  ] },
+  { g: 'Probar a mano', id: 'botones', ico: '🔘', t: 'Botones', d: 'Volumen, lateral y silencio', manual: [
+    'Pulsa <b class="k">subir volumen</b> y <b class="k">bajar volumen</b>: sale la barra de volumen.',
+    'El <b class="k">botón lateral</b> apaga y enciende la pantalla.',
+    'El <b class="k">interruptor de silencio</b> (o el <b class="k">botón de Acción</b> en los nuevos): al usarlo debe <b>vibrar</b> y salir el aviso.',
+    'En el iPhone 16 o más nuevo, prueba también el <b class="k">Control de Cámara</b>.',
+    'Todos deben hacer "clic" y no estar hundidos ni duros.',
+  ] },
+  { g: 'Probar a mano', id: 'llamada', ico: '📞', t: 'Llamada y sensor de proximidad', d: 'Oír, que te oigan, y que se apague al acercarlo', manual: [
+    'Pon tu tarjeta SIM y llama a alguien.',
+    'Se debe oír bien por el <b class="k">altavoz de arriba</b>, y a ti te deben oír bien.',
+    'Al acercar el móvil a la oreja, la <b class="k">pantalla se debe apagar</b>; al separarlo, encenderse.',
+    'Pon el <b class="k">altavoz</b> en la llamada: se debe oír alto y claro.',
+    'Comprueba que hay <b class="k">datos móviles</b> (abre una web con el wifi apagado).',
+  ] },
+  { g: 'Probar a mano', id: 'carga', ico: '🔌', t: 'Carga', d: 'Con cable y sin cable', manual: [
+    'Enchufa el cable: debe salir el rayo de carga y no cortarse al mover un poco el cable.',
+    'Si tiene carga sin cable (iPhone 8 y posteriores), ponlo en un cargador inalámbrico o MagSafe.',
+    'Mira que el conector no tenga suciedad ni esté quemado.',
+  ] },
+  { g: 'Probar a mano', id: 'conexiones', ico: '📶', t: 'Wifi, Bluetooth y linterna', d: 'Desde el Centro de control', manual: [
+    'Conéctate a un <b class="k">wifi</b> y abre una página.',
+    'Activa el <b class="k">Bluetooth</b> y mira si encuentra unos auriculares u otro móvil.',
+    'Enciende la <b class="k">linterna</b> desde el Centro de control (desliza desde arriba a la derecha).',
+  ] },
+  { g: 'Probar a mano', id: 'exterior', ico: '🔍', t: 'Por fuera', d: 'Golpes, tornillos y pantalla levantada', manual: [
+    'Mira el <b class="k">marco</b> y la <b class="k">tapa trasera</b>: golpes, grietas o cristal rajado.',
+    'Mira el <b class="k">cristal de las cámaras</b>: sin rayas ni grietas.',
+    'Mira de lado si la <b class="k">pantalla está levantada</b> o con hueco en el marco: puede ser la batería hinchada. Si es así, <b>no lo compres</b>.',
+    'Los dos <b class="k">tornillos</b> al lado del conector de carga: si están rayados o son distintos, lo han abierto.',
+  ] },
+  { g: 'Con ordenador (opcional)', id: 'ordenador', ico: '💻', t: 'Revisión con ordenador', d: '3uTools: informe completo de piezas', manual: [
+    'En un ordenador con Windows descarga <b class="k">3uTools</b> (gratis) de su web oficial, <b class="k">3u.com</b>.',
+    'Conecta el iPhone con el cable y en el iPhone pulsa <b class="k">"Confiar en este ordenador"</b>.',
+    'En 3uTools pulsa <b class="k">"View Verification Report"</b> (informe de verificación).',
+    'Mira las filas en rojo: indican piezas que no coinciden con las de fábrica (pantalla, batería, cámaras, placa…).',
+    'También muestra los <b class="k">ciclos de carga</b> y la <b class="k">salud real de la batería</b>.',
+  ], nota: 'En Mac sirve iMazing (de pago, con prueba gratis).' },
+];
+
+/* ---------- pantalla de inicio ---------- */
+function inicio() {
+  limpiar();
+  app.replaceChildren();
+  const hechas = PRUEBAS.filter(p => R[p.id]).length;
+  app.append(
+    el('h1', {}, '📱 Prueba tu iPhone'),
+    el('p', { class: 'sub' }, 'Para revisar un iPhone de segunda mano antes de comprarlo. Ve entrando en cada prueba y marca si funciona bien o falla. Al final tienes el resumen.'),
+  );
+  if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+    app.append(el('div', { class: 'aviso' }, 'Abre esta página en el iPhone que quieres revisar, con Safari.'));
+  app.append(el('div', { class: 'aviso' }, 'Cuando la página pida permiso para la cámara, el micrófono, la ubicación o el movimiento, pulsa "Permitir". Las pruebas no guardan ni envían nada: todo se queda en el móvil.'));
+  let g = '';
+  for (const p of PRUEBAS) {
+    if (p.g !== g) { g = p.g; app.append(el('div', { class: 'grupo' }, g)); }
+    const r = R[p.id];
+    const chip = r ? el('span', { class: 'chip ' + r.r }, r.r === 'ok' ? 'Bien' : r.r === 'ko' ? 'Falla' : 'Saltada') : el('span', { class: 'chip' }, 'Pendiente');
+    app.append(el('button', { class: 'item', onclick: () => abrir(p) },
+      el('span', { class: 'ico' }, p.ico), el('span', { class: 't' }, p.t, el('small', {}, p.d)), chip));
+  }
+  app.append(el('div', { class: 'grupo' }, 'Resultado'),
+    el('button', { class: 'btn', onclick: resumen }, `Ver resumen (${hechas} de ${PRUEBAS.length})`));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- abrir una prueba ---------- */
+let actual = null;
+function abrir(p) {
+  limpiar();
+  actual = p;
+  app.replaceChildren(
+    el('div', { class: 'top' }, el('button', { class: 'volver', onclick: inicio }, '‹ Todas las pruebas')),
+    el('h2', {}, p.ico + ' ' + p.t));
+  const cuerpo = el('div');
+  app.append(cuerpo);
+  if (p.manual) {
+    cuerpo.append(el('div', { class: 'card' }, el('ol', {}, p.manual.map(m => el('li', { html: m })))));
+    if (p.nota) cuerpo.append(el('p', { class: 'sub' }, p.nota));
+  } else p.run(cuerpo);
+  app.append(bloqueResultado(p));
+  window.scrollTo(0, 0);
+}
+
+function bloqueResultado(p) {
+  const r = R[p.id] || {};
+  const nota = el('textarea', { placeholder: '¿Qué falla? (opcional)' });
+  nota.value = r.n || '';
+  const cajaNota = el('div', { style: r.r === 'ko' ? '' : 'display:none' }, nota);
+  const marcar = v => {
+    R[p.id] = { r: v, n: v === 'ko' ? nota.value.trim() : '' };
+    guardar();
+    if (v === 'ko' && cajaNota.style.display === 'none') { cajaNota.style.display = ''; nota.focus(); return; }
+    siguiente(p);
+  };
+  nota.addEventListener('input', () => { if (R[p.id]) { R[p.id].n = nota.value.trim(); guardar(); } });
+  return el('div', { class: 'res' },
+    el('p', { class: 'sub' }, '¿Cómo ha ido?'),
+    el('div', { class: 'fila' },
+      el('button', { class: 'btn ok', onclick: () => marcar('ok') }, '✅ Bien'),
+      el('button', { class: 'btn ko', onclick: () => marcar('ko') }, '❌ Falla')),
+    cajaNota,
+    el('div', { class: 'fila' },
+      el('button', { class: 'btn sec', onclick: () => marcar('skip') }, 'Saltar'),
+      el('button', { class: 'btn sec', onclick: () => siguiente(p) }, 'Siguiente ›')));
+}
+
+function siguiente(p) {
+  const i = PRUEBAS.indexOf(p);
+  const sig = PRUEBAS.slice(i + 1).find(x => !R[x.id]) || PRUEBAS.find(x => !R[x.id]);
+  if (sig) abrir(sig); else resumen();
+}
+
+/* ---------- 1. Pantalla ---------- */
+function tPantalla(c) {
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'La pantalla se pondrá entera de un color. Toca para pasar al siguiente.'),
+    el('ul', {},
+      el('li', { html: 'En <b class="k">negro</b>: busca puntos encendidos o luz por los bordes.' }),
+      el('li', { html: 'En <b class="k">blanco y gris</b>: manchas, zonas amarillas o sombras.' }),
+      el('li', { html: 'En <b class="k">rojo, verde y azul</b>: puntos de otro color (píxeles muertos).' }),
+      el('li', { html: 'En el <b class="k">degradado</b>: rayas o saltos de color.' }),
+      el('li', { html: 'Si ves letras o iconos fantasma que no deberían estar, la pantalla está <b class="k">quemada</b>.' })),
+    el('p', { class: 'sub' }, 'Sube el brillo al máximo antes de empezar.')),
+    el('button', { class: 'btn', onclick: empezar }, 'Empezar'));
+  function empezar() {
+    const fondos = ['#000', '#fff', '#ff0000', '#00ff00', '#0000ff', '#808080', 'linear-gradient(90deg,#000,#fff)', 'linear-gradient(180deg,#f00,#0f0,#00f)'];
+    let i = 0;
+    ov.replaceChildren(el('div', { class: 'msg' }, 'Toca para cambiar de color'));
+    ov.style.display = 'block';
+    ov.style.background = fondos[0];
+    setTimeout(() => { const m = ov.querySelector('.msg'); if (m) m.remove(); }, 1800);
+    ov.onclick = () => {
+      i++;
+      if (i >= fondos.length) { cerrarOv(); return; }
+      ov.style.background = fondos[i];
+    };
+  }
+}
+
+/* ---------- 2. Táctil ---------- */
+function tTactil(c) {
+  const info = el('p', { class: 'sub' });
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'La pantalla se llenará de cuadros grises. Pasa el dedo por todos hasta ponerlos verdes, también por las esquinas y los bordes.'),
+    el('p', {}, 'Si un cuadro no se pone verde por mucho que lo toques, esa zona del táctil falla.'),
+    el('p', { class: 'sub' }, 'Para salir antes de terminar, toca con 3 dedos a la vez.')),
+    el('button', { class: 'btn', onclick: empezar }, 'Empezar'), info);
+  function empezar() {
+    const W = innerWidth, H = innerHeight, cols = 8, lado = W / cols, filas = Math.ceil(H / lado);
+    const total = cols * filas;
+    let hechas = 0;
+    const celdas = [];
+    ov.replaceChildren();
+    ov.style.background = '#0f1115';
+    for (let y = 0; y < filas; y++) for (let x = 0; x < cols; x++) {
+      const d = el('div', { class: 'celda' });
+      d.style.cssText = `left:${x * lado}px;top:${y * lado}px;width:${lado}px;height:${Math.min(lado, H - y * lado)}px`;
+      ov.append(d); celdas.push(d);
+    }
+    const msg = el('div', { class: 'msg' }, `0 de ${total}`);
+    ov.append(msg);
+    ov.style.display = 'block';
+    const toca = e => {
+      e.preventDefault();
+      if (e.touches && e.touches.length >= 3) return fin();
+      const pts = e.changedTouches ? [...e.changedTouches] : [e];
+      for (const t of pts) {
+        const x = Math.floor(t.clientX / lado), y = Math.floor(t.clientY / lado);
+        const d = celdas[y * cols + x];
+        if (d && x >= 0 && x < cols && !d.classList.contains('on')) { d.classList.add('on'); hechas++; }
+      }
+      msg.textContent = `${hechas} de ${total}`;
+      if (hechas >= total) setTimeout(fin, 300);
+    };
+    let raton = false;
+    ov.addEventListener('touchstart', toca, { passive: false });
+    ov.addEventListener('touchmove', toca, { passive: false });
+    ov.addEventListener('mousedown', e => { raton = true; toca(e); });
+    ov.addEventListener('mousemove', e => { if (raton) toca(e); });
+    ov.addEventListener('mouseup', () => raton = false);
+    function fin() {
+      cerrarOv();
+      info.textContent = hechas >= total ? `✅ Todos los cuadros respondieron (${total} de ${total}).`
+        : `Has marcado ${hechas} de ${total} cuadros. Si alguno no respondía al tocarlo, marca "Falla".`;
+    }
+  }
+}
+
+/* ---------- 3. Varios dedos ---------- */
+function tMulti(c) {
+  const info = el('p', { class: 'sub' });
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'Pon 5 dedos a la vez en la pantalla y muévelos. Cada dedo debe tener su círculo y seguirlo sin saltos.'),
+    el('p', { class: 'sub' }, 'El iPhone reconoce al menos 5 dedos a la vez.')),
+    el('button', { class: 'btn', onclick: empezar }, 'Empezar'), info);
+  function empezar() {
+    const colores = ['#4da3ff', '#2ecc71', '#ffd166', '#ff5a5f', '#c77dff', '#00d1c1', '#ff9f43', '#fff', '#a3e635', '#f472b6'];
+    let max = 0;
+    const msg = el('div', { class: 'msg' }, 'Pon los dedos');
+    const salir = el('button', { class: 'salir' }, 'Terminar');
+    ov.replaceChildren(msg, salir);
+    ov.style.background = '#0f1115';
+    ov.style.display = 'block';
+    const dedos = {};
+    const pinta = e => {
+      e.preventDefault();
+      const vivos = new Set();
+      [...e.touches].forEach((t, n) => {
+        vivos.add(t.identifier);
+        let d = dedos[t.identifier];
+        if (!d) { d = dedos[t.identifier] = el('div', { class: 'dedo' }); ov.append(d); }
+        const col = colores[n % colores.length];
+        d.style.borderColor = col; d.style.color = col;
+        d.textContent = n + 1;
+        d.style.left = t.clientX + 'px'; d.style.top = t.clientY + 'px';
+      });
+      for (const id in dedos) if (!vivos.has(+id)) { dedos[id].remove(); delete dedos[id]; }
+      max = Math.max(max, e.touches.length);
+      msg.textContent = `Dedos: ${e.touches.length} · Máximo: ${max}`;
+    };
+    ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(t => ov.addEventListener(t, pinta, { passive: false }));
+    salir.addEventListener('touchend', e => { e.stopPropagation(); e.preventDefault(); fin(); });
+    salir.addEventListener('click', fin);
+    function fin() { cerrarOv(); info.textContent = `Máximo de dedos a la vez: ${max}.` + (max >= 5 ? ' ✅' : ''); }
+  }
+}
+
+/* ---------- 4. Altavoces ---------- */
+function tAltavoces(c) {
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'El iPhone tiene dos altavoces: uno arriba (donde pones la oreja) y otro abajo (junto al conector).'),
+    el('ol', {},
+      el('li', { html: 'Sube el volumen con los botones del lateral.' }),
+      el('li', { html: 'Pulsa <b class="k">Los dos</b>: acerca la oreja arriba y luego abajo. Deben sonar los dos.' }),
+      el('li', { html: 'Pulsa <b class="k">Izquierda</b> y <b class="k">Derecha</b>: con el móvil en vertical, uno suena más por arriba y otro más por abajo.' }),
+      el('li', { html: 'Pulsa <b class="k">Música</b>: no debe sonar rasposo ni vibrar el cristal.' }))),
+    el('div', { class: 'aviso' }, 'Si no se oye nada, quita el modo silencio (interruptor o botón del lateral) y vuelve a probar.'),
+    el('div', { class: 'fila' },
+      el('button', { class: 'btn sec', onclick: () => tono(-1) }, '◀ Izquierda'),
+      el('button', { class: 'btn sec', onclick: () => tono(1) }, 'Derecha ▶')),
+    el('button', { class: 'btn', onclick: () => tono(0) }, '🔊 Los dos'),
+    el('button', { class: 'btn sec', onclick: barrido }, '🎵 Música (graves a agudos)'));
+  modoAudio('playback');
+  alSalir(() => modoAudio('auto'));
+  function salida(pan) {
+    const a = audio(), g = a.createGain();
+    let destino = g;
+    if (a.createStereoPanner) { const p = a.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(a.destination); }
+    else g.connect(a.destination);
+    return { a, g: destino };
+  }
+  function tono(pan) {
+    const { a, g } = salida(pan), o = a.createOscillator(), t = a.currentTime;
+    o.type = 'sine'; o.frequency.value = 660;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.6, t + .05);
+    g.gain.setValueAtTime(.6, t + 1.4); g.gain.linearRampToValueAtTime(0, t + 1.5);
+    o.connect(g); o.start(t); o.stop(t + 1.55);
+  }
+  function barrido() {
+    const { a, g } = salida(0), t = a.currentTime;
+    const notas = [131, 165, 196, 262, 330, 392, 523, 659, 784, 1047, 1319, 1568];
+    g.gain.value = .5;
+    notas.forEach((f, i) => {
+      const o = a.createOscillator(), e = a.createGain(), t0 = t + i * .28;
+      o.type = 'triangle'; o.frequency.value = f;
+      e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(.8, t0 + .02); e.gain.exponentialRampToValueAtTime(.01, t0 + .26);
+      o.connect(e); e.connect(g); o.start(t0); o.stop(t0 + .27);
+    });
+  }
+}
+
+/* ---------- 5. Micrófonos ---------- */
+function tMicro(c) {
+  const barra = el('div', { class: 'barra' }, el('i'));
+  const estado = el('p', { class: 'sub' }, '');
+  const sel = el('select', { style: 'display:none;width:100%;padding:10px;border-radius:12px;background:#11141a;color:#eef1f6;border:1px solid #2a2f3a;font:inherit;margin:8px 0' });
+  const reproductor = el('audio', { controls: '', style: 'width:100%;display:none;margin-top:8px' });
+  const bGrabar = el('button', { class: 'btn', onclick: grabar }, '🎙️ Grabar 5 segundos');
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'Habla normal y mira que la barra verde se mueva. Luego graba 5 segundos y escúchalo: se te debe oír claro, sin ruidos ni cortes.'),
+    el('p', { class: 'sub' }, 'El iPhone tiene varios micrófonos. Si en la lista salen varios, pruébalos uno a uno.')),
+    el('button', { class: 'btn sec', onclick: activar }, 'Activar micrófono'), sel,
+    el('p', { class: 'sub' }, 'Nivel de sonido:'), barra, estado, bGrabar, reproductor);
+  bGrabar.disabled = true;
+  let stream = null, raf = 0, url = null;
+  alSalir(parar);
+  function parar() {
+    cancelAnimationFrame(raf);
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+    if (url) URL.revokeObjectURL(url);
+  }
+  async function activar(devId) {
+    try {
+      cancelAnimationFrame(raf);
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      stream = await navigator.mediaDevices.getUserMedia({ audio: typeof devId === 'string' ? { deviceId: { exact: devId } } : true });
+      const a = audio(), an = a.createAnalyser();
+      an.fftSize = 1024;
+      a.createMediaStreamSource(stream).connect(an);
+      const buf = new Uint8Array(an.fftSize);
+      const loop = () => {
+        an.getByteTimeDomainData(buf);
+        let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128));
+        barra.firstChild.style.width = Math.min(100, m / 128 * 180) + '%';
+        raf = requestAnimationFrame(loop);
+      };
+      loop();
+      bGrabar.disabled = false;
+      estado.textContent = 'Micrófono activo. Habla o sopla suave.';
+      const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+      if (devs.length > 1 && !sel.options.length) {
+        devs.forEach((d, i) => sel.append(el('option', { value: d.deviceId }, d.label || 'Micrófono ' + (i + 1))));
+        sel.style.display = 'block';
+        sel.onchange = () => activar(sel.value);
+      }
+    } catch (e) {
+      estado.textContent = 'No se ha podido usar el micrófono. Revisa en Ajustes → Safari → Micrófono que esté en "Preguntar" o "Permitir", y recarga la página.';
+    }
+  }
+  function grabar() {
+    if (!stream || !window.MediaRecorder) { estado.textContent = 'Este navegador no puede grabar.'; return; }
+    const partes = [], rec = new MediaRecorder(stream);
+    rec.ondataavailable = e => e.data.size && partes.push(e.data);
+    rec.onstop = () => {
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(new Blob(partes, { type: rec.mimeType }));
+      reproductor.src = url; reproductor.style.display = 'block';
+      estado.textContent = 'Pulsa ▶ para escucharte.';
+      bGrabar.disabled = false;
+    };
+    rec.start();
+    bGrabar.disabled = true;
+    let s = 5;
+    estado.textContent = `Grabando… ${s}`;
+    const iv = setInterval(() => { s--; estado.textContent = `Grabando… ${s}`; if (s <= 0) { clearInterval(iv); rec.stop(); } }, 1000);
+  }
+}
+
+/* ---------- 6. Cámaras ---------- */
+function tCamaras(c) {
+  const video = el('video', { playsinline: '', autoplay: '', muted: '' });
+  video.muted = true;
+  const botones = el('div');
+  const estado = el('p', { class: 'sub' });
+  const foto = el('img', { class: 'foto', style: 'display:none;margin-top:8px' });
+  const bLinterna = el('button', { class: 'btn sec', style: 'display:none', onclick: linterna }, '🔦 Linterna');
+  const bFoto = el('button', { class: 'btn sec', style: 'display:none', onclick: hacerFoto }, '📸 Foto para ver en grande');
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'Prueba cada cámara de la lista. En cada una:'),
+    el('ul', {},
+      el('li', { html: 'Apunta a algo cercano y a algo lejano: debe <b class="k">enfocar</b>.' }),
+      el('li', { html: 'Busca <b class="k">manchas, puntos o zonas borrosas</b> que se queden siempre en el mismo sitio.' }),
+      el('li', { html: 'Si la imagen <b class="k">tiembla o hace ruido</b> la cámara (zumbido), el estabilizador está roto.' }))),
+    el('button', { class: 'btn', onclick: () => abrirCam({ facingMode: 'environment' }) }, 'Activar cámaras'),
+    botones, video, estado, bLinterna, bFoto, foto);
+  video.style.display = 'none';
+  let stream = null, luz = false;
+  alSalir(parar);
+  function parar() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+  async function abrirCam(cons, nombre) {
+    try {
+      parar();
+      stream = await navigator.mediaDevices.getUserMedia({ video: { ...cons, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+      video.srcObject = stream; video.style.display = 'block';
+      await video.play().catch(() => {});
+      const track = stream.getVideoTracks()[0];
+      estado.textContent = 'Viendo: ' + (nombre || track.label || 'cámara');
+      const cap = track.getCapabilities ? track.getCapabilities() : {};
+      bLinterna.style.display = cap.torch ? 'block' : 'none';
+      luz = false;
+      bFoto.style.display = 'block';
+      if (!botones.childNodes.length) {
+        const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+        botones.append(el('p', { class: 'sub' }, `Este iPhone tiene ${cams.length} cámara${cams.length === 1 ? '' : 's'}. Pulsa cada una:`));
+        cams.forEach((d, i) => {
+          const n = traducir(d.label) || 'Cámara ' + (i + 1);
+          botones.append(el('button', { class: 'btn sec peq', onclick: () => abrirCam({ deviceId: { exact: d.deviceId } }, n) }, n));
+        });
+      }
+    } catch (e) {
+      estado.textContent = 'No se ha podido abrir la cámara. Revisa en Ajustes → Safari → Cámara que esté en "Preguntar" o "Permitir", y recarga la página.';
+    }
+  }
+  function traducir(l) {
+    if (!l) return '';
+    return l.replace(/Back Dual Wide Camera/i, 'Trasera doble').replace(/Back Triple Camera/i, 'Trasera triple')
+      .replace(/Back Dual Camera/i, 'Trasera doble').replace(/Back Ultra Wide Camera/i, 'Trasera gran angular')
+      .replace(/Back Telephoto Camera/i, 'Trasera teleobjetivo (zoom)').replace(/Back Camera/i, 'Trasera principal')
+      .replace(/Front TrueDepth Camera/i, 'Delantera').replace(/Front Camera/i, 'Delantera')
+      .replace(/Cámara trasera/i, 'Trasera').replace(/Cámara frontal/i, 'Delantera');
+  }
+  async function linterna() {
+    const track = stream && stream.getVideoTracks()[0];
+    if (!track) return;
+    try { luz = !luz; await track.applyConstraints({ advanced: [{ torch: luz }] }); bLinterna.textContent = luz ? '🔦 Apagar linterna' : '🔦 Linterna'; }
+    catch (e) { estado.textContent = 'La linterna no se puede encender desde aquí. Pruébala en el Centro de control.'; }
+  }
+  function hacerFoto() {
+    if (!video.videoWidth) return;
+    const cv = document.createElement('canvas');
+    cv.width = video.videoWidth; cv.height = video.videoHeight;
+    cv.getContext('2d').drawImage(video, 0, 0);
+    foto.src = cv.toDataURL('image/jpeg', .9); foto.style.display = 'block';
+    estado.textContent = 'Foto hecha (abajo). Amplíala con dos dedos para buscar manchas.';
+  }
+}
+
+/* ---------- 7. Sensores ---------- */
+function tSensores(c) {
+  const burbuja = el('div', { class: 'burbuja' });
+  const datos = el('div', { class: 'datos' });
+  const estado = el('p', { class: 'sub' });
+  const fila = (k) => { const v = el('span', {}, '—'); datos.append(el('div', {}, el('span', {}, k), v)); return v; };
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'Pulsa "Activar" y permite el acceso al movimiento. Luego:'),
+    el('ul', {},
+      el('li', { html: 'Pon el móvil <b class="k">plano en una mesa</b>: la bola verde debe quedarse en el centro.' }),
+      el('li', { html: 'Inclínalo: la bola se debe mover hacia el lado más bajo.' }),
+      el('li', { html: 'Gíralo despacio: la <b class="k">brújula</b> debe cambiar de 0 a 360.' }),
+      el('li', { html: 'Muévelo: todos los números deben cambiar.' }))),
+    el('button', { class: 'btn', onclick: activar }, 'Activar sensores'), estado,
+    el('div', { class: 'nivel' }, burbuja), datos);
+  const vBrujula = fila('Brújula'), vInc = fila('Inclinación'), vAcel = fila('Acelerómetro'), vGiro = fila('Giroscopio');
+  let vivo = { m: false, o: false };
+  function mov(e) {
+    vivo.m = true;
+    const a = e.accelerationIncludingGravity || {}, r = e.rotationRate || {};
+    vAcel.textContent = [a.x, a.y, a.z].map(v => (v || 0).toFixed(1)).join(' · ');
+    vGiro.textContent = [r.alpha, r.beta, r.gamma].map(v => (v || 0).toFixed(0)).join(' · ');
+  }
+  function ori(e) {
+    vivo.o = true;
+    const b = e.beta || 0, g = e.gamma || 0;
+    const x = Math.max(-80, Math.min(80, g * 2.5)), y = Math.max(-80, Math.min(80, b * 2.5));
+    burbuja.style.transform = `translate(${x}px,${y}px)`;
+    vInc.textContent = `${b.toFixed(0)}° · ${g.toFixed(0)}°`;
+    const h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute && e.alpha != null ? 360 - e.alpha : null);
+    if (h != null) vBrujula.textContent = Math.round(h) + '° ' + ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(h / 45) % 8];
+  }
+  alSalir(() => { removeEventListener('devicemotion', mov); removeEventListener('deviceorientation', ori); });
+  async function activar() {
+    try {
+      if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) {
+        const p = await DeviceMotionEvent.requestPermission();
+        if (p !== 'granted') throw new Error('no');
+      }
+      if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission();
+      addEventListener('devicemotion', mov);
+      addEventListener('deviceorientation', ori);
+      estado.textContent = 'Sensores activos.';
+      setTimeout(() => {
+        if (!vivo.m && !vivo.o) estado.textContent = 'No llegan datos de los sensores. Si has pulsado "No permitir", cierra Safari del todo, vuelve a abrir la página y pulsa "Permitir".';
+      }, 2500);
+    } catch (e) {
+      estado.textContent = 'Sin permiso para los sensores. Cierra Safari del todo, vuelve a abrir la página y pulsa "Permitir".';
+    }
+  }
+}
+
+/* ---------- 8. GPS ---------- */
+function tGps(c) {
+  const estado = el('p', { class: 'sub' });
+  const datos = el('div', { class: 'datos' });
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'Mejor al aire libre o junto a una ventana. Debe encontrar tu posición en menos de un minuto, con un margen de unos pocos metros.')),
+    el('button', { class: 'btn', onclick: buscar }, 'Buscar mi posición'), estado, datos);
+  let watch = null;
+  alSalir(() => { if (watch != null) navigator.geolocation.clearWatch(watch); });
+  function buscar() {
+    if (!navigator.geolocation) { estado.textContent = 'Este navegador no tiene GPS.'; return; }
+    estado.textContent = 'Buscando…';
+    const t0 = Date.now();
+    if (watch != null) navigator.geolocation.clearWatch(watch);
+    watch = navigator.geolocation.watchPosition(p => {
+      const m = Math.round(p.coords.accuracy);
+      estado.textContent = m <= 30 ? '✅ Posición encontrada con buena precisión.' : 'Posición encontrada; esperando más precisión…';
+      datos.replaceChildren(
+        el('div', {}, el('span', {}, 'Margen de error'), el('span', {}, m + ' m')),
+        el('div', {}, el('span', {}, 'Tiempo'), el('span', {}, Math.round((Date.now() - t0) / 1000) + ' s')),
+        el('div', {}, el('span', {}, 'Latitud'), el('span', {}, p.coords.latitude.toFixed(5))),
+        el('div', {}, el('span', {}, 'Longitud'), el('span', {}, p.coords.longitude.toFixed(5))));
+    }, e => {
+      estado.textContent = e.code === 1
+        ? 'Sin permiso de ubicación. En Ajustes → Privacidad y seguridad → Localización, activa la localización y permite Safari (sitios web).'
+        : 'No se encuentra la posición. Sal al exterior y vuelve a probar.';
+    }, { enableHighAccuracy: true, timeout: 60000, maximumAge: 0 });
+  }
+}
+
+/* ---------- resumen ---------- */
+function resumen() {
+  limpiar();
+  const ok = PRUEBAS.filter(p => R[p.id] && R[p.id].r === 'ok');
+  const ko = PRUEBAS.filter(p => R[p.id] && R[p.id].r === 'ko');
+  const pend = PRUEBAS.filter(p => !R[p.id] || R[p.id].r === 'skip');
+  app.replaceChildren(
+    el('div', { class: 'top' }, el('button', { class: 'volver', onclick: inicio }, '‹ Todas las pruebas')),
+    el('h2', {}, '📋 Resumen'),
+    el('div', { class: 'resumen' },
+      el('div', {}, el('b', { style: 'color:var(--ok)' }, ok.length), 'Bien'),
+      el('div', {}, el('b', { style: 'color:var(--ko)' }, ko.length), 'Fallan'),
+      el('div', {}, el('b', { style: 'color:var(--skip)' }, pend.length), 'Sin hacer')));
+  const graves = ko.filter(p => ['cuenta', 'imei', 'exterior'].includes(p.id));
+  if (graves.length) app.append(el('div', { class: 'aviso' }, '⚠️ Falla algo importante (' + graves.map(p => p.t).join(', ') + '). Mejor no comprarlo.'));
+  else if (ko.length) app.append(el('div', { class: 'aviso' }, 'Hay cosas que fallan. Puedes pedir una rebaja por la reparación o buscar otro.'));
+  else if (!pend.length) app.append(el('p', {}, '✅ Todo ha ido bien.'));
+  if (ko.length) app.append(el('div', { class: 'grupo' }, 'Lo que falla'),
+    ...ko.map(p => el('div', { class: 'item' }, el('span', { class: 'ico' }, p.ico), el('span', { class: 't' }, p.t, R[p.id].n ? el('small', {}, R[p.id].n) : null))));
+  if (pend.length) app.append(el('div', { class: 'grupo' }, 'Sin hacer o saltadas'),
+    ...pend.map(p => el('button', { class: 'item', onclick: () => abrir(p) }, el('span', { class: 'ico' }, p.ico), el('span', { class: 't' }, p.t), el('span', { class: 'chip' }, 'Hacer'))));
+  const texto = () => 'Revisión del iPhone (' + new Date().toLocaleDateString('es-ES') + ')\n\n' + PRUEBAS.map(p => {
+    const r = R[p.id];
+    return (r ? r.r === 'ok' ? '✅ ' : r.r === 'ko' ? '❌ ' : '➖ ' : '➖ ') + p.t + (r && r.n ? ' — ' + r.n : '');
+  }).join('\n');
+  const est = el('p', { class: 'sub' });
+  app.append(el('div', { class: 'grupo' }, 'Guardar'),
+    el('button', { class: 'btn', onclick: async () => {
+      const t = texto();
+      if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(t); est.textContent = 'Copiado. Pégalo en WhatsApp o en Notas.'; } catch (e) { est.textContent = t; }
+    } }, '📤 Compartir resumen'), est,
+    el('button', { class: 'btn sec', onclick: () => { if (confirm('¿Borrar todos los resultados y empezar con otro iPhone?')) { R = {}; guardar(); inicio(); } } }, '🔄 Empezar con otro iPhone'));
+  window.scrollTo(0, 0);
+}
+
+inicio();
+</script>
+</body>
+</html>

@@ -22,6 +22,7 @@
 | `app/sw.js` | Service worker para funcionar sin conexión. **Sube `VERSION`** (`mejoras-vN`) cada vez que cambies la app. |
 | `app/manifest.webmanifest`, `app/icon-*.png` | Instalación como app en el móvil. |
 | `app/pre_antes.jpg`, `app/pre_despues.jpg` | Fotos de la propuesta preparada "Plataforma de flejado". |
+| `iphone/index.html` | Página aparte "Prueba tu iPhone": pruebas para revisar un iPhone de segunda mano (pantalla, táctil, altavoces, micrófono, cámaras, sensores, GPS) y lista guiada de lo que hay que mirar en Ajustes. Un solo archivo, sin IA. Dirección: https://alvarobonilla1980.github.io/propuestas-mejora/iphone/ |
 | `claude/` | Página de acceso con el icono de la bombilla que abre la versión de claude.ai (para la pantalla de inicio del móvil). |
 | `worker/openai-proxy.js` | Servidor intermedio (Cloudflare Worker) para usar ChatGPT desde la app de GitHub. Guía: `GUIA_CHATGPT.md`. |
 | `skills/propuesta-de-mejora/` | Skill para Claude: rellenar la ficha Excel original con LibreOffice (`scripts/rellenar_ficha.py`), marcar fotos (`scripts/anotar_foto.py`), plantilla `.xls` y ejemplo de fotomontaje. `skills/propuesta-de-mejora.zip` es la misma skill empaquetada; **regenérala** si cambias la carpeta. |
