@@ -29,6 +29,7 @@
 | `ejemplos/` | PDFs de las dos propuestas reales ya hechas. |
 | `desarrollo/pruebas.py` | Pruebas automáticas con Playwright. |
 | `desarrollo/iconos.py` | Dibuja los iconos. |
+| `desarrollo/icono_iphone.py` | Dibuja el icono de la página `iphone/` (y su `manifest.webmanifest`). |
 
 ## Dónde vive la app (dos sitios, el mismo `app/index.html`)
 

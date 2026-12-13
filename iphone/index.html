@@ -6,6 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-title" content="Prueba iPhone">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Prueba tu iPhone</title>
 <style>
 :root{--bg:#0f1115;--card:#1a1d24;--line:#2a2f3a;--txt:#eef1f6;--sub:#9aa3b2;--ok:#2ecc71;--ko:#ff5a5f;--skip:#8a93a3;--acc:#4da3ff}
@@ -198,6 +202,8 @@ function inicio() {
   );
   if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
     app.append(el('div', { class: 'aviso' }, 'Abre esta página en el iPhone que quieres revisar, con Safari.'));
+  if (!navigator.standalone && !matchMedia('(display-mode: standalone)').matches)
+    app.append(el('p', { class: 'sub' }, 'Para tenerla con su icono: pulsa Compartir (el cuadrado con la flecha) y luego "Añadir a pantalla de inicio".'));
   app.append(el('div', { class: 'aviso' }, 'Cuando la página pida permiso para la cámara, el micrófono, la ubicación o el movimiento, pulsa "Permitir". Las pruebas no guardan ni envían nada: todo se queda en el móvil.'));
   let g = '';
   for (const p of PRUEBAS) {
