@@ -346,13 +346,14 @@ function tTactil(c) {
     ov.style.display = 'block';
     const caja = ov.getBoundingClientRect();
     const W = Math.max(caja.width, innerWidth), H = Math.max(caja.height, innerHeight, document.documentElement.clientHeight);
-    const cols = 8, lado = W / cols, filas = Math.ceil(H / lado);
+    // Filas enteras: los cuadros se estiran un poco para que la primera y la última fila sean completas.
+    const cols = 8, lado = W / cols, filas = Math.max(1, Math.round(H / lado)), alto = H / filas;
     const total = cols * filas;
     let hechas = 0;
     const celdas = [];
     for (let y = 0; y < filas; y++) for (let x = 0; x < cols; x++) {
       const d = el('div', { class: 'celda' });
-      d.style.cssText = `left:${x * lado}px;top:${y * lado}px;width:${lado}px;height:${Math.min(lado, H - y * lado)}px`;
+      d.style.cssText = `left:${x * lado}px;top:${y * alto}px;width:${lado}px;height:${alto}px`;
       ov.append(d); celdas.push(d);
     }
     const msg = el('div', { class: 'msg' }, `0 de ${total}`);
@@ -362,7 +363,7 @@ function tTactil(c) {
       if (e.touches && e.touches.length >= 3) return fin();
       const pts = e.changedTouches ? [...e.changedTouches] : [e];
       for (const t of pts) {
-        const x = Math.floor(t.clientX / lado), y = Math.floor(t.clientY / lado);
+        const x = Math.floor(t.clientX / lado), y = Math.min(filas - 1, Math.floor(t.clientY / alto));
         const d = celdas[y * cols + x];
         if (d && x >= 0 && x < cols && !d.classList.contains('on')) { d.classList.add('on'); hechas++; }
       }
