@@ -3,7 +3,7 @@
   "short_name": "Prueba iPhone",
   "description": "Pruebas para revisar un iPhone de segunda mano antes de comprarlo.",
   "lang": "es",
-  "start_url": "./",
+  "start_url": "./info/",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
