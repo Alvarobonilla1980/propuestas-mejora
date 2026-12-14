@@ -782,7 +782,7 @@ function pasosTutorial() {
       cab: 'Análisis y mejoras', filas: [{ t: 'Compartir análisis del iPhone', sw: true, marca: true }, { t: 'Mejorar Siri y Dictado', sw: false }, { t: 'Datos de análisis' }] },
     { t: 'Datos de análisis', x: 'En esa misma pantalla, toca <b class="k">Datos de análisis</b>.',
       cab: 'Análisis y mejoras', filas: [{ t: 'Compartir análisis del iPhone', sw: true }, { t: 'Mejorar Siri y Dictado', sw: false }, { t: 'Datos de análisis', marca: true }] },
-    { t: 'El archivo de hoy o de ayer', x: 'Sale una lista larga. Busca los que empiezan por <b class="k">Analytics-</b> y toca el de <b class="k">fecha más reciente</b> (los números son año-mes-día). No sirven los que empiezan por otra palabra.',
+    { t: 'El archivo de hoy o de ayer', x: 'Sale una lista larga. Busca los que empiezan por <b class="k">Analytics-</b> y toca el de <b class="k">fecha más reciente</b> (los números son año-mes-día). No sirven los que empiezan por otra palabra. Si hay dos del mismo día, coge el que <b class="k">no</b> lleva «.000» (ese es un trozo pequeño).',
       cab: 'Datos de análisis', filas: [{ t: 'AccessoryCrash-' + anteayer + '…' }, { t: 'Analytics-' + anteayer + '-010007.ips.ca.synced' }, { t: 'Analytics-' + ayer + '-010012.ips.ca.synced', marca: true }, { t: 'JetsamEvent-' + ayer + '…' }] },
     { t: 'Guárdalo en Archivos', x: 'Se abre un texto muy largo: no hace falta leerlo. Pulsa el botón <b class="k">Compartir</b> (arriba a la derecha) → <b class="k">Guardar en Archivos</b> → <b class="k">Guardar</b>.',
       cab: 'Analytics-' + ayer + '…', compartir: true, filas: [{ t: 'AirDrop', i: '📶', c: '#0a84ff' }, { t: 'Guardar en Archivos', i: '📁', c: '#0a84ff', marca: true }, { t: 'Copiar', i: '📄', c: '#8e8e93' }] },
@@ -833,7 +833,7 @@ async function bateriaDeArchivos(input) {
   input.value = '';
   return mejor;
 }
-const avisoNoSirve = () => el('div', { class: 'aviso' }, 'Ese archivo no trae los datos de la batería. Prueba con otro que empiece por "Analytics-" (no sirven los que pone "AccessoryCrash", "JetsamEvent", etc.). Si no hay ninguno, activa "Compartir análisis del iPhone" y vuelve mañana.');
+const avisoNoSirve = () => el('div', { class: 'aviso' }, 'Ese archivo no trae los datos de la batería. Prueba con otro que empiece por "Analytics-" (no sirven los que pone "AccessoryCrash", "JetsamEvent", etc.). Si el nombre lleva «.000», prueba con el del mismo día que no lo lleva. Si no hay ninguno, activa "Compartir análisis del iPhone" y vuelve mañana.');
 
 function tBateriaArchivo(c) {
   const salida = el('div');
