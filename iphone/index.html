@@ -339,12 +339,17 @@ function tTactil(c) {
     el('p', { class: 'sub' }, 'Para salir antes de terminar, toca con 3 dedos a la vez.')),
     el('button', { class: 'btn', onclick: empezar }, 'Empezar'), info);
   function empezar() {
-    const W = innerWidth, H = innerHeight, cols = 8, lado = W / cols, filas = Math.ceil(H / lado);
+    // Se mide la capa ya abierta: en la app añadida a la pantalla de inicio, innerHeight se queda corto
+    // y la cuadrícula no llegaba hasta abajo.
+    ov.replaceChildren();
+    ov.style.background = '#0f1115';
+    ov.style.display = 'block';
+    const caja = ov.getBoundingClientRect();
+    const W = Math.max(caja.width, innerWidth), H = Math.max(caja.height, innerHeight, document.documentElement.clientHeight);
+    const cols = 8, lado = W / cols, filas = Math.ceil(H / lado);
     const total = cols * filas;
     let hechas = 0;
     const celdas = [];
-    ov.replaceChildren();
-    ov.style.background = '#0f1115';
     for (let y = 0; y < filas; y++) for (let x = 0; x < cols; x++) {
       const d = el('div', { class: 'celda' });
       d.style.cssText = `left:${x * lado}px;top:${y * lado}px;width:${lado}px;height:${Math.min(lado, H - y * lado)}px`;
@@ -352,7 +357,6 @@ function tTactil(c) {
     }
     const msg = el('div', { class: 'msg' }, `0 de ${total}`);
     ov.append(msg);
-    ov.style.display = 'block';
     const toca = e => {
       e.preventDefault();
       if (e.touches && e.touches.length >= 3) return fin();
