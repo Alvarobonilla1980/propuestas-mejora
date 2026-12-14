@@ -128,7 +128,7 @@ const PRUEBAS = [
     'Mira la <b class="k">Capacidad máxima</b>: 85 % o más está bien; entre 80 y 84 % está gastada; menos de 80 % habrá que cambiarla pronto.',
     'Si pone <b class="k">"Servicio"</b> o <b class="k">"Batería desconocida"</b>, mal.',
     'En iPhone 15 y posteriores, en <b class="k">Ajustes → General → Información</b> también pone el <b class="k">número de ciclos</b>. Menos de 500 está bien.',
-  ] },
+  ], extra: tBateriaArchivo },
   { g: 'Mirar en Ajustes (lo más importante)', id: 'cuenta', ico: '🔒', t: 'Que no esté bloqueado', d: 'Cuenta de Apple y Buscar mi iPhone', manual: [
     'Arriba del todo en <b class="k">Ajustes</b> <b>no</b> debe salir el nombre del vendedor ni de otra persona.',
     'Lo mejor: que el vendedor haga delante de ti <b class="k">Ajustes → General → Transferir o restablecer → Borrar contenidos y ajustes</b>, y lo configures tú desde cero.',
@@ -231,6 +231,7 @@ function abrir(p) {
   if (p.manual) {
     cuerpo.append(el('div', { class: 'card' }, el('ol', {}, p.manual.map(m => el('li', { html: m })))));
     if (p.nota) cuerpo.append(el('p', { class: 'sub' }, p.nota));
+    if (p.extra) p.extra(cuerpo);
   } else p.run(cuerpo);
   app.append(bloqueResultado(p));
   window.scrollTo(0, 0);
@@ -643,6 +644,82 @@ function tGps(c) {
   }
 }
 
+/* ---------- batería leída del archivo de análisis ---------- */
+// El iPhone guarda cada día un archivo "Analytics-AAAA-MM-DD-….ips.ca.synced" (texto, un JSON por línea).
+// La línea "BatteryConfigValueHistogramFinal…" trae la capacidad, los ciclos y la fecha del primer uso.
+// Se lee aquí mismo, en el móvil: no se sube a ningún sitio.
+function leerBateria(texto) {
+  let fecha = '', mejor = null;
+  const lineas = texto.split('\n');
+  try { fecha = JSON.parse(lineas[0]).timestamp || ''; } catch (e) {}
+  for (const l of lineas) {
+    if (!l.includes('last_value_MaximumCapacityPercent') && !l.includes('last_value_CycleCount')) continue;
+    let m; try { m = JSON.parse(l); } catch (e) { continue; }
+    const d = m.message || m;
+    if (d.last_value_MaximumCapacityPercent == null && d.last_value_CycleCount == null) continue;
+    if (!mejor || (d.BatteryPackID === 0 && mejor.BatteryPackID !== 0) || (mejor.last_value_DOFU == null && d.last_value_DOFU != null)) mejor = d;
+  }
+  if (!mejor) return null;
+  const n = v => (typeof v === 'number' && isFinite(v)) ? v : null;
+  return {
+    fecha: fecha.slice(0, 10),
+    capacidad: n(mejor.last_value_MaximumCapacityPercent),
+    ciclos: n(mejor.last_value_CycleCount),
+    mah: n(mejor.last_value_NominalChargeCapacity),
+    primerUso: n(mejor.last_value_DOFU),
+  };
+}
+const mesAno = t => new Date(t * 1000).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+function textoBat(b) {
+  const p = [];
+  if (b.capacidad != null) p.push(`capacidad ${b.capacidad} %`);
+  if (b.ciclos != null) p.push(`${b.ciclos} ciclos`);
+  if (b.primerUso) p.push(`batería en uso desde ${mesAno(b.primerUso)}`);
+  const t = p.join(' · ');
+  return t.charAt(0).toUpperCase() + t.slice(1) + (b.fecha ? ` (archivo del ${b.fecha.split('-').reverse().join('/')})` : '');
+}
+function tBateriaArchivo(c) {
+  const salida = el('div');
+  const input = el('input', { type: 'file', multiple: '', style: 'display:none' });
+  c.append(el('div', { class: 'grupo' }, 'Más exacto: leer el archivo del iPhone'),
+    el('div', { class: 'card' },
+      el('p', {}, 'El iPhone guarda cada día un informe con los datos de la batería, incluida la fecha en que se usó por primera vez. Esta página lo lee sin subirlo a ningún sitio.'),
+      el('ol', {},
+        el('li', { html: 'Abre <b class="k">Ajustes → Privacidad y seguridad → Análisis y mejoras</b>.' }),
+        el('li', { html: '<b class="k">"Compartir análisis del iPhone"</b> debe estar activado. Si no lo está, actívalo: el archivo aparecerá al día siguiente.' }),
+        el('li', { html: 'Entra en <b class="k">Datos de análisis</b> y busca el último que empiece por <b class="k">"Analytics-"</b> (los ordena por fecha).' }),
+        el('li', { html: 'Ábrelo, pulsa el botón de <b class="k">Compartir</b> (arriba a la derecha) y <b class="k">"Guardar en Archivos"</b>.' }),
+        el('li', { html: 'Vuelve aquí, pulsa <b class="k">Elegir el archivo</b> y escógelo.' }))),
+    el('button', { class: 'btn', onclick: () => input.click() }, '📂 Elegir el archivo'), input, salida);
+  if (R._bat) mostrar(R._bat);
+  input.addEventListener('change', async () => {
+    let mejor = null;
+    for (const f of input.files) {
+      try { const b = leerBateria(await f.text()); if (b && (!mejor || b.fecha > mejor.fecha)) mejor = b; } catch (e) {}
+    }
+    input.value = '';
+    if (!mejor) {
+      salida.replaceChildren(el('div', { class: 'aviso' }, 'Ese archivo no trae los datos de la batería. Prueba con otro que empiece por "Analytics-" (no sirven los que pone "AccessoryCrash", "JetsamEvent", etc.). Si no hay ninguno, activa "Compartir análisis del iPhone" y vuelve mañana.'));
+      return;
+    }
+    R._bat = mejor; guardar(); mostrar(mejor);
+  });
+  function mostrar(b) {
+    const fila = (k, v, col) => el('div', {}, el('span', {}, k), el('span', col ? { style: 'color:' + col + ';font-weight:600' } : {}, v));
+    const filas = [];
+    if (b.capacidad != null) filas.push(fila('Capacidad máxima', b.capacidad + ' %', b.capacidad >= 85 ? 'var(--ok)' : b.capacidad >= 80 ? '#ffd166' : 'var(--ko)'));
+    if (b.ciclos != null) filas.push(fila('Ciclos de carga', String(b.ciclos)));
+    if (b.mah != null) filas.push(fila('Carga que aguanta ahora', b.mah + ' mAh'));
+    if (b.primerUso) filas.push(fila('Primer uso de la batería', mesAno(b.primerUso)));
+    if (b.fecha) filas.push(fila('Fecha del archivo', b.fecha.split('-').reverse().join('/')));
+    const consejo = b.capacidad == null ? '' : b.capacidad >= 85 ? '✅ La batería está bien.' : b.capacidad >= 80 ? '⚠️ La batería está gastada: pide rebaja.' : '❌ Habrá que cambiar la batería pronto: pide rebaja.';
+    salida.replaceChildren(el('div', { class: 'card datos' }, ...filas),
+      consejo ? el('p', {}, consejo) : null,
+      el('p', { class: 'sub' }, 'Los iPhone 15 y posteriores aguantan unos 1000 ciclos hasta bajar al 80 %; los anteriores, unos 500. El "primer uso" suele ser la edad real del móvil: compárala con lo que diga el vendedor. Si es mucho más reciente que el modelo, la batería se ha cambiado.'),
+      el('p', { class: 'sub' }, 'Comprueba que la capacidad coincide con la de Ajustes → Batería. Si no coincide, el archivo puede ser de otro iPhone.'));
+  }
+}
+
 /* ---------- resumen ---------- */
 function resumen() {
   limpiar();
@@ -660,6 +737,7 @@ function resumen() {
   if (graves.length) app.append(el('div', { class: 'aviso' }, '⚠️ Falla algo importante (' + graves.map(p => p.t).join(', ') + '). Mejor no comprarlo.'));
   else if (ko.length) app.append(el('div', { class: 'aviso' }, 'Hay cosas que fallan. Puedes pedir una rebaja por la reparación o buscar otro.'));
   else if (!pend.length) app.append(el('p', {}, '✅ Todo ha ido bien.'));
+  if (R._bat) app.append(el('div', { class: 'grupo' }, 'Batería (leída del archivo)'), el('div', { class: 'card' }, textoBat(R._bat)));
   if (ko.length) app.append(el('div', { class: 'grupo' }, 'Lo que falla'),
     ...ko.map(p => el('div', { class: 'item' }, el('span', { class: 'ico' }, p.ico), el('span', { class: 't' }, p.t, R[p.id].n ? el('small', {}, R[p.id].n) : null))));
   if (pend.length) app.append(el('div', { class: 'grupo' }, 'Sin hacer o saltadas'),
@@ -667,7 +745,7 @@ function resumen() {
   const texto = () => 'Revisión del iPhone (' + new Date().toLocaleDateString('es-ES') + ')\n\n' + PRUEBAS.map(p => {
     const r = R[p.id];
     return (r ? r.r === 'ok' ? '✅ ' : r.r === 'ko' ? '❌ ' : '➖ ' : '➖ ') + p.t + (r && r.n ? ' — ' + r.n : '');
-  }).join('\n');
+  }).join('\n') + (R._bat ? '\n\n🔋 Batería (archivo del iPhone): ' + textoBat(R._bat) : '');
   const est = el('p', { class: 'sub' });
   app.append(el('div', { class: 'grupo' }, 'Guardar'),
     el('button', { class: 'btn', onclick: async () => {

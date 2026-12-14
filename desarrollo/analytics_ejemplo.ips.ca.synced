@@ -1,0 +1,4 @@
+{"bug_type":"211","timestamp":"2026-01-15 01:00:00.00 +0100","os_version":"iPhone OS 26.2","incident_id":"00000000-0000-0000-0000-000000000000"}
+{"_marker":"<metadata>","deviceCapacity":128,"startTimestamp":"2026-01-14T00:00:00Z"}
+{"aggregationPeriod":"Daily","message":{"BatteryPackID":255,"Count":10,"last_value_MaximumCapacityPercent":82,"last_value_CycleCount":512,"last_value_NominalChargeCapacity":2650,"last_value_DOFU":null,"last_value_TotalOperatingTime":21000},"name":"BatteryConfigValueHistogramFinal_V2"}
+{"aggregationPeriod":"Daily","message":{"BatteryPackID":0,"Count":1,"last_value_MaximumCapacityPercent":82,"last_value_CycleCount":512,"last_value_NominalChargeCapacity":2650,"last_value_DOFU":1664582400.0,"last_value_TotalOperatingTime":21000},"name":"BatteryConfigValueHistogramFinal_V2"}
