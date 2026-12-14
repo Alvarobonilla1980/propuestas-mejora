@@ -25,7 +25,7 @@ async def main():
         p = await ctx.new_page()
         errores = []
         p.on('pageerror', lambda e: errores.append(str(e)))
-        modo = {'caido': True}
+        modo = {'caido': True, 'viejo': False}
         almacen = {}
         async def servidor(route):
             import json as J, re
@@ -35,6 +35,8 @@ async def main():
             m = re.search(r'/c/([A-Z0-9]{8})$', req.url)
             if req.method == 'OPTIONS': return await route.fulfill(status=204, headers=cab)
             if req.method == 'POST':
+                if modo['viejo'] and 'x' in J.loads(req.post_data)['datos']:
+                    return await route.fulfill(status=400, headers=cab, json={'error': 'Campos no permitidos.'})
                 cid = 'K7P2QX9' + str(len(almacen) + 2)
                 almacen[cid] = {'datos': J.loads(req.post_data)['datos'], 'creado': '2026-12-14T09:32:00.000Z', 'borrar': 'CLAVE'}
                 return await route.fulfill(status=201, headers=cab, json={'id': cid, 'creado': almacen[cid]['creado'], 'borrar': 'CLAVE'})
@@ -79,6 +81,10 @@ async def main():
         comprueba('Capacidad máxima' in datos and 'Ciclos de carga' in datos, 'lee capacidad y ciclos del archivo')
         if not os.environ.get('ARCHIVO'):
             comprueba('82 %' in datos and '512' in datos and 'octubre de 2022' in datos and 'días' not in datos, 'valores del archivo de ejemplo correctos')
+            comprueba('Batería cambiada\nNo' in datos and 'Móvil de empresa\nNo' in datos and 'Comprobación de batería\nSin fallos' in datos
+                      and 'Apagados inesperados\n0' in datos and '29 °C' in datos and 'iOS\n26.2' in datos and '128 GB' in datos, 'lee los datos extra del archivo')
+            x = await p.evaluate('datosCert().x')
+            comprueba(x == {'c': 0, 'a': 0, 'e': 0, 'k': 0, 'u': 0, 't': 29, 'g': 128, 'o': '26.2'}, 'los datos extra van al certificado')
         print('     ' + datos.replace('\n', ' | '))
         if CAPTURAS: await p.screenshot(path=os.path.join(CAPTURAS, 'bateria.png'), full_page=True)
 
@@ -128,6 +134,7 @@ async def main():
         await p.wait_for_selector('text=Registrado en el servidor')
         comprueba(len(almacen) == 1, 'el certificado se guarda en el servidor')
         comprueba(isinstance(list(almacen.values())[0]['datos'].get('b'), list), 'el certificado del servidor lleva la batería')
+        comprueba(list(almacen.values())[0]['datos'].get('x', {}).get('g') == 128, 'el certificado del servidor lleva los datos extra')
         await p.click('text=Crear el certificado')
         await p.wait_for_selector('img[alt="Vista previa del certificado"]')
         comprueba(len(almacen) == 1, 'si no cambia nada, no se guarda dos veces')
@@ -138,6 +145,15 @@ async def main():
         await p2.wait_for_selector('text=Certificado auténtico')
         txt = await p2.locator('#app').inner_text()
         comprueba('14/12/2026' in txt and 'iPhone 13, 128 GB' in txt, 'al escanear se ve «Certificado auténtico» con sus datos')
+        comprueba('Móvil de empresa' in txt and 'Batería cambiada' in txt, 'al escanear se ven los datos extra del archivo')
+        # servidor sin actualizar (no conoce los datos extra): se registra sin ellos
+        modo['viejo'] = True
+        await p.evaluate("R._cert.p = 'Otro'; guardar(); certificado()")
+        await p.click('text=Crear el certificado')
+        await p.wait_for_selector('text=Registrado en el servidor')
+        ultimo = list(almacen.values())[-1]['datos']
+        comprueba(len(almacen) == 2 and 'x' not in ultimo and ultimo['p'] == 'Otro', 'con el servidor sin actualizar, se registra sin los datos extra')
+        modo['viejo'] = False
         if CAPTURAS: await p2.screenshot(path=os.path.join(CAPTURAS, 'autentico.png'), full_page=True)
         await p2.goto(URL + '#v=ZZZZ-ZZZZ')
         await p2.wait_for_selector('text=Certificado no encontrado')
@@ -151,7 +167,7 @@ async def main():
         p.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await p.click('text=Borrar del servidor')
         await p.wait_for_selector('text=Borrado del servidor')
-        comprueba(not almacen, 'se puede borrar del servidor')
+        comprueba('K7P2QX93' not in almacen and len(almacen) == 1, 'se puede borrar del servidor')
         # página de presentación
         p3 = await ctx.new_page()
         p3.on('pageerror', lambda e: errores.append(str(e)))

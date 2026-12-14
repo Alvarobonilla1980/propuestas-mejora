@@ -703,13 +703,60 @@ function leerBateria(texto) {
   }
   if (!mejor) return null;
   const n = v => (typeof v === 'number' && isFinite(v)) ? v : null;
-  return {
+  const sino = v => typeof v === 'boolean' ? v : null;
+  const b = {
     fecha: fecha.slice(0, 10),
     capacidad: n(mejor.last_value_MaximumCapacityPercent),
     ciclos: n(mejor.last_value_CycleCount),
     mah: n(mejor.last_value_NominalChargeCapacity),
     primerUso: n(mejor.last_value_DOFU),
+    cambiada: sino(mejor.last_value_BatterySerialChanged),        // el n.º de serie de la batería ha cambiado
+    apagados: n(mejor.last_value_LifetimeUPOCount),               // apagados inesperados en toda su vida
+    temp: n(mejor.last_value_AverageTemperature),                 // °C
+    authFallo: null, empresa: null, reinicio: null, ios: null, gb: null,
   };
+  // otras líneas del mismo archivo
+  try { const v = (JSON.parse(lineas[0]).os_version || '').match(/OS (\d+(?:\.\d+){0,2})/); if (v) b.ios = v[1]; } catch (e) {}
+  for (const l of lineas.slice(0, 5)) {
+    if (!l.includes('"deviceCapacity"')) continue;
+    try { b.gb = n(JSON.parse(l).deviceCapacity); } catch (e) {}
+  }
+  for (const l of lineas) {
+    const nombre = (l.match(/"name":"([^"]+)"/) || [])[1];
+    if (!['MDM_EnrollmentType', 'MDMEnrollmentStatus_Powerlog', 'BatteryAuthFailureReasons_ASBM', 'SystemMemoryResetStats'].includes(nombre)) continue;
+    let m; try { m = JSON.parse(l).message || {}; } catch (e) { continue; }
+    if (nombre === 'MDM_EnrollmentType') b.empresa = !!(m.isMDMEnrolled || m.isSupervised || m.isDEP) || !!b.empresa;
+    if (nombre === 'MDMEnrollmentStatus_Powerlog' && typeof m.MDMStatus === 'boolean') b.empresa = m.MDMStatus || !!b.empresa;
+    if (nombre === 'BatteryAuthFailureReasons_ASBM') b.authFallo = Object.entries(m).some(([k, v]) => k !== 'Count' && v != null && v !== 0 && v !== false) || !!b.authFallo;
+    if (nombre === 'SystemMemoryResetStats') b.reinicio = m.did_kernel_reboot === true || !!b.reinicio;
+  }
+  return b;
+}
+// Datos extra del archivo para el certificado (claves cortas; ver valida() en worker/certificados.js)
+function extraCert(b) {
+  const x = {}, bit = v => v ? 1 : 0;
+  if (b.cambiada != null) x.c = bit(b.cambiada);
+  if (b.authFallo != null) x.a = bit(b.authFallo);
+  if (b.empresa != null) x.e = bit(b.empresa);
+  if (b.reinicio != null) x.k = bit(b.reinicio);
+  if (b.apagados != null) x.u = Math.max(0, Math.round(b.apagados));
+  if (b.temp != null) x.t = Math.round(b.temp);
+  if (b.gb != null) x.g = Math.round(b.gb);
+  if (b.ios) x.o = String(b.ios).slice(0, 12);
+  return Object.keys(x).length ? x : null;
+}
+// Filas [texto, valor, gravedad: ok|ojo|mal|''] para pantalla y certificado
+function filasExtra(x) {
+  const f = [];
+  if (x.c != null) f.push(['Batería cambiada', x.c ? 'Sí' : 'No', x.c ? 'ojo' : 'ok']);
+  if (x.a != null) f.push(['Comprobación de batería', x.a ? 'Falla' : 'Sin fallos', x.a ? 'mal' : 'ok']);
+  if (x.u != null) f.push(['Apagados inesperados', String(x.u), x.u > 0 ? 'ojo' : 'ok']);
+  if (x.t != null) f.push(['Temperatura media', x.t + ' °C', x.t >= 35 ? 'ojo' : '']);
+  if (x.e != null) f.push(['Móvil de empresa', x.e ? 'Sí' : 'No', x.e ? 'mal' : 'ok']);
+  if (x.k != null) f.push(['Reinicios por fallo', x.k ? 'Sí' : 'No', x.k ? 'ojo' : 'ok']);
+  if (x.o) f.push(['iOS', x.o, '']);
+  if (x.g != null) f.push(['Almacenamiento', x.g + ' GB', '']);
+  return f;
 }
 const mesAno = t => new Date(t * 1000).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
 function textoBat(b) {
@@ -815,9 +862,20 @@ function tBateriaArchivo(c) {
     if (b.ciclos != null) filas.push(fila('Ciclos de carga', String(b.ciclos)));
     if (b.mah != null) filas.push(fila('Carga que aguanta ahora', b.mah + ' mAh'));
     if (b.primerUso) filas.push(fila('Primer uso de la batería', mesAno(b.primerUso)));
+    const COL = { ok: 'var(--ok)', ojo: '#ffd166', mal: 'var(--ko)', '': '' };
+    const x = extraCert(b) || {};
+    for (const [k, v, g] of filasExtra(x)) filas.push(fila(k, v, COL[g]));
     if (b.fecha) filas.push(fila('Fecha del archivo', b.fecha.split('-').reverse().join('/')));
+    const avisos = [];
+    if (x.e) avisos.push(el('div', { class: 'aviso' }, '❌ Es un móvil de empresa (gestionado o supervisado): la empresa puede bloquearlo o borrarlo a distancia. No lo compres sin un papel de la empresa que lo libere.'));
+    if (x.a) avisos.push(el('div', { class: 'aviso' }, '❌ La comprobación de batería original ha fallado: puede ser una batería que no es de Apple.'));
+    if (x.c) avisos.push(el('div', { class: 'aviso' }, '⚠️ El iPhone dice que la batería se ha cambiado. Pregunta dónde y cuándo; mira en Ajustes → General → Información → Piezas e historial de reparación.'));
+    if (x.k) avisos.push(el('div', { class: 'aviso' }, '⚠️ El iPhone se ha reiniciado solo por un fallo del sistema. Si pasa a menudo, puede ser un problema de placa o de una pieza.'));
+    if (x.u > 0) avisos.push(el('div', { class: 'aviso' }, `⚠️ Se ha apagado de golpe ${x.u} ${x.u === 1 ? 'vez' : 'veces'} sin estar descargado: suele ser señal de batería gastada.`));
+    if (x.o || x.g) avisos.push(el('p', { class: 'sub' }, 'Comprueba que la versión de iOS y el almacenamiento coinciden con Ajustes → General → Información. Si no coinciden, el archivo es de otro iPhone.'));
     const consejo = b.capacidad == null ? '' : b.capacidad >= 85 ? '✅ La batería está bien.' : b.capacidad >= 80 ? '⚠️ La batería está gastada: pide rebaja.' : '❌ Habrá que cambiar la batería pronto: pide rebaja.';
     salida.replaceChildren(el('div', { class: 'card datos' }, ...filas),
+      ...avisos,
       consejo ? el('p', {}, consejo) : null,
       el('p', { class: 'sub' }, 'Los iPhone 15 y posteriores aguantan unos 1000 ciclos hasta bajar al 80 %; los anteriores, unos 500. El "primer uso" suele ser la edad real del móvil: compárala con lo que diga el vendedor. Si es mucho más reciente que el modelo, la batería se ha cambiado.'),
       el('p', { class: 'sub' }, 'Comprueba que la capacidad coincide con la de Ajustes → Batería. Si no coincide, el archivo puede ser de otro iPhone.'));
@@ -860,6 +918,8 @@ function datosCert() {
   IDS_V1.forEach((id, k) => { if (R[id] && R[id].r === 'ko' && R[id].n) n[k] = R[id].n.slice(0, 80); });
   if (Object.keys(n).length) d.n = n;
   if (R._bat) d.b = [R._bat.capacidad, R._bat.ciclos, R._bat.mah, R._bat.primerUso, R._bat.fecha];
+  const x = R._bat && extraCert(R._bat);
+  if (x) d.x = x;
   return d;
 }
 function urlCert(d) { return location.origin + location.pathname + '#c=' + b64url(JSON.stringify(d)); }
@@ -890,7 +950,11 @@ async function llamaServidor(ruta, opciones = {}) {
 async function registrar(d) {
   const k = JSON.stringify(d);
   if (R._reg && R._reg.k === k && R._reg.s === servidor()) return R._reg;   // mismo certificado: no se guarda dos veces
-  const r = await llamaServidor('/c', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ datos: d }) });
+  let r = await llamaServidor('/c', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ datos: d }) });
+  if (r.estado === 400 && d.x && /Campos no permitidos/.test(r.error || '')) {   // servidor sin actualizar
+    delete d.x;
+    return registrar(d);
+  }
   if (r.estado !== 201 || !r.id) throw new Error(r.error || 'El servidor no responde bien (' + r.estado + ').');
   R._reg = { k, s: servidor(), id: r.id, creado: r.creado, borrar: r.borrar }; guardar();
   return R._reg;
@@ -1024,7 +1088,9 @@ function dibujaCert(d, url, cod, reg) {
   const est = IDS_V1.map((id, k) => DE_LETRA[d.r[k]] || '');
   const nOk = est.filter(e => e === 'ok').length, nKo = est.filter(e => e === 'ko').length, nPen = est.length - nOk - nKo;
   const graves = ['cuenta', 'imei', 'exterior'].filter(id => est[IDS_V1.indexOf(id)] === 'ko');
-  const [colV, txtV] = graves.length ? [ROJO, 'Falla algo importante: no se recomienda comprarlo.']
+  const x = d.x || {};
+  const [colV, txtV] = x.e ? [ROJO, 'Es un móvil de empresa: se puede bloquear a distancia.']
+    : graves.length ? [ROJO, 'Falla algo importante: no se recomienda comprarlo.']
     : nKo ? ['#d98e04', 'Hay cosas que fallan: tenerlas en cuenta en el precio.']
     : nPen ? [GRIS, 'Sin fallos en las pruebas hechas; algunas no se han hecho.']
     : [VERDE, 'Todas las pruebas han ido bien.'];
@@ -1037,12 +1103,20 @@ function dibujaCert(d, url, cod, reg) {
   y = 380;
   if (d.b) {
     const [cap, cic, mah, dofu, fa] = d.b;
-    caja(50, y, W - 100, 104, '#f4f6f9');
-    txt('BATERÍA · leída del archivo de análisis del propio iPhone' + (fa ? ' (' + fechaES(fa) + ')' : ''), 70, y + 28, 11, '#6b7280', '600');
     const colC = cap == null ? '#1b1f27' : cap >= 85 ? VERDE : cap >= 80 ? '#d98e04' : ROJO;
     const cols = [['Capacidad máxima', cap != null ? cap + ' %' : '—', colC], ['Ciclos de carga', cic != null ? String(cic) : '—'], ['Carga actual', mah != null ? mah + ' mAh' : '—'], ['Primer uso', dofu ? new Date(dofu * 1000).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' }) : '—']];
-    cols.forEach(([k, v, col], n) => { const x = 70 + n * 172; txt(v, x, y + 70, 26, col || '#1b1f27', '700'); txt(k, x, y + 92, 13, '#6b7280'); });
-    y += 124;
+    const fx = filasExtra(x), nf = Math.ceil(fx.length / 4);
+    caja(50, y, W - 100, 106 + nf * 38, '#f4f6f9');
+    txt('BATERÍA · leída del archivo de análisis del propio iPhone' + (fa ? ' (' + fechaES(fa) + ')' : ''), 70, y + 28, 11, '#6b7280', '600');
+    cols.forEach(([k, v, col], n) => { const xx = 70 + n * 172; txt(v, xx, y + 70, 26, col || '#1b1f27', '700'); txt(k, xx, y + 92, 13, '#6b7280'); });
+    const COLP = { ok: VERDE, ojo: '#d98e04', mal: ROJO, '': '#1b1f27' };
+    // datos extra en una cuadrícula de 4 columnas: nombre pequeño y valor debajo
+    fx.forEach(([k, v, gr], n) => {
+      const xx = 70 + (n % 4) * 172, yy = y + 116 + Math.floor(n / 4) * 38;
+      txt(corta(k, 160, 12), xx, yy, 12, '#6b7280');
+      txt(v, xx, yy + 18, 15, COLP[gr], '700');
+    });
+    y += 118 + nf * 38;
   } else {
     txt('Batería: no se ha leído el archivo del iPhone (ver Ajustes → Batería).', 50, y + 20, 14, '#6b7280');
     y += 44;
@@ -1051,7 +1125,7 @@ function dibujaCert(d, url, cod, reg) {
   // lista de pruebas en dos columnas
   txt('RESULTADO DE CADA PRUEBA', 50, y + 10, 11, '#6b7280', '600');
   y += 26;
-  const mitad = Math.ceil(IDS_V1.length / 2), alto = 30;
+  const mitad = Math.ceil(IDS_V1.length / 2), alto = d.x ? 22 : 30;
   IDS_V1.forEach((id, k) => {
     const col = k < mitad ? 0 : 1, x = 50 + col * 370, yy = y + (k % mitad) * alto;
     const e = est[k], p = porId(id);
@@ -1073,7 +1147,7 @@ function dibujaCert(d, url, cod, reg) {
     txt('OBSERVACIONES', 50, y + 10, 11, '#6b7280', '600');
     y += 32;
     for (const [k, t] of notas) {
-      if (y > QR_ZONA.y - 20) { txt('…', 50, y, 14, '#6b7280'); break; }
+      if (y > QR_ZONA.y - 8) { txt('…', 50, y, 14, '#6b7280'); break; }
       const p = porId(IDS_V1[k]);
       txt(corta(`• ${p ? p.t : ''}: ${t}`, W - 100, 14), 50, y, 14, '#1b1f27');
       y += 22;
@@ -1183,7 +1257,8 @@ function pintaCert(d, cod, cabecera) {
         fila('Capacidad máxima', cap != null ? cap + ' %' : '—', cap == null ? '' : cap >= 85 ? 'var(--ok)' : cap >= 80 ? '#ffd166' : 'var(--ko)'),
         fila('Ciclos de carga', cic != null ? String(cic) : '—'),
         fila('Carga actual', mah != null ? mah + ' mAh' : '—'),
-        fila('Primer uso de la batería', dofu ? mesAno(dofu) : '—')));
+        fila('Primer uso de la batería', dofu ? mesAno(dofu) : '—'),
+        ...filasExtra(d.x || {}).map(([k, v, gr]) => fila(k, v, { ok: 'var(--ok)', ojo: '#ffd166', mal: 'var(--ko)', '': '' }[gr]))));
   }
   app.append(el('div', { class: 'grupo' }, 'Resultado de cada prueba'),
     ...IDS_V1.map((id, k) => {
