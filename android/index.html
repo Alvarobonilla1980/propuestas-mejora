@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-title" content="Prueba Android">
+<link rel="apple-touch-icon" href="../iphone/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../iphone/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Prueba tu Android</title>
+<style>
+:root{--bg:#0f1115;--card:#1a1d24;--line:#2a2f3a;--txt:#eef1f6;--sub:#9aa3b2;--ok:#2ecc71;--ko:#ff5a5f;--skip:#8a93a3;--acc:#4da3ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:26px;margin:8px 0 4px}
+h2{font-size:22px;margin:4px 0 8px}
+p{margin:6px 0}
+.sub{color:var(--sub);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.grupo{color:var(--sub);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:22px 4px 6px}
+.item{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;color:var(--txt);font:inherit;text-align:left;cursor:pointer}
+.item .ico{font-size:24px;width:32px;text-align:center}
+.item .t{flex:1}
+.item .t small{display:block;color:var(--sub);font-size:13px}
+.chip{font-size:13px;padding:3px 9px;border-radius:99px;background:#262b35;color:var(--sub);white-space:nowrap}
+.chip.ok{background:#173b27;color:var(--ok)}.chip.ko{background:#44191b;color:var(--ko)}.chip.skip{background:#262b35;color:var(--skip)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:600 17px/1.2 inherit;font-family:inherit;margin:8px 0;cursor:pointer;background:var(--acc);color:#fff}
+.btn.sec{background:#262b35;color:var(--txt)}
+.btn.ok{background:var(--ok);color:#06240f}.btn.ko{background:var(--ko);color:#2a0507}
+.btn.peq{display:inline-block;width:auto;padding:10px 14px;font-size:15px;margin:4px 4px 4px 0}
+.btn:disabled{opacity:.45}
+.fila{display:flex;gap:8px}.fila .btn{flex:1}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.volver{background:none;border:0;color:var(--acc);font:inherit;font-size:17px;padding:8px 0;cursor:pointer}
+ol,ul{padding-left:22px;margin:6px 0}li{margin:5px 0}
+b.k{color:#ffd166;font-weight:600}
+textarea{width:100%;min-height:70px;border-radius:12px;border:1px solid var(--line);background:#11141a;color:var(--txt);font:inherit;padding:10px}
+.res{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.barra{height:14px;background:#11141a;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.barra i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
+video,img.foto{width:100%;border-radius:12px;background:#000;display:block}
+.datos{font-variant-numeric:tabular-nums;font-size:15px}
+.datos div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:5px 0}
+.nivel{width:200px;height:200px;border-radius:50%;border:2px solid var(--line);margin:12px auto;position:relative;background:radial-gradient(circle,#1d2430 0,#11141a 70%)}
+.nivel:before{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border:2px dashed #3a4252;border-radius:50%}
+.burbuja{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok)}
+.tut{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.puntos{display:flex;gap:6px;margin:4px 0 14px}.puntos i{flex:1;height:5px;border-radius:9px;background:#2a2f3a}.puntos i.hecho{background:#1f6b3d}.puntos i.on{background:var(--ok)}
+.movil{max-width:300px;margin:16px auto 8px;border:8px solid #2c2f36;border-radius:34px;background:#f2f2f7;color:#000;overflow:hidden;font-size:15px;box-shadow:0 10px 30px #0008}
+.mcab{display:flex;align-items:center;justify-content:space-between;padding:22px 14px 10px;background:#f2f2f7;color:#0a84ff;font-size:22px}
+.mcab b{color:#000;font-size:15px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcomp{display:inline-block;border:2px solid #34c759;border-radius:8px;padding:0 6px;font-size:18px;animation:latido 1.2s infinite}
+.mlista{background:#fff;margin:6px 12px 22px;border-radius:12px;overflow:hidden}
+.mfila{position:relative;display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid #e5e5ea}
+.mfila:last-child{border-bottom:0}
+.mfila.marca{background:#e6f9ed;box-shadow:inset 0 0 0 2px #34c759}
+.mico{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;flex:none}
+.mt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt small{display:block;color:#8e8e93;font-size:12px}
+.mfila.conint .mt{white-space:normal}.mfila.conint .mdedo{right:58px}
+.mflecha{color:#c7c7cc;font-size:20px}
+.msw{width:44px;height:26px;border-radius:99px;background:#e9e9eb;position:relative;flex:none}.msw:after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004}
+.msw.on{background:#34c759}.msw.on:after{left:20px}
+.mdedo{position:absolute;right:46px;top:50%;font-size:26px;transform:translateY(-10%);animation:toque 1.2s infinite;pointer-events:none}
+@keyframes toque{0%,100%{transform:translateY(-10%) scale(1)}50%{transform:translateY(-25%) scale(.9)}}
+@keyframes latido{0%,100%{box-shadow:0 0 0 0 #34c75966}50%{box-shadow:0 0 0 6px #34c75900}}
+.campo{display:block;margin:4px 0 14px}.campo span{display:block;font-weight:600;margin-bottom:6px}.campo small{display:block;color:var(--sub);font-size:13px;margin-top:5px}
+.campo input{width:100%;border-radius:12px;border:1px solid var(--line);background:#11141a;color:var(--txt);font:inherit;padding:12px}
+.aviso{background:#2b2410;border:1px solid #5a4a14;color:#ffe08a;border-radius:12px;padding:10px 12px;font-size:15px;margin:10px 0}
+.resumen{display:flex;gap:8px;text-align:center}
+.resumen div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
+.resumen b{display:block;font-size:26px}
+#ov{position:fixed;inset:0;z-index:50;display:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#ov .msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;background:rgba(0,0,0,.55);padding:10px 14px;border-radius:12px;font-size:16px;text-align:center;pointer-events:none;width:80%;max-width:360px}
+#ov .salir{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));z-index:3;background:rgba(0,0,0,.6);color:#fff;border:1px solid #fff5;border-radius:99px;padding:8px 14px;font:inherit;font-size:15px}
+.celda{position:absolute;background:#2a2f3a;border:1px solid #0f1115}
+.celda.on{background:var(--ok)}
+.dedo{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:4px solid;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="ov"></div>
+
+<script>
+/* QR Code Generator for JavaScript 1.4.4 · Copyright (c) 2009 Kazuhiko Arase · Licencia MIT · https://github.com/kazuhikoarase/qrcode-generator
+   «QR Code» es una marca registrada de DENSO WAVE INCORPORATED. */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const pon = (...kids) => app.replaceChildren(...kids.flat().filter(k => k != null && k !== false));
+const app = $('#app'), ov = $('#ov');
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'html') e.innerHTML = v;   // solo con textos escritos aquí, nunca con datos de fuera
+    else if (v != null) e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+};
+
+/* ---------- resultados guardados ---------- */
+let R = {};
+try { R = JSON.parse(localStorage.getItem('and_res') || '{}'); } catch (e) { R = {}; }
+const guardar = () => localStorage.setItem('and_res', JSON.stringify(R));
+
+/* ---------- limpiar al salir de una prueba ---------- */
+let limpiezas = [];
+const alSalir = f => limpiezas.push(f);
+function limpiar() {
+  for (const f of limpiezas) { try { f(); } catch (e) {} }
+  limpiezas = [];
+  cerrarOv();
+}
+function cerrarOv() { ov.style.display = 'none'; ov.replaceChildren(); ov.style.background = ''; ov.onclick = null; }
+
+/* ---------- audio ---------- */
+let actx = null;
+function audio() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function modoAudio(t) { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} }
+
+/* ---------- lista de pruebas ---------- */
+const PRUEBAS = [
+  { g: 'Pruebas en esta página', id: 'pantalla', ico: '🟥', t: 'Pantalla', d: 'Colores a pantalla completa: píxeles muertos, manchas y quemados', run: tPantalla },
+  { g: 'Pruebas en esta página', id: 'tactil', ico: '👆', t: 'Táctil', d: 'Pasa el dedo por toda la pantalla', run: tTactil },
+  { g: 'Pruebas en esta página', id: 'multitactil', ico: '🖐️', t: 'Varios dedos', d: 'Pon 5 dedos a la vez', run: tMulti },
+  { g: 'Pruebas en esta página', id: 'altavoces', ico: '🔊', t: 'Altavoces', d: 'Sonido por arriba y por abajo', run: tAltavoces },
+  { g: 'Pruebas en esta página', id: 'micro', ico: '🎙️', t: 'Micrófonos', d: 'Graba unos segundos y escúchalo', run: tMicro },
+  { g: 'Pruebas en esta página', id: 'camaras', ico: '📷', t: 'Cámaras', d: 'Delantera y traseras, y la linterna', run: tCamaras },
+  { g: 'Pruebas en esta página', id: 'sensores', ico: '🧭', t: 'Sensores', d: 'Giroscopio, nivel y brújula', run: tSensores },
+  { g: 'Pruebas en esta página', id: 'gps', ico: '📍', t: 'GPS', d: 'Que encuentre dónde estás', run: tGps },
+
+  { g: 'Revisión automática con cable', id: 'cable', ico: '🔌', t: 'Revisión con cable', d: 'Batería real, versión, root, si es de empresa…', run: c => tCable(c) },
+
+  { g: 'Mirar en Ajustes (lo más importante)', id: 'cuenta', ico: '🔒', t: 'Que no esté bloqueado', d: 'Cuenta de Google y de la marca', manual: [
+    'En <b class="k">Ajustes → Cuentas</b> (o <b class="k">Contraseñas y cuentas</b>) <b>no</b> debe quedar ninguna cuenta de Google del vendedor.',
+    'Lo mejor: que el vendedor quite sus cuentas y haga delante de ti <b class="k">Ajustes → Sistema → Restablecer → Borrar todos los datos</b> (en Samsung: <b class="k">Ajustes → Administración general → Restablecer</b>), y lo configures tú desde cero.',
+    'Si al configurarlo pide la cuenta de Google de otra persona (<b class="k">«Verificar la cuenta»</b> o protección FRP), <b>no lo compres</b>: no podrás usarlo.',
+    'Samsung y Xiaomi tienen además su propia cuenta con bloqueo (<b class="k">Samsung account</b> y <b class="k">Mi Cuenta / Xiaomi</b>): también la tiene que quitar el vendedor.',
+    'Comprueba que acepta tu tarjeta SIM (que no esté bloqueado a una compañía).',
+  ] },
+  { g: 'Mirar en Ajustes (lo más importante)', id: 'imei', ico: '🔢', t: 'IMEI', d: 'Que coincida y no sea robado', manual: [
+    'En la app <b class="k">Teléfono</b> marca <b class="k">*#06#</b> y apunta el IMEI.',
+    'Compáralo con el de <b class="k">Ajustes → Información del teléfono</b>, con el de la caja y con el de la bandeja de la SIM si lo lleva. Deben ser iguales.',
+    'Pide la factura o el ticket de compra: debe salir el mismo IMEI.',
+    'Si no coincide, o el vendedor no quiere enseñarlo, desconfía.',
+  ] },
+  { g: 'Mirar en Ajustes (lo más importante)', id: 'bateria', ico: '🔋', t: 'Batería', d: 'Salud y ciclos', manual: [
+    'La forma más fiable es la <b class="k">revisión con cable</b> (arriba). Si no puedes hacerla:',
+    '<b class="k">Samsung</b>: app <b class="k">Samsung Members → Asistencia → Diagnóstico del teléfono → Estado de la batería</b>. En los nuevos, también <b class="k">Ajustes → Batería → Información de la batería</b>.',
+    '<b class="k">Google Pixel</b>: <b class="k">Ajustes → Batería → Estado de la batería</b>. Y los ciclos en <b class="k">Ajustes → Información del teléfono → Información de la batería</b>.',
+    'Otras marcas: busca «batería» en Ajustes. Si pone el estado o la capacidad, 85 % o más está bien; menos del 80 %, habrá que cambiarla.',
+    'Mira que no se caliente mucho cargando ni baje muy deprisa al usarlo.',
+  ] },
+  { g: 'Mirar en Ajustes (lo más importante)', id: 'diagnostico', ico: '🩺', t: 'Menú de pruebas de la marca', d: 'Pruebas internas que trae el propio móvil', manual: [
+    '<b class="k">Samsung</b>: en el Teléfono marca <b class="k">*#0*#</b>. Sale un menú para probar pantalla (rojo, verde, azul), táctil, vibración, altavoz, sensores y cámaras. También <b class="k">Samsung Members → Diagnóstico</b>.',
+    '<b class="k">Xiaomi, Redmi y POCO</b>: marca <b class="k">*#*#6484#*#*</b> (pruebas «CIT»).',
+    '<b class="k">Google Pixel</b>: marca <b class="k">*#*#7287#*#*</b> (diagnóstico de reparación) o mira <b class="k">Ajustes → Sistema → Modo de reparación</b>.',
+    '<b class="k">Motorola</b>: app <b class="k">Device Help → Diagnóstico</b>. Otras marcas: busca «diagnóstico» en Ajustes.',
+    'Si alguna prueba de ese menú falla, anótala abajo.',
+  ], nota: 'Los códigos solo abren menús de prueba: no borran nada. Si un código no hace nada, ese móvil no lo tiene.' },
+  { g: 'Mirar en Ajustes (lo más importante)', id: 'actualizaciones', ico: '🔄', t: 'Actualizaciones', d: 'Que siga recibiendo parches de seguridad', manual: [
+    'Abre <b class="k">Ajustes → Sistema → Actualización de software</b> (en Samsung: <b class="k">Ajustes → Actualización de software</b>) y busca si hay alguna.',
+    'En <b class="k">Ajustes → Información del teléfono → Versión de Android</b> mira el <b class="k">Nivel del parche de seguridad</b>: si tiene más de un año, el móvil ya no se actualiza o no se ha actualizado.',
+    'Un móvil sin actualizaciones es menos seguro para el banco y las compras: tenlo en cuenta en el precio.',
+  ] },
+
+  { g: 'Probar a mano', id: 'huella', ico: '☝️', t: 'Huella o cara', d: 'Desbloqueo con la huella o la cara', manual: [
+    'Abre <b class="k">Ajustes → Seguridad</b> (o <b class="k">Seguridad y privacidad → Biometría</b>).',
+    'Registra tu huella (y la cara, si tiene) y bloquea y desbloquea el móvil varias veces.',
+    'Si no deja registrar la huella, o falla mucho, mal: muchas veces es por una pantalla cambiada.',
+  ] },
+  { g: 'Probar a mano', id: 'botones', ico: '🔘', t: 'Botones', d: 'Volumen y encendido', manual: [
+    'Pulsa <b class="k">subir volumen</b> y <b class="k">bajar volumen</b>: sale la barra de volumen.',
+    'El <b class="k">botón de encendido</b> apaga y enciende la pantalla.',
+    'Todos deben hacer «clic» y no estar hundidos ni duros.',
+  ] },
+  { g: 'Probar a mano', id: 'llamada', ico: '📞', t: 'Llamada y sensor de proximidad', d: 'Oír, que te oigan, y que se apague al acercarlo', manual: [
+    'Pon tu tarjeta SIM y llama a alguien.',
+    'Se debe oír bien por el <b class="k">altavoz de arriba</b>, y a ti te deben oír bien.',
+    'Al acercar el móvil a la oreja, la <b class="k">pantalla se debe apagar</b>; al separarlo, encenderse.',
+    'Pon el <b class="k">altavoz</b> en la llamada: se debe oír alto y claro.',
+    'Comprueba que hay <b class="k">datos móviles</b> (abre una web con el wifi apagado).',
+  ] },
+  { g: 'Probar a mano', id: 'carga', ico: '🔌', t: 'Carga', d: 'Con cable y sin cable', manual: [
+    'Enchufa el cargador: debe poner «Cargando» (o «Carga rápida» si el cargador lo es) y no cortarse al mover un poco el cable.',
+    'Si tiene carga sin cable, ponlo en un cargador inalámbrico.',
+    'Mira que el conector no tenga suciedad ni esté quemado.',
+  ] },
+  { g: 'Probar a mano', id: 'conexiones', ico: '📶', t: 'Wifi, Bluetooth, NFC y linterna', d: 'Desde el panel de arriba', manual: [
+    'Conéctate a un <b class="k">wifi</b> y abre una página.',
+    'Activa el <b class="k">Bluetooth</b> y mira si encuentra unos auriculares u otro móvil.',
+    'Si tiene <b class="k">NFC</b> (para pagar con el móvil), actívalo y acerca una tarjeta: debe reaccionar.',
+    'Enciende la <b class="k">linterna</b> desde el panel de arriba (desliza desde arriba).',
+  ] },
+  { g: 'Probar a mano', id: 'exterior', ico: '🔍', t: 'Por fuera', d: 'Golpes, tapa y pantalla levantada', manual: [
+    'Mira el <b class="k">marco</b> y la <b class="k">tapa trasera</b>: golpes, grietas o cristal rajado.',
+    'Mira el <b class="k">cristal de las cámaras</b>: sin rayas ni grietas.',
+    'Mira de lado si la <b class="k">pantalla o la tapa están levantadas</b>: puede ser la batería hinchada. Si es así, <b>no lo compres</b>.',
+    'Pon la pantalla en blanco y en gris (prueba Pantalla): busca <b class="k">manchas o imágenes quemadas</b>, típicas de las pantallas AMOLED.',
+  ] },
+];
+
+/* ---------- pantalla de inicio ---------- */
+function inicio() {
+  limpiar();
+  pon();
+  const hechas = PRUEBAS.filter(p => R[p.id]).length;
+  app.append(
+    el('h1', {}, '🤖 Prueba tu Android'),
+    el('p', { class: 'sub' }, 'Para revisar un móvil Android de segunda mano antes de comprarlo. Ve entrando en cada prueba y marca si funciona bien o falla. Al final tienes el resumen.'),
+    el('p', { class: 'sub', style: 'margin-top:-2px' }, el('a', { href: '../iphone/', style: 'color:var(--acc)' }, '¿Es un iPhone? Usa Prueba tu iPhone →')),
+  );
+  if (!/Android/.test(navigator.userAgent))
+    app.append(el('div', { class: 'aviso' }, 'Abre esta página en el Android que quieres revisar, con Chrome. Desde un ordenador solo sirve para la revisión con cable.'),
+      el('button', { class: 'btn sec', onclick: () => { location.hash = '#cable'; } }, '🔌 Hacer la revisión con cable desde aquí'));
+  else if (!matchMedia('(display-mode: standalone)').matches)
+    app.append(el('p', { class: 'sub' }, 'Para tenerla con su icono: menú ⋮ de Chrome → "Añadir a pantalla de inicio".'));
+  app.append(el('div', { class: 'aviso' }, 'Cuando la página pida permiso para la cámara, el micrófono, la ubicación o el movimiento, pulsa "Permitir". Las pruebas no guardan ni envían nada: todo se queda en el móvil.'));
+  let g = '';
+  for (const p of PRUEBAS) {
+    if (p.g !== g) { g = p.g; app.append(el('div', { class: 'grupo' }, g)); }
+    const r = R[p.id];
+    const chip = r ? el('span', { class: 'chip ' + r.r }, r.r === 'ok' ? 'Bien' : r.r === 'ko' ? 'Falla' : 'Saltada') : el('span', { class: 'chip' }, 'Pendiente');
+    app.append(el('button', { class: 'item', onclick: () => abrir(p) },
+      el('span', { class: 'ico' }, p.ico), el('span', { class: 't' }, p.t, el('small', {}, p.d)), chip));
+  }
+  if (servidor()) {
+    const iCod = el('input', { type: 'text', placeholder: 'Ej.: K7P2-QX9M', autocomplete: 'off', autocapitalize: 'characters', style: 'text-transform:uppercase' });
+    const estC = el('p', { class: 'sub' });
+    const ir = () => { const id = limpiaCod(iCod.value); if (id.length !== 8) { estC.textContent = 'El código tiene 8 letras y números.'; return; } location.hash = '#v=' + id; };
+    iCod.addEventListener('keydown', e => { if (e.key === 'Enter') ir(); });
+    app.append(el('div', { class: 'grupo' }, '¿Te han dado un certificado?'),
+      el('div', { class: 'card' }, el('label', { class: 'campo' }, el('span', {}, 'Escribe el código del certificado'), iCod, el('small', {}, 'O escanea su código QR con la cámara.')),
+        el('button', { class: 'btn sec', style: 'margin:0', onclick: ir }, '🔎 Comprobar'), estC));
+  }
+  app.append(el('div', { class: 'grupo' }, 'Resultado'),
+    el('button', { class: 'btn', onclick: resumen }, `Ver resumen (${hechas} de ${PRUEBAS.length})`));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- abrir una prueba ---------- */
+let actual = null;
+function abrir(p) {
+  limpiar();
+  actual = p;
+  pon(
+    el('div', { class: 'top' }, el('button', { class: 'volver', onclick: inicio }, '‹ Todas las pruebas')),
+    el('h2', {}, p.ico + ' ' + p.t));
+  const cuerpo = el('div');
+  app.append(cuerpo);
+  if (p.manual) {
+    cuerpo.append(el('div', { class: 'card' }, el('ol', {}, p.manual.map(m => el('li', { html: m })))));
+    if (p.nota) cuerpo.append(el('p', { class: 'sub' }, p.nota));
+    if (p.extra) p.extra(cuerpo);
+  } else p.run(cuerpo);
+  app.append(bloqueResultado(p));
+  window.scrollTo(0, 0);
+}
+
+function bloqueResultado(p) {
+  const r = R[p.id] || {};
+  const nota = el('textarea', { placeholder: '¿Qué falla? (opcional)' });
+  nota.value = r.n || '';
+  const cajaNota = el('div', { style: r.r === 'ko' ? '' : 'display:none' }, nota);
+  const marcar = v => {
+    R[p.id] = { r: v, n: v === 'ko' ? nota.value.trim() : '' };
+    guardar();
+    if (v === 'ko' && cajaNota.style.display === 'none') { cajaNota.style.display = ''; nota.focus(); return; }
+    siguiente(p);
+  };
+  nota.addEventListener('input', () => { if (R[p.id]) { R[p.id].n = nota.value.trim(); guardar(); } });
+  return el('div', { class: 'res' },
+    el('p', { class: 'sub' }, '¿Cómo ha ido?'),
+    el('div', { class: 'fila' },
+      el('button', { class: 'btn ok', onclick: () => marcar('ok') }, '✅ Bien'),
+      el('button', { class: 'btn ko', onclick: () => marcar('ko') }, '❌ Falla')),
+    cajaNota,
+    el('div', { class: 'fila' },
+      el('button', { class: 'btn sec', onclick: () => marcar('skip') }, 'Saltar'),
+      el('button', { class: 'btn sec', onclick: () => siguiente(p) }, 'Siguiente ›')));
+}
+
+function siguiente(p) {
+  const i = PRUEBAS.indexOf(p);
+  const sig = PRUEBAS.slice(i + 1).find(x => !R[x.id]) || PRUEBAS.find(x => !R[x.id]);
+  if (sig) abrir(sig); else resumen();
+}
+
+/* ---------- 1. Pantalla ---------- */
+function tPantalla(c) {
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'La pantalla se pondrá entera de un color. Toca para pasar al siguiente.'),
+    el('ul', {},
+      el('li', { html: 'En <b class="k">negro</b>: busca puntos encendidos o luz por los bordes.' }),
+      el('li', { html: 'En <b class="k">blanco y gris</b>: manchas, zonas amarillas o sombras.' }),
+      el('li', { html: 'En <b class="k">rojo, verde y azul</b>: puntos de otro color (píxeles muertos).' }),
+      el('li', { html: 'En el <b class="k">degradado</b>: rayas o saltos de color.' }),
+      el('li', { html: 'Si ves letras o iconos fantasma que no deberían estar, la pantalla está <b class="k">quemada</b>.' })),
+    el('p', { class: 'sub' }, 'Sube el brillo al máximo antes de empezar.')),
+    el('button', { class: 'btn', onclick: empezar }, 'Empezar'));
+  function empezar() {
+    const fondos = ['#000', '#fff', '#ff0000', '#00ff00', '#0000ff', '#808080', 'linear-gradient(90deg,#000,#fff)', 'linear-gradient(180deg,#f00,#0f0,#00f)'];
+    let i = 0;
+    ov.replaceChildren(el('div', { class: 'msg' }, 'Toca para cambiar de color'));
+    ov.style.display = 'block';
+    ov.style.background = fondos[0];
+    setTimeout(() => { const m = ov.querySelector('.msg'); if (m) m.remove(); }, 1800);
+    ov.onclick = () => {
+      i++;
+      if (i >= fondos.length) { cerrarOv(); return; }
+      ov.style.background = fondos[i];
+    };
+  }
+}
+
+/* ---------- 2. Táctil ---------- */
+function tTactil(c) {
+  const info = el('p', { class: 'sub' });
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'La pantalla se llenará de cuadros grises. Pasa el dedo por todos hasta ponerlos verdes, también por las esquinas y los bordes.'),
+    el('p', {}, 'Si un cuadro no se pone verde por mucho que lo toques, esa zona del táctil falla.'),
+    el('p', { class: 'sub' }, 'Para salir antes de terminar, toca con 3 dedos a la vez.')),
+    el('button', { class: 'btn', onclick: empezar }, 'Empezar'), info);
+  function empezar() {
+    // Se mide la capa ya abierta: en la app añadida a la pantalla de inicio, innerHeight se queda corto
+    // y la cuadrícula no llegaba hasta abajo.
+    ov.replaceChildren();
+    ov.style.background = '#0f1115';
+    ov.style.display = 'block';
+    const caja = ov.getBoundingClientRect();
+    const W = Math.max(caja.width, innerWidth), H = Math.max(caja.height, innerHeight, document.documentElement.clientHeight);
+    // Filas enteras: los cuadros se estiran un poco para que la primera y la última fila sean completas.
+    const cols = 8, lado = W / cols, filas = Math.max(1, Math.round(H / lado)), alto = H / filas;
+    const total = cols * filas;
+    let hechas = 0;
+    const celdas = [];
+    for (let y = 0; y < filas; y++) for (let x = 0; x < cols; x++) {
+      const d = el('div', { class: 'celda' });
+      d.style.cssText = `left:${x * lado}px;top:${y * alto}px;width:${lado}px;height:${alto}px`;
+      ov.append(d); celdas.push(d);
+    }
+    const msg = el('div', { class: 'msg' }, `0 de ${total}`);
+    ov.append(msg);
+    const toca = e => {
+      e.preventDefault();
+      if (e.touches && e.touches.length >= 3) return fin();
+      const pts = e.changedTouches ? [...e.changedTouches] : [e];
+      for (const t of pts) {
+        const x = Math.floor(t.clientX / lado), y = Math.min(filas - 1, Math.floor(t.clientY / alto));
+        const d = celdas[y * cols + x];
+        if (d && x >= 0 && x < cols && !d.classList.contains('on')) { d.classList.add('on'); hechas++; }
+      }
+      msg.textContent = `${hechas} de ${total}`;
+      if (hechas >= total) setTimeout(fin, 300);
+    };
+    let raton = false;
+    ov.addEventListener('touchstart', toca, { passive: false });
+    ov.addEventListener('touchmove', toca, { passive: false });
+    ov.addEventListener('mousedown', e => { raton = true; toca(e); });
+    ov.addEventListener('mousemove', e => { if (raton) toca(e); });
+    ov.addEventListener('mouseup', () => raton = false);
+    function fin() {
+      cerrarOv();
+      info.textContent = hechas >= total ? `✅ Todos los cuadros respondieron (${total} de ${total}).`
+        : `Has marcado ${hechas} de ${total} cuadros. Si alguno no respondía al tocarlo, marca "Falla".`;
+    }
+  }
+}
+
+/* ---------- 3. Varios dedos ---------- */
+function tMulti(c) {
+  const info = el('p', { class: 'sub' });
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'Pon 5 dedos a la vez en la pantalla y muévelos. Cada dedo debe tener su círculo y seguirlo sin saltos.'),
+    el('p', { class: 'sub' }, 'Casi todos los móviles reconocen al menos 5 dedos a la vez.')),
+    el('button', { class: 'btn', onclick: empezar }, 'Empezar'), info);
+  function empezar() {
+    const colores = ['#4da3ff', '#2ecc71', '#ffd166', '#ff5a5f', '#c77dff', '#00d1c1', '#ff9f43', '#fff', '#a3e635', '#f472b6'];
+    let max = 0;
+    const msg = el('div', { class: 'msg' }, 'Pon los dedos');
+    const salir = el('button', { class: 'salir' }, 'Terminar');
+    ov.replaceChildren(msg, salir);
+    ov.style.background = '#0f1115';
+    ov.style.display = 'block';
+    const dedos = {};
+    const pinta = e => {
+      e.preventDefault();
+      const vivos = new Set();
+      [...e.touches].forEach((t, n) => {
+        vivos.add(t.identifier);
+        let d = dedos[t.identifier];
+        if (!d) { d = dedos[t.identifier] = el('div', { class: 'dedo' }); ov.append(d); }
+        const col = colores[n % colores.length];
+        d.style.borderColor = col; d.style.color = col;
+        d.textContent = n + 1;
+        d.style.left = t.clientX + 'px'; d.style.top = t.clientY + 'px';
+      });
+      for (const id in dedos) if (!vivos.has(+id)) { dedos[id].remove(); delete dedos[id]; }
+      max = Math.max(max, e.touches.length);
+      msg.textContent = `Dedos: ${e.touches.length} · Máximo: ${max}`;
+    };
+    ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(t => ov.addEventListener(t, pinta, { passive: false }));
+    salir.addEventListener('touchend', e => { e.stopPropagation(); e.preventDefault(); fin(); });
+    salir.addEventListener('click', fin);
+    function fin() { cerrarOv(); info.textContent = `Máximo de dedos a la vez: ${max}.` + (max >= 5 ? ' ✅' : ''); }
+  }
+}
+
+/* ---------- 4. Altavoces ---------- */
+function tAltavoces(c) {
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'Muchos Android tienen dos altavoces: uno arriba (donde pones la oreja) y otro abajo (junto al conector). Los más sencillos solo tienen el de abajo: entonces es normal que el de arriba solo suene en las llamadas.'),
+    el('ol', {},
+      el('li', { html: 'Sube el volumen con los botones del lateral.' }),
+      el('li', { html: 'Pulsa <b class="k">Los dos</b>: acerca la oreja arriba y luego abajo. Deben sonar los dos.' }),
+      el('li', { html: 'Pulsa <b class="k">Izquierda</b> y <b class="k">Derecha</b>: con el móvil en vertical, uno suena más por arriba y otro más por abajo.' }),
+      el('li', { html: 'Pulsa <b class="k">Música</b>: no debe sonar rasposo ni vibrar el cristal.' }))),
+    el('div', { class: 'aviso' }, 'Si no se oye nada, quita el modo silencio (interruptor o botón del lateral) y vuelve a probar.'),
+    el('div', { class: 'fila' },
+      el('button', { class: 'btn sec', onclick: () => tono(-1) }, '◀ Izquierda'),
+      el('button', { class: 'btn sec', onclick: () => tono(1) }, 'Derecha ▶')),
+    el('button', { class: 'btn', onclick: () => tono(0) }, '🔊 Los dos'),
+    el('button', { class: 'btn sec', onclick: barrido }, '🎵 Música (graves a agudos)'));
+  modoAudio('playback');
+  alSalir(() => modoAudio('auto'));
+  function salida(pan) {
+    const a = audio(), g = a.createGain();
+    let destino = g;
+    if (a.createStereoPanner) { const p = a.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(a.destination); }
+    else g.connect(a.destination);
+    return { a, g: destino };
+  }
+  function tono(pan) {
+    const { a, g } = salida(pan), o = a.createOscillator(), t = a.currentTime;
+    o.type = 'sine'; o.frequency.value = 660;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.6, t + .05);
+    g.gain.setValueAtTime(.6, t + 1.4); g.gain.linearRampToValueAtTime(0, t + 1.5);
+    o.connect(g); o.start(t); o.stop(t + 1.55);
+  }
+  function barrido() {
+    const { a, g } = salida(0), t = a.currentTime;
+    const notas = [131, 165, 196, 262, 330, 392, 523, 659, 784, 1047, 1319, 1568];
+    g.gain.value = .5;
+    notas.forEach((f, i) => {
+      const o = a.createOscillator(), e = a.createGain(), t0 = t + i * .28;
+      o.type = 'triangle'; o.frequency.value = f;
+      e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(.8, t0 + .02); e.gain.exponentialRampToValueAtTime(.01, t0 + .26);
+      o.connect(e); e.connect(g); o.start(t0); o.stop(t0 + .27);
+    });
+  }
+}
+
+/* ---------- 5. Micrófonos ---------- */
+function tMicro(c) {
+  const barra = el('div', { class: 'barra' }, el('i'));
+  const estado = el('p', { class: 'sub' }, '');
+  const sel = el('select', { style: 'display:none;width:100%;padding:10px;border-radius:12px;background:#11141a;color:#eef1f6;border:1px solid #2a2f3a;font:inherit;margin:8px 0' });
+  const reproductor = el('audio', { controls: '', style: 'width:100%;display:none;margin-top:8px' });
+  const bGrabar = el('button', { class: 'btn', onclick: grabar }, '🎙️ Grabar 5 segundos');
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'Habla normal y mira que la barra verde se mueva. Luego graba 5 segundos y escúchalo: se te debe oír claro, sin ruidos ni cortes.'),
+    el('p', { class: 'sub' }, 'El móvil tiene varios micrófonos. Si en la lista salen varios, pruébalos uno a uno.')),
+    el('button', { class: 'btn sec', onclick: activar }, 'Activar micrófono'), sel,
+    el('p', { class: 'sub' }, 'Nivel de sonido:'), barra, estado, bGrabar, reproductor);
+  bGrabar.disabled = true;
+  let stream = null, raf = 0, url = null;
+  alSalir(parar);
+  function parar() {
+    cancelAnimationFrame(raf);
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+    if (url) URL.revokeObjectURL(url);
+  }
+  async function activar(devId) {
+    try {
+      cancelAnimationFrame(raf);
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      stream = await navigator.mediaDevices.getUserMedia({ audio: typeof devId === 'string' ? { deviceId: { exact: devId } } : true });
+      const a = audio(), an = a.createAnalyser();
+      an.fftSize = 1024;
+      a.createMediaStreamSource(stream).connect(an);
+      const buf = new Uint8Array(an.fftSize);
+      const loop = () => {
+        an.getByteTimeDomainData(buf);
+        let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128));
+        barra.firstChild.style.width = Math.min(100, m / 128 * 180) + '%';
+        raf = requestAnimationFrame(loop);
+      };
+      loop();
+      bGrabar.disabled = false;
+      estado.textContent = 'Micrófono activo. Habla o sopla suave.';
+      const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+      if (devs.length > 1 && !sel.options.length) {
+        devs.forEach((d, i) => sel.append(el('option', { value: d.deviceId }, d.label || 'Micrófono ' + (i + 1))));
+        sel.style.display = 'block';
+        sel.onchange = () => activar(sel.value);
+      }
+    } catch (e) {
+      estado.textContent = 'No se ha podido usar el micrófono. En Chrome, toca el icono junto a la dirección → Permisos → Micrófono: Permitir, y recarga la página.';
+    }
+  }
+  function grabar() {
+    if (!stream || !window.MediaRecorder) { estado.textContent = 'Este navegador no puede grabar.'; return; }
+    const partes = [], rec = new MediaRecorder(stream);
+    rec.ondataavailable = e => e.data.size && partes.push(e.data);
+    rec.onstop = () => {
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(new Blob(partes, { type: rec.mimeType }));
+      reproductor.src = url; reproductor.style.display = 'block';
+      estado.textContent = 'Pulsa ▶ para escucharte.';
+      bGrabar.disabled = false;
+    };
+    rec.start();
+    bGrabar.disabled = true;
+    let s = 5;
+    estado.textContent = `Grabando… ${s}`;
+    const iv = setInterval(() => { s--; estado.textContent = `Grabando… ${s}`; if (s <= 0) { clearInterval(iv); rec.stop(); } }, 1000);
+  }
+}
+
+/* ---------- 6. Cámaras ---------- */
+function tCamaras(c) {
+  const video = el('video', { playsinline: '', autoplay: '', muted: '' });
+  video.muted = true;
+  const botones = el('div');
+  const estado = el('p', { class: 'sub' });
+  const foto = el('img', { class: 'foto', style: 'display:none;margin-top:8px' });
+  const bLinterna = el('button', { class: 'btn sec', style: 'display:none', onclick: linterna }, '🔦 Linterna');
+  const bFoto = el('button', { class: 'btn sec', style: 'display:none', onclick: hacerFoto }, '📸 Foto para ver en grande');
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'Prueba cada cámara de la lista. En cada una:'),
+    el('ul', {},
+      el('li', { html: 'Apunta a algo cercano y a algo lejano: debe <b class="k">enfocar</b>.' }),
+      el('li', { html: 'Busca <b class="k">manchas, puntos o zonas borrosas</b> que se queden siempre en el mismo sitio.' }),
+      el('li', { html: 'Si la imagen <b class="k">tiembla o hace ruido</b> la cámara (zumbido), el estabilizador está roto.' }))),
+    el('button', { class: 'btn', onclick: () => abrirCam({ facingMode: 'environment' }) }, 'Activar cámaras'),
+    botones, video, estado, bLinterna, bFoto, foto);
+  video.style.display = 'none';
+  let stream = null, luz = false;
+  alSalir(parar);
+  function parar() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+  async function abrirCam(cons, nombre) {
+    try {
+      parar();
+      stream = await navigator.mediaDevices.getUserMedia({ video: { ...cons, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+      video.srcObject = stream; video.style.display = 'block';
+      await video.play().catch(() => {});
+      const track = stream.getVideoTracks()[0];
+      estado.textContent = 'Viendo: ' + (nombre || track.label || 'cámara');
+      const cap = track.getCapabilities ? track.getCapabilities() : {};
+      bLinterna.style.display = cap.torch ? 'block' : 'none';
+      luz = false;
+      bFoto.style.display = 'block';
+      if (!botones.childNodes.length) {
+        const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+        botones.append(el('p', { class: 'sub' }, `Este móvil deja usar ${cams.length} cámara${cams.length === 1 ? '' : 's'} a la página (algunos Android no enseñan todas). Pulsa cada una:`));
+        cams.forEach((d, i) => {
+          const n = traducir(d.label) || 'Cámara ' + (i + 1);
+          botones.append(el('button', { class: 'btn sec peq', onclick: () => abrirCam({ deviceId: { exact: d.deviceId } }, n) }, n));
+        });
+      }
+    } catch (e) {
+      estado.textContent = 'No se ha podido abrir la cámara. En Chrome, toca el icono junto a la dirección → Permisos → Cámara: Permitir, y recarga la página.';
+    }
+  }
+  function traducir(l) {
+    if (!l) return '';
+    return l.replace(/Back Dual Wide Camera/i, 'Trasera doble').replace(/Back Triple Camera/i, 'Trasera triple')
+      .replace(/Back Dual Camera/i, 'Trasera doble').replace(/Back Ultra Wide Camera/i, 'Trasera gran angular')
+      .replace(/Back Telephoto Camera/i, 'Trasera teleobjetivo (zoom)').replace(/Back Camera/i, 'Trasera principal')
+      .replace(/Front TrueDepth Camera/i, 'Delantera').replace(/Front Camera/i, 'Delantera')
+      .replace(/Cámara trasera/i, 'Trasera').replace(/Cámara frontal/i, 'Delantera');
+  }
+  async function linterna() {
+    const track = stream && stream.getVideoTracks()[0];
+    if (!track) return;
+    try { luz = !luz; await track.applyConstraints({ advanced: [{ torch: luz }] }); bLinterna.textContent = luz ? '🔦 Apagar linterna' : '🔦 Linterna'; }
+    catch (e) { estado.textContent = 'La linterna no se puede encender desde aquí. Pruébala en el Centro de control.'; }
+  }
+  function hacerFoto() {
+    if (!video.videoWidth) return;
+    const cv = document.createElement('canvas');
+    cv.width = video.videoWidth; cv.height = video.videoHeight;
+    cv.getContext('2d').drawImage(video, 0, 0);
+    foto.src = cv.toDataURL('image/jpeg', .9); foto.style.display = 'block';
+    estado.textContent = 'Foto hecha (abajo). Amplíala con dos dedos para buscar manchas.';
+  }
+}
+
+/* ---------- 7. Sensores ---------- */
+function tSensores(c) {
+  const burbuja = el('div', { class: 'burbuja' });
+  const datos = el('div', { class: 'datos' });
+  const estado = el('p', { class: 'sub' });
+  const fila = (k) => { const v = el('span', {}, '—'); datos.append(el('div', {}, el('span', {}, k), v)); return v; };
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'Pulsa "Activar" y permite el acceso al movimiento. Luego:'),
+    el('ul', {},
+      el('li', { html: 'Pon el móvil <b class="k">plano en una mesa</b>: la bola verde debe quedarse en el centro.' }),
+      el('li', { html: 'Inclínalo: la bola se debe mover hacia el lado más bajo.' }),
+      el('li', { html: 'Gíralo despacio: la <b class="k">brújula</b> debe cambiar de 0 a 360.' }),
+      el('li', { html: 'Muévelo: todos los números deben cambiar.' }))),
+    el('button', { class: 'btn', onclick: activar }, 'Activar sensores'), estado,
+    el('div', { class: 'nivel' }, burbuja), datos);
+  const vBrujula = fila('Brújula'), vInc = fila('Inclinación'), vAcel = fila('Acelerómetro'), vGiro = fila('Giroscopio');
+  let vivo = { m: false, o: false };
+  function mov(e) {
+    vivo.m = true;
+    const a = e.accelerationIncludingGravity || {}, r = e.rotationRate || {};
+    vAcel.textContent = [a.x, a.y, a.z].map(v => (v || 0).toFixed(1)).join(' · ');
+    vGiro.textContent = [r.alpha, r.beta, r.gamma].map(v => (v || 0).toFixed(0)).join(' · ');
+  }
+  function ori(e) {
+    vivo.o = true;
+    const b = e.beta || 0, g = e.gamma || 0;
+    const x = Math.max(-80, Math.min(80, g * 2.5)), y = Math.max(-80, Math.min(80, b * 2.5));
+    burbuja.style.transform = `translate(${x}px,${y}px)`;
+    vInc.textContent = `${b.toFixed(0)}° · ${g.toFixed(0)}°`;
+    const h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute && e.alpha != null ? 360 - e.alpha : null);
+    if (h != null) vBrujula.textContent = Math.round(h) + '° ' + ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(h / 45) % 8];
+  }
+  alSalir(() => { removeEventListener('devicemotion', mov); removeEventListener('deviceorientation', ori); });
+  async function activar() {
+    try {
+      if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) {
+        const p = await DeviceMotionEvent.requestPermission();
+        if (p !== 'granted') throw new Error('no');
+      }
+      if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission();
+      addEventListener('devicemotion', mov);
+      addEventListener('deviceorientation', ori);
+      estado.textContent = 'Sensores activos.';
+      setTimeout(() => {
+        if (!vivo.m && !vivo.o) estado.textContent = 'No llegan datos de los sensores. Si has pulsado "No permitir", cierra Chrome del todo, vuelve a abrir la página y pulsa "Permitir".';
+      }, 2500);
+    } catch (e) {
+      estado.textContent = 'Sin permiso para los sensores. Cierra Chrome del todo, vuelve a abrir la página y pulsa "Permitir".';
+    }
+  }
+}
+
+/* ---------- 8. GPS ---------- */
+function tGps(c) {
+  const estado = el('p', { class: 'sub' });
+  const datos = el('div', { class: 'datos' });
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'Mejor al aire libre o junto a una ventana. Debe encontrar tu posición en menos de un minuto, con un margen de unos pocos metros.')),
+    el('button', { class: 'btn', onclick: buscar }, 'Buscar mi posición'), estado, datos);
+  let watch = null;
+  alSalir(() => { if (watch != null) navigator.geolocation.clearWatch(watch); });
+  function buscar() {
+    if (!navigator.geolocation) { estado.textContent = 'Este navegador no tiene GPS.'; return; }
+    estado.textContent = 'Buscando…';
+    const t0 = Date.now();
+    if (watch != null) navigator.geolocation.clearWatch(watch);
+    watch = navigator.geolocation.watchPosition(p => {
+      const m = Math.round(p.coords.accuracy);
+      estado.textContent = m <= 30 ? '✅ Posición encontrada con buena precisión.' : 'Posición encontrada; esperando más precisión…';
+      datos.replaceChildren(
+        el('div', {}, el('span', {}, 'Margen de error'), el('span', {}, m + ' m')),
+        el('div', {}, el('span', {}, 'Tiempo'), el('span', {}, Math.round((Date.now() - t0) / 1000) + ' s')),
+        el('div', {}, el('span', {}, 'Latitud'), el('span', {}, p.coords.latitude.toFixed(5))),
+        el('div', {}, el('span', {}, 'Longitud'), el('span', {}, p.coords.longitude.toFixed(5))));
+    }, e => {
+      estado.textContent = e.code === 1
+        ? 'Sin permiso de ubicación. Activa la Ubicación en el panel de arriba y, en Chrome, toca el icono junto a la dirección → Permisos → Ubicación: Permitir.'
+        : 'No se encuentra la posición. Sal al exterior y vuelve a probar.';
+    }, { enableHighAccuracy: true, timeout: 60000, maximumAge: 0 });
+  }
+}
+
+/* ---------- revisión con cable (ADB por WebUSB) ---------- */
+// El móvil que se revisa se conecta por USB a OTRO aparato con Chrome (un ordenador u otro Android con adaptador).
+// Esta página habla el protocolo ADB (el mismo del programa «adb» de Google) y solo lanza comandos de lectura:
+// no instala ni cambia nada, y no lee fotos, mensajes ni nombres de cuentas.
+const ADB = { CNXN: 0x4e584e43, AUTH: 0x48545541, OPEN: 0x4e45504f, OKAY: 0x59414b4f, CLSE: 0x45534c43, WRTE: 0x45545257 };
+const bTxt = t => new TextEncoder().encode(t);
+const aBig = b => { let n = 0n; for (const x of b) n = (n << 8n) | BigInt(x); return n; };
+const deB64bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
+function potMod(b, e, m) { let r = 1n; b %= m; while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; }
+const a256 = n => { const b = new Uint8Array(256); for (let i = 255; i >= 0; i--) { b[i] = Number(n & 255n); n >>= 8n; } return b; };
+const juntar = partes => { const t = new Uint8Array(partes.reduce((s, p) => s + p.length, 0)); let i = 0; for (const p of partes) { t.set(p, i); i += p.length; } return t; };
+
+// Clave RSA de este aparato: el móvil la recuerda si se marca «Permitir siempre desde este ordenador».
+async function claveAdb() {
+  let j = null; try { j = JSON.parse(localStorage.getItem('and_adbclave')); } catch (e) {}
+  if (!j || !j.n || !j.d) {
+    const k = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-1' }, true, ['sign', 'verify']);
+    const jwk = await crypto.subtle.exportKey('jwk', k.privateKey);
+    j = { n: jwk.n, d: jwk.d };
+    localStorage.setItem('and_adbclave', JSON.stringify(j));
+  }
+  return { n: aBig(deB64bytes(j.n)), d: aBig(deB64bytes(j.d)) };
+}
+// Firma del reto de ADB: PKCS#1 v1.5 con el prefijo de SHA-1 sobre los 20 bytes que manda el móvil, tal cual.
+function firmaAdb(clave, token) {
+  const asn = [0x30, 0x21, 0x30, 0x09, 0x06, 0x05, 0x2b, 0x0e, 0x03, 0x02, 0x1a, 0x05, 0x00, 0x04, 0x14];
+  const m = new Uint8Array(256), relleno = 256 - 3 - asn.length - token.length;
+  m[1] = 1; m.fill(0xff, 2, 2 + relleno); m.set(asn, 3 + relleno); m.set(token, 3 + relleno + asn.length);
+  return a256(potMod(aBig(m), clave.d, clave.n));
+}
+// Clave pública en el formato de Android (estructura RSAPublicKey de 524 bytes, en base64).
+function clavePublicaAdb(clave) {
+  const v = new DataView(new ArrayBuffer(524)), M = 1n << 32n;
+  const n0 = clave.n % M; let x = n0;
+  for (let i = 0; i < 5; i++) x = x * ((2n + M - n0 * x % M) % M) % M;   // inverso de n0 módulo 2^32
+  v.setUint32(0, 64, true); v.setUint32(4, Number((M - x) % M), true);
+  let n = clave.n, rr = (1n << 4096n) % clave.n;
+  for (let i = 0; i < 64; i++) {
+    v.setUint32(8 + i * 4, Number(n % M), true); n >>= 32n;
+    v.setUint32(264 + i * 4, Number(rr % M), true); rr >>= 32n;
+  }
+  v.setUint32(520, 65537, true);
+  let s = ''; for (const b of new Uint8Array(v.buffer)) s += String.fromCharCode(b);
+  return bTxt(btoa(s) + ' prueba-tu-movil\0');
+}
+
+async function adbConectar(avisar) {
+  const dev = await navigator.usb.requestDevice({ filters: [{ classCode: 0xff, subclassCode: 0x42, protocolCode: 1 }] });
+  await dev.open();
+  if (!dev.configuration) await dev.selectConfiguration(1);
+  let itf = null, alt = null;
+  for (const i of dev.configuration.interfaces) for (const a of i.alternates)
+    if (a.interfaceClass === 0xff && a.interfaceSubclass === 0x42 && a.interfaceProtocol === 1) { itf = i; alt = a; }
+  if (!alt) { try { await dev.close(); } catch (e) {} throw new Error('sin-adb'); }
+  try { await dev.claimInterface(itf.interfaceNumber); } catch (e) { try { await dev.close(); } catch (e2) {} throw new Error('ocupado'); }
+  if (alt.alternateSetting) await dev.selectAlternateInterface(itf.interfaceNumber, alt.alternateSetting);
+  const ep = dir => alt.endpoints.find(e => e.direction === dir && e.type === 'bulk').endpointNumber;
+  const epIn = ep('in'), epOut = ep('out');
+
+  const enviar = async (cmd, a0, a1, datos = new Uint8Array(0)) => {
+    const h = new DataView(new ArrayBuffer(24));
+    let suma = 0; for (const b of datos) suma = (suma + b) >>> 0;
+    [cmd, a0, a1, datos.length, suma, (cmd ^ 0xffffffff) >>> 0].forEach((v, i) => h.setUint32(i * 4, v >>> 0, true));
+    await dev.transferOut(epOut, h.buffer);
+    if (datos.length) await dev.transferOut(epOut, datos);
+  };
+  const leer = async n => {
+    const partes = []; let total = 0;
+    while (total < n) {
+      const r = await dev.transferIn(epIn, n - total);
+      if (r.status !== 'ok') throw new Error('usb-' + r.status);
+      const b = new Uint8Array(r.data.buffer, r.data.byteOffset, r.data.byteLength);
+      if (b.length) { partes.push(b); total += b.length; }
+    }
+    return juntar(partes);
+  };
+  const recibir = async () => {
+    const h = new DataView((await leer(24)).buffer);
+    const m = { cmd: h.getUint32(0, true), a0: h.getUint32(4, true), a1: h.getUint32(8, true) };
+    const len = h.getUint32(12, true);
+    m.datos = len ? await leer(len) : new Uint8Array(0);
+    return m;
+  };
+  const cerrar = async () => { try { await dev.releaseInterface(itf.interfaceNumber); } catch (e) {} try { await dev.close(); } catch (e) {} };
+
+  try {
+    const clave = await claveAdb();
+    await enviar(ADB.CNXN, 0x01000001, 256 * 1024, bTxt('host::\0'));
+    let firmado = false, publica = false;
+    for (;;) {
+      const m = await recibir();
+      if (m.cmd === ADB.CNXN) break;
+      if (m.cmd !== ADB.AUTH || m.a0 !== 1) continue;
+      if (!firmado) { firmado = true; await enviar(ADB.AUTH, 2, 0, firmaAdb(clave, m.datos)); }
+      else if (!publica) { publica = true; avisar('permiso'); await enviar(ADB.AUTH, 3, 0, clavePublicaAdb(clave)); }
+      else throw new Error('rechazado');
+    }
+  } catch (e) { await cerrar(); throw e; }
+
+  let sig = 1;
+  const shell = async orden => {
+    const local = sig++;
+    await enviar(ADB.OPEN, local, 0, bTxt('shell:' + orden + '\0'));
+    const salida = []; let remoto = 0;
+    for (;;) {
+      const m = await recibir();
+      if (m.a1 !== local) continue;
+      if (m.cmd === ADB.OKAY) { remoto = m.a0; continue; }
+      if (m.cmd === ADB.WRTE) { salida.push(m.datos); await enviar(ADB.OKAY, local, m.a0); continue; }
+      if (m.cmd === ADB.CLSE) { if (remoto) await enviar(ADB.CLSE, local, m.a0); break; }
+    }
+    return new TextDecoder().decode(juntar(salida));
+  };
+  return { shell, cerrar, nombre: dev.productName || '' };
+}
+
+// Un solo comando con todo lo que se lee (solo lectura). La cuenta de Google solo se cuenta: nunca se lee el correo.
+const ADB_ORDEN = [
+  'getprop',
+  'echo @@BAT', 'dumpsys battery',
+  'echo @@PS', 'for f in cycle_count battery_cycle charge_full charge_full_design fg_asoc batt_asoc; do echo "$f=$(cat /sys/class/power_supply/battery/$f 2>/dev/null)"; done',
+  'echo @@DF', 'df /data',
+  'echo @@MEM', 'grep MemTotal /proc/meminfo',
+  'echo @@SU', 'which su 2>/dev/null; ls /system/xbin/su /system/bin/su /sbin/su /su/bin/su 2>/dev/null',
+  'echo @@DPM', 'dumpsys device_policy 2>/dev/null | grep -iE "Device Owner|admin=" | head -n 6',
+  'echo @@ACC', 'dumpsys account 2>/dev/null | grep -c "type=com.google"',
+  'echo @@FIN',
+].join('; ');
+
+function leerAdb(t) {
+  const sec = {}; let cur = 'PROP';
+  for (const l of t.split(/\r?\n/)) { const m = l.match(/^@@(\w+)/); if (m) { cur = m[1]; continue; } (sec[cur] = sec[cur] || []).push(l); }
+  const p = {};
+  for (const l of sec.PROP || []) { const m = l.match(/^\[([^\]]+)\]: \[(.*)\]$/); if (m) p[m[1]] = m[2]; }
+  const bat = (sec.BAT || []).join('\n');
+  const num = re => { const m = bat.match(re); return m ? Number(m[1]) : null; };
+  const ps = {};
+  for (const l of sec.PS || []) { const m = l.match(/^(\w+)=(-?\d+)\s*$/); if (m) ps[m[1]] = Number(m[2]); }
+  const dentro = (v, a, b) => v != null && isFinite(v) && v >= a && v <= b ? v : null;
+  const mah = v => v == null ? null : v > 20000 ? Math.round(v / 1000) : v;
+  const lleno = mah(ps.charge_full), diseno = mah(ps.charge_full_design);
+  const salud = dentro(ps.fg_asoc ?? ps.batt_asoc ?? num(/mSavedBatteryAsoc:\s*(\d+)/) ?? num(/state of health:\s*(\d+)/i)
+    ?? (lleno && diseno ? Math.round(lleno / diseno * 100) : null), 20, 130);
+  const ciclos = dentro(ps.cycle_count ?? ps.battery_cycle ?? num(/cycle count:\s*(\d+)/i), 0, 20000);
+  const grados = num(/temperature:\s*(-?\d+)/);
+  const df = (sec.DF || []).map(l => l.trim().split(/\s+/)).find(c => c.length >= 4 && /^\d+$/.test(c[1]));
+  const redondea = (v, lista) => v == null ? null : lista.find(x => x >= v * 0.98) || Math.round(v);
+  const gb = df ? redondea(Number(df[1]) / 1048576, [8, 16, 32, 64, 128, 256, 512, 1024, 2048]) : null;
+  const memKb = Number(((sec.MEM || []).join(' ').match(/MemTotal:\s*(\d+)/) || [])[1]) || null;
+  const ram = memKb ? redondea(memKb / 1048576, [1, 2, 3, 4, 6, 8, 12, 16, 24, 32]) : null;
+  const su = (sec.SU || []).some(l => /\/su\s*$/.test(l.trim()));
+  const tags = p['ro.build.tags'] || '';
+  const vb = p['ro.boot.verifiedbootstate'], fl = p['ro.boot.flash.locked'], vs = p['ro.boot.vbmeta.device_state'];
+  const desbloqueado = vb || fl || vs ? (vb === 'orange' || fl === '0' || vs === 'unlocked') : null;
+  const kb = p['ro.boot.warranty_bit'] ?? p['ro.warranty_bit'];
+  const dpm = (sec.DPM || []).join('\n');
+  const motivo = p['sys.boot.reason'] || p['ro.boot.bootreason'] || '';
+  const version = (p['ro.build.version.release'] || '').match(/^\d+(\.\d+){0,2}$/) ? p['ro.build.version.release'] : null;
+  const parche = /^\d{4}-\d{2}-\d{2}$/.test(p['ro.build.version.security_patch'] || '') ? p['ro.build.version.security_patch'] : null;
+  const fab = p['ro.product.manufacturer'] || p['ro.product.brand'] || '';
+  if (!fab && !p['ro.product.model']) return null;
+  return {
+    fecha: hoyISO(),
+    fab: fab ? fab.charAt(0).toUpperCase() + fab.slice(1) : '',
+    modelo: p['ro.product.model'] || '',
+    nombre: p['ro.product.marketname'] || p['ro.product.vendor.marketname'] || p['ro.config.marketing_name'] || '',
+    android: version, parche,
+    salud: salud != null ? Math.min(100, salud) : null, ciclos, mah: dentro(lleno, 500, 20000),
+    estado: num(/health:\s*(\d+)/), temp: grados != null && Math.abs(grados) < 1000 ? grados / 10 : null,
+    gb, ram,
+    root: su || /test-keys/.test(tags),
+    desbloqueado, knox: kb === '1' ? true : kb === '0' ? false : null,
+    empresa: /Device Owner/i.test(dpm) && /admin=/.test(dpm),
+    google: Number(((sec.ACC || []).join(' ').match(/\d+/) || [0])[0]) > 0,
+    reinicio: motivo ? /panic|watchdog|crash|kernel|hw_reset|oom/i.test(motivo) : null,
+  };
+}
+
+// Datos del cable que van al certificado (claves cortas; ver valida() en worker/certificados.js)
+function extraCert(a) {
+  const x = {}, bit = v => v ? 1 : 0;
+  if (a.root != null) x.r = bit(a.root);
+  if (a.desbloqueado != null) x.l = bit(a.desbloqueado);
+  if (a.knox != null) x.w = bit(a.knox);
+  if (a.empresa != null) x.e = bit(a.empresa);
+  if (a.reinicio != null) x.k = bit(a.reinicio);
+  if (a.android) x.o = String(a.android).slice(0, 12);
+  if (a.parche) x.p = a.parche;
+  if (a.gb != null) x.g = Math.round(a.gb);
+  return Object.keys(x).length ? x : null;
+}
+const mesesDesde = iso => { const d = new Date(iso + 'T00:00:00'); return (Date.now() - d) / (30.44 * 864e5); };
+// Filas [texto, valor, gravedad: ok|ojo|mal|''] para pantalla y certificado
+function filasExtra(x) {
+  const f = [];
+  if (x.r != null) f.push(['Root', x.r ? 'Sí' : 'No', x.r ? 'mal' : 'ok']);
+  if (x.l != null) f.push(['Bootloader', x.l ? 'Desbloqueado' : 'Bloqueado', x.l ? 'ojo' : 'ok']);
+  if (x.w != null) f.push(['Knox (Samsung)', x.w ? 'Anulado' : 'Intacto', x.w ? 'ojo' : 'ok']);
+  if (x.e != null) f.push(['Móvil de empresa', x.e ? 'Sí' : 'No', x.e ? 'mal' : 'ok']);
+  if (x.k != null) f.push(['Reinicio por fallo', x.k ? 'Sí' : 'No', x.k ? 'ojo' : 'ok']);
+  if (x.o) f.push(['Android', x.o, '']);
+  if (x.p) f.push(['Parche de seguridad', fechaES(x.p), mesesDesde(x.p) > 12 ? 'ojo' : '']);
+  if (x.g != null) f.push(['Almacenamiento', x.g + ' GB', '']);
+  return f;
+}
+const ESTADO_BAT = { 2: 'Buena', 3: 'Se calienta', 4: 'Gastada', 5: 'Sobretensión', 6: 'Fallo', 7: 'Fría' };
+const nombreMovil = a => [a.fab, a.nombre || a.modelo].filter(Boolean).join(' ') + (a.nombre && a.modelo && !a.nombre.includes(a.modelo) ? ` (${a.modelo})` : '');
+function textoAdb(a) {
+  const p = [nombreMovil(a)];
+  if (a.salud != null) p.push(`salud de la batería ${a.salud} %`);
+  if (a.ciclos != null) p.push(`${a.ciclos} ciclos`);
+  if (a.android) p.push('Android ' + a.android);
+  return p.join(' · ') + ` (leído con cable el ${fechaES(a.fecha)})`;
+}
+
+// Tarjeta con los datos leídos y los avisos
+function vistaAdb(a) {
+  const COL = { ok: 'var(--ok)', ojo: '#ffd166', mal: 'var(--ko)', '': '' };
+  const fila = (k, v, col) => el('div', {}, el('span', {}, k), el('span', col ? { style: 'color:' + col + ';font-weight:600' } : {}, v));
+  const filas = [fila('Móvil', nombreMovil(a) || '—')];
+  filas.push(fila('Salud de la batería', a.salud != null ? a.salud + ' %' : 'No la da este modelo', a.salud == null ? '' : a.salud >= 85 ? COL.ok : a.salud >= 80 ? COL.ojo : COL.mal));
+  if (a.ciclos != null) filas.push(fila('Ciclos de carga', String(a.ciclos)));
+  if (a.mah != null) filas.push(fila('Carga máxima actual', a.mah + ' mAh'));
+  if (a.estado != null) filas.push(fila('Estado de la batería', ESTADO_BAT[a.estado] || 'Desconocido', a.estado === 2 ? COL.ok : COL.mal));
+  if (a.temp != null) filas.push(fila('Temperatura de la batería', a.temp.toFixed(1).replace('.', ',') + ' °C', a.temp >= 40 ? COL.ojo : ''));
+  for (const [k, v, g] of filasExtra(extraCert(a) || {})) filas.push(fila(k, v, COL[g]));
+  if (a.ram != null) filas.push(fila('RAM', a.ram + ' GB'));
+  filas.push(fila('Cuenta de Google puesta', a.google ? 'Sí' : 'No', a.google ? COL.ojo : COL.ok));
+  filas.push(fila('Leído el', fechaES(a.fecha)));
+  const avisos = [];
+  const av = t => avisos.push(el('div', { class: 'aviso' }, t));
+  if (a.empresa) av('❌ Es un móvil de empresa: la empresa puede bloquearlo o borrarlo a distancia. No lo compres sin un papel de la empresa que lo libere.');
+  if (a.root) av('❌ Tiene root (está modificado por dentro). Las apps del banco pueden no funcionar y pierde la garantía.');
+  if (a.desbloqueado) av('⚠️ El bootloader está desbloqueado: le han cambiado o pueden cambiarle el sistema. Pregunta por qué.');
+  if (a.knox) av('⚠️ Knox anulado: este Samsung se ha modificado alguna vez. Samsung Pay, Carpeta segura y la garantía ya no funcionan.');
+  if (a.reinicio) av('⚠️ La última vez se reinició por un fallo del sistema. Si pasa a menudo, puede ser un problema de placa.');
+  if (a.parche && mesesDesde(a.parche) > 12) av('⚠️ El último parche de seguridad tiene más de un año: o no se ha actualizado o el móvil ya no recibe actualizaciones.');
+  if (a.salud != null && a.salud < 80) av('❌ La batería está muy gastada (menos del 80 %): habrá que cambiarla pronto. Pide rebaja.');
+  else if (a.salud != null && a.salud < 85) av('⚠️ La batería está algo gastada: pide rebaja.');
+  if (a.google) avisos.push(el('p', { class: 'sub' }, 'Tiene una cuenta de Google puesta. Antes de pagar, el vendedor debe quitarla y restablecer el móvil delante de ti; si no, puede quedar bloqueado (FRP).'));
+  return el('div', {}, el('div', { class: 'card datos' }, ...filas), ...avisos,
+    el('p', { class: 'sub' }, 'Comprueba que el modelo coincide con el del anuncio y con Ajustes → Información del teléfono. Si la salud de la batería no sale, este modelo no la da por cable: mírala en Ajustes → Batería.'));
+}
+
+const pasosDepuracion = () => el('ol', {},
+  el('li', { html: 'En el móvil que vas a revisar: <b class="k">Ajustes → Información del teléfono</b> (en Samsung, además, <b class="k">Información de software</b>) y toca <b class="k">7 veces</b> «Número de compilación» hasta que diga que ya eres desarrollador.' }),
+  el('li', { html: 'Vuelve a Ajustes y entra en <b class="k">Opciones de desarrollador</b> (en algunos móviles está en <b class="k">Sistema</b>). Activa <b class="k">Depuración USB</b>.' }),
+  el('li', { html: 'Conecta el móvil con un cable a <b class="k">otro aparato con Chrome</b>: un ordenador, u otro Android con un adaptador USB‑C. Hay cables que solo cargan: si no aparece, prueba otro.' }),
+  el('li', { html: 'En ese otro aparato abre <b class="k">alvarobonilla1980.github.io/propuestas-mejora/android/#cable</b> y pulsa <b class="k">Conectar</b>.' }),
+  el('li', { html: 'En el móvil saldrá <b class="k">«¿Permitir depuración USB?»</b>: pulsa <b class="k">Permitir</b>.' }));
+
+const DIR_CABLE = 'https://alvarobonilla1980.github.io/propuestas-mejora/android/#cable';
+function qrCanvas(texto, lado = 240) {
+  const q = qrcode(0, 'M'); q.addData(texto); q.make();
+  const n = q.getModuleCount(), m = Math.max(2, Math.floor(lado / (n + 8)));
+  const cv = el('canvas', { width: (n + 8) * m, height: (n + 8) * m, style: 'display:block;margin:10px auto;max-width:100%;image-rendering:pixelated;border-radius:8px' });
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + 4) * m, (r + 4) * m, m, m);
+  return cv;
+}
+
+// Prueba «Revisión con cable», vista en el móvil que se revisa
+function tCable(c) {
+  if (R._adb) c.append(el('div', { class: 'grupo' }, 'Datos leídos con cable'), vistaAdb(R._adb));
+  c.append(el('div', { class: 'card' },
+    el('p', {}, 'Esta revisión lee sola los datos de dentro del móvil: batería, versión, si tiene root, si es de empresa… Se hace conectando este móvil con un cable a otro aparato.'),
+    pasosDepuracion()),
+    el('p', { class: 'sub' }, 'Si el otro aparato es un Android, escanea con él este código para abrir la página:'),
+    qrCanvas(DIR_CABLE, 200),
+    el('p', { class: 'sub' }, 'Al terminar, en la pantalla del otro aparato saldrá un código QR. Escanéalo con la cámara de ESTE móvil y los datos se guardarán aquí, en su revisión. Después, desactiva la Depuración USB.'));
+}
+
+// Pantalla de conexión, en el aparato que hace de lector (#cable)
+function pantallaCable() {
+  limpiar();
+  const estado = el('p', { class: 'sub' }), salida = el('div');
+  pon(el('div', { class: 'top' }, el('button', { class: 'volver', onclick: () => { history.replaceState(null, '', location.pathname); inicio(); } }, '‹ Pruebas')),
+    el('h2', {}, '🔌 Revisión con cable'),
+    el('p', { class: 'sub' }, 'Desde este aparato se leen los datos de dentro del móvil que se quiere revisar. Solo se leen: no se instala ni se cambia nada, y no se ven fotos, mensajes ni cuentas.'));
+  if (!navigator.usb) {
+    app.append(el('div', { class: 'aviso' }, 'Este navegador no puede conectarse por cable. Usa Chrome o Edge en un ordenador (Windows, Mac o Linux), o Chrome en otro móvil Android. En iPhone y en Firefox no funciona.'));
+    return;
+  }
+  const boton = el('button', { class: 'btn', onclick: conectar }, '🔌 Conectar');
+  app.append(el('div', { class: 'card' }, pasosDepuracion()), boton, estado, salida);
+  window.scrollTo(0, 0);
+  let sesion = null;
+  alSalir(() => { if (sesion) sesion.cerrar(); });
+  async function conectar() {
+    boton.disabled = true; salida.replaceChildren(); estado.textContent = 'Elige el móvil en la lista que sale…';
+    try {
+      sesion = await adbConectar(q => { if (q === 'permiso') estado.textContent = '📱 Mira la pantalla del móvil y pulsa «Permitir» (puedes marcar «Permitir siempre desde este ordenador»).'; });
+      estado.textContent = 'Conectado. Leyendo los datos…';
+      const a = leerAdb(await sesion.shell(ADB_ORDEN));
+      await sesion.cerrar(); sesion = null;
+      if (!a) throw new Error('sin-datos');
+      estado.textContent = '✅ Datos leídos. Ya puedes desconectar el cable y desactivar la Depuración USB.';
+      const url = location.origin + location.pathname + '#adb=' + b64url(JSON.stringify(a));
+      const estC = el('p', { class: 'sub' });
+      salida.append(vistaAdb(a),
+        el('div', { class: 'grupo' }, 'Pasar los datos al móvil revisado'),
+        el('div', { class: 'card', style: 'text-align:center' },
+          el('p', { style: 'margin-top:0' }, 'Escanea este código con la cámara del móvil que has revisado: los datos se guardarán en su revisión y saldrán en el certificado.'),
+          qrCanvas(url, 400),
+          el('button', { class: 'btn sec', onclick: async () => { try { await navigator.clipboard.writeText(url); estC.textContent = 'Enlace copiado.'; } catch (e) { estC.textContent = url; } } }, '📋 Copiar el enlace'), estC));
+      salida.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) {
+      if (sesion) { await sesion.cerrar(); sesion = null; }
+      const t = e && e.message, n = e && e.name;
+      estado.textContent = '';
+      salida.replaceChildren(el('div', { class: 'aviso' },
+        n === 'NotFoundError' ? 'No has elegido ningún móvil. Si no sale en la lista: comprueba que la Depuración USB está activada, desbloquea el móvil y prueba con otro cable (algunos solo cargan).'
+        : t === 'ocupado' ? 'El móvil está ocupado por otro programa del ordenador (adb, Android Studio, programas del fabricante…). Ciérralos y vuelve a probar.'
+        : t === 'sin-adb' ? 'Ese aparato no tiene la Depuración USB activada. Actívala en el móvil (pasos de arriba) y vuelve a conectar.'
+        : t === 'rechazado' ? 'El móvil no ha dado permiso. Vuelve a pulsar Conectar y, en el móvil, pulsa «Permitir».'
+        : n === 'SecurityError' ? 'El navegador no deja usar ese aparato. En Windows, cierra los programas del fabricante del móvil y prueba otra vez.'
+        : 'No se ha podido leer el móvil (' + (t || n || 'error') + '). Desconecta el cable, vuelve a conectarlo y pulsa Conectar.'));
+    } finally { boton.disabled = false; }
+  }
+}
+
+// Al escanear el QR del lector con el móvil revisado (#adb=…): se guardan los datos en su revisión
+function recibirAdb(t) {
+  let a = null;
+  try { a = JSON.parse(deB64url(t)); } catch (e) {}
+  history.replaceState(null, '', location.pathname);
+  const ok = a && typeof a === 'object' && typeof a.fecha === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.fecha);
+  if (ok) {
+    const n = v => typeof v === 'number' && isFinite(v) ? v : null, s = (v, max) => typeof v === 'string' ? v.slice(0, max) : '', b = v => typeof v === 'boolean' ? v : null;
+    R._adb = { fecha: a.fecha, fab: s(a.fab, 30), modelo: s(a.modelo, 40), nombre: s(a.nombre, 50),
+      android: /^\d+(\.\d+){0,2}$/.test(a.android || '') ? a.android : null, parche: /^\d{4}-\d{2}-\d{2}$/.test(a.parche || '') ? a.parche : null,
+      salud: n(a.salud), ciclos: n(a.ciclos), mah: n(a.mah), estado: n(a.estado), temp: n(a.temp), gb: n(a.gb), ram: n(a.ram),
+      root: b(a.root), desbloqueado: b(a.desbloqueado), knox: b(a.knox), empresa: b(a.empresa), google: !!a.google, reinicio: b(a.reinicio) };
+    guardar();
+  }
+  const p = porId('cable');
+  abrir(p);
+  app.insertBefore(el('div', { class: 'aviso', style: ok ? 'border-color:#1f6b3d;background:#10241a;color:var(--ok)' : '' },
+    ok ? '✅ Datos del cable guardados en esta revisión.' : 'El enlace está incompleto o dañado. Vuelve a escanear el código.'), app.children[2] || null);
+}
+
+/* ---------- certificado en PDF con QR ---------- */
+// El QR lleva una dirección a esta misma página con los datos del certificado dentro (#c=…).
+// Al escanearlo se ven los datos originales: si el PDF se ha retocado, no coincidirán.
+// Orden fijo de las pruebas en el QR (versión 1). Si se añaden pruebas, crear IDS_V2 y subir "v".
+const IDS_V1 = ['pantalla', 'tactil', 'multitactil', 'altavoces', 'micro', 'camaras', 'sensores', 'gps', 'cable', 'cuenta', 'imei', 'bateria', 'diagnostico', 'actualizaciones', 'huella', 'botones', 'llamada', 'carga', 'conexiones', 'exterior'];
+const LETRA = { ok: 'b', ko: 'f', skip: 's' };
+const DE_LETRA = { b: 'ok', f: 'ko', s: 'skip' };
+const porId = id => PRUEBAS.find(p => p.id === id);
+const hoyISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const fechaES = iso => iso ? iso.split('-').reverse().join('/') : '';
+
+function b64url(str) {
+  const by = new TextEncoder().encode(str); let s = '';
+  for (const b of by) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function deB64url(t) {
+  const s = atob(t.replace(/-/g, '+').replace(/_/g, '/'));
+  return new TextDecoder().decode(Uint8Array.from(s, ch => ch.charCodeAt(0)));
+}
+async function codigo(str) {
+  try {
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)));
+    const x = [...h.slice(0, 4)].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    return x.slice(0, 4) + '-' + x.slice(4);
+  } catch (e) { return ''; }
+}
+function datosCert() {
+  const c = R._cert || {};
+  const d = { v: 1, s: 'a', f: hoyISO(), m: c.m || '', r: IDS_V1.map(id => R[id] ? LETRA[R[id].r] : '-').join('') };
+  if (c.i) d.i = c.i;
+  if (c.p) d.p = c.p;
+  const n = {};
+  IDS_V1.forEach((id, k) => { if (R[id] && R[id].r === 'ko' && R[id].n) n[k] = R[id].n.slice(0, 80); });
+  if (Object.keys(n).length) d.n = n;
+  if (R._adb) d.b = [R._adb.salud, R._adb.ciclos, R._adb.mah, null, R._adb.fecha];
+  const x = R._adb && extraCert(R._adb);
+  if (x) d.x = x;
+  return d;
+}
+function urlCert(d) { return location.origin + location.pathname + '#c=' + b64url(JSON.stringify(d)); }
+
+/* servidor de certificados (worker/certificados.js, guía en GUIA_CERTIFICADOS.md) */
+// Dirección del servidor. Vacía = sin servidor (el QR lleva los datos dentro).
+const SERVIDOR_CERT = 'https://certificados-iphone.alvarobonilla1980.workers.dev';
+// Solo mientras SERVIDOR_CERT esté vacío: ?servidor=https://… guarda uno de pruebas en este móvil (?servidor= lo quita).
+(() => {
+  const q = new URLSearchParams(location.search).get('servidor');
+  if (q === null) return;
+  if (q) localStorage.setItem('and_servidor', q.trim().replace(/\/+$/, '')); else localStorage.removeItem('and_servidor');
+  history.replaceState(null, '', location.pathname + location.hash);
+})();
+const servidor = () => SERVIDOR_CERT || localStorage.getItem('and_servidor') || '';
+const servidorPruebas = () => !SERVIDOR_CERT && !!localStorage.getItem('and_servidor');
+const codBonito = id => id.slice(0, 4) + '-' + id.slice(4);
+const limpiaCod = t => (t || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+const fechaHora = iso => { const d = new Date(iso); return d.toLocaleDateString('es-ES') + ' a las ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); };
+async function llamaServidor(ruta, opciones = {}) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch(servidor() + ruta, { ...opciones, signal: ctl.signal });
+    const j = await r.json().catch(() => ({}));
+    return { estado: r.status, ...j };
+  } finally { clearTimeout(t); }
+}
+async function registrar(d) {
+  const k = JSON.stringify(d);
+  if (R._reg && R._reg.k === k && R._reg.s === servidor()) return R._reg;   // mismo certificado: no se guarda dos veces
+  const r = await llamaServidor('/c', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ datos: d }) });
+  if (r.estado !== 201 || !r.id) throw new Error(r.error || 'El servidor no responde bien (' + r.estado + ').');
+  R._reg = { k, s: servidor(), id: r.id, creado: r.creado, borrar: r.borrar }; guardar();
+  return R._reg;
+}
+
+function certificado() {
+  limpiar();
+  const c = R._cert || {};
+  const iModelo = el('input', { type: 'text', placeholder: 'Ej.: Samsung Galaxy S23, 256 GB', autocomplete: 'off' });
+  const iImei = el('input', { type: 'text', inputmode: 'numeric', maxlength: '4', placeholder: 'Ej.: 4821', autocomplete: 'off' });
+  const iRev = el('input', { type: 'text', placeholder: 'Opcional', autocomplete: 'off' });
+  iModelo.value = c.m || (R._adb ? nombreMovil(R._adb).slice(0, 40) : ''); iImei.value = c.i || ''; iRev.value = c.p || '';
+  const est = el('p', { class: 'sub' });
+  const salida = el('div');
+  const pend = IDS_V1.filter(id => !R[id] || R[id].r === 'skip').length;
+  const bloqueBat = el('div', { id: 'certBat' });
+  function pintaBat() {
+    if (R._adb) bloqueBat.replaceChildren(el('div', { class: 'card', style: 'border-color:#1f6b3d' },
+      el('p', { style: 'margin:0 0 4px;font-weight:700;color:var(--ok)' }, '🔌 La revisión con cable va en el certificado'),
+      el('p', { class: 'sub', style: 'margin:0' }, textoAdb(R._adb))));
+    else bloqueBat.replaceChildren(el('div', { class: 'card', style: 'border-color:#7a5c12' },
+      el('p', { style: 'margin:0 0 4px;font-weight:700;color:#ffd166' }, '🔌 Falta la revisión con cable'),
+      el('p', { class: 'sub', style: 'margin:0' }, 'Con ella el certificado lleva la salud real de la batería, los ciclos, la versión de Android y si el móvil tiene root o es de empresa. Es lo que más mira un comprador.'),
+      el('button', { class: 'btn', onclick: () => abrir(porId('cable')) }, '🔌 Cómo hacerla')));
+  }
+  const campo = (t, inp, ayuda) => el('label', { class: 'campo' }, el('span', {}, t), inp, ayuda ? el('small', {}, ayuda) : null);
+  pon(
+    el('div', { class: 'top' }, el('button', { class: 'volver', onclick: resumen }, '‹ Resumen')),
+    el('h2', {}, '📄 Certificado en PDF'),
+    el('p', { class: 'sub' }, servidor() ? 'Un documento con el resultado de la revisión, la batería y un código QR. El certificado se guarda en el servidor: quien escanee el QR verá que es auténtico y que no se ha cambiado.' : 'Un documento con el resultado de la revisión, la batería y un código QR. Quien lo escanee verá los datos originales, así se nota si alguien cambia el PDF.'),
+    servidorPruebas() ? el('div', { class: 'aviso' }, 'Servidor de pruebas: ' + servidor()) : null,
+    pend ? el('div', { class: 'aviso' }, `Hay ${pend} prueba${pend === 1 ? '' : 's'} sin hacer o saltada${pend === 1 ? '' : 's'}. Saldrán como "Sin hacer" en el certificado.`) : null,
+    el('div', { class: 'card' },
+      campo('Modelo del móvil *', iModelo, 'Lo pone en Ajustes → Información del teléfono.'),
+      campo('Últimas 4 cifras del IMEI', iImei, 'Marca *#06# en el Teléfono. Así el certificado queda unido a ese móvil.'),
+      campo('Revisado por', iRev)),
+    bloqueBat,
+    el('button', { class: 'btn', onclick: crear }, 'Crear el certificado'), est, salida);
+  pintaBat();
+  const guardaCampos = () => { R._cert = { m: iModelo.value.trim().slice(0, 40), i: iImei.value.replace(/\D/g, '').slice(0, 4), p: iRev.value.trim().slice(0, 40) }; guardar(); };
+  [iModelo, iImei, iRev].forEach(x => x.addEventListener('input', guardaCampos));
+  window.scrollTo(0, 0);
+
+  async function crear() {
+    guardaCampos();
+    if (!R._cert.m) { est.textContent = 'Escribe el modelo del móvil.'; iModelo.focus(); return; }
+    const d = datosCert();
+    let reg = null, aviso = null;
+    if (servidor()) {
+      est.textContent = 'Guardando el certificado en el servidor…';
+      try { reg = await registrar(d); }
+      catch (e) { aviso = el('div', { class: 'aviso' }, 'No se ha podido guardar en el servidor (' + (e.name === 'AbortError' ? 'no contesta' : e.message) + '). Se ha hecho el certificado sin registrar; vuelve a pulsar "Crear el certificado" más tarde para registrarlo.'); }
+    } else est.textContent = 'Creando…';
+    const url = reg ? location.origin + location.pathname + '#v=' + reg.id : urlCert(d);
+    const cod = reg ? codBonito(reg.id) : await codigo(JSON.stringify(d));
+    const cv = dibujaCert(d, url, cod, reg);
+    const pdf = hazPdf(cv, QR_ZONA, url);
+    const nombre = `Certificado-Android-${fechaES(d.f).replace(/\//g, '-')}${cod ? '-' + cod : ''}.pdf`;
+    const archivo = new File([pdf], nombre, { type: 'application/pdf' });
+    const enlace = URL.createObjectURL(archivo);
+    alSalir(() => URL.revokeObjectURL(enlace));
+    est.textContent = '';
+    const img = el('img', { class: 'foto', src: cv.toDataURL('image/jpeg', .85), alt: 'Vista previa del certificado' });
+    img.style.cssText = 'background:#fff;border:6px solid #fff;margin-bottom:8px';
+    const botones = [];
+    if (navigator.canShare && navigator.canShare({ files: [archivo] }))
+      botones.push(el('button', { class: 'btn', onclick: async () => { try { await navigator.share({ files: [archivo], title: 'Certificado de revisión' }); } catch (e) {} } }, '📤 Compartir el PDF'));
+    botones.push(el('a', { class: 'btn' + (botones.length ? ' sec' : ''), href: enlace, download: nombre, style: 'text-align:center;text-decoration:none' }, '⬇️ Descargar el PDF'));
+    const info = reg
+      ? el('p', { class: 'sub' }, `✅ Registrado en el servidor el ${fechaHora(reg.creado)}. Código: ${cod}. Cualquiera puede comprobarlo escaneando el QR o escribiendo el código en esta página.`)
+      : el('p', { class: 'sub' }, 'Código del certificado: ' + (cod || '—'));
+    const extra = [];
+    if (reg && reg.borrar) {
+      const estB = el('p', { class: 'sub' });
+      extra.push(el('button', { class: 'btn sec', onclick: async () => {
+        if (!confirm('¿Borrar este certificado del servidor? Quien escanee el QR verá que no existe.')) return;
+        try {
+          const r = await llamaServidor('/c/' + reg.id, { method: 'DELETE', headers: { 'x-borrar': reg.borrar } });
+          if (r.estado !== 200) throw new Error(r.error || 'error ' + r.estado);
+          delete R._reg; guardar(); estB.textContent = 'Borrado del servidor.';
+        } catch (e) { estB.textContent = 'No se ha podido borrar: ' + e.message; }
+      } }, '🗑️ Borrar del servidor'), estB);
+    }
+    salida.replaceChildren(...[aviso, el('div', { class: 'grupo' }, 'Vista previa'), img, ...botones, info, ...extra].filter(Boolean));
+    img.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+/* dibujo del certificado: A4 en coordenadas 827×1169 */
+const QR_ZONA = { x: 567, y: 905, t: 210 };
+function dibujaCert(d, url, cod, reg) {
+  const K = 2.5, W = 827, H = 1169;
+  const cv = document.createElement('canvas'); cv.width = W * K; cv.height = H * K;
+  const g = cv.getContext('2d'); g.scale(K, K);
+  const F = '-apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif';
+  const txt = (t, x, y, tam, col = '#1b1f27', peso = '', al = 'left') => { g.font = `${peso} ${tam}px ${F}`; g.fillStyle = col; g.textAlign = al; g.fillText(t, x, y); };
+  const caja = (x, y, w, h, fondo, borde) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, 12) : g.rect(x, y, w, h); if (fondo) { g.fillStyle = fondo; g.fill(); } if (borde) { g.strokeStyle = borde; g.lineWidth = 1.2; g.stroke(); } };
+  const corta = (t, max, tam, peso = '') => { g.font = `${peso} ${tam}px ${F}`; if (g.measureText(t).width <= max) return t; while (t && g.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
+  const VERDE = '#1f9d55', ROJO = '#d64545', GRIS = '#9aa3b2';
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+
+  // cabecera
+  g.fillStyle = '#0f1115'; g.fillRect(0, 0, W, 130);
+  txt('Certificado de revisión', 50, 66, 34, '#fff', '700');
+  txt('Móvil Android de segunda mano', 50, 98, 18, '#9aa3b2');
+  txt('Fecha: ' + fechaES(d.f), W - 50, 62, 16, '#fff', '', 'right');
+  if (cod) txt('Código: ' + cod, W - 50, 90, 16, reg ? '#fff' : '#9aa3b2', reg ? '600' : '', 'right');
+  if (reg) txt('✓ Registrado el ' + fechaHora(reg.creado), W - 50, 114, 13, '#2ecc71', '600', 'right');
+
+  // datos del iPhone
+  let y = 160;
+  caja(50, y, W - 100, 92, '#f4f6f9');
+  txt('MODELO', 70, y + 30, 11, '#6b7280', '600');
+  txt(corta(d.m || '—', 330, 20, '600'), 70, y + 60, 20, '#1b1f27', '600');
+  txt('IMEI', 430, y + 30, 11, '#6b7280', '600');
+  txt(d.i ? '•••• ' + d.i : '—', 430, y + 60, 20, '#1b1f27', '600');
+  txt('REVISADO POR', 580, y + 30, 11, '#6b7280', '600');
+  txt(corta(d.p || '—', 190, 18), 580, y + 60, 18);
+
+  // veredicto
+  y = 275;
+  const est = IDS_V1.map((id, k) => DE_LETRA[d.r[k]] || '');
+  const nOk = est.filter(e => e === 'ok').length, nKo = est.filter(e => e === 'ko').length, nPen = est.length - nOk - nKo;
+  const graves = ['cuenta', 'imei', 'exterior'].filter(id => est[IDS_V1.indexOf(id)] === 'ko');
+  const x = d.x || {};
+  const [colV, txtV] = x.e ? [ROJO, 'Es un móvil de empresa: se puede bloquear a distancia.']
+    : graves.length ? [ROJO, 'Falla algo importante: no se recomienda comprarlo.']
+    : nKo ? ['#d98e04', 'Hay cosas que fallan: tenerlas en cuenta en el precio.']
+    : nPen ? [GRIS, 'Sin fallos en las pruebas hechas; algunas no se han hecho.']
+    : [VERDE, 'Todas las pruebas han ido bien.'];
+  caja(50, y, W - 100, 86, '#fff', '#e3e7ee');
+  g.fillStyle = colV; g.fillRect(50, y + 10, 6, 66);
+  txt(txtV, 76, y + 36, 19, '#1b1f27', '700');
+  txt(`${nOk} bien  ·  ${nKo} ${nKo === 1 ? 'falla' : 'fallan'}  ·  ${nPen} sin hacer   (de ${est.length} pruebas)`, 76, y + 64, 15, '#4b5563');
+
+  // batería
+  y = 380;
+  if (d.b) {
+    const [cap, cic, mah, dofu, fa] = d.b;
+    const colC = cap == null ? '#1b1f27' : cap >= 85 ? VERDE : cap >= 80 ? '#d98e04' : ROJO;
+    const cols = [['Salud de la batería', cap != null ? cap + ' %' : '—', colC], ['Ciclos de carga', cic != null ? String(cic) : '—'], ['Carga máxima', mah != null ? mah + ' mAh' : '—']];
+    const fx = filasExtra(x), nf = Math.ceil(fx.length / 4);
+    caja(50, y, W - 100, 106 + nf * 38, '#f4f6f9');
+    txt('BATERÍA Y SISTEMA · leídos con cable del propio móvil' + (fa ? ' (' + fechaES(fa) + ')' : ''), 70, y + 28, 11, '#6b7280', '600');
+    cols.forEach(([k, v, col], n) => { const xx = 70 + n * 172; txt(v, xx, y + 70, 26, col || '#1b1f27', '700'); txt(k, xx, y + 92, 13, '#6b7280'); });
+    const COLP = { ok: VERDE, ojo: '#d98e04', mal: ROJO, '': '#1b1f27' };
+    // datos extra en una cuadrícula de 4 columnas: nombre pequeño y valor debajo
+    fx.forEach(([k, v, gr], n) => {
+      const xx = 70 + (n % 4) * 172, yy = y + 116 + Math.floor(n / 4) * 38;
+      txt(corta(k, 160, 12), xx, yy, 12, '#6b7280');
+      txt(v, xx, yy + 18, 15, COLP[gr], '700');
+    });
+    y += 118 + nf * 38;
+  } else {
+    txt('Batería y sistema: no se ha hecho la revisión con cable.', 50, y + 20, 14, '#6b7280');
+    y += 44;
+  }
+
+  // lista de pruebas en dos columnas
+  txt('RESULTADO DE CADA PRUEBA', 50, y + 10, 11, '#6b7280', '600');
+  y += 26;
+  const mitad = Math.ceil(IDS_V1.length / 2), alto = d.x ? 22 : 30;
+  IDS_V1.forEach((id, k) => {
+    const col = k < mitad ? 0 : 1, x = 50 + col * 370, yy = y + (k % mitad) * alto;
+    const e = est[k], p = porId(id);
+    const c = e === 'ok' ? VERDE : e === 'ko' ? ROJO : '#c3c9d4';
+    g.beginPath(); g.arc(x + 11, yy + 11, 10, 0, Math.PI * 2); g.fillStyle = c; g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath();
+    if (e === 'ok') { g.moveTo(x + 6, yy + 11.5); g.lineTo(x + 9.5, yy + 15); g.lineTo(x + 16, yy + 7.5); }
+    else if (e === 'ko') { g.moveTo(x + 7, yy + 7); g.lineTo(x + 15, yy + 15); g.moveTo(x + 15, yy + 7); g.lineTo(x + 7, yy + 15); }
+    else { g.moveTo(x + 6.5, yy + 11); g.lineTo(x + 15.5, yy + 11); }
+    g.stroke();
+    txt(corta(p ? p.t : id, 250, 15), x + 32, yy + 16, 15, '#1b1f27');
+    txt(e === 'ok' ? 'Bien' : e === 'ko' ? 'Falla' : 'Sin hacer', x + 350, yy + 16, 13, e === 'ok' ? VERDE : e === 'ko' ? ROJO : GRIS, '600', 'right');
+  });
+  y += mitad * alto + 12;
+
+  // observaciones (lo que falla, con nota)
+  const notas = d.n ? Object.entries(d.n) : [];
+  if (notas.length) {
+    txt('OBSERVACIONES', 50, y + 10, 11, '#6b7280', '600');
+    y += 32;
+    for (const [k, t] of notas) {
+      if (y > QR_ZONA.y - 8) { txt('…', 50, y, 14, '#6b7280'); break; }
+      const p = porId(IDS_V1[k]);
+      txt(corta(`• ${p ? p.t : ''}: ${t}`, W - 100, 14), 50, y, 14, '#1b1f27');
+      y += 22;
+    }
+  }
+
+  // QR y aviso
+  const q = qrcode(0, 'M'); q.addData(url); q.make();
+  // margen blanco de 4 cuadritos y cuadritos de un número entero de píxeles, para que se lea bien
+  const n = q.getModuleCount(), m = Math.floor(QR_ZONA.t * K / (n + 8)) / K;
+  const ox = Math.round((QR_ZONA.x + (QR_ZONA.t - n * m) / 2) * K) / K, oy = Math.round((QR_ZONA.y + (QR_ZONA.t - n * m) / 2) * K) / K;
+  g.fillStyle = '#fff'; g.fillRect(QR_ZONA.x, QR_ZONA.y, QR_ZONA.t, QR_ZONA.t);
+  g.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(ox + c * m, oy + r * m, m, m);
+  g.strokeStyle = '#e3e7ee'; g.lineWidth = 1; g.strokeRect(QR_ZONA.x - .5, QR_ZONA.y - .5, QR_ZONA.t + 1, QR_ZONA.t + 1);
+  const parrafo = (t, x, y0, max, tam, col, peso = '') => {
+    g.font = `${peso} ${tam}px ${F}`; let linea = '', yy = y0;
+    for (const w of t.split(' ')) { const prueba = linea ? linea + ' ' + w : w; if (g.measureText(prueba).width > max && linea) { txt(linea, x, yy, tam, col, peso); linea = w; yy += tam * 1.4; } else linea = prueba; }
+    if (linea) txt(linea, x, yy, tam, col, peso); return yy + tam * 1.4;
+  };
+  let ya = parrafo(reg
+    ? `Comprueba que es auténtico: escanea el código QR con la cámara, o entra en la página y escribe el código ${cod}. Verás los datos registrados en el servidor el ${fechaES(reg.creado.slice(0, 10))}; si no coinciden con los de este papel, el documento se ha modificado.`
+    : 'Escanea el código QR con la cámara para ver los datos originales de este certificado. Si no coinciden con los de este papel, el documento se ha modificado.', 50, QR_ZONA.y + 20, 480, 15, '#1b1f27', '600');
+  parrafo('Las pruebas las hace y las marca la persona que revisa el móvil, siguiendo los pasos de la página. Los datos de la batería y del sistema se leen con cable del propio móvil. Este documento recoge el estado del móvil el día de la revisión y no es una garantía.', 50, ya + 8, 480, 13, '#6b7280');
+  g.fillStyle = '#e3e7ee'; g.fillRect(50, H - 50, W - 100, 1);
+  txt('Prueba tu Android · alvarobonilla1980.github.io/propuestas-mejora/android', 50, H - 26, 12, '#9aa3b2');
+  if (cod) txt(cod, W - 50, H - 26, 12, '#9aa3b2', '', 'right');
+  return cv;
+}
+
+/* PDF de una página con la imagen del certificado y un enlace sobre el QR */
+function hazPdf(cv, zona, url) {
+  const jpg = Uint8Array.from(atob(cv.toDataURL('image/jpeg', .9).split(',')[1]), ch => ch.charCodeAt(0));
+  const PW = 595.28, PH = 841.89, sx = PW / 827, sy = PH / 1169;
+  const partes = [], offs = [];
+  let len = 0;
+  const pon = x => { const b = typeof x === 'string' ? new TextEncoder().encode(x) : x; partes.push(b); len += b.length; };
+  const obj = (n, cuerpo) => { offs[n] = len; pon(`${n} 0 obj\n`); for (const c of [].concat(cuerpo)) pon(c); pon('\nendobj\n'); };
+  const cont = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+  const r = [zona.x * sx, PH - (zona.y + zona.t) * sy, (zona.x + zona.t) * sx, PH - zona.y * sy].map(v => v.toFixed(2)).join(' ');
+  const esc = s => s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+  pon('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R /Annots [6 0 R] >>`);
+  obj(4, [`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream']);
+  obj(5, `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`);
+  obj(6, `<< /Type /Annot /Subtype /Link /Rect [${r}] /Border [0 0 0] /A << /S /URI /URI (${esc(url)}) >> >>`);
+  const xref = len;
+  pon(`xref\n0 7\n0000000000 65535 f \n${offs.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size 7 /Root 1 0 R /Info << /Title (Certificado de revision) /Producer (Prueba tu Android) >> >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(partes, { type: 'application/pdf' });
+}
+
+/* vista al escanear el QR (#c=…) */
+async function verCert(t) {
+  limpiar();
+  let d = null;
+  try { d = JSON.parse(deB64url(t)); } catch (e) {}
+  pon();
+  if (d && d.v === 1 && d.s !== 'a') { location.replace('../iphone/#c=' + t); return; }
+  if (!d || d.v !== 1 || typeof d.r !== 'string') {
+    app.append(el('h2', {}, 'Certificado no válido'), el('p', {}, 'El código QR está incompleto o dañado.'),
+      el('button', { class: 'btn', onclick: () => { history.replaceState(null, '', location.pathname); inicio(); } }, 'Ir a las pruebas'));
+    return;
+  }
+  const cod = await codigo(JSON.stringify(d));
+  pintaCert(d, cod, el('p', { class: 'sub' }, 'Estos son los datos originales guardados en el código QR. Compáralos con el papel o el PDF: si algo no coincide, el documento se ha modificado.'));
+}
+
+/* vista al escanear el QR de un certificado registrado (#v=CÓDIGO) */
+async function verServidor(t) {
+  limpiar();
+  const id = limpiaCod(t);
+  const volver = el('button', { class: 'btn sec', onclick: () => { history.replaceState(null, '', location.pathname); inicio(); } }, 'Ir a la página de pruebas');
+  pon(el('h2', {}, 'Comprobando el certificado ' + codBonito(id) + '…'));
+  if (!servidor()) { pon(el('h2', {}, 'No se puede comprobar'), el('p', {}, 'Esta página no tiene servidor de certificados.'), volver); return; }
+  let r;
+  try { r = await llamaServidor('/c/' + id); }
+  catch (e) { pon(el('h2', {}, 'No se puede comprobar ahora'), el('p', {}, 'No hay conexión con el servidor. Prueba otra vez dentro de un rato.'), el('button', { class: 'btn', onclick: () => verServidor(id) }, 'Reintentar'), volver); return; }
+  if (r.estado === 404) {
+    pon(el('h1', {}, '❌ Certificado no encontrado'),
+      el('div', { class: 'aviso' }, `No existe ningún certificado con el código ${codBonito(id)}. Revisa que lo has escrito bien. Si es correcto, el certificado es falso o se ha borrado: no te fíes.`), volver);
+    return;
+  }
+  if (r.estado !== 200 || !r.datos) { pon(el('h2', {}, 'No se puede comprobar ahora'), el('p', {}, r.error || 'El servidor ha fallado.'), volver); return; }
+  if (r.datos.s !== 'a') { location.replace('../iphone/#v=' + id); return; }
+  pintaCert(r.datos, codBonito(id), el('div', { class: 'card', style: 'border-color:#1f6b3d;background:#10241a' },
+    el('p', { style: 'font-weight:700;color:var(--ok);margin:0 0 4px' }, '✅ Certificado auténtico'),
+    el('p', { class: 'sub', style: 'margin:0' }, `Registrado en el servidor el ${fechaHora(r.creado)}. Estos son los datos guardados ese día: compáralos con el papel o el PDF. Si algo no coincide, el documento se ha modificado.`)));
+}
+
+function pintaCert(d, cod, cabecera) {
+  const est = IDS_V1.map((id, k) => DE_LETRA[d.r[k]] || '');
+  const fila = (k, v, col) => el('div', {}, el('span', {}, k), el('span', col ? { style: 'color:' + col + ';font-weight:600' } : {}, v));
+  pon(
+    el('h1', {}, '📄 Certificado de revisión'),
+    servidorPruebas() ? el('div', { class: 'aviso' }, 'Servidor de pruebas: ' + servidor()) : null,
+    cabecera,
+    el('div', { class: 'card datos' },
+      fila('Fecha de la revisión', fechaES(d.f)),
+      fila('Código', cod || '—'),
+      fila('Modelo', d.m || '—'),
+      fila('IMEI (últimas cifras)', d.i ? '•••• ' + d.i : '—'),
+      fila('Revisado por', d.p || '—')));
+  if (d.b) {
+    const [cap, cic, mah, dofu, fa] = d.b;
+    app.append(el('div', { class: 'grupo' }, 'Batería y sistema (leídos con cable' + (fa ? ', ' + fechaES(fa) : '') + ')'),
+      el('div', { class: 'card datos' },
+        fila('Salud de la batería', cap != null ? cap + ' %' : '—', cap == null ? '' : cap >= 85 ? 'var(--ok)' : cap >= 80 ? '#ffd166' : 'var(--ko)'),
+        fila('Ciclos de carga', cic != null ? String(cic) : '—'),
+        fila('Carga máxima', mah != null ? mah + ' mAh' : '—'),
+        ...filasExtra(d.x || {}).map(([k, v, gr]) => fila(k, v, { ok: 'var(--ok)', ojo: '#ffd166', mal: 'var(--ko)', '': '' }[gr]))));
+  }
+  app.append(el('div', { class: 'grupo' }, 'Resultado de cada prueba'),
+    ...IDS_V1.map((id, k) => {
+      const p = porId(id), e = est[k];
+      return el('div', { class: 'item' }, el('span', { class: 'ico' }, p ? p.ico : ''),
+        el('span', { class: 't' }, p ? p.t : id, d.n && d.n[k] ? el('small', {}, d.n[k]) : null),
+        el('span', { class: 'chip ' + (e || '') }, e === 'ok' ? 'Bien' : e === 'ko' ? 'Falla' : 'Sin hacer'));
+    }),
+    el('p', { class: 'sub' }, 'Las pruebas las marca la persona que revisa el móvil. Este certificado no es una garantía.'),
+    el('button', { class: 'btn sec', onclick: () => { history.replaceState(null, '', location.pathname); inicio(); } }, 'Revisar yo un Android'));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- resumen ---------- */
+function resumen() {
+  limpiar();
+  const ok = PRUEBAS.filter(p => R[p.id] && R[p.id].r === 'ok');
+  const ko = PRUEBAS.filter(p => R[p.id] && R[p.id].r === 'ko');
+  const pend = PRUEBAS.filter(p => !R[p.id] || R[p.id].r === 'skip');
+  pon(
+    el('div', { class: 'top' }, el('button', { class: 'volver', onclick: inicio }, '‹ Todas las pruebas')),
+    el('h2', {}, '📋 Resumen'),
+    el('div', { class: 'resumen' },
+      el('div', {}, el('b', { style: 'color:var(--ok)' }, ok.length), 'Bien'),
+      el('div', {}, el('b', { style: 'color:var(--ko)' }, ko.length), 'Fallan'),
+      el('div', {}, el('b', { style: 'color:var(--skip)' }, pend.length), 'Sin hacer')));
+  const graves = ko.filter(p => ['cuenta', 'imei', 'exterior'].includes(p.id));
+  if (graves.length) app.append(el('div', { class: 'aviso' }, '⚠️ Falla algo importante (' + graves.map(p => p.t).join(', ') + '). Mejor no comprarlo.'));
+  else if (ko.length) app.append(el('div', { class: 'aviso' }, 'Hay cosas que fallan. Puedes pedir una rebaja por la reparación o buscar otro.'));
+  else if (!pend.length) app.append(el('p', {}, '✅ Todo ha ido bien.'));
+  if (R._adb) app.append(el('div', { class: 'grupo' }, 'Revisión con cable'), el('div', { class: 'card' }, textoAdb(R._adb)));
+  if (ko.length) app.append(el('div', { class: 'grupo' }, 'Lo que falla'),
+    ...ko.map(p => el('div', { class: 'item' }, el('span', { class: 'ico' }, p.ico), el('span', { class: 't' }, p.t, R[p.id].n ? el('small', {}, R[p.id].n) : null))));
+  if (pend.length) app.append(el('div', { class: 'grupo' }, 'Sin hacer o saltadas'),
+    ...pend.map(p => el('button', { class: 'item', onclick: () => abrir(p) }, el('span', { class: 'ico' }, p.ico), el('span', { class: 't' }, p.t), el('span', { class: 'chip' }, 'Hacer'))));
+  const texto = () => 'Revisión del móvil Android (' + new Date().toLocaleDateString('es-ES') + ')\n\n' + PRUEBAS.map(p => {
+    const r = R[p.id];
+    return (r ? r.r === 'ok' ? '✅ ' : r.r === 'ko' ? '❌ ' : '➖ ' : '➖ ') + p.t + (r && r.n ? ' — ' + r.n : '');
+  }).join('\n') + (R._adb ? '\n\n🔌 Revisión con cable: ' + textoAdb(R._adb) : '');
+  const est = el('p', { class: 'sub' });
+  app.append(el('div', { class: 'grupo' }, 'Guardar'),
+    el('button', { class: 'btn', onclick: async () => {
+      const t = texto();
+      if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(t); est.textContent = 'Copiado. Pégalo en WhatsApp o en Notas.'; } catch (e) { est.textContent = t; }
+    } }, '📤 Compartir resumen'), est,
+    el('button', { class: 'btn', onclick: certificado }, '📄 Certificado en PDF con QR'),
+    el('button', { class: 'btn sec', onclick: () => { if (confirm('¿Borrar todos los resultados y empezar con otro móvil?')) { R = {}; guardar(); inicio(); } } }, '🔄 Empezar con otro móvil'));
+  window.scrollTo(0, 0);
+}
+
+function ruta() {
+  if (location.hash.startsWith('#v=')) { verServidor(location.hash.slice(3)); return true; }
+  if (location.hash.startsWith('#c=')) { verCert(location.hash.slice(3)); return true; }
+  if (location.hash === '#cable') { pantallaCable(); return true; }
+  if (location.hash.startsWith('#adb=')) { recibirAdb(location.hash.slice(5)); return true; }
+  return false;
+}
+if (!ruta()) inicio();
+addEventListener('hashchange', ruta);
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ Herramientas para rellenar la ficha **"Propuesta de mejora" (IQ-MLV-064)** sin p
 |---|---|
 | `app/` | App web de una sola página: tus datos, la mejora (escrita o dictada), fotos, vista previa de la ficha y descarga del PDF A4. |
 | `iphone/info/` | Presentación de Prueba tu iPhone, para compartir: https://alvarobonilla1980.github.io/propuestas-mejora/iphone/info/ |
+| `android/` | **Prueba tu Android**: lo mismo para móviles Android, con revisión automática por cable (desde un ordenador u otro Android con Chrome): https://alvarobonilla1980.github.io/propuestas-mejora/android/ |
 | `iphone/` | **Prueba tu iPhone**: página para revisar un iPhone de segunda mano antes de comprarlo. Ábrela en Safari en ese iPhone: https://alvarobonilla1980.github.io/propuestas-mejora/iphone/ |
 | `skills/propuesta-de-mejora/` | Skill para Claude: cómo redactar la propuesta, marcar las fotos, hacer el fotomontaje del después, estimar inversión y ahorro, y rellenar la ficha Excel original con LibreOffice. |
 | `skills/propuesta-de-mejora.zip` | La misma skill empaquetada, lista para subir a Claude. |

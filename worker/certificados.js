@@ -40,16 +40,18 @@ function valida(d) {
     if (!Array.isArray(d.b) || d.b.length !== 5) return 'Batería no válida.';
     if (!d.b.slice(0, 4).every(esNum) || !(d.b[4] === null || esTexto(d.b[4], 10))) return 'Batería no válida.';
   }
+  if (d.s !== undefined && d.s !== 'a') return 'Sistema no válido.';   // 'a' = Android; sin «s» = iPhone
   if (d.x !== undefined) {   // datos extra del archivo de análisis (ver extraCert() en iphone/index.html)
     if (!d.x || typeof d.x !== 'object' || Array.isArray(d.x)) return 'Datos extra no válidos.';
     for (const [k, v] of Object.entries(d.x)) {
-      const ok = 'caek'.includes(k) && k.length === 1 ? (v === 0 || v === 1)
+      const ok = 'caekrlw'.includes(k) && k.length === 1 ? (v === 0 || v === 1)
         : 'utg'.includes(k) && k.length === 1 ? (Number.isInteger(v) && v >= -50 && v <= 100000)
-        : k === 'o' ? (typeof v === 'string' && /^[0-9.]{1,12}$/.test(v)) : false;
+        : k === 'o' ? (typeof v === 'string' && /^[0-9.]{1,12}$/.test(v))
+        : k === 'p' ? (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) : false;
       if (!ok) return 'Datos extra no válidos.';
     }
   }
-  const permitidas = ['v', 'f', 'm', 'r', 'i', 'p', 'n', 'b', 'x'];
+  const permitidas = ['v', 's', 'f', 'm', 'r', 'i', 'p', 'n', 'b', 'x'];
   if (Object.keys(d).some(k => !permitidas.includes(k))) return 'Campos no permitidos.';
   return '';
 }

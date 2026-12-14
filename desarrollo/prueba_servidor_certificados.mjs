@@ -24,7 +24,8 @@ comprueba((await pide('/c', { method: 'POST', body: JSON.stringify({ datos: { ..
 comprueba((await pide('/c', { method: 'POST', body: JSON.stringify({ datos }), headers: { Origin: 'https://otra.web' } })).status === 403, 'rechaza otras webs');
 comprueba((await pide('/c', { method: 'POST', body: 'x'.repeat(5000) })).status === 413, 'rechaza lo demasiado grande');
 comprueba((await pide('/c', { method: 'POST', body: JSON.stringify({ datos: { ...datos, x: { o: 'abc' } } }) })).status === 400, 'rechaza datos extra raros');
-comprueba((await pide('/c', { method: 'POST', body: JSON.stringify({ datos: { ...datos, x: { c: 0, a: 0, e: 1, k: 0, u: 3, t: 29, g: 256, o: '26.2' } } }) })).status === 201, 'acepta los datos extra del archivo');
+comprueba((await pide('/c', { method: 'POST', body: JSON.stringify({ datos: { ...datos, s: 'z' } }) })).status === 400, 'rechaza un sistema desconocido');
+comprueba((await pide('/c', { method: 'POST', body: JSON.stringify({ datos: { ...datos, s: 'a', b: [91, 312, 4410, null, '2026-12-14'], x: { r: 0, l: 1, w: 0, e: 0, k: 0, o: '14', p: '2026-11-01', g: 256 } } }) })).status === 201, 'acepta un certificado de Android con sus datos');
 await pide('/c', { method: 'POST', body: JSON.stringify({ datos }) });
 comprueba((await pide('/c', { method: 'POST', body: JSON.stringify({ datos }) })).status === 429, 'limita los certificados por hora');
 comprueba((await pide('/c/' + c.id, { method: 'DELETE', headers: { 'x-borrar': 'mala' } })).status === 403, 'no borra sin la clave');
