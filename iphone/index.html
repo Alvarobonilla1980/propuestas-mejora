@@ -49,6 +49,25 @@ video,img.foto{width:100%;border-radius:12px;background:#000;display:block}
 .nivel{width:200px;height:200px;border-radius:50%;border:2px solid var(--line);margin:12px auto;position:relative;background:radial-gradient(circle,#1d2430 0,#11141a 70%)}
 .nivel:before{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border:2px dashed #3a4252;border-radius:50%}
 .burbuja{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok)}
+.tut{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.puntos{display:flex;gap:6px;margin:4px 0 14px}.puntos i{flex:1;height:5px;border-radius:9px;background:#2a2f3a}.puntos i.hecho{background:#1f6b3d}.puntos i.on{background:var(--ok)}
+.movil{max-width:300px;margin:16px auto 8px;border:8px solid #2c2f36;border-radius:34px;background:#f2f2f7;color:#000;overflow:hidden;font-size:15px;box-shadow:0 10px 30px #0008}
+.mcab{display:flex;align-items:center;justify-content:space-between;padding:22px 14px 10px;background:#f2f2f7;color:#0a84ff;font-size:22px}
+.mcab b{color:#000;font-size:15px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcomp{display:inline-block;border:2px solid #34c759;border-radius:8px;padding:0 6px;font-size:18px;animation:latido 1.2s infinite}
+.mlista{background:#fff;margin:6px 12px 22px;border-radius:12px;overflow:hidden}
+.mfila{position:relative;display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid #e5e5ea}
+.mfila:last-child{border-bottom:0}
+.mfila.marca{background:#e6f9ed;box-shadow:inset 0 0 0 2px #34c759}
+.mico{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;flex:none}
+.mt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt small{display:block;color:#8e8e93;font-size:12px}
+.mfila.conint .mt{white-space:normal}.mfila.conint .mdedo{right:58px}
+.mflecha{color:#c7c7cc;font-size:20px}
+.msw{width:44px;height:26px;border-radius:99px;background:#e9e9eb;position:relative;flex:none}.msw:after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004}
+.msw.on{background:#34c759}.msw.on:after{left:20px}
+.mdedo{position:absolute;right:46px;top:50%;font-size:26px;transform:translateY(-10%);animation:toque 1.2s infinite;pointer-events:none}
+@keyframes toque{0%,100%{transform:translateY(-10%) scale(1)}50%{transform:translateY(-25%) scale(.9)}}
+@keyframes latido{0%,100%{box-shadow:0 0 0 0 #34c75966}50%{box-shadow:0 0 0 6px #34c75900}}
 .campo{display:block;margin:4px 0 14px}.campo span{display:block;font-weight:600;margin-bottom:6px}.campo small{display:block;color:var(--sub);font-size:13px;margin-top:5px}
 .campo input{width:100%;border-radius:12px;border:1px solid var(--line);background:#11141a;color:var(--txt);font:inherit;padding:12px}
 .aviso{background:#2b2410;border:1px solid #5a4a14;color:#ffe08a;border-radius:12px;padding:10px 12px;font-size:15px;margin:10px 0}
@@ -82,7 +101,7 @@ const el = (tag, attrs = {}, ...kids) => {
     if (k === 'class') e.className = v;
     else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else if (k === 'html') e.innerHTML = v;   // solo con textos escritos aquí, nunca con datos de fuera
-    else e.setAttribute(k, v);
+    else if (v != null) e.setAttribute(k, v);
   }
   for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
   return e;
@@ -695,6 +714,64 @@ function textoBat(b) {
   const t = p.join(' · ');
   return t.charAt(0).toUpperCase() + t.slice(1) + (b.fecha ? ` (archivo del ${b.fecha.split('-').reverse().join('/')})` : '');
 }
+/* ---------- tutorial con dibujos: sacar el archivo de análisis ---------- */
+// Pantallas dibujadas a mano (no son capturas de Apple). Cada fila: { t: texto, i: icono, c: color del icono,
+// marca: true (la que hay que tocar), sw: true/false (interruptor), d: texto a la derecha, sub: texto pequeño }
+function pasosTutorial() {
+  const hoy = new Date(), f = d => d.toISOString().slice(0, 10);
+  const ayer = f(new Date(hoy - 864e5)), anteayer = f(new Date(hoy - 2 * 864e5));
+  return [
+    { t: 'Abre Ajustes', x: 'Sal de Safari y abre la app <b class="k">Ajustes</b> (la rueda gris). Baja y toca <b class="k">Privacidad y seguridad</b>.',
+      cab: 'Ajustes', filas: [{ t: 'Batería', i: '🔋', c: '#34c759' }, { t: 'Privacidad y seguridad', i: '✋', c: '#0a84ff', marca: true }, { t: 'App Store', i: 'A', c: '#0a84ff' }, { t: 'Cartera y Apple Pay', i: '💳', c: '#1c1c1e' }] },
+    { t: 'Análisis y mejoras', x: 'Baja <b class="k">hasta el final</b> de la lista y toca <b class="k">Análisis y mejoras</b>.',
+      cab: 'Privacidad y seguridad', filas: [{ t: 'Seguridad', i: '', sub: '' }, { t: 'Análisis y mejoras', marca: true }, { t: 'Publicidad de Apple' }, { t: 'Informe de privacidad de apps' }] },
+    { t: 'Que esté activado', x: '<b class="k">Compartir análisis del iPhone</b> tiene que estar en <b style="color:#34c759">verde</b>. Si estaba apagado, actívalo: el archivo aparecerá <b class="k">mañana</b>, y entonces sigues con el tutorial.',
+      cab: 'Análisis y mejoras', filas: [{ t: 'Compartir análisis del iPhone', sw: true, marca: true }, { t: 'Mejorar Siri y Dictado', sw: false }, { t: 'Datos de análisis' }] },
+    { t: 'Datos de análisis', x: 'En esa misma pantalla, toca <b class="k">Datos de análisis</b>.',
+      cab: 'Análisis y mejoras', filas: [{ t: 'Compartir análisis del iPhone', sw: true }, { t: 'Mejorar Siri y Dictado', sw: false }, { t: 'Datos de análisis', marca: true }] },
+    { t: 'El archivo de hoy o de ayer', x: 'Sale una lista larga. Busca los que empiezan por <b class="k">Analytics-</b> y toca el de <b class="k">fecha más reciente</b> (los números son año-mes-día). No sirven los que empiezan por otra palabra.',
+      cab: 'Datos de análisis', filas: [{ t: 'AccessoryCrash-' + anteayer + '…' }, { t: 'Analytics-' + anteayer + '-010007.ips.ca.synced' }, { t: 'Analytics-' + ayer + '-010012.ips.ca.synced', marca: true }, { t: 'JetsamEvent-' + ayer + '…' }] },
+    { t: 'Guárdalo en Archivos', x: 'Se abre un texto muy largo: no hace falta leerlo. Pulsa el botón <b class="k">Compartir</b> (arriba a la derecha) → <b class="k">Guardar en Archivos</b> → <b class="k">Guardar</b>.',
+      cab: 'Analytics-' + ayer + '…', compartir: true, filas: [{ t: 'AirDrop', i: '📶', c: '#0a84ff' }, { t: 'Guardar en Archivos', i: '📁', c: '#0a84ff', marca: true }, { t: 'Copiar', i: '📄', c: '#8e8e93' }] },
+    { t: 'Vuelve aquí y elígelo', x: 'Vuelve a Safari, a esta página. Pulsa <b class="k">Elegir el archivo</b> → pestaña <b class="k">Recientes</b> → toca el archivo <b class="k">Analytics</b> que acabas de guardar. ¡Listo!',
+      cab: 'Recientes', filas: [{ t: 'Analytics-' + ayer + '-010012', i: '📄', c: '#8e8e93', sub: 'Hace un momento', marca: true }, { t: 'Factura.pdf', i: '📄', c: '#8e8e93', sub: 'Ayer' }] },
+  ];
+}
+function pantallaMovil(p) {
+  const filas = p.filas.map(f => el('div', { class: 'mfila' + (f.marca ? ' marca' : '') + (f.sw !== undefined ? ' conint' : '') },
+    f.i !== undefined && f.i !== '' ? el('span', { class: 'mico', style: 'background:' + (f.c || '#8e8e93') }, f.i) : null,
+    el('span', { class: 'mt' }, f.t, f.sub ? el('small', {}, f.sub) : null),
+    f.sw !== undefined ? el('span', { class: 'msw' + (f.sw ? ' on' : '') }) : el('span', { class: 'mflecha' }, '›'),
+    f.marca ? el('span', { class: 'mdedo' }, '👆') : null));
+  return el('div', { class: 'movil' },
+    el('div', { class: 'mcab' }, el('span', {}, '‹'), el('b', {}, p.cab), p.compartir ? el('span', { class: 'mcomp' }, '⬆︎') : el('span', {})),
+    el('div', { class: 'mlista' }, ...filas));
+}
+function tutorialBateria(alElegir) {
+  const pasos = pasosTutorial();
+  let n = 0;
+  const hoja = el('div', { class: 'tut', role: 'dialog', 'aria-label': 'Tutorial: sacar el archivo de la batería' });
+  const cerrar = () => { hoja.remove(); document.body.style.overflow = ''; };
+  alSalir(cerrar);
+  function pinta() {
+    const p = pasos[n], ultimo = n === pasos.length - 1;
+    hoja.replaceChildren(el('div', { class: 'wrap' },
+      el('div', { class: 'top' }, el('button', { class: 'volver', onclick: cerrar }, '✕ Cerrar'), el('span', { class: 'sub', style: 'margin-left:auto' }, `Paso ${n + 1} de ${pasos.length}`)),
+      el('div', { class: 'puntos' }, ...pasos.map((_, k) => el('i', { class: k === n ? 'on' : k < n ? 'hecho' : '' }))),
+      el('h2', {}, p.t), el('p', { html: p.x }),
+      pantallaMovil(p),
+      el('p', { class: 'sub', style: 'text-align:center;font-size:13px' }, 'Dibujo orientativo: en tu iPhone puede verse un poco distinto.'),
+      el('div', { class: 'fila' },
+        el('button', { class: 'btn sec', disabled: n === 0 ? '' : null, onclick: () => { n--; pinta(); } }, '‹ Atrás'),
+        ultimo ? el('button', { class: 'btn', onclick: () => { cerrar(); alElegir(); } }, '📂 Elegir el archivo')
+               : el('button', { class: 'btn', onclick: () => { n++; pinta(); } }, 'Siguiente ›'))));
+    hoja.scrollTop = 0;
+  }
+  document.body.style.overflow = 'hidden';
+  document.body.append(hoja);
+  pinta();
+}
+
 function tBateriaArchivo(c) {
   const salida = el('div');
   const input = el('input', { type: 'file', multiple: '', style: 'display:none' });
@@ -707,6 +784,7 @@ function tBateriaArchivo(c) {
         el('li', { html: 'Entra en <b class="k">Datos de análisis</b> y busca el último que empiece por <b class="k">"Analytics-"</b> (los ordena por fecha).' }),
         el('li', { html: 'Ábrelo, pulsa el botón de <b class="k">Compartir</b> (arriba a la derecha) y <b class="k">"Guardar en Archivos"</b>.' }),
         el('li', { html: 'Vuelve aquí, pulsa <b class="k">Elegir el archivo</b> y escógelo.' }))),
+    el('button', { class: 'btn sec', onclick: () => tutorialBateria(() => input.click()) }, '📖 Ver el tutorial con dibujos'),
     el('button', { class: 'btn', onclick: () => input.click() }, '📂 Elegir el archivo'), input, salida);
   if (R._bat) mostrar(R._bat);
   input.addEventListener('change', async () => {

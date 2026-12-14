@@ -65,7 +65,16 @@ async def main():
 
         await p.click('text=‹ Todas las pruebas')
         await p.click('.item:has-text("Batería")')
-        await p.set_input_files('input[type=file]', ARCHIVO)
+        await p.click('text=📖 Ver el tutorial con dibujos')
+        comprueba(await p.locator('.tut .movil').count() == 1 and 'Paso 1 de 7' in await p.locator('.tut').inner_text(), 'abre el tutorial con dibujo')
+        for k in range(7):
+            if CAPTURAS: await p.screenshot(path=os.path.join(CAPTURAS, f'tutorial{k+1}.png'))
+            if k < 6: await p.click('.tut >> text=Siguiente ›')
+        comprueba('Paso 7 de 7' in await p.locator('.tut').inner_text(), 'llega al último paso')
+        async with p.expect_file_chooser() as fc:
+            await p.click('.tut >> text=📂 Elegir el archivo')
+        comprueba(await p.locator('.tut').count() == 0, 'el último paso cierra el tutorial y abre el selector de archivos')
+        await (await fc.value).set_files(ARCHIVO)
         datos = await p.locator('.card.datos').inner_text()
         comprueba('Capacidad máxima' in datos and 'Ciclos de carga' in datos, 'lee capacidad y ciclos del archivo')
         if not os.environ.get('ARCHIVO'):
