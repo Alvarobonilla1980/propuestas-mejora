@@ -94,6 +94,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
+const pon = (...kids) => app.replaceChildren(...kids.flat().filter(k => k != null && k !== false));
 const app = $('#app'), ov = $('#ov');
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -220,7 +221,7 @@ const PRUEBAS = [
 /* ---------- pantalla de inicio ---------- */
 function inicio() {
   limpiar();
-  app.replaceChildren();
+  pon();
   const hechas = PRUEBAS.filter(p => R[p.id]).length;
   app.append(
     el('h1', {}, '📱 Prueba tu iPhone'),
@@ -259,7 +260,7 @@ let actual = null;
 function abrir(p) {
   limpiar();
   actual = p;
-  app.replaceChildren(
+  pon(
     el('div', { class: 'top' }, el('button', { class: 'volver', onclick: inicio }, '‹ Todas las pruebas')),
     el('h2', {}, p.ico + ' ' + p.t));
   const cuerpo = el('div');
@@ -772,6 +773,16 @@ function tutorialBateria(alElegir) {
   pinta();
 }
 
+async function bateriaDeArchivos(input) {
+  let mejor = null;
+  for (const f of input.files) {
+    try { const b = leerBateria(await f.text()); if (b && (!mejor || b.fecha > mejor.fecha)) mejor = b; } catch (e) {}
+  }
+  input.value = '';
+  return mejor;
+}
+const avisoNoSirve = () => el('div', { class: 'aviso' }, 'Ese archivo no trae los datos de la batería. Prueba con otro que empiece por "Analytics-" (no sirven los que pone "AccessoryCrash", "JetsamEvent", etc.). Si no hay ninguno, activa "Compartir análisis del iPhone" y vuelve mañana.');
+
 function tBateriaArchivo(c) {
   const salida = el('div');
   const input = el('input', { type: 'file', multiple: '', style: 'display:none' });
@@ -788,15 +799,8 @@ function tBateriaArchivo(c) {
     el('button', { class: 'btn', onclick: () => input.click() }, '📂 Elegir el archivo'), input, salida);
   if (R._bat) mostrar(R._bat);
   input.addEventListener('change', async () => {
-    let mejor = null;
-    for (const f of input.files) {
-      try { const b = leerBateria(await f.text()); if (b && (!mejor || b.fecha > mejor.fecha)) mejor = b; } catch (e) {}
-    }
-    input.value = '';
-    if (!mejor) {
-      salida.replaceChildren(el('div', { class: 'aviso' }, 'Ese archivo no trae los datos de la batería. Prueba con otro que empiece por "Analytics-" (no sirven los que pone "AccessoryCrash", "JetsamEvent", etc.). Si no hay ninguno, activa "Compartir análisis del iPhone" y vuelve mañana.'));
-      return;
-    }
+    const mejor = await bateriaDeArchivos(input);
+    if (!mejor) { salida.replaceChildren(avisoNoSirve()); return; }
     R._bat = mejor; guardar(); mostrar(mejor);
   });
   function mostrar(b) {
@@ -897,8 +901,27 @@ function certificado() {
   const est = el('p', { class: 'sub' });
   const salida = el('div');
   const pend = IDS_V1.filter(id => !R[id] || R[id].r === 'skip').length;
+  const bloqueBat = el('div', { id: 'certBat' });
+  const inBat = el('input', { type: 'file', multiple: '', style: 'display:none' });
+  inBat.addEventListener('change', async () => {
+    const b = await bateriaDeArchivos(inBat);
+    if (!b) { pintaBat(avisoNoSirve()); return; }
+    R._bat = b; guardar(); pintaBat();
+  });
+  function pintaBat(extra) {
+    if (R._bat) bloqueBat.replaceChildren(el('div', { class: 'card', style: 'border-color:#1f6b3d' },
+      el('p', { style: 'margin:0 0 4px;font-weight:700;color:var(--ok)' }, '🔋 La batería va en el certificado'),
+      el('p', { class: 'sub', style: 'margin:0' }, textoBat(R._bat)),
+      el('button', { class: 'btn peq sec', onclick: () => inBat.click() }, 'Cambiar el archivo')), inBat);
+    else bloqueBat.replaceChildren(el('div', { class: 'card', style: 'border-color:#7a5c12' },
+      el('p', { style: 'margin:0 0 4px;font-weight:700;color:#ffd166' }, '🔋 Falta la batería'),
+      el('p', { class: 'sub', style: 'margin:0' }, 'Mete el archivo de análisis del iPhone y el certificado llevará la capacidad real, los ciclos de carga y desde cuándo se usa la batería. Es lo que más mira un comprador.'),
+      el('button', { class: 'btn', onclick: () => inBat.click() }, '📂 Elegir el archivo'),
+      el('button', { class: 'btn sec', onclick: () => tutorialBateria(() => inBat.click()) }, '📖 Cómo sacar el archivo (tutorial)'),
+      extra || null), inBat);
+  }
   const campo = (t, inp, ayuda) => el('label', { class: 'campo' }, el('span', {}, t), inp, ayuda ? el('small', {}, ayuda) : null);
-  app.replaceChildren(
+  pon(
     el('div', { class: 'top' }, el('button', { class: 'volver', onclick: resumen }, '‹ Resumen')),
     el('h2', {}, '📄 Certificado en PDF'),
     el('p', { class: 'sub' }, servidor() ? 'Un documento con el resultado de la revisión, la batería y un código QR. El certificado se guarda en el servidor: quien escanee el QR verá que es auténtico y que no se ha cambiado.' : 'Un documento con el resultado de la revisión, la batería y un código QR. Quien lo escanee verá los datos originales, así se nota si alguien cambia el PDF.'),
@@ -908,7 +931,9 @@ function certificado() {
       campo('Modelo del iPhone *', iModelo, 'Lo pone en Ajustes → General → Información → Nombre del modelo.'),
       campo('Últimas 4 cifras del IMEI', iImei, 'Marca *#06# en el Teléfono. Así el certificado queda unido a ese iPhone.'),
       campo('Revisado por', iRev)),
+    bloqueBat,
     el('button', { class: 'btn', onclick: crear }, 'Crear el certificado'), est, salida);
+  pintaBat();
   const guardaCampos = () => { R._cert = { m: iModelo.value.trim().slice(0, 40), i: iImei.value.replace(/\D/g, '').slice(0, 4), p: iRev.value.trim().slice(0, 40) }; guardar(); };
   [iModelo, iImei, iRev].forEach(x => x.addEventListener('input', guardaCampos));
   window.scrollTo(0, 0);
@@ -1102,7 +1127,7 @@ async function verCert(t) {
   limpiar();
   let d = null;
   try { d = JSON.parse(deB64url(t)); } catch (e) {}
-  app.replaceChildren();
+  pon();
   if (!d || d.v !== 1 || typeof d.r !== 'string') {
     app.append(el('h2', {}, 'Certificado no válido'), el('p', {}, 'El código QR está incompleto o dañado.'),
       el('button', { class: 'btn', onclick: () => { history.replaceState(null, '', location.pathname); inicio(); } }, 'Ir a las pruebas'));
@@ -1117,17 +1142,17 @@ async function verServidor(t) {
   limpiar();
   const id = limpiaCod(t);
   const volver = el('button', { class: 'btn sec', onclick: () => { history.replaceState(null, '', location.pathname); inicio(); } }, 'Ir a la página de pruebas');
-  app.replaceChildren(el('h2', {}, 'Comprobando el certificado ' + codBonito(id) + '…'));
-  if (!servidor()) { app.replaceChildren(el('h2', {}, 'No se puede comprobar'), el('p', {}, 'Esta página no tiene servidor de certificados.'), volver); return; }
+  pon(el('h2', {}, 'Comprobando el certificado ' + codBonito(id) + '…'));
+  if (!servidor()) { pon(el('h2', {}, 'No se puede comprobar'), el('p', {}, 'Esta página no tiene servidor de certificados.'), volver); return; }
   let r;
   try { r = await llamaServidor('/c/' + id); }
-  catch (e) { app.replaceChildren(el('h2', {}, 'No se puede comprobar ahora'), el('p', {}, 'No hay conexión con el servidor. Prueba otra vez dentro de un rato.'), el('button', { class: 'btn', onclick: () => verServidor(id) }, 'Reintentar'), volver); return; }
+  catch (e) { pon(el('h2', {}, 'No se puede comprobar ahora'), el('p', {}, 'No hay conexión con el servidor. Prueba otra vez dentro de un rato.'), el('button', { class: 'btn', onclick: () => verServidor(id) }, 'Reintentar'), volver); return; }
   if (r.estado === 404) {
-    app.replaceChildren(el('h1', {}, '❌ Certificado no encontrado'),
+    pon(el('h1', {}, '❌ Certificado no encontrado'),
       el('div', { class: 'aviso' }, `No existe ningún certificado con el código ${codBonito(id)}. Revisa que lo has escrito bien. Si es correcto, el certificado es falso o se ha borrado: no te fíes.`), volver);
     return;
   }
-  if (r.estado !== 200 || !r.datos) { app.replaceChildren(el('h2', {}, 'No se puede comprobar ahora'), el('p', {}, r.error || 'El servidor ha fallado.'), volver); return; }
+  if (r.estado !== 200 || !r.datos) { pon(el('h2', {}, 'No se puede comprobar ahora'), el('p', {}, r.error || 'El servidor ha fallado.'), volver); return; }
   pintaCert(r.datos, codBonito(id), el('div', { class: 'card', style: 'border-color:#1f6b3d;background:#10241a' },
     el('p', { style: 'font-weight:700;color:var(--ok);margin:0 0 4px' }, '✅ Certificado auténtico'),
     el('p', { class: 'sub', style: 'margin:0' }, `Registrado en el servidor el ${fechaHora(r.creado)}. Estos son los datos guardados ese día: compáralos con el papel o el PDF. Si algo no coincide, el documento se ha modificado.`)));
@@ -1136,7 +1161,7 @@ async function verServidor(t) {
 function pintaCert(d, cod, cabecera) {
   const est = IDS_V1.map((id, k) => DE_LETRA[d.r[k]] || '');
   const fila = (k, v, col) => el('div', {}, el('span', {}, k), el('span', col ? { style: 'color:' + col + ';font-weight:600' } : {}, v));
-  app.replaceChildren(
+  pon(
     el('h1', {}, '📄 Certificado de revisión'),
     servidorPruebas() ? el('div', { class: 'aviso' }, 'Servidor de pruebas: ' + servidor()) : null,
     cabecera,
@@ -1173,7 +1198,7 @@ function resumen() {
   const ok = PRUEBAS.filter(p => R[p.id] && R[p.id].r === 'ok');
   const ko = PRUEBAS.filter(p => R[p.id] && R[p.id].r === 'ko');
   const pend = PRUEBAS.filter(p => !R[p.id] || R[p.id].r === 'skip');
-  app.replaceChildren(
+  pon(
     el('div', { class: 'top' }, el('button', { class: 'volver', onclick: inicio }, '‹ Todas las pruebas')),
     el('h2', {}, '📋 Resumen'),
     el('div', { class: 'resumen' },
