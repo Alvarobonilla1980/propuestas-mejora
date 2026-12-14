@@ -778,7 +778,7 @@ function urlCert(d) { return location.origin + location.pathname + '#c=' + b64ur
 
 /* servidor de certificados (worker/certificados.js, guía en GUIA_CERTIFICADOS.md) */
 // Dirección del servidor. Vacía = sin servidor (el QR lleva los datos dentro).
-const SERVIDOR_CERT = '';
+const SERVIDOR_CERT = 'https://certificados-iphone.alvarobonilla1980.workers.dev';
 // Solo mientras SERVIDOR_CERT esté vacío: ?servidor=https://… guarda uno de pruebas en este móvil (?servidor= lo quita).
 (() => {
   const q = new URLSearchParams(location.search).get('servidor');

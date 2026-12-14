@@ -25,7 +25,31 @@ async def main():
         p = await ctx.new_page()
         errores = []
         p.on('pageerror', lambda e: errores.append(str(e)))
+        modo = {'caido': True}
+        almacen = {}
+        async def servidor(route):
+            import json as J, re
+            if modo['caido']: return await route.abort()
+            req = route.request
+            cab = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, x-borrar', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS'}
+            m = re.search(r'/c/([A-Z0-9]{8})$', req.url)
+            if req.method == 'OPTIONS': return await route.fulfill(status=204, headers=cab)
+            if req.method == 'POST':
+                cid = 'K7P2QX9' + str(len(almacen) + 2)
+                almacen[cid] = {'datos': J.loads(req.post_data)['datos'], 'creado': '2026-12-14T09:32:00.000Z', 'borrar': 'CLAVE'}
+                return await route.fulfill(status=201, headers=cab, json={'id': cid, 'creado': almacen[cid]['creado'], 'borrar': 'CLAVE'})
+            if m and req.method == 'GET':
+                c = almacen.get(m.group(1))
+                if not c: return await route.fulfill(status=404, headers=cab, json={'error': 'No existe'})
+                return await route.fulfill(status=200, headers=cab, json={'id': m.group(1), 'datos': c['datos'], 'creado': c['creado']})
+            if m and req.method == 'DELETE':
+                if req.headers.get('x-borrar') != 'CLAVE': return await route.fulfill(status=403, headers=cab, json={'error': 'clave'})
+                almacen.pop(m.group(1), None)
+                return await route.fulfill(status=200, headers=cab, json={'ok': True})
+            await route.fulfill(status=404, headers=cab, json={})
+        await ctx.route('https://certificados-iphone.alvarobonilla1980.workers.dev/**', servidor)
         await p.goto(URL)
+        comprueba(await p.evaluate('SERVIDOR_CERT') == 'https://certificados-iphone.alvarobonilla1980.workers.dev', 'la página usa el servidor real (simulado en la prueba)')
         comprueba(await p.locator('.item').count() >= 20, 'la portada lista las pruebas')
 
         await p.click('.item:has-text("Pantalla")')
@@ -66,6 +90,7 @@ async def main():
         await p.fill('.campo input >> nth=1', '4821')
         await p.click('text=Crear el certificado')
         await p.wait_for_selector('img[alt="Vista previa del certificado"]')
+        comprueba(await p.locator('text=No se ha podido guardar en el servidor').count() == 1, 'si el servidor no contesta, avisa y hace el certificado sin registrar')
         cab = await p.evaluate("async () => { const a = document.querySelector('a[download]'); const b = await (await fetch(a.href)).arrayBuffer(); const t = new TextDecoder('latin1').decode(b); return [a.download, t.slice(0, 8), t.includes('/URI (') && t.includes('#c='), t.trim().endsWith('%%EOF')]; }")
         comprueba(cab[1].startswith('%PDF-1.4') and cab[2] and cab[3], 'el PDF es válido y lleva el enlace del QR')
         comprueba(cab[0].startswith('Certificado-iPhone-') and cab[0].endswith('.pdf'), 'nombre del PDF: ' + cab[0])
@@ -79,29 +104,9 @@ async def main():
         if CAPTURAS: await p2.screenshot(path=os.path.join(CAPTURAS, 'verificar.png'), full_page=True)
         await p2.goto(URL + '#c=basura')
         comprueba(await p2.locator('text=Certificado no válido').count() == 1, 'un QR dañado avisa de que no es válido')
-        # con servidor de certificados (simulado)
-        almacen = {}
-        async def servidor(route):
-            import json as J, re
-            req = route.request
-            cab = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, x-borrar', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS'}
-            m = re.search(r'/c/([A-Z0-9]{8})$', req.url)
-            if req.method == 'OPTIONS': return await route.fulfill(status=204, headers=cab)
-            if req.method == 'POST':
-                cid = 'K7P2QX9' + str(len(almacen) + 2)
-                almacen[cid] = {'datos': J.loads(req.post_data)['datos'], 'creado': '2026-12-14T09:32:00.000Z', 'borrar': 'CLAVE'}
-                return await route.fulfill(status=201, headers=cab, json={'id': cid, 'creado': almacen[cid]['creado'], 'borrar': 'CLAVE'})
-            if m and req.method == 'GET':
-                c = almacen.get(m.group(1))
-                if not c: return await route.fulfill(status=404, headers=cab, json={'error': 'No existe'})
-                return await route.fulfill(status=200, headers=cab, json={'id': m.group(1), 'datos': c['datos'], 'creado': c['creado']})
-            if m and req.method == 'DELETE':
-                if req.headers.get('x-borrar') != 'CLAVE': return await route.fulfill(status=403, headers=cab, json={'error': 'clave'})
-                almacen.pop(m.group(1), None)
-                return await route.fulfill(status=200, headers=cab, json={'ok': True})
-            await route.fulfill(status=404, headers=cab, json={})
-        await ctx.route('https://cert.prueba/**', servidor)
-        await p.goto(URL + '?servidor=https://cert.prueba')
+        # con el servidor funcionando (simulado)
+        modo['caido'] = False
+        await p.goto(URL)
         await p.click('text=Ver resumen')
         await p.click('text=Certificado en PDF con QR')
         await p.click('text=Crear el certificado')
