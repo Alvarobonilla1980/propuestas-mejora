@@ -220,6 +220,15 @@ function inicio() {
     app.append(el('button', { class: 'item', onclick: () => abrir(p) },
       el('span', { class: 'ico' }, p.ico), el('span', { class: 't' }, p.t, el('small', {}, p.d)), chip));
   }
+  if (servidor()) {
+    const iCod = el('input', { type: 'text', placeholder: 'Ej.: K7P2-QX9M', autocomplete: 'off', autocapitalize: 'characters', style: 'text-transform:uppercase' });
+    const estC = el('p', { class: 'sub' });
+    const ir = () => { const id = limpiaCod(iCod.value); if (id.length !== 8) { estC.textContent = 'El código tiene 8 letras y números.'; return; } location.hash = '#v=' + id; };
+    iCod.addEventListener('keydown', e => { if (e.key === 'Enter') ir(); });
+    app.append(el('div', { class: 'grupo' }, '¿Te han dado un certificado?'),
+      el('div', { class: 'card' }, el('label', { class: 'campo' }, el('span', {}, 'Escribe el código del certificado'), iCod, el('small', {}, 'O escanea su código QR con la cámara.')),
+        el('button', { class: 'btn sec', style: 'margin:0', onclick: ir }, '🔎 Comprobar'), estC));
+  }
   app.append(el('div', { class: 'grupo' }, 'Resultado'),
     el('button', { class: 'btn', onclick: resumen }, `Ver resumen (${hechas} de ${PRUEBAS.length})`));
   window.scrollTo(0, 0);
@@ -767,6 +776,38 @@ function datosCert() {
 }
 function urlCert(d) { return location.origin + location.pathname + '#c=' + b64url(JSON.stringify(d)); }
 
+/* servidor de certificados (worker/certificados.js, guía en GUIA_CERTIFICADOS.md) */
+// Dirección del servidor. Vacía = sin servidor (el QR lleva los datos dentro).
+const SERVIDOR_CERT = '';
+// Solo mientras SERVIDOR_CERT esté vacío: ?servidor=https://… guarda uno de pruebas en este móvil (?servidor= lo quita).
+(() => {
+  const q = new URLSearchParams(location.search).get('servidor');
+  if (q === null) return;
+  if (q) localStorage.setItem('ipt_servidor', q.trim().replace(/\/+$/, '')); else localStorage.removeItem('ipt_servidor');
+  history.replaceState(null, '', location.pathname + location.hash);
+})();
+const servidor = () => SERVIDOR_CERT || localStorage.getItem('ipt_servidor') || '';
+const servidorPruebas = () => !SERVIDOR_CERT && !!localStorage.getItem('ipt_servidor');
+const codBonito = id => id.slice(0, 4) + '-' + id.slice(4);
+const limpiaCod = t => (t || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+const fechaHora = iso => { const d = new Date(iso); return d.toLocaleDateString('es-ES') + ' a las ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); };
+async function llamaServidor(ruta, opciones = {}) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch(servidor() + ruta, { ...opciones, signal: ctl.signal });
+    const j = await r.json().catch(() => ({}));
+    return { estado: r.status, ...j };
+  } finally { clearTimeout(t); }
+}
+async function registrar(d) {
+  const k = JSON.stringify(d);
+  if (R._reg && R._reg.k === k && R._reg.s === servidor()) return R._reg;   // mismo certificado: no se guarda dos veces
+  const r = await llamaServidor('/c', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ datos: d }) });
+  if (r.estado !== 201 || !r.id) throw new Error(r.error || 'El servidor no responde bien (' + r.estado + ').');
+  R._reg = { k, s: servidor(), id: r.id, creado: r.creado, borrar: r.borrar }; guardar();
+  return R._reg;
+}
+
 function certificado() {
   limpiar();
   const c = R._cert || {};
@@ -781,7 +822,8 @@ function certificado() {
   app.replaceChildren(
     el('div', { class: 'top' }, el('button', { class: 'volver', onclick: resumen }, '‹ Resumen')),
     el('h2', {}, '📄 Certificado en PDF'),
-    el('p', { class: 'sub' }, 'Un documento con el resultado de la revisión, la batería y un código QR. Quien lo escanee verá los datos originales, así se nota si alguien cambia el PDF.'),
+    el('p', { class: 'sub' }, servidor() ? 'Un documento con el resultado de la revisión, la batería y un código QR. El certificado se guarda en el servidor: quien escanee el QR verá que es auténtico y que no se ha cambiado.' : 'Un documento con el resultado de la revisión, la batería y un código QR. Quien lo escanee verá los datos originales, así se nota si alguien cambia el PDF.'),
+    servidorPruebas() ? el('div', { class: 'aviso' }, 'Servidor de pruebas: ' + servidor()) : null,
     pend ? el('div', { class: 'aviso' }, `Hay ${pend} prueba${pend === 1 ? '' : 's'} sin hacer o saltada${pend === 1 ? '' : 's'}. Saldrán como "Sin hacer" en el certificado.`) : null,
     el('div', { class: 'card' },
       campo('Modelo del iPhone *', iModelo, 'Lo pone en Ajustes → General → Información → Nombre del modelo.'),
@@ -795,11 +837,16 @@ function certificado() {
   async function crear() {
     guardaCampos();
     if (!R._cert.m) { est.textContent = 'Escribe el modelo del iPhone.'; iModelo.focus(); return; }
-    est.textContent = 'Creando…';
     const d = datosCert();
-    const url = urlCert(d);
-    const cod = await codigo(JSON.stringify(d));
-    const cv = dibujaCert(d, url, cod);
+    let reg = null, aviso = null;
+    if (servidor()) {
+      est.textContent = 'Guardando el certificado en el servidor…';
+      try { reg = await registrar(d); }
+      catch (e) { aviso = el('div', { class: 'aviso' }, 'No se ha podido guardar en el servidor (' + (e.name === 'AbortError' ? 'no contesta' : e.message) + '). Se ha hecho el certificado sin registrar; vuelve a pulsar "Crear el certificado" más tarde para registrarlo.'); }
+    } else est.textContent = 'Creando…';
+    const url = reg ? location.origin + location.pathname + '#v=' + reg.id : urlCert(d);
+    const cod = reg ? codBonito(reg.id) : await codigo(JSON.stringify(d));
+    const cv = dibujaCert(d, url, cod, reg);
     const pdf = hazPdf(cv, QR_ZONA, url);
     const nombre = `Certificado-iPhone-${fechaES(d.f).replace(/\//g, '-')}${cod ? '-' + cod : ''}.pdf`;
     const archivo = new File([pdf], nombre, { type: 'application/pdf' });
@@ -812,15 +859,29 @@ function certificado() {
     if (navigator.canShare && navigator.canShare({ files: [archivo] }))
       botones.push(el('button', { class: 'btn', onclick: async () => { try { await navigator.share({ files: [archivo], title: 'Certificado de revisión' }); } catch (e) {} } }, '📤 Compartir el PDF'));
     botones.push(el('a', { class: 'btn' + (botones.length ? ' sec' : ''), href: enlace, download: nombre, style: 'text-align:center;text-decoration:none' }, '⬇️ Descargar el PDF'));
-    salida.replaceChildren(el('div', { class: 'grupo' }, 'Vista previa'), img, ...botones,
-      el('p', { class: 'sub' }, 'Código del certificado: ' + (cod || '—')));
+    const info = reg
+      ? el('p', { class: 'sub' }, `✅ Registrado en el servidor el ${fechaHora(reg.creado)}. Código: ${cod}. Cualquiera puede comprobarlo escaneando el QR o escribiendo el código en esta página.`)
+      : el('p', { class: 'sub' }, 'Código del certificado: ' + (cod || '—'));
+    const extra = [];
+    if (reg && reg.borrar) {
+      const estB = el('p', { class: 'sub' });
+      extra.push(el('button', { class: 'btn sec', onclick: async () => {
+        if (!confirm('¿Borrar este certificado del servidor? Quien escanee el QR verá que no existe.')) return;
+        try {
+          const r = await llamaServidor('/c/' + reg.id, { method: 'DELETE', headers: { 'x-borrar': reg.borrar } });
+          if (r.estado !== 200) throw new Error(r.error || 'error ' + r.estado);
+          delete R._reg; guardar(); estB.textContent = 'Borrado del servidor.';
+        } catch (e) { estB.textContent = 'No se ha podido borrar: ' + e.message; }
+      } }, '🗑️ Borrar del servidor'), estB);
+    }
+    salida.replaceChildren(aviso, el('div', { class: 'grupo' }, 'Vista previa'), img, ...botones, info, ...extra);
     img.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
 
 /* dibujo del certificado: A4 en coordenadas 827×1169 */
 const QR_ZONA = { x: 567, y: 905, t: 210 };
-function dibujaCert(d, url, cod) {
+function dibujaCert(d, url, cod, reg) {
   const K = 2.5, W = 827, H = 1169;
   const cv = document.createElement('canvas'); cv.width = W * K; cv.height = H * K;
   const g = cv.getContext('2d'); g.scale(K, K);
@@ -836,7 +897,8 @@ function dibujaCert(d, url, cod) {
   txt('Certificado de revisión', 50, 66, 34, '#fff', '700');
   txt('iPhone de segunda mano', 50, 98, 18, '#9aa3b2');
   txt('Fecha: ' + fechaES(d.f), W - 50, 62, 16, '#fff', '', 'right');
-  if (cod) txt('Código: ' + cod, W - 50, 90, 16, '#9aa3b2', '', 'right');
+  if (cod) txt('Código: ' + cod, W - 50, 90, 16, reg ? '#fff' : '#9aa3b2', reg ? '600' : '', 'right');
+  if (reg) txt('✓ Registrado el ' + fechaHora(reg.creado), W - 50, 114, 13, '#2ecc71', '600', 'right');
 
   // datos del iPhone
   let y = 160;
@@ -923,7 +985,9 @@ function dibujaCert(d, url, cod) {
     for (const w of t.split(' ')) { const prueba = linea ? linea + ' ' + w : w; if (g.measureText(prueba).width > max && linea) { txt(linea, x, yy, tam, col, peso); linea = w; yy += tam * 1.4; } else linea = prueba; }
     if (linea) txt(linea, x, yy, tam, col, peso); return yy + tam * 1.4;
   };
-  let ya = parrafo('Escanea el código QR con la cámara para ver los datos originales de este certificado. Si no coinciden con los de este papel, el documento se ha modificado.', 50, QR_ZONA.y + 20, 480, 15, '#1b1f27', '600');
+  let ya = parrafo(reg
+    ? `Comprueba que es auténtico: escanea el código QR con la cámara, o entra en la página y escribe el código ${cod}. Verás los datos registrados en el servidor el ${fechaES(reg.creado.slice(0, 10))}; si no coinciden con los de este papel, el documento se ha modificado.`
+    : 'Escanea el código QR con la cámara para ver los datos originales de este certificado. Si no coinciden con los de este papel, el documento se ha modificado.', 50, QR_ZONA.y + 20, 480, 15, '#1b1f27', '600');
   parrafo('Las pruebas las hace y las marca la persona que revisa el iPhone, siguiendo los pasos de la página. Los datos de la batería salen del archivo de análisis del propio iPhone. Este documento recoge el estado del iPhone el día de la revisión y no es una garantía.', 50, ya + 8, 480, 13, '#6b7280');
   g.fillStyle = '#e3e7ee'; g.fillRect(50, H - 50, W - 100, 1);
   txt('Prueba tu iPhone · alvarobonilla1980.github.io/propuestas-mejora/iphone', 50, H - 26, 12, '#9aa3b2');
@@ -966,11 +1030,37 @@ async function verCert(t) {
     return;
   }
   const cod = await codigo(JSON.stringify(d));
+  pintaCert(d, cod, el('p', { class: 'sub' }, 'Estos son los datos originales guardados en el código QR. Compáralos con el papel o el PDF: si algo no coincide, el documento se ha modificado.'));
+}
+
+/* vista al escanear el QR de un certificado registrado (#v=CÓDIGO) */
+async function verServidor(t) {
+  limpiar();
+  const id = limpiaCod(t);
+  const volver = el('button', { class: 'btn sec', onclick: () => { history.replaceState(null, '', location.pathname); inicio(); } }, 'Ir a la página de pruebas');
+  app.replaceChildren(el('h2', {}, 'Comprobando el certificado ' + codBonito(id) + '…'));
+  if (!servidor()) { app.replaceChildren(el('h2', {}, 'No se puede comprobar'), el('p', {}, 'Esta página no tiene servidor de certificados.'), volver); return; }
+  let r;
+  try { r = await llamaServidor('/c/' + id); }
+  catch (e) { app.replaceChildren(el('h2', {}, 'No se puede comprobar ahora'), el('p', {}, 'No hay conexión con el servidor. Prueba otra vez dentro de un rato.'), el('button', { class: 'btn', onclick: () => verServidor(id) }, 'Reintentar'), volver); return; }
+  if (r.estado === 404) {
+    app.replaceChildren(el('h1', {}, '❌ Certificado no encontrado'),
+      el('div', { class: 'aviso' }, `No existe ningún certificado con el código ${codBonito(id)}. Revisa que lo has escrito bien. Si es correcto, el certificado es falso o se ha borrado: no te fíes.`), volver);
+    return;
+  }
+  if (r.estado !== 200 || !r.datos) { app.replaceChildren(el('h2', {}, 'No se puede comprobar ahora'), el('p', {}, r.error || 'El servidor ha fallado.'), volver); return; }
+  pintaCert(r.datos, codBonito(id), el('div', { class: 'card', style: 'border-color:#1f6b3d;background:#10241a' },
+    el('p', { style: 'font-weight:700;color:var(--ok);margin:0 0 4px' }, '✅ Certificado auténtico'),
+    el('p', { class: 'sub', style: 'margin:0' }, `Registrado en el servidor el ${fechaHora(r.creado)}. Estos son los datos guardados ese día: compáralos con el papel o el PDF. Si algo no coincide, el documento se ha modificado.`)));
+}
+
+function pintaCert(d, cod, cabecera) {
   const est = IDS_V1.map((id, k) => DE_LETRA[d.r[k]] || '');
   const fila = (k, v, col) => el('div', {}, el('span', {}, k), el('span', col ? { style: 'color:' + col + ';font-weight:600' } : {}, v));
-  app.append(
+  app.replaceChildren(
     el('h1', {}, '📄 Certificado de revisión'),
-    el('p', { class: 'sub' }, 'Estos son los datos originales guardados en el código QR. Compáralos con el papel o el PDF: si algo no coincide, el documento se ha modificado.'),
+    servidorPruebas() ? el('div', { class: 'aviso' }, 'Servidor de pruebas: ' + servidor()) : null,
+    cabecera,
     el('div', { class: 'card datos' },
       fila('Fecha de la revisión', fechaES(d.f)),
       fila('Código', cod || '—'),
@@ -1036,8 +1126,13 @@ function resumen() {
   window.scrollTo(0, 0);
 }
 
-if (location.hash.startsWith('#c=')) verCert(location.hash.slice(3)); else inicio();
-addEventListener('hashchange', () => { if (location.hash.startsWith('#c=')) verCert(location.hash.slice(3)); });
+function ruta() {
+  if (location.hash.startsWith('#v=')) { verServidor(location.hash.slice(3)); return true; }
+  if (location.hash.startsWith('#c=')) { verCert(location.hash.slice(3)); return true; }
+  return false;
+}
+if (!ruta()) inicio();
+addEventListener('hashchange', ruta);
 </script>
 </body>
 </html>

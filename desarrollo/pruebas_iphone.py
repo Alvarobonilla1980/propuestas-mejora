@@ -79,6 +79,58 @@ async def main():
         if CAPTURAS: await p2.screenshot(path=os.path.join(CAPTURAS, 'verificar.png'), full_page=True)
         await p2.goto(URL + '#c=basura')
         comprueba(await p2.locator('text=Certificado no válido').count() == 1, 'un QR dañado avisa de que no es válido')
+        # con servidor de certificados (simulado)
+        almacen = {}
+        async def servidor(route):
+            import json as J, re
+            req = route.request
+            cab = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, x-borrar', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS'}
+            m = re.search(r'/c/([A-Z0-9]{8})$', req.url)
+            if req.method == 'OPTIONS': return await route.fulfill(status=204, headers=cab)
+            if req.method == 'POST':
+                cid = 'K7P2QX9' + str(len(almacen) + 2)
+                almacen[cid] = {'datos': J.loads(req.post_data)['datos'], 'creado': '2026-12-14T09:32:00.000Z', 'borrar': 'CLAVE'}
+                return await route.fulfill(status=201, headers=cab, json={'id': cid, 'creado': almacen[cid]['creado'], 'borrar': 'CLAVE'})
+            if m and req.method == 'GET':
+                c = almacen.get(m.group(1))
+                if not c: return await route.fulfill(status=404, headers=cab, json={'error': 'No existe'})
+                return await route.fulfill(status=200, headers=cab, json={'id': m.group(1), 'datos': c['datos'], 'creado': c['creado']})
+            if m and req.method == 'DELETE':
+                if req.headers.get('x-borrar') != 'CLAVE': return await route.fulfill(status=403, headers=cab, json={'error': 'clave'})
+                almacen.pop(m.group(1), None)
+                return await route.fulfill(status=200, headers=cab, json={'ok': True})
+            await route.fulfill(status=404, headers=cab, json={})
+        await ctx.route('https://cert.prueba/**', servidor)
+        await p.goto(URL + '?servidor=https://cert.prueba')
+        await p.click('text=Ver resumen')
+        await p.click('text=Certificado en PDF con QR')
+        await p.click('text=Crear el certificado')
+        await p.wait_for_selector('text=Registrado en el servidor')
+        comprueba(len(almacen) == 1, 'el certificado se guarda en el servidor')
+        await p.click('text=Crear el certificado')
+        await p.wait_for_selector('img[alt="Vista previa del certificado"]')
+        comprueba(len(almacen) == 1, 'si no cambia nada, no se guarda dos veces')
+        pdf = await p.evaluate("async () => new TextDecoder('latin1').decode(await (await fetch(document.querySelector('a[download]').href)).arrayBuffer())")
+        comprueba('#v=K7P2QX92' in pdf, 'el QR del PDF lleva el código del servidor')
+        if CAPTURAS: await p.screenshot(path=os.path.join(CAPTURAS, 'cert_servidor.png'), full_page=True)
+        await p2.goto(URL + '#v=K7P2QX92')
+        await p2.wait_for_selector('text=Certificado auténtico')
+        txt = await p2.locator('#app').inner_text()
+        comprueba('14/12/2026' in txt and 'iPhone 13, 128 GB' in txt, 'al escanear se ve «Certificado auténtico» con sus datos')
+        if CAPTURAS: await p2.screenshot(path=os.path.join(CAPTURAS, 'autentico.png'), full_page=True)
+        await p2.goto(URL + '#v=ZZZZ-ZZZZ')
+        await p2.wait_for_selector('text=Certificado no encontrado')
+        comprueba(True, 'un código inventado sale como «no encontrado»')
+        if CAPTURAS: await p2.screenshot(path=os.path.join(CAPTURAS, 'falso.png'))
+        await p2.goto(URL)
+        await p2.fill('input[placeholder^="Ej.: K7P2"]', 'k7p2-qx92')
+        await p2.click('text=🔎 Comprobar')
+        await p2.wait_for_selector('text=Certificado auténtico')
+        comprueba(True, 'se puede comprobar escribiendo el código en la portada')
+        p.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await p.click('text=Borrar del servidor')
+        await p.wait_for_selector('text=Borrado del servidor')
+        comprueba(not almacen, 'se puede borrar del servidor')
         comprueba(not errores, 'sin errores de JavaScript ' + '; '.join(errores))
         await nav.close()
 
