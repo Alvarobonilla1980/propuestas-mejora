@@ -206,6 +206,7 @@ function inicio() {
   app.append(
     el('h1', {}, '📱 Prueba tu iPhone'),
     el('p', { class: 'sub' }, 'Para revisar un iPhone de segunda mano antes de comprarlo. Ve entrando en cada prueba y marca si funciona bien o falla. Al final tienes el resumen.'),
+    el('p', { class: 'sub', style: 'margin-top:-2px' }, el('a', { href: 'info/', style: 'color:var(--acc)' }, '¿Qué es esto? Ver cómo funciona →')),
   );
   if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
     app.append(el('div', { class: 'aviso' }, 'Abre esta página en el iPhone que quieres revisar, con Safari.'));

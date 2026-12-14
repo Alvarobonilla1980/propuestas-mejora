@@ -136,6 +136,16 @@ async def main():
         await p.click('text=Borrar del servidor')
         await p.wait_for_selector('text=Borrado del servidor')
         comprueba(not almacen, 'se puede borrar del servidor')
+        # página de presentación
+        p3 = await ctx.new_page()
+        p3.on('pageerror', lambda e: errores.append(str(e)))
+        await p3.goto(URL.replace('iphone/index.html', 'iphone/info/index.html'))
+        comprueba(await p3.locator('h1').count() == 1 and await p3.locator('img[src="certificado-ejemplo.jpg"]').evaluate('i => i.naturalWidth') > 0, 'la página de presentación carga con su imagen')
+        comprueba(await p3.locator('meta[property="og:image"]').count() == 1, 'la presentación tiene imagen para compartir')
+        await p3.fill('#cod', 'x4px-yurj')
+        await p3.click('#fc button')
+        await p3.wait_for_url('**/iphone/#v=X4PXYURJ')
+        comprueba(True, 'desde la presentación se comprueba un certificado por su código')
         comprueba(not errores, 'sin errores de JavaScript ' + '; '.join(errores))
         await nav.close()
 
