@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carbonara auténtica</title>
+<meta name="description" content="Receta interactiva de espaguetis a la carbonara auténtica: guanciale, huevo, pecorino y pimienta. Sin nata.">
+<meta name="theme-color" content="#7a1e12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carbonara">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--rojo:#b83a22;--rojo2:#7a1e12;--crema:#fbf6ec;--papel:#fffdf8;--tinta:#2a1d16;--suave:#7b6a5c;--oro:#e7a92c;--linea:#ecdfca;--verde:#3d8b4f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--crema);color:var(--tinta);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+header{background:linear-gradient(160deg,var(--rojo),var(--rojo2));color:#fff;padding:calc(env(safe-area-inset-top) + 22px) 20px 26px;position:relative;overflow:hidden}
+header h1{font-size:32px}
+header p{margin:6px 0 0;opacity:.9;font-size:15px}
+header .plato{position:absolute;right:-36px;bottom:-40px;width:150px;height:150px;opacity:.18;border-radius:50%}
+header h1,header p,.chips{position:relative}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{background:rgba(255,255,255,.16);border-radius:99px;padding:4px 12px;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom))}
+.tabs{position:sticky;top:0;z-index:5;display:flex;background:var(--crema);padding:10px 0;gap:6px;border-bottom:1px solid var(--linea)}
+.tabs button{flex:1;padding:10px 2px;border-radius:12px;font-weight:600;font-size:14px;color:var(--suave);white-space:nowrap}
+.tabs button.on{background:var(--tinta);color:#fff}
+section[data-t]{display:none;padding-top:16px}
+section[data-t].on{display:block}
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.card h2{font-size:22px;margin-bottom:8px}
+.raciones{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.raciones .ctl{display:flex;align-items:center;gap:6px}
+.raciones button{width:48px;height:48px;border-radius:50%;background:var(--tinta);color:#fff;font-size:26px;line-height:1}
+.raciones output{min-width:64px;text-align:center;font-size:30px;font-family:Georgia,serif;font-weight:700}
+.raciones small{display:block;color:var(--suave);font-size:13px}
+ul.ing{list-style:none;margin:0;padding:0}
+ul.ing li{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--linea)}
+ul.ing li:last-child{border-bottom:0}
+ul.ing .ok{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid #cdbba1;display:grid;place-items:center;color:#fff;font-size:17px}
+ul.ing li.hecho .ok{background:var(--verde);border-color:var(--verde)}
+ul.ing li.hecho .txt{color:var(--suave);text-decoration:line-through}
+ul.ing .em{font-size:24px;flex:none;width:30px;text-align:center}
+ul.ing .txt{flex:1}
+ul.ing .cant{font-weight:700;white-space:nowrap}
+ul.ing .nota{display:block;font-size:13px;color:var(--suave)}
+.aviso{background:#fff3d6;border:1px solid #f0d28c;border-radius:14px;padding:12px 14px;font-size:15px}
+.no{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.no div{background:#fbe9e4;border-radius:12px;padding:10px;font-size:14px;text-align:center}
+.no b{display:block;font-size:22px}
+.btn{display:block;width:100%;padding:16px;border-radius:16px;background:var(--rojo);color:#fff;font-weight:700;font-size:18px;text-align:center}
+.btn.sec{background:var(--tinta)}
+.btn.claro{background:#efe4d1;color:var(--tinta)}
+/* Pasos */
+.progreso{display:flex;gap:4px;margin:4px 0 14px}
+.progreso i{flex:1;height:6px;border-radius:9px;background:var(--linea)}
+.progreso i.on{background:var(--rojo)}
+.paso{min-height:52vh}
+.paso .num{color:var(--rojo);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.paso h2{font-size:28px;margin:4px 0 12px}
+.paso .ilus{font-size:64px;text-align:center;margin:6px 0 10px}
+.paso p{margin:0 0 12px;font-size:19px}
+.paso ul{margin:0 0 12px;padding-left:22px;font-size:18px}
+.paso li{margin-bottom:6px}
+.clave{border-left:5px solid var(--oro);background:#fff7e3;padding:10px 12px;border-radius:0 12px 12px 0;font-size:16px;margin:12px 0}
+.temp{display:inline-block;background:var(--tinta);color:#fff;border-radius:8px;padding:1px 8px;font-size:15px;font-weight:600}
+.nav{display:flex;gap:10px;margin-top:16px}
+.nav .btn{flex:1}
+.reloj{display:flex;align-items:center;gap:10px;background:var(--tinta);color:#fff;border-radius:16px;padding:12px 14px;margin:12px 0}
+.reloj .t{font:700 32px/1 ui-monospace,Menlo,monospace;flex:1}
+.reloj .t small{display:block;font:500 13px/1.3 -apple-system,sans-serif;opacity:.75;margin-top:4px}
+.reloj button{background:#fff;color:var(--tinta);border-radius:12px;padding:10px 14px;font-weight:700}
+.reloj .mm{background:rgba(255,255,255,.15);color:#fff;width:40px;padding:10px 0}
+/* Barra de temporizadores */
+#barra{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;overflow-x:auto;background:rgba(42,29,22,.96);backdrop-filter:blur(8px)}
+#barra:empty{display:none}
+.tm{flex:none;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:8px 10px;font-size:14px}
+.tm b{font:700 20px ui-monospace,Menlo,monospace}
+.tm.fin{background:var(--rojo);animation:lat .8s infinite alternate}
+.tm button{color:#fff;opacity:.8;font-size:18px;padding:0 4px}
+@keyframes lat{to{background:#e25a3a}}
+/* Ciencia */
+.termo{position:relative;height:46px;border-radius:12px;background:linear-gradient(90deg,#f6e3a6 0%,#f3cf6a 45%,#e9a43c 70%,#cf6a2c 100%);margin:40px 0 6px}
+.termo .m{position:absolute;top:-6px;bottom:-6px;width:4px;background:var(--tinta);border-radius:3px;transform:translateX(-2px)}
+.termo .m span{position:absolute;top:-26px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--rojo);height:32px}
+.estado{font-size:18px;font-weight:700;margin-top:6px;min-height:54px}
+.mitos details{border-bottom:1px solid var(--linea);padding:12px 0}
+.mitos details:last-child{border-bottom:0}
+.mitos summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.mitos summary::after{content:"+";color:var(--rojo);font-size:22px;line-height:1}
+.mitos details[open] summary::after{content:"–"}
+.mitos p{margin:8px 0 0;color:#4e4037}
+.inst{font-size:15px}
+.inst ol{padding-left:20px;margin:6px 0 0}
+.pie{color:var(--suave);font-size:13px;text-align:center;margin-top:20px}
+.final{text-align:center}
+.final .ilus{font-size:80px}
+.pantalla{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--suave);margin:-4px 0 10px}
+.pantalla input{width:20px;height:20px;accent-color:var(--rojo)}
+</style>
+</head>
+<body>
+<header>
+  <img class="plato" src="icon-512.png" alt="">
+  <h1>Spaghetti alla carbonara</h1>
+  <p>La auténtica romana: guanciale, huevo, pecorino y pimienta. <b>Sin nata.</b></p>
+  <div class="chips"><span class="chip">⏱ 25 min</span><span class="chip">🔥 Fácil, pero con truco</span><span class="chip">🇮🇹 Roma</span></div>
+</header>
+
+<main>
+<nav class="tabs" role="tablist">
+  <button data-go="ing" class="on">🛒 Ingredientes</button>
+  <button data-go="pasos">👨‍🍳 Cocinar</button>
+  <button data-go="truco">🧪 El truco</button>
+</nav>
+
+<!-- INGREDIENTES -->
+<section data-t="ing" class="on">
+  <div class="card raciones">
+    <div><h2 style="margin:0">¿Para cuántos?</h2><small>Las cantidades cambian solas</small></div>
+    <div class="ctl">
+      <button id="menos" aria-label="Menos raciones">−</button>
+      <output id="nPers">2</output>
+      <button id="mas" aria-label="Más raciones">+</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Lo que necesitas</h2>
+    <ul class="ing" id="lista"></ul>
+    <p style="margin:10px 0 0;font-size:14px;color:var(--suave)">Toca cada ingrediente para marcarlo cuando lo tengas.</p>
+  </div>
+
+  <div class="card">
+    <h2>Lo que NO lleva</h2>
+    <div class="no">
+      <div><b>🥛</b>Nata</div>
+      <div><b>🧄</b>Ajo</div>
+      <div><b>🧅</b>Cebolla</div>
+      <div><b>🥓</b>Bacon ahumado</div>
+      <div><b>🫒</b>Aceite</div>
+      <div><b>🍄</b>Champiñones</div>
+    </div>
+    <p style="margin:10px 0 0;font-size:15px">La cremosidad sale solo del huevo, el queso, la grasa del guanciale y el agua de la pasta.</p>
+  </div>
+
+  <button class="btn" data-go="pasos">Empezar a cocinar →</button>
+</section>
+
+<!-- PASOS -->
+<section data-t="pasos">
+  <div class="progreso" id="prog"></div>
+  <label class="pantalla"><input type="checkbox" id="despierta"> Mantener la pantalla encendida mientras cocino</label>
+  <div class="card paso" id="paso"></div>
+  <div class="nav">
+    <button class="btn claro" id="ant">← Atrás</button>
+    <button class="btn" id="sig">Siguiente →</button>
+  </div>
+</section>
+
+<!-- TRUCO -->
+<section data-t="truco">
+  <div class="card">
+    <h2>¿Crema o huevos revueltos?</h2>
+    <p style="margin:0">Todo depende de la temperatura a la que mezclas el huevo con la pasta. Mueve la barra y mira qué pasa:</p>
+    <div class="termo"><div class="m" id="marca"><span id="grados">65 °C</span></div></div>
+    <input type="range" id="temp" min="40" max="100" value="65" aria-label="Temperatura">
+    <div class="estado" id="estado"></div>
+    <div class="clave">El huevo empieza a espesar hacia los 63–65 °C y se corta (grumos) por encima de unos 70 °C. Por eso la sartén va <b>fuera del fuego</b> y el agua de la pasta ayuda a controlar el punto.</div>
+  </div>
+
+  <div class="card mitos">
+    <h2>Dudas y trucos</h2>
+    <details><summary>No encuentro guanciale, ¿qué uso?</summary><p>Lo mejor es pedirlo en una tienda italiana o un buen charcutero. Si no hay, la <b>panceta curada</b> (no ahumada) es lo que más se parece. El bacon ahumado cambia mucho el sabor.</p></details>
+    <details><summary>¿Pecorino o parmesano?</summary><p>La auténtica lleva <b>pecorino romano</b> (oveja, más salado e intenso). Hay quien mezcla mitad pecorino y mitad parmesano para que sea más suave. Si lo mezclas, sigue estando buena; solo deja de ser la de Roma "de libro".</p></details>
+    <details><summary>¿Yemas o huevo entero?</summary><p>Más yemas = más cremosa y amarilla. Huevo entero = más ligera y menos riesgo de que quede pesada. La app usa una yema por persona más medio huevo entero, que es un buen punto medio.</p></details>
+    <details><summary>Me ha quedado seca</summary><p>Añade agua de cocción caliente a cucharadas y remueve fuerte. Por eso se guarda siempre un vaso.</p></details>
+    <details><summary>Me han salido grumos (huevo cuajado)</summary><p>La sartén estaba demasiado caliente. La próxima vez espera un minuto con el fuego apagado antes de echar la crema, o mézclalo todo en un bol grande en vez de en la sartén.</p></details>
+    <details><summary>Ha quedado líquida</summary><p>Le falta un poco de calor: pon la sartén a fuego muy bajo y remueve sin parar unos segundos, hasta que espese. Retírala en cuanto nape la pasta.</p></details>
+    <details><summary>¿Y la sal?</summary><p>Poca. El guanciale y el pecorino ya son salados. Echa menos sal al agua de lo normal y no añadas sal al final sin probar.</p></details>
+    <details><summary>¿Espaguetis o rigatoni?</summary><p>En Roma se hace mucho con <b>rigatoni</b>, <b>tonnarelli</b> o espaguetis. Cualquiera vale; la receta es la misma, cambia el tiempo de cocción.</p></details>
+  </div>
+
+  <div class="card inst" id="instalar">
+    <h2>📲 Instálala en el móvil</h2>
+    <p style="margin:0 0 6px">Así la tienes con su icono y funciona sin internet en la cocina.</p>
+    <b>iPhone (Safari):</b>
+    <ol><li>Toca el botón <b>Compartir</b> (cuadrado con flecha).</li><li>Elige <b>Añadir a pantalla de inicio</b>.</li><li>Toca <b>Añadir</b>.</li></ol>
+    <b style="display:block;margin-top:10px">Android (Chrome):</b>
+    <ol><li>Toca el menú <b>⋮</b> arriba a la derecha.</li><li>Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</li></ol>
+    <button class="btn" id="btnInstalar" style="margin-top:12px;display:none">Instalar ahora</button>
+  </div>
+  <p class="pie">Receta tradicional romana. Buen provecho. 🍝</p>
+</section>
+</main>
+
+<div id="barra" aria-live="polite"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const guarda = (k, v) => { try { localStorage.setItem('carb_' + k, JSON.stringify(v)); } catch (e) {} };
+const lee = (k, d) => { try { const v = JSON.parse(localStorage.getItem('carb_' + k)); return v === null ? d : v; } catch (e) { return d; } };
+
+/* ---------- Pestañas ---------- */
+function ir(t) {
+  $$('section[data-t]').forEach(s => s.classList.toggle('on', s.dataset.t === t));
+  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === t));
+  guarda('tab', t);
+  window.scrollTo({ top: 0 });
+}
+$$('[data-go]').forEach(b => b.addEventListener('click', () => ir(b.dataset.go)));
+
+/* ---------- Ingredientes ---------- */
+let n = lee('n', 2);
+let marcados = lee('marcados', {});
+const ING = [
+  { id: 'pasta', em: '🍝', nom: 'Espaguetis', q: p => fmtG(100 * p), nota: 'De buena calidad, mejor de bronce (más rugosos)' },
+  { id: 'guan', em: '🥓', nom: 'Guanciale', q: p => fmtG(50 * p), nota: 'Papada de cerdo curada. Sin corteza, en tiras' },
+  { id: 'yema', em: '🥚', nom: 'Yemas de huevo', q: p => p + (p === 1 ? ' yema' : ' yemas'), nota: 'Huevos frescos, a temperatura ambiente' },
+  { id: 'huevo', em: '🥚', nom: 'Huevo entero', q: p => { const h = Math.ceil(p / 2); return h + (h === 1 ? ' huevo' : ' huevos'); }, nota: 'Además de las yemas' },
+  { id: 'peco', em: '🧀', nom: 'Pecorino romano', q: p => fmtG(30 * p), nota: 'Rallado muy fino. Guarda un poco para servir' },
+  { id: 'pim', em: '⚫', nom: 'Pimienta negra', q: () => 'al gusto', nota: 'Recién molida, que se note' },
+  { id: 'sal', em: '🧂', nom: 'Sal gruesa', q: p => 'un puñadito', nota: 'Solo para el agua, y menos de lo normal' },
+];
+function fmtG(g) { return g >= 1000 ? (g / 1000).toLocaleString('es-ES') + ' kg' : g + ' g'; }
+function pintaIng() {
+  $('#nPers').textContent = n;
+  const ul = $('#lista'); ul.textContent = '';
+  ING.forEach(i => {
+    const li = document.createElement('li');
+    li.className = marcados[i.id] ? 'hecho' : '';
+    li.innerHTML = '<span class="ok">✓</span><span class="em"></span><span class="txt"><span class="nm"></span><span class="nota"></span></span><span class="cant"></span>';
+    li.querySelector('.em').textContent = i.em;
+    li.querySelector('.nm').textContent = i.nom;
+    li.querySelector('.nota').textContent = i.nota;
+    li.querySelector('.cant').textContent = i.q(n);
+    li.addEventListener('click', () => { marcados[i.id] = !marcados[i.id]; guarda('marcados', marcados); pintaIng(); });
+    ul.appendChild(li);
+  });
+  pintaPaso();
+}
+$('#menos').onclick = () => { if (n > 1) { n--; guarda('n', n); pintaIng(); } };
+$('#mas').onclick = () => { if (n < 12) { n++; guarda('n', n); pintaIng(); } };
+
+/* ---------- Pasos ---------- */
+const agua = () => Math.max(2, n);              // litros (1 l por cada 100 g, mínimo 2)
+const PASOS = [
+  { ilus: '🔪', tit: 'Prepara todo antes', html: () => `
+    <p>La carbonara va muy rápida al final, así que déjalo todo listo:</p>
+    <ul><li>Quita la corteza al guanciale (<b>${fmtG(50 * n)}</b>) y córtalo en tiras gruesas, de 1 cm.</li>
+    <li>Ralla muy fino el pecorino (<b>${fmtG(30 * n)}</b>).</li>
+    <li>Separa <b>${n}</b> ${n === 1 ? 'yema' : 'yemas'} y ten a mano <b>${Math.ceil(n / 2)}</b> ${Math.ceil(n / 2) === 1 ? 'huevo entero' : 'huevos enteros'}.</li></ul>
+    <div class="clave">Saca los huevos de la nevera un rato antes: si están fríos, enfrían la pasta y cuesta que espese.</div>` },
+  { ilus: '💧', tit: 'Pon el agua a hervir', html: () => `
+    <p>Una olla grande con unos <b>${agua()} litros</b> de agua.</p>
+    <p>Cuando hierva, echa <b>poca sal</b>: el guanciale y el pecorino ya salan mucho.</p>` },
+  { ilus: '🥚', tit: 'Haz la crema', html: () => `
+    <p>En un bol, mezcla con un tenedor:</p>
+    <ul><li>Las yemas y los huevos.</li><li>Casi todo el pecorino (guarda un puñado para servir).</li><li>Mucha pimienta negra recién molida.</li></ul>
+    <p>Tiene que quedar una <b>pasta espesa</b>, casi como una crema untable. Si está demasiado dura, ya la aligerarás luego con agua de la pasta.</p>` },
+  { ilus: '🥓', tit: 'Dora el guanciale', reloj: { id: 'guan', nom: 'Guanciale', min: 7 }, html: () => `
+    <p>Pon el guanciale en una sartén grande <b>en frío</b> y <b>sin aceite</b>, a fuego medio.</p>
+    <p>Que vaya soltando la grasa despacio hasta quedar dorado por fuera y algo tierno por dentro (unos 6–8 minutos).</p>
+    <div class="clave">Cuando esté, <b>apaga el fuego</b> y deja el guanciale en la sartén con su grasa. Esa grasa es oro: no la tires.</div>` },
+  { ilus: '🍝', tit: 'Cuece la pasta', reloj: { id: 'pasta', nom: 'Pasta', min: 9 }, html: () => `
+    <p>Echa los espaguetis (<b>${fmtG(100 * n)}</b>) al agua hirviendo.</p>
+    <p>Cuécelos <b>1–2 minutos menos</b> de lo que pone el paquete: terminan de hacerse en la sartén. Ajusta el reloj con − y +.</p>
+    <div class="clave">Puedes ir haciendo el guanciale mientras: los dos relojes funcionan a la vez (abajo en la barra).</div>` },
+  { ilus: '🥄', tit: 'Guarda agua de la pasta', html: () => `
+    <p>Antes de escurrir, saca <b>un vaso de agua de cocción</b> (unos 200 ml).</p>
+    <p>Tiene almidón y es lo que convierte el huevo y el queso en una salsa sedosa.</p>
+    <p>Añade 1 o 2 cucharadas de esa agua a la crema de huevo y remueve: así se templa poco a poco.</p>` },
+  { ilus: '🔥', tit: 'Pasta a la sartén', html: () => `
+    <p>Pasa los espaguetis escurridos (mejor con unas pinzas, directos de la olla) a la sartén del guanciale, <b>con el fuego apagado</b>.</p>
+    <p>Remueve para que se impregnen bien de la grasa.</p>
+    <div class="clave">Espera <b>un minutito</b> a que la sartén deje de chisporrotear. Si está muy caliente, el huevo se cuaja.</div>` , reloj: { id: 'espera', nom: 'Que temple', min: 1 } },
+  { ilus: '🌀', tit: 'El momento clave: mantecar', html: () => `
+    <p>Echa la crema de huevo sobre la pasta y <b>remueve rápido y sin parar</b>, moviendo también la sartén.</p>
+    <p>Ve añadiendo agua de cocción, <b>cucharada a cucharada</b>, hasta que quede una salsa brillante y cremosa que envuelva cada espagueti.</p>
+    <div class="clave">¿Grumos? Demasiado calor. ¿Líquida? Un toque de fuego muy bajo, sin dejar de remover. Mira la pestaña <b>🧪 El truco</b>.</div>` },
+  { ilus: '🍽️', tit: 'A la mesa, ya', final: true, html: () => `
+    <p>Sirve enseguida en platos calientes, con el pecorino que guardaste y un poco más de pimienta por encima.</p>
+    <p>La carbonara no espera: se espesa en cuanto se enfría.</p>
+    <p style="font-size:24px;text-align:center;margin-top:18px"><b>Buon appetito!</b></p>` },
+];
+let paso = Math.min(lee('paso', 0), PASOS.length - 1);
+function pintaPaso() {
+  const p = PASOS[paso], c = $('#paso');
+  c.className = 'card paso' + (p.final ? ' final' : '');
+  c.innerHTML = `<div class="num">Paso ${paso + 1} de ${PASOS.length}</div><h2></h2><div class="ilus"></div>${p.html()}`;
+  c.querySelector('h2').textContent = p.tit;
+  c.querySelector('.ilus').textContent = p.ilus;
+  if (p.reloj) c.appendChild(cajaReloj(p.reloj));
+  $('#prog').innerHTML = PASOS.map((_, i) => `<i class="${i <= paso ? 'on' : ''}"></i>`).join('');
+  $('#ant').style.visibility = paso ? 'visible' : 'hidden';
+  $('#sig').textContent = paso === PASOS.length - 1 ? 'Volver a empezar ↺' : 'Siguiente →';
+}
+$('#ant').onclick = () => { if (paso > 0) { paso--; guarda('paso', paso); pintaPaso(); scrollTo({ top: 0 }); } };
+$('#sig').onclick = () => {
+  if (paso === PASOS.length - 1) { paso = 0; marcados = {}; guarda('marcados', marcados); pintaIng(); }
+  else paso++;
+  guarda('paso', paso); pintaPaso(); scrollTo({ top: 0 });
+};
+// Deslizar con el dedo para pasar de paso
+(() => { let x0 = null, y0 = 0;
+  const el = $('#paso');
+  el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', e => { if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? $('#sig') : $('#ant')).click(); });
+})();
+
+/* ---------- Temporizadores ---------- */
+// Se guardan como hora de fin: siguen bien aunque el móvil se bloquee o se cierre la app.
+let relojes = lee('relojes', {});      // id -> {nom, fin, pausa(ms restantes o null), avisado}
+let minutos = lee('minutos', {});      // ajustes del usuario por reloj
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function restante(r) { return r.pausa != null ? r.pausa : r.fin - Date.now(); }
+function cajaReloj(cfg) {
+  const d = document.createElement('div'); d.className = 'reloj'; d.dataset.reloj = cfg.id;
+  d.innerHTML = '<button class="mm" data-a="-">−</button><div class="t"><span></span><small></small></div><button class="mm" data-a="+">+</button><button data-a="go"></button>';
+  d.addEventListener('click', e => {
+    const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+    const r = relojes[cfg.id];
+    if (a === '-' || a === '+') {
+      if (r && r.pausa == null) { r.fin += (a === '+' ? 60000 : -60000); }
+      else if (r) { r.pausa = Math.max(0, r.pausa + (a === '+' ? 60000 : -60000)); }
+      else { minutos[cfg.id] = Math.min(30, Math.max(1, (minutos[cfg.id] || cfg.min) + (a === '+' ? 1 : -1))); guarda('minutos', minutos); }
+    } else if (a === 'go') {
+      desbloqueaAudio();
+      if (!r) relojes[cfg.id] = { nom: cfg.nom, fin: Date.now() + (minutos[cfg.id] || cfg.min) * 60000, pausa: null };
+      else if (restante(r) <= 0) delete relojes[cfg.id];
+      else if (r.pausa == null) r.pausa = r.fin - Date.now();
+      else { r.fin = Date.now() + r.pausa; r.pausa = null; }
+      pideNotificaciones();
+    }
+    guarda('relojes', relojes); tic();
+  });
+  d._cfg = cfg;
+  return d;
+}
+function tic() {
+  // Cajas dentro del paso
+  $$('[data-reloj]').forEach(d => {
+    const cfg = d._cfg, r = relojes[cfg.id];
+    const t = d.querySelector('.t span'), s = d.querySelector('.t small'), b = d.querySelector('[data-a=go]');
+    if (!r) { t.textContent = mmss((minutos[cfg.id] || cfg.min) * 60000); s.textContent = 'Temporizador: ' + cfg.nom.toLowerCase(); b.textContent = '▶ Empezar'; }
+    else { const ms = restante(r); t.textContent = mmss(ms);
+      s.textContent = ms <= 0 ? '¡Listo!' : r.pausa != null ? 'En pausa' : 'En marcha';
+      b.textContent = ms <= 0 ? 'Quitar' : r.pausa != null ? '▶ Seguir' : '⏸ Pausa'; }
+  });
+  // Barra de abajo
+  const barra = $('#barra'); const ids = Object.keys(relojes);
+  barra.textContent = '';
+  let suena = false;
+  ids.forEach(id => {
+    const r = relojes[id], ms = restante(r);
+    const el = document.createElement('div'); el.className = 'tm' + (ms <= 0 ? ' fin' : '');
+    el.innerHTML = '<span></span><b></b><button aria-label="Quitar">✕</button>';
+    el.querySelector('span').textContent = r.nom + (r.pausa != null && ms > 0 ? ' (pausa)' : '');
+    el.querySelector('b').textContent = ms <= 0 ? '¡YA!' : mmss(ms);
+    el.querySelector('button').onclick = () => { delete relojes[id]; guarda('relojes', relojes); tic(); };
+    barra.appendChild(el);
+    if (ms <= 0) { suena = true; if (!r.avisado) { r.avisado = true; guarda('relojes', relojes); avisa(r.nom); } }
+  });
+  if (suena && Date.now() - ultPitido > 2500) { pitido(); ultPitido = Date.now(); }
+}
+let ultPitido = 0;
+setInterval(tic, 500);
+
+/* Sonido, vibración y aviso */
+let ac = null;
+function desbloqueaAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
+function pitido() {
+  if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
+  if (!ac) return;
+  [0, .25, .5].forEach(t => { const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = 880; o.type = 'sine'; o.connect(g); g.connect(ac.destination);
+    const s = ac.currentTime + t; g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(.4, s + .02); g.gain.exponentialRampToValueAtTime(.0001, s + .2);
+    o.start(s); o.stop(s + .22); });
+}
+function pideNotificaciones() { if ('Notification' in window && Notification.permission === 'default') try { Notification.requestPermission(); } catch (e) {} }
+function avisa(nom) {
+  if (!('Notification' in window) || Notification.permission !== 'granted' || document.visibilityState === 'visible') return;
+  const txt = { body: nom + ': ¡tiempo cumplido!', icon: 'icon-192.png', tag: 'carbonara' };
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification('Carbonara', txt)).catch(() => {});
+  else try { new Notification('Carbonara', txt); } catch (e) {}
+}
+
+/* Mantener la pantalla encendida */
+let bloqueo = null;
+async function despierta(on) {
+  try {
+    if (on && 'wakeLock' in navigator) { bloqueo = await navigator.wakeLock.request('screen'); }
+    else if (bloqueo) { await bloqueo.release(); bloqueo = null; }
+  } catch (e) {}
+}
+$('#despierta').checked = lee('despierta', true);
+$('#despierta').onchange = e => { guarda('despierta', e.target.checked); despierta(e.target.checked); };
+if (!('wakeLock' in navigator)) $('.pantalla').style.display = 'none';
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tic(); if ($('#despierta').checked) despierta(true); } });
+document.addEventListener('click', function primero() { if ($('#despierta').checked) despierta(true); document.removeEventListener('click', primero); });
+
+/* ---------- Termómetro ---------- */
+function pintaTemp() {
+  const t = +$('#temp').value, pct = (t - 40) / 60 * 100;
+  $('#marca').style.left = pct + '%'; $('#grados').textContent = t + ' °C';
+  let e;
+  if (t < 55) e = '🥶 Muy frío: la salsa queda líquida y sabe a huevo crudo. Dale un toque de calor suave.';
+  else if (t < 62) e = '🙂 Casi: empieza a ligar. Remueve un poco más con el calor de la pasta.';
+  else if (t <= 68) e = '😍 ¡Punto perfecto! Crema sedosa que envuelve la pasta.';
+  else if (t <= 75) e = '😬 Peligro: aparecen los primeros grumos. Añade agua de la pasta y remueve rápido.';
+  else e = '🍳 Huevos revueltos. La sartén estaba demasiado caliente (fuego encendido).';
+  $('#estado').textContent = e;
+}
+$('#temp').addEventListener('input', pintaTemp);
+
+/* ---------- Instalar ---------- */
+let eventoInstalar = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); eventoInstalar = e; $('#btnInstalar').style.display = 'block'; });
+$('#btnInstalar').onclick = async () => { if (!eventoInstalar) return; eventoInstalar.prompt(); await eventoInstalar.userChoice; eventoInstalar = null; $('#btnInstalar').style.display = 'none'; };
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('#instalar').style.display = 'none';
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- Arranque ---------- */
+pintaIng(); pintaTemp(); tic();
+ir(lee('tab', 'ing'));
+</script>
+</body>
+</html>
