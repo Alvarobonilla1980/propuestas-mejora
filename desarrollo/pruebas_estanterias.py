@@ -56,10 +56,10 @@ with sync_playwright() as p:
     print('Pasillos:', ' '.join(pas))
     esperado = ['KK', 'JJ', 'II', 'HH', 'FF', 'EE', 'DD', 'BB', 'AA', 'E', 'K', 'M', 'N', 'O', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'Edif. 4W']
     ok(pas == esperado, 'orden de pasillos KK→AA, luego A→Z, al final Edif. 4W')
-    ok(pg.locator('#listaPend .item').count() == 88, '88 daños pendientes')
-    ok(pg.text_content('#nPend') == '88' and pg.text_content('#nRojo') == '51', 'contadores 88 / 51 en rojo')
+    ok(pg.locator('#listaPend .item').count() == 87, '87 daños pendientes')
+    ok(pg.text_content('#nPend') == '87' and pg.text_content('#nRojo') == '51', 'contadores 87 / 51 en rojo')
     kk = pg.eval_on_selector_all('#listaPend .item .ub', 'e => e.slice(0,3).map(x => x.childNodes[0].textContent)')
-    ok(kk == ['KK 3-2', 'KK 6-2', 'KK 6-2'], 'KK ordenado por número: ' + str(kk))
+    ok(kk == ['KK 3-2', 'KK 6-2', 'JJ 4-2'], 'KK sin repetir el KK 6-2 del papel: ' + str(kk))
     pg.screenshot(path=os.path.join(CAP, '1_pendientes.png'))
     # reparar KK 3-2 con foto
     pg.locator('#listaPend .item').first.locator('.btnok').click()
@@ -67,18 +67,25 @@ with sync_playwright() as p:
     pg.fill('#hNota', 'Diagonal cambiada')
     pg.screenshot(path=os.path.join(CAP, '2_hoja.png'))
     pg.click('#hOk'); pg.wait_for_timeout(500)
-    ok(pg.locator('#listaPend .item').count() == 87, 'sale de pendientes')
+    ok(pg.locator('#listaPend .item').count() == 86, 'sale de pendientes')
     ok(pg.text_content('#nRep') == '1', 'cuenta 1 reparada')
     # reparar otra sin foto y deshacer
     pg.locator('#listaPend .item').first.locator('.btnok').click(); pg.click('#hOk'); pg.wait_for_timeout(500)
-    ok(pg.locator('#listaPend .item').count() == 86, 'segunda reparada')
+    ok(pg.locator('#listaPend .item').count() == 85, 'segunda reparada')
+    msgs = []
+    h = lambda d: (msgs.append(d.message), d.accept('0000') if d.type == 'prompt' else d.accept())
+    pg.on('dialog', h); pg.click('#avisoDeshacer'); pg.wait_for_timeout(300); pg.remove_listener('dialog', h)
+    ok(pg.locator('#listaPend .item').count() == 85 and any('incorrecto' in m for m in msgs), 'deshacer con código malo no hace nada')
+    pg.locator('#listaPend .item').first.locator('.btnok').click(); pg.click('#hOk'); pg.wait_for_timeout(500)
+    ok(pg.locator('#listaPend .item').count() == 84, 'tercera reparada')
+    pg.once('dialog', lambda d: d.accept('1214'))
     pg.click('#avisoDeshacer'); pg.wait_for_timeout(300)
-    ok(pg.locator('#listaPend .item').count() == 87, 'deshacer la devuelve a pendientes')
+    ok(pg.locator('#listaPend .item').count() == 85, 'deshacer con 1214 la devuelve a pendientes')
     # recargar: se guarda
     pg.reload(); pg.wait_for_selector('#listaPend .item')
-    ok(pg.locator('#listaPend .item').count() == 87, 'se guarda al recargar')
+    ok(pg.locator('#listaPend .item').count() == 85, 'se guarda al recargar')
     pg.click('.tabs button[data-tab=rep]')
-    ok(pg.locator('#listaRep .item').count() == 1 and pg.locator('#listaRep img.foto').count() == 1, 'reparadas con foto')
+    ok(pg.locator('#listaRep .item').count() == 2 and pg.locator('#listaRep img.foto').count() == 1, 'reparadas: 2, una con foto')
     ok('Diagonal cambiada' in pg.text_content('#listaRep'), 'nota visible')
     pg.screenshot(path=os.path.join(CAP, '3_reparadas.png'))
     # filtros y búsqueda
@@ -88,9 +95,11 @@ with sync_playwright() as p:
     ok(pg.locator('#listaPend .item').count() == 2, 'buscar "t 14": 2')
     pg.fill('#buscar', '')
     # volver a pendientes
-    pg.once('dialog', lambda d: d.accept())
-    pg.click('.tabs button[data-tab=rep]'); pg.locator('#listaRep .btnok').first.click(); pg.click('#hVolver'); pg.wait_for_timeout(300)
-    ok(pg.locator('#listaRep .item').count() == 0 and pg.text_content('#nPend') == '88', 'volver a pendientes')
+    pg.click('.tabs button[data-tab=rep]')
+    while pg.locator('#listaRep .btnok').count():
+        pg.once('dialog', lambda d: d.accept('1214'))
+        pg.locator('#listaRep .btnok').first.click(); pg.click('#hVolver'); pg.wait_for_timeout(300)
+    ok(pg.locator('#listaRep .item').count() == 0 and pg.text_content('#nPend') == '87', 'volver a pendientes con el código')
     ok(not errores, 'sin errores de JavaScript ' + str(errores))
 
     # ---------- Dos móviles con la misma lista ----------
@@ -111,7 +120,7 @@ with sync_playwright() as p:
     ok('e2' in S['r'] and S['r']['e2']['foto'] == 1 and S['r']['e2']['quien'] == 'Operario A', 'sube al servidor con foto y nombre, sin poner ningún código')
     B = cB.new_page(); B.on('pageerror', lambda e: errores.append(str(e)))
     B.goto(URL); B.wait_for_function('document.querySelector("#estado").textContent.includes("al día")')
-    ok(B.locator('#listaPend .item').count() == 87, 'el otro móvil ve la misma lista (87 pendientes)')
+    ok(B.locator('#listaPend .item').count() == 86, 'el otro móvil ve la misma lista (86 pendientes)')
     B.click('.tabs button[data-tab=rep]'); B.wait_for_selector('#listaRep img.foto')
     ok('Operario A' in B.text_content('#listaRep'), 'y quién la reparó, con la foto')
     B.screenshot(path=os.path.join(CAP, '5_otro_movil.png'))
@@ -124,7 +133,7 @@ with sync_playwright() as p:
     B.wait_for_function('document.querySelector("#estado").textContent.includes("al día")'); B.wait_for_timeout(300)
     ok(len(S['r']) == 2 and any(v['quien'] == 'Operario B' for v in S['r'].values()), 'al volver la conexión se envía con su nombre')
     A.reload(); A.wait_for_function('document.querySelector("#estado").textContent.includes("al día")')
-    ok(A.locator('#listaPend .item').count() == 86, 'el primer móvil ve la de su compañero')
+    ok(A.locator('#listaPend .item').count() == 85, 'el primer móvil ve la de su compañero')
     # borrar todo
     A.click('#bAjustes'); A.screenshot(path=os.path.join(CAP, '4_ajustes.png'))
     A.once('dialog', lambda d: d.accept('0000'))
@@ -139,10 +148,10 @@ with sync_playwright() as p:
     A.click('#ajBorrar')
     A.wait_for_function('document.querySelector("#estado").textContent.includes("al día") && !document.querySelector("#estado").textContent.includes("enviando")'); A.wait_for_timeout(500)
     ok(len(S['r']) == 0, 'con 1214 borra todo en el servidor')
-    ok(A.locator('#listaPend .item').count() == 88, 'y la lista vuelve a 88 pendientes')
+    ok(A.locator('#listaPend .item').count() == 87, 'y la lista vuelve a 87 pendientes')
     B.evaluate('Object.values(REP).forEach(r => r.toque = 0)')   # como si hubieran pasado 2 minutos desde que B marcó la suya
     B.evaluate('sincronizar()'); B.wait_for_timeout(800)
-    ok(B.locator('#listaPend .item').count() == 88, 'el otro móvil también empieza de cero')
+    ok(B.locator('#listaPend .item').count() == 87, 'el otro móvil también empieza de cero')
     ok(not errores, 'sin errores de JavaScript en los dos móviles ' + str(errores))
     b.close()
 srv.shutdown()
