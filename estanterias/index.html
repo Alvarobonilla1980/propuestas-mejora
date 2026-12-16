@@ -44,6 +44,8 @@ main{max-width:680px;margin:0 auto;padding:4px 12px calc(140px + env(safe-area-i
 .item .tira{width:7px;align-self:stretch;border-radius:0 4px 4px 0;flex:none}
 .item .txt{flex:1;min-width:0}
 .item .ub{font-weight:800;font-size:18px}
+.nw{white-space:nowrap}
+.item .foto{width:56px;height:56px}
 .item .ob{font-size:14px;color:#3d4657}
 .item .me{font-size:12px;color:var(--suave);margin-top:2px}
 .dud{font-size:11px;font-weight:700;color:#8a5a00;background:#fff3d6;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px}
@@ -88,6 +90,12 @@ header{position:relative}
 .hoja input[type=text]{width:100%;border:1px solid var(--linea);border-radius:10px;padding:9px 10px;background:#fff}
 .boton{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;font-weight:800;background:var(--azul);color:#fff}
 .boton.peligro{background:#fdecec;color:#b42318}
+.colores{display:flex;gap:8px}
+.colores button{flex:1;padding:12px 4px;border-radius:12px;background:#eef1f6;font-weight:800;border:2px solid transparent}
+.colores button i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.colores button.on{border-color:var(--tinta);background:#fff}
+.hoja select{width:100%;border:1px solid var(--linea);border-radius:10px;padding:10px;background:#fff;font:inherit}
+.N{background:#5b3fd1}
 .boton.claro{background:#eef1f6;color:var(--azul)}
 .aviso{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;visibility:hidden;background:var(--tinta);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:25;transition:transform .25s,opacity .25s,visibility .25s;max-width:92vw;font-size:15px}
 .aviso.on{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto;visibility:visible}
@@ -122,7 +130,7 @@ section[data-t].on{display:block}
   </div>
 </div>
 <main>
-  <section data-t="pend" class="on"><div id="listaPend"></div></section>
+  <section data-t="pend" class="on"><button class="boton" id="bNuevo" style="margin-top:12px">➕ Añadir un daño nuevo</button><div id="listaPend"></div></section>
   <section data-t="rep"><div id="listaRep"></div><button class="secund" id="compartir">Compartir lista de reparadas</button></section>
   <p class="pie"><span class="dud">?</span> = ubicación que no se leía bien en el papel: compruébala.</p>
 </main>
@@ -149,7 +157,36 @@ section[data-t].on{display:block}
       <button class="cancel" id="hCancel">Cancelar</button>
       <button class="confirm" id="hOk">✓ Reparada</button>
     </div>
-    <div class="acciones" id="hExtra"><button class="peligro" id="hVolver">Volver a pendientes</button></div>
+    <div class="acciones" id="hExtra"><button class="peligro" id="hVolver">Volver a pendientes</button><button class="peligro" id="hEliminar">Eliminar este daño</button></div>
+  </div>
+</div>
+<div class="velo" id="veloN">
+  <div class="hoja" role="dialog" aria-modal="true">
+    <h3>Añadir un daño nuevo</h3>
+    <label for="nPasillo">Pasillo</label>
+    <select id="nPasillo"></select>
+    <label for="nUb">Ubicación</label>
+    <input id="nUb" type="text" maxlength="12" placeholder="Ej.: 12-2" autocomplete="off">
+    <label>Color</label>
+    <div class="colores" id="nColor">
+      <button data-r="ROJO"><i class="R"></i>Rojo</button>
+      <button data-r="AMBAR"><i class="A"></i>Ámbar</button>
+      <button data-r="VERDE"><i class="V"></i>Verde</button>
+    </div>
+    <label for="nObs">Descripción</label>
+    <textarea id="nObs" rows="2" maxlength="120" placeholder="Ej.: 1ª Diagonal deformada"></textarea>
+    <label>Foto del daño (opcional)</label>
+    <div class="dos">
+      <button id="nCamaraB">📷 Hacer foto</button>
+      <button id="nGaleriaB">🖼️ Galería</button>
+    </div>
+    <input id="nCamara" type="file" accept="image/*" capture="environment" hidden>
+    <input id="nGaleria" type="file" accept="image/*" hidden>
+    <div class="prev" id="nPrev"><img id="nPrevImg" alt="Foto del daño"><button id="nQuitar">Quitar</button></div>
+    <div class="acciones">
+      <button class="cancel" id="nCancel">Cancelar</button>
+      <button class="confirm" id="nOk">Añadir</button>
+    </div>
   </div>
 </div>
 <div class="velo" id="veloAj">
@@ -271,27 +308,42 @@ const ORDEN = ['KK','JJ','II','HH','GG','FF','EE','DD','CC','BB','AA',
 const NOMBRE_R = {ROJO:'ROJO', AMBAR:'ÁMBAR', VERDE:'VERDE'}, CLASE = {ROJO:'R', AMBAR:'A', VERDE:'V'};
 
 // Si el papel repite el mismo daño (misma ubicación, riesgo y observación, p. ej. KK 6-2), sale una sola vez.
+function pasilloDe(zona, ub) {
+  if (zona.includes('4W')) return {pasillo: '4W', num: +((ub.match(/\d+/) || [0])[0])};
+  const m = ub.match(/^([A-Za-z]+)\s*(\d+)?/);
+  if (!m) return {pasillo: '?', num: 0};
+  let l = m[1].toUpperCase();
+  if (l.length === 2 && l[0] !== l[1]) l = l[0];
+  if (l.length === 2 && !ORDEN.slice(0, 11).includes(l)) l = l[0]; // «Vv 52»: pasillo V
+  return {pasillo: l, num: +(m[2] || 0)};
+}
 const vistos = new Set();
-const DANOS = DATOS.map(([zona, ub, riesgo, obs], i) => {
+// rk = clave de la reparación en el servidor (en los del papel, la misma que el daño)
+const BASE = DATOS.map(([zona, ub, riesgo, obs], i) => {
   const firma = [ub, riesgo, obs].join('|');
   if (vistos.has(firma)) return null;
   vistos.add(firma);
   const dudosa = ub.endsWith('(?)');
   ub = ub.replace(/\s*\(\?\)$/, '');
-  let pasillo, num = 0;
-  if (zona.includes('4W')) pasillo = '4W';
-  else {
-    const m = ub.match(/^([A-Za-z]+)\s*(\d+)?/);
-    let l = m[1].toUpperCase();
-    if (l.length === 2 && l[0] !== l[1]) l = l[0];
-    if (l.length === 2 && !ORDEN.slice(0, 11).includes(l)) l = l[0]; // «Vv 52»: pasillo V
-    pasillo = l; num = +(m[2] || 0);
-  }
-  return {id: 'e' + (i + 1), zona, ub, riesgo, obs, dudosa, pasillo, num};
+  return {id: 'e' + (i + 1), rk: 'e' + (i + 1), zona, ub, riesgo, obs, dudosa, ...pasilloDe(zona, ub)};
 }).filter(Boolean);
-const POS = id => DANOS.findIndex(d => d.id === id);
+// Daños añadidos desde la app: se guardan en el servidor como e500–e749 (la ubicación, el color y la
+// descripción van en «nota» como JSON; la foto es la del daño). Su reparación va en el número + 250.
+const numId = id => +String(id).slice(1);
+const esNuevo = id => numId(id) >= 500 && numId(id) < 750;
 const rango = d => { const p = ORDEN.indexOf(d.pasillo); return p < 0 ? 999 : p; };
-DANOS.sort((a, b) => rango(a) - rango(b) || a.num - b.num || a.ub.localeCompare(b.ub) || a.id.slice(1) - b.id.slice(1));
+let DANOS = BASE;
+function rehacerDanos() {
+  const nuevos = [];
+  for (const r of Object.values(REP)) {
+    if (!esNuevo(r.id)) continue;
+    let x; try { x = JSON.parse(r.nota); } catch (e) { continue; }
+    if (!x || !x.u || !CLASE[x.r]) continue;
+    const zona = x.z === '4W' ? 'EDIF. 4W' : 'EDIF. 66';
+    nuevos.push({id: r.id, rk: 'e' + (numId(r.id) + 250), zona, ub: x.u, riesgo: x.r, obs: x.o || '', nuevo: true, def: r, ...pasilloDe(zona, x.u)});
+  }
+  DANOS = BASE.concat(nuevos).sort((a, b) => rango(a) - rango(b) || a.num - b.num || a.ub.localeCompare(b.ub) || numId(a.id) - numId(b.id));
+}
 
 const $ = s => document.querySelector(s);
 
@@ -442,18 +494,21 @@ const fechaBonita = f => f ? new Date(f + 'T12:00').toLocaleDateString('es-ES', 
 const nomPasillo = p => p === '4W' ? 'Edif. 4W' : 'Pasillo ' + p;
 
 function cabecera(d) {
-  const t = el('div', 'txt'), u = el('div', 'ub', d.ub);
+  const t = el('div', 'txt'), u = el('div', 'ub'); u.append(el('span', 'nw', d.ub));
   if (d.dudosa) u.append(el('span', 'dud', '?'));
   u.append(el('span', 'ries ' + CLASE[d.riesgo], NOMBRE_R[d.riesgo]));
+  if (d.nuevo) u.append(el('span', 'ries N', 'NUEVO'));
   t.append(u, el('div', 'ob', d.obs));
+  if (d.nuevo) t.append(el('div', 'me', 'Añadido ' + fechaBonita(d.def.fecha) + (d.def.quien ? ' por ' + d.def.quien : '')));
   return t;
 }
 
 function pintar() {
-  const pend = DANOS.filter(d => !REP[d.id]);
+  rehacerDanos();
+  const pend = DANOS.filter(d => !REP[d.rk]);
   $('#nPend').textContent = pend.length;
   $('#nRojo').textContent = pend.filter(d => d.riesgo === 'ROJO').length;
-  $('#nRep').textContent = DANOS.filter(d => REP[d.id]).length;
+  $('#nRep').textContent = DANOS.filter(d => REP[d.rk]).length;
 
   const lp = $('#listaPend'); lp.replaceChildren();
   const vis = pend.filter(pasa);
@@ -466,16 +521,22 @@ function pintar() {
       lp.append(h);
     }
     const it = el('div', 'item'); it.dataset.id = d.id;
-    it.append(el('div', 'tira ' + CLASE[d.riesgo]), cabecera(d));
+    it.append(el('div', 'tira ' + CLASE[d.riesgo]));
+    if (d.nuevo) {   // foto del daño
+      const u = urlFoto(d.def);
+      if (u) { const im = el('img', 'foto'); im.src = u; im.alt = 'Foto del daño en ' + d.ub; im.onclick = () => verFoto(u); it.append(im); }
+      else if (d.def.fotoRemota) it.append(el('div', 'sinfoto', 'Cargando foto'));
+    }
+    it.append(cabecera(d));
     const b = el('button', 'btnok', '✓ Reparada'); b.onclick = () => abrirHoja(d);
     it.append(b); lp.append(it);
   }
 
   const lr = $('#listaRep'); lr.replaceChildren();
-  const reps = DANOS.filter(d => REP[d.id] && pasa(d)).sort((a, b) => (REP[b.id].fecha || '').localeCompare(REP[a.id].fecha || '') || REP[b.id].hecho - REP[a.id].hecho);
-  if (!reps.length) { const v = el('div', 'vacio'); v.append(el('b', '', '🛠️'), Object.keys(REP).length ? 'Nada con ese filtro.' : 'Aún no hay ninguna reparada.'); lr.append(v); }
+  const reps = DANOS.filter(d => REP[d.rk] && pasa(d)).sort((a, b) => (REP[b.rk].fecha || '').localeCompare(REP[a.rk].fecha || '') || REP[b.rk].hecho - REP[a.rk].hecho);
+  if (!reps.length) { const v = el('div', 'vacio'); v.append(el('b', '', '🛠️'), DANOS.some(d => REP[d.rk]) ? 'Nada con ese filtro.' : 'Aún no hay ninguna reparada.'); lr.append(v); }
   for (const d of reps) {
-    const r = REP[d.id], it = el('div', 'item'); it.dataset.id = d.id;
+    const r = REP[d.rk], it = el('div', 'item'); it.dataset.id = d.id;
     it.append(el('div', 'tira ' + CLASE[d.riesgo]));
     const u = urlFoto(r);
     if (u) { const im = el('img', 'foto'); im.src = u; im.alt = 'Foto de ' + d.ub; im.onclick = () => verFoto(u); it.append(im); }
@@ -487,14 +548,14 @@ function pintar() {
     const b = el('button', 'btnok', 'Ver'); b.style.background = 'var(--azul)'; b.onclick = () => abrirHoja(d);
     it.append(b); lr.append(it);
   }
-  $('#compartir').style.display = Object.keys(REP).length ? '' : 'none';
+  $('#compartir').style.display = DANOS.some(d => REP[d.rk]) ? '' : 'none';
 }
 
 // ---- Hoja de reparar ----
 let actual = null, fotoNueva = null;
 const hoy = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 function abrirHoja(d) {
-  actual = d; const r = REP[d.id];
+  actual = d; const r = REP[d.rk];
   fotoNueva = r ? r.foto || null : null;
   $('#hUb').textContent = nomPasillo(d.pasillo) + ' · ' + d.ub + (d.dudosa ? ' (?)' : '');
   $('#hOb').textContent = NOMBRE_R[d.riesgo] + ' — ' + d.obs;
@@ -502,7 +563,9 @@ function abrirHoja(d) {
   $('#hNota').value = r ? r.nota || '' : '';
   $('#hQuien').value = r ? r.quien || localStorage.est_quien || '' : localStorage.est_quien || '';
   $('#hOk').textContent = r ? 'Guardar' : '✓ Reparada';
-  $('#hExtra').style.display = r ? '' : 'none';
+  $('#hExtra').style.display = r || d.nuevo ? '' : 'none';
+  $('#hVolver').style.display = r ? '' : 'none';
+  $('#hEliminar').style.display = d.nuevo ? '' : 'none';
   verPrev(); $('#velo').classList.add('on');
 }
 function cerrarHoja() { $('#velo').classList.remove('on'); actual = null; fotoNueva = null; if (prevUrl) { URL.revokeObjectURL(prevUrl); prevUrl = null; } }
@@ -530,10 +593,10 @@ $('#quitarFoto').onclick = () => { fotoNueva = null; verPrev(); };
 $('#hCancel').onclick = cerrarHoja;
 $('#velo').onclick = e => { if (e.target.id === 'velo') cerrarHoja(); };
 $('#hOk').onclick = async () => {
-  const d = actual, nuevo = !REP[d.id];
-  const antes = REP[d.id], quien = $('#hQuien').value.trim();
+  const d = actual, nuevo = !REP[d.rk];
+  const antes = REP[d.rk], quien = $('#hQuien').value.trim();
   if (quien && nuevo) localStorage.est_quien = quien;
-  const r = {id: d.id, fecha: $('#hFecha').value || hoy(), nota: $('#hNota').value.trim(), quien, foto: fotoNueva, hecho: antes ? antes.hecho : Date.now(),
+  const r = {id: d.rk, fecha: $('#hFecha').value || hoy(), nota: $('#hNota').value.trim(), quien, foto: fotoNueva, hecho: antes ? antes.hecho : Date.now(),
     fotoOk: !!(antes && antes.foto && antes.foto === fotoNueva && antes.fotoOk), fotoRemota: !!(antes && antes.fotoRemota && !fotoNueva)};
   cerrarHoja();
   const fila = nuevo && document.querySelector('#listaPend .item[data-id="' + d.id + '"]');
@@ -542,12 +605,63 @@ $('#hOk').onclick = async () => {
   if (nuevo) avisar('✓ ' + d.ub + ' reparada');
 };
 $('#hVolver').onclick = async () => {
-  const d = actual, r = REP[d.id];
+  const d = actual;
   const pin = prompt('Para volver ' + d.ub + ' a pendientes, escribe el código:');
   if (pin === null) return;
   if (pin.trim() !== PIN_BORRAR) return alert('Código incorrecto. No se ha cambiado nada.');
-  cerrarHoja(); await borrar(d.id); pintar();
+  cerrarHoja(); await borrar(d.rk); pintar();
   avisar(d.ub + ' vuelve a pendientes');
+};
+$('#hEliminar').onclick = async () => {
+  const d = actual;
+  const pin = prompt('Para eliminar el daño ' + d.ub + ' de la lista, escribe el código:');
+  if (pin === null) return;
+  if (pin.trim() !== PIN_BORRAR) return alert('Código incorrecto. No se ha eliminado.');
+  cerrarHoja(); if (REP[d.rk]) await borrar(d.rk); await borrar(d.id); pintar();
+  avisar(d.ub + ' eliminado de la lista');
+};
+
+// ---- Añadir un daño nuevo (con código) ----
+let nColor = '', nFoto = null, nUrl = null;
+$('#nPasillo').append(...ORDEN.map(p => { const o = el('option', '', p === '4W' ? 'Edif. 4W' : p); o.value = p; return o; }));
+function verNPrev() {
+  if (nUrl) { URL.revokeObjectURL(nUrl); nUrl = null; }
+  if (nFoto) { nUrl = URL.createObjectURL(nFoto); $('#nPrevImg').src = nUrl; }
+  $('#nPrev').classList.toggle('on', !!nFoto);
+}
+$('#bNuevo').onclick = () => {
+  const pin = prompt('Para añadir un daño, escribe el código:');
+  if (pin === null) return;
+  if (pin.trim() !== PIN_BORRAR) return alert('Código incorrecto.');
+  nColor = ''; nFoto = null; verNPrev();
+  $('#nPasillo').value = 'KK'; $('#nUb').value = ''; $('#nObs').value = '';
+  document.querySelectorAll('#nColor button').forEach(b => b.classList.remove('on'));
+  $('#veloN').classList.add('on');
+};
+document.querySelectorAll('#nColor button').forEach(b => b.onclick = () => {
+  nColor = b.dataset.r; document.querySelectorAll('#nColor button').forEach(x => x.classList.toggle('on', x === b));
+});
+for (const [b, f] of [['#nCamaraB', '#nCamara'], ['#nGaleriaB', '#nGaleria']]) {
+  $(b).onclick = () => $(f).click();
+  $(f).onchange = async e => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; nFoto = await reducir(file); verNPrev(); };
+}
+$('#nQuitar').onclick = () => { nFoto = null; verNPrev(); };
+const cerrarN = () => { $('#veloN').classList.remove('on'); nFoto = null; verNPrev(); };
+$('#nCancel').onclick = cerrarN;
+$('#veloN').onclick = e => { if (e.target.id === 'veloN') cerrarN(); };
+$('#nOk').onclick = async () => {
+  const pas = $('#nPasillo').value, ubic = $('#nUb').value.trim().toUpperCase(), obs = $('#nObs').value.trim();
+  if (!ubic) return alert('Falta la ubicación.');
+  if (!nColor) return alert('Elige el color.');
+  if (!obs) return alert('Falta la descripción.');
+  const ub = pas === '4W' ? ubic : pas + ' ' + ubic;
+  const libres = []; for (let n = 500; n < 750; n++) if (!REP['e' + n] && !REP['e' + (n + 250)]) libres.push(n);
+  if (!libres.length) return alert('No caben más daños nuevos.');
+  const id = 'e' + libres[Math.floor(Math.random() * libres.length)];  // al azar, para que dos móviles no cojan el mismo
+  const nota = JSON.stringify({u: ub.slice(0, 20), r: nColor, o: obs.slice(0, 120), z: pas === '4W' ? '4W' : '66'});
+  const r = {id, fecha: hoy(), nota, quien: localStorage.est_quien || '', foto: nFoto, hecho: Date.now(), fotoOk: false, fotoRemota: false};
+  cerrarN(); await guardar(r); pintar();
+  avisar('➕ ' + ub + ' añadido a pendientes');
 };
 
 // ---- Aviso corto (sin botones) ----
@@ -578,10 +692,10 @@ $('#buscar').oninput = e => { texto = e.target.value.trim(); pintar(); };
 
 // ---- Compartir reparadas (texto, para WhatsApp o correo) ----
 $('#compartir').onclick = async () => {
-  const lin = DANOS.filter(d => REP[d.id]).map(d => '✓ ' + d.ub + ' (' + NOMBRE_R[d.riesgo] + ') — ' + d.obs + ' — ' + fechaBonita(REP[d.id].fecha) + (REP[d.id].nota ? ' — ' + REP[d.id].nota : ''));
+  const lin = DANOS.filter(d => REP[d.rk]).map(d => '✓ ' + d.ub + ' (' + NOMBRE_R[d.riesgo] + ') — ' + d.obs + ' — ' + fechaBonita(REP[d.rk].fecha) + (REP[d.rk].quien ? ' — ' + REP[d.rk].quien : '') + (REP[d.rk].nota ? ' — ' + REP[d.rk].nota : ''));
   const txt = 'Estanterías reparadas (' + lin.length + '):\n' + lin.join('\n');
   try {
-    const fotos = DANOS.filter(d => REP[d.id] && REP[d.id].foto).map(d => new File([REP[d.id].foto], d.ub.replace(/[^\w-]+/g, '_') + '.jpg', {type: 'image/jpeg'}));
+    const fotos = DANOS.filter(d => REP[d.rk] && REP[d.rk].foto).map(d => new File([REP[d.rk].foto], d.ub.replace(/[^\w-]+/g, '_') + '.jpg', {type: 'image/jpeg'}));
     if (fotos.length && navigator.canShare && navigator.canShare({files: fotos})) return await navigator.share({text: txt, files: fotos});
     if (navigator.share) return await navigator.share({text: txt});
   } catch (e) { if (e.name === 'AbortError') return; }
