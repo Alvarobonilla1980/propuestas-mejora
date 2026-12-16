@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Planning de Equipo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#1a2d68">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+
+/* Concepto: parte de turno. Una tarjeta azul con la fecha y la acción principal, una cuadrícula de estaciones con su código, y una barra inferior con el botón Enviar en el centro. */
+:root{--bg:#edf0f6;--sf:#fff;--sf2:#f3f5fa;--ink:#0e1a33;--mu:#5a6884;--ln:#dde3ee;--nv:#1a2d68;--nv2:#2a47a0;--ac:#2a47a0;--acb:#24409a;--acs:#e2e8fb;--yl:#f0b72f;--yli:#2a2000;--ok:#146c38;--oks:#dff2e6;--wa:#9a4d00;--was:#fff0d2;--er:#b42318;--ers:#fde5e2;--avl:90%;--avf:28%;--sh:0 1px 2px rgba(14,26,51,.05),0 8px 22px rgba(14,26,51,.07);--r:20px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1120;--sf:#131b2f;--sf2:#1a2440;--ink:#edf1fb;--mu:#93a0bc;--ln:#25314f;--nv:#13224f;--nv2:#233c8a;--ac:#8fa8f2;--acb:#3558c9;--acs:#1b2956;--yl:#f0b72f;--yli:#2a2000;--ok:#4cc38a;--oks:#12301f;--wa:#f2b45a;--was:#33270f;--er:#f08a7e;--ers:#3a1a1c;--avl:28%;--avf:84%;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1120;--sf:#131b2f;--sf2:#1a2440;--ink:#edf1fb;--mu:#93a0bc;--ln:#25314f;--nv:#13224f;--nv2:#233c8a;--ac:#8fa8f2;--acb:#3558c9;--acs:#1b2956;--yl:#f0b72f;--yli:#2a2000;--ok:#4cc38a;--oks:#12301f;--wa:#f2b45a;--was:#33270f;--er:#f08a7e;--ers:#3a1a1c;--avl:28%;--avf:84%;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.45 Manrope,-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+.in{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.mu{color:var(--mu);width:18px;height:18px}.ic.okc{color:var(--ok)}.ic.wi{color:var(--wa);width:18px;height:18px}
+h1,h3,h4{margin:0}
+.pt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;min-height:62px}
+.pt h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.pg{padding-top:14px;display:flex;flex-direction:column;gap:14px}
+main.d1{padding-bottom:116px;padding-top:6px}main.d0{padding-bottom:100px}
+.card{background:var(--sf);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--ln);overflow:hidden}
+.pad{padding:16px}
+/* tarjeta del día */
+.ban{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--nv) 0%,var(--nv2) 100%);color:#fff;border-radius:28px;padding:16px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--sh)}
+.ban::after{content:"";position:absolute;right:-50px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+.ban>*{position:relative;z-index:1}
+.ban .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ban .dt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dd{text-align:center;min-width:0}.dd b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.dd span{font-size:13.5px;opacity:.82}
+.pr{display:flex;align-items:center;gap:12px}.pb{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}.pb i{display:block;height:100%;background:var(--yl);border-radius:6px}.pr b{font-size:15px;font-variant-numeric:tabular-nums}
+.cfl{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border-radius:15px;padding:10px 12px}.cfl span{flex:1;font-weight:700}
+.logo{display:block}
+.bst{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;opacity:.92;margin-top:-6px}.bst b{font-weight:800}
+.bal{display:flex;align-items:center;gap:10px;background:var(--yl);color:var(--yli);border-radius:14px;padding:10px 12px;font-weight:700;font-size:14px}.bal .ic{width:20px;height:20px}
+.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--sf);border:1px solid var(--ln);flex:none;color:var(--ink)}
+.ib.g{background:rgba(255,255,255,.16);border-color:transparent;color:#fff}.ib.sm{width:36px;height:36px}
+.seg{display:flex;background:var(--ln);border-radius:14px;padding:3px;gap:2px}
+.seg button{flex:1;text-align:center;min-height:38px;border-radius:11px;font-weight:700;font-size:14px;color:var(--mu);padding:0 12px}
+.seg button.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg.dk{background:rgba(255,255,255,.16)}.seg.dk button{color:#fff;min-height:34px}.seg.dk button.on{background:#fff;color:var(--nv);box-shadow:none}
+/* semana */
+.strip{padding:10px 10px 12px;display:flex;flex-direction:column;gap:8px}
+.sr{display:flex;align-items:center;justify-content:space-between;padding:0 4px}.sr b{font-size:15px;font-weight:800;text-transform:capitalize}
+.sc{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 7px;border-radius:14px;color:var(--ink);background:var(--sf2);text-align:center;position:relative}
+.dc i{font-style:normal;font-size:11px;color:var(--mu);font-weight:700}.dc b{font-size:17px;font-weight:800}
+.dc.off{opacity:.45}.dc.sel{background:var(--nv2);color:#fff;opacity:1}.dc.sel i{color:#fff;opacity:.8}
+.dc.td b::after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--yl);margin:2px auto 0}
+.dc u{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--ok)}
+/* estaciones */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st{display:flex;flex-direction:column;gap:7px;width:100%;min-height:112px;padding:12px;border-radius:20px;background:var(--sf);border:1.5px solid var(--ln);box-shadow:var(--sh);text-align:left}
+.st.nil{background:transparent;border-style:dashed;box-shadow:none}
+.st.w{border-color:var(--wa)}
+.st:active,.li:active,.tile:active{background:var(--sf2)}
+.st .h{display:flex;align-items:center;justify-content:space-between;gap:6px}.st .h span:last-child{display:flex;gap:4px}
+.cd{font-weight:800;font-size:12px;letter-spacing:.07em;background:var(--nv2);color:#fff;border-radius:8px;padding:3px 8px}
+.st .pn{font-size:12.5px;font-weight:700;color:var(--mu);line-height:1.2}
+.st .who{display:flex;align-items:center;gap:8px;margin-top:auto;font-weight:800;font-size:14.5px;line-height:1.15;min-width:0}
+.st .who>span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st .who.nil{color:var(--mu);font-weight:700}
+.wt{color:var(--wa)!important;font-size:11.5px;font-weight:700;line-height:1.2}
+.st .wt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* listas */
+.li{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 16px;border-top:1px solid var(--ln);color:var(--ink)}
+.li:first-child{border-top:0}.li.mut{opacity:.5}
+.lt{flex:1;min-width:0;display:flex;flex-direction:column}
+.lt b{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lt small{font-size:13px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ico{width:42px;height:42px;border-radius:13px;background:var(--acs);color:var(--ac);display:grid;place-items:center;flex:none}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;font-size:14px;background:hsl(var(--h) 40% var(--avl));color:hsl(var(--h) 48% var(--avf))}
+.av.lg{width:58px;height:58px;font-size:19px}.av.nil{background:transparent;border:2px dashed var(--ln);color:var(--mu)}.av.sm{width:30px;height:30px;font-size:11.5px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--sf2);color:var(--mu);white-space:nowrap;border:1px solid var(--ln)}
+.pill.ok{background:var(--oks);color:var(--ok);border-color:transparent}.pill.wa{background:var(--was);color:var(--wa);border-color:transparent}.pill.er{background:var(--ers);color:var(--er);border-color:transparent}
+button.pill{cursor:pointer}
+.btn{min-height:50px;border-radius:16px;font-weight:700;font-size:15.5px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--sf);border:1px solid var(--ln);color:var(--ink);text-align:center;text-decoration:none}
+.btn.p{background:var(--acb);border-color:transparent;color:#fff}.btn.y{background:var(--yl);border-color:transparent;color:var(--yli)}.btn.gh{background:rgba(255,255,255,.16);border-color:transparent;color:#fff}
+.btn.wa{background:#25d366;border-color:transparent;color:#05210f}.btn.dg{color:var(--er)}.btn.full{width:100%}.grow{flex:1}
+.btn:active,.chip:active,.rb:active{transform:scale(.97)}
+.row{display:flex;gap:10px;align-items:center}.row.sp{justify-content:space-between}.row.wr{flex-wrap:wrap}
+.note{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:16px;background:var(--sf);border:1px solid var(--ln);width:100%;font-weight:600}
+.note.wa{background:var(--was);color:var(--wa);border-color:transparent}.note.ok{background:var(--oks);color:var(--ok);border-color:transparent}.note span{flex:1}
+.hint{color:var(--mu);font-size:13.5px;margin:0}.mu{color:var(--mu);font-size:13.5px}
+.sl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--ln);background:var(--sf);font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;gap:8px;text-align:center}
+.chip.on{background:var(--acs);border-color:var(--ac)}.chip.v{background:var(--was);border-color:var(--wa);color:var(--wa)}.chip.y{background:var(--yl);border-color:transparent;color:var(--yli)}.chip.fr{padding-left:5px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;min-height:48px;border:1px solid var(--ln);background:var(--sf);border-radius:14px;padding:0 13px;font-size:16px}
+textarea{padding:12px 13px;min-height:160px}
+.fl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--mu)}.fl input,.fl select{font-weight:500;color:var(--ink)}
+.stp{display:flex;align-items:center;justify-content:center;gap:26px}.stp b{font-size:42px;font-weight:800;min-width:60px;text-align:center;font-variant-numeric:tabular-nums}
+.rb{width:56px;height:56px;border-radius:50%;background:var(--sf2);border:1px solid var(--ln);font-size:28px;text-align:center;display:grid;place-items:center;line-height:1}
+.rk{width:28px;font-weight:800;color:var(--mu);font-variant-numeric:tabular-nums}
+.num{font-size:32px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-align:right}.num small{display:block;font-size:12px;font-weight:600;color:var(--mu);margin-top:2px}
+summary{list-style:none;cursor:pointer;font-weight:700;display:flex;align-items:center;justify-content:space-between;min-height:30px}
+summary::-webkit-details-marker{display:none}details[open] summary{margin-bottom:10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal div{aspect-ratio:1;display:grid;place-items:center;border-radius:11px;background:var(--sf2);font-weight:600;cursor:pointer}
+.cal .no{background:var(--ln);color:var(--mu)}.cal .h{background:none;aspect-ratio:auto;font-size:12px;color:var(--mu);cursor:default}.cal .td{outline:2px solid var(--yl)}.cal .dot{background:none;cursor:default}
+.pre{white-space:pre-wrap;margin:0;font:500 14px/1.55 Manrope,system-ui,sans-serif}
+/* barra inferior */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--sf);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs .in{display:grid;grid-template-columns:1fr 1fr 78px 1fr 1fr}
+.tb{position:relative;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mu);font-size:11.5px;font-weight:700;text-align:center}
+.tb.on{color:var(--ac)}.tb .ic{width:25px;height:25px}
+.bd{position:absolute;top:5px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:var(--er);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.fab{position:relative;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:8px;color:var(--ink);font-size:11.5px;font-weight:800;text-align:center}
+.fab i{position:absolute;top:-24px;left:50%;margin-left:-29px;width:58px;height:58px;border-radius:50%;background:var(--yl);color:var(--yli);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.22);border:4px solid var(--bg)}
+.fab i .ic{width:26px;height:26px}
+.fab.ok i{background:#25d366;color:#05210f}
+/* hojas */
+.sh{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,12,30,.55)}
+.shp{width:100%;max-width:600px;max-height:90vh;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.gr{width:42px;height:5px;border-radius:5px;background:var(--ln);margin:9px auto 0}
+.shh{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 8px}
+.shh h3{font-size:20px;font-weight:800}
+.shp .in{display:flex;flex-direction:column;gap:14px}
+.pid{display:flex;align-items:center;gap:14px}.pid b{font-size:20px;display:block;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;white-space:nowrap;display:flex;gap:14px;align-items:center}
+.toast.show{opacity:1;pointer-events:auto}.tu{color:inherit;text-decoration:underline;font-weight:800;min-height:28px;padding:0 4px}
+@media (prefers-reduced-motion:reduce){.shp{animation:none}.toast{transition:none}.btn:active,.chip:active,.rb:active{transform:none}}
+.wz{padding-top:14px;padding-bottom:40px;display:flex;flex-direction:column;gap:16px}
+.wh{display:flex;align-items:center;gap:12px;padding-top:16px}.wh .pb{background:var(--ln)}.wh .pb i{background:var(--acb)}.wh b{font-size:13px;color:var(--mu);white-space:nowrap}
+.wz h1{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+.wz .lead{font-size:16px;color:var(--mu);margin:0}
+.hero{display:flex;flex-direction:column;gap:14px;background:linear-gradient(150deg,var(--nv),var(--nv2));color:#fff;border-radius:28px;padding:22px}.hero h1{color:#fff}.hero p{margin:0;opacity:.88}
+.mark{width:54px;height:54px;border-radius:16px;background:var(--yl);color:var(--yli);display:grid;place-items:center}.mark .ic{width:30px;height:30px}
+.q{display:flex;flex-direction:column;gap:6px;background:var(--acs);border-radius:18px;padding:14px 16px}.q b{font-size:17px}.q span{color:var(--mu);font-size:14px}
+.cta{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;padding-top:6px}
+.chip.x{background:var(--ers);border-color:transparent;color:var(--er)}
+.sw{display:flex;align-items:center;gap:10px}
+.ln{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0}.ln>span{flex:1;font-weight:700}
+
+main.wzm{padding-bottom:20px}
+</style>
+</head><body>
+<div id="hd"></div>
+<main id="main"></main>
+<nav id="tabs" class="tabs" aria-label="Secciones" hidden></nav>
+<div id="shr"></div>
+<div id="toast" class="toast" role="status"></div>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let TODAY=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const addD=(d,n)=>{const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const mon=d=>{const x=new Date(d+"T12:00:00Z");return addD(d,-((x.getUTCDay()+6)%7))};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fl=d=>new Date(d+"T12:00:00Z").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
+const fs=d=>new Date(d+"T12:00:00Z").toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
+const ini=n=>(n.split(/\s+/).map(x=>(x.match(/[\p{L}\p{N}]/u)||[""])[0]).filter(Boolean).slice(0,2).join("")||"?").toUpperCase();
+const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return h};
+const av=(n,k="")=>`<span class="av ${k}" style="--h:${hue(n)}">${esc(ini(n))}</span>`;
+const IC={today:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 010 6.5M18 14c2 .6 3.3 2.4 3.5 6"/>',erte:'<path d="M20 11a8 8 0 00-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0014.5 4.5L20 16M20 20v-4h-4"/>',more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',chev:'<path d="M9 6l6 6-6 6"/>',back:'<path d="M15 6l-6 6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M5 12l4 4 10-10"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',send:'<path d="M4 12l16-8-6 16-3-7z"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>',up:'<path d="M6 14l6-6 6 6"/>',down:'<path d="M6 10l6 6 6-6"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/>',save:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.5-4.5 3.5-7 8-7s7.5 2.5 8 7"/>'};
+const ic=(n,c="")=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const sp=v=>v.split("|");
+const BADN=["__proto__","constructor","prototype","hasOwnProperty","toString","valueOf"];
+const nm=v=>String(v||"").replace(/[|]/g,"").replace(/\s+/g," ").trim();
+const badName=n=>BADN.includes(n);
+/* ---------- estado ---------- */
+const D0=()=>({v:2,step:0,qi:0,done:false,area:"",lider:"",posts:[],split:[],prio:[],order:[],ops:{},rules:{sep:[],fav:[],max:[],norep:true,rot:2,nota:""},days:{},conf:{},tu:{eq:"",ref:"",m:true},date:TODAY,_t:0});
+let S;try{S=JSON.parse(localStorage.getItem("planeq")||"null")}catch(e){}
+if(!S)S=D0();
+function normState(){const d=D0();Object.keys(d).forEach(k=>{if(S[k]===undefined)S[k]=d[k]});const r=S.rules;["sep","fav","max"].forEach(k=>{if(!Array.isArray(r[k]))r[k]=[]});if(![1,2,3].includes(r.rot))r.rot=2;if(typeof r.norep!=="boolean")r.norep=true;r.nota=r.nota||"";if(!S.tu||typeof S.tu!=="object")S.tu={eq:"",ref:"",m:true};
+S.order=S.order.filter(o=>S.ops[o]);S.split=S.split.filter(p=>S.posts.includes(p));S.prio=S.prio.filter(p=>S.posts.includes(p));
+S.order.forEach(o=>{const c=S.ops[o];c.posts=(c.posts||[]).filter(p=>S.posts.includes(p));c.bajas=c.bajas||[];c.ap=c.ap||[];c.falta=c.falta||[]})}
+normState();
+let CL={st:"local",db:null,p:"",ready:false,tm:0,busy:false,dirty:false};
+const save=()=>{S._t=Date.now();try{localStorage.setItem("planeq",JSON.stringify(S))}catch(e){}cloudSave()};
+function cloudSave(){if(!CL.ready||!CL.db)return;CL.dirty=true;clearTimeout(CL.tm);CL.tm=setTimeout(cloudFlush,700)}
+async function cloudFlush(){if(CL.busy){CL.tm=setTimeout(cloudFlush,500);return}CL.busy=true;CL.dirty=false;
+try{const j=JSON.stringify(S),n=Math.ceil(j.length/120000)||1;for(let i=0;i<n;i++)await CL.db.doc(CL.p+"e"+i).set({s:j.slice(i*120000,(i+1)*120000)});await CL.db.doc(CL.p+"m").set({n,t:S._t||Date.now()});CL.st="ok"}catch(e){CL.st="err"}
+CL.busy=false;if(CL.dirty)cloudSave();else if(MORE==="bk")render()}
+async function cloudInit(){try{if(!window.claude||!claude.use)return;const db=await claude.use("db"),u=await claude.use("user");if(!db||!u)return;const id=await u.id();CL.db=db;CL.p="data/users/"+id+"/";
+const m=await db.doc(CL.p+"m").get();
+if(m.exists&&m.data().t>(S._t||0)){let j="";for(let i=0;i<m.data().n;i++){const d=await db.doc(CL.p+"e"+i).get();j+=d.exists?d.data().s:""}const x=JSON.parse(j);if(x&&x.ops&&x.posts){S=x;normState();try{localStorage.setItem("planeq",JSON.stringify(S))}catch(e){}CL.st="ok";CL.ready=true;render();return}}
+CL.ready=true;if(!m.exists||m.data().t<(S._t||0))await cloudFlush();else CL.st="ok";render()}catch(e){CL.st="err"}}
+let TAB="hoy",SHEET=null,MORE=null,LAST="",TT=0,UNDO=null,QF="",CDP=null;
+let IM={k:"",mode:"",busy:false,items:[],err:"",tx:""},SMP=false;
+let W={name:"",posts:[],edit:null,err:"",bm:"",f:{}};
+const snap=()=>{UNDO={d:S.date,days:JSON.parse(JSON.stringify(S.days[S.date]||{}))}};
+const day=d=>S.days[d]||(S.days[d]={});
+const P=()=>S.posts,OPS=()=>S.order;
+const allowed=(o,p)=>S.ops[o].posts.includes(p);
+const isAP=(o,d=S.date)=>S.ops[o].ap.includes(d);
+const isBaja=(o,d=S.date)=>S.ops[o].bajas.some(b=>d>=b.from&&(!b.to||d<=b.to));
+const falt=(o,d=S.date)=>S.ops[o].falta.filter(f=>f.d===d);
+const avail=(o,d=S.date)=>!isBaja(o,d)&&!isAP(o,d);
+const why=o=>isBaja(o)?"De baja":isAP(o)?"Asuntos propios":"No disponible";
+const isSplit=p=>S.split.includes(p);
+const isPrio=p=>S.prio.includes(p);
+const need=()=>P().length+S.split.length;
+function weekCount(o,p,d){let n=0,m=mon(d);for(let i=0;i<7;i++){const k=addD(m,i);if(k===d)continue;const a=S.days[k];if(a&&a[p]&&(a[p].op===o||a[p].partner===o))n++}return n}
+function recent(o,p,d){let n=0;for(let i=1;i<=28;i++){const a=S.days[addD(d,-i)];if(a&&a[p]&&(a[p].op===o||a[p].partner===o))n++}return n}
+const favOK=(o,p)=>S.rules.fav.some(f=>f.o===o&&f.p===p);
+function soft(o,key,cur){let s=0;const p=key.split("#")[0];
+S.rules.sep.forEach(r=>{const x=r.a===o?r.b:r.b===o?r.a:null;if(!x||!r.posts.includes(p))return;if(Object.entries(cur).some(([k,v])=>v===x&&r.posts.includes(k.split("#")[0])))s+=40});return s}
+function generate(){if(S.conf[S.date])return;const d=S.date,t=day(d),prev=S.days[addD(d,-1)]||{};
+const keep={};P().forEach(p=>{if(t[p]&&t[p].manual)keep[p]=t[p]});let best=null,bs=1e9;
+const pre={};S.rules.fav.forEach(f=>{const k=f.p+"#0";if(S.ops[f.o]&&P().includes(f.p)&&!keep[f.p]&&!pre[k]&&avail(f.o)&&allowed(f.o,f.p)&&!P().some(p=>keep[p]&&(keep[p].op===f.o||keep[p].partner===f.o))&&!Object.values(pre).includes(f.o)&&Math.random()*100<f.pct)pre[k]=f.o});
+const RC={},WC={},rc=(o,p)=>{const k=o+"|"+p;return RC[k]!==undefined?RC[k]:(RC[k]=recent(o,p,d))},wc=(o,p)=>{const k=o+"|"+p;return WC[k]!==undefined?WC[k]:(WC[k]=weekCount(o,p,d))};
+const keys=[];P().forEach(p=>{if(keep[p])return;keys.push(p+"#0");if(isSplit(p))keys.push(p+"#1")});
+const wasPrev=(o,p)=>prev[p]&&(prev[p].op===o||prev[p].partner===o);
+for(let it=0;it<250;it++){const cur={},used=new Set();let sc=0;
+P().forEach(p=>{if(keep[p]){cur[p+"#0"]=keep[p].op;used.add(keep[p].op);if(keep[p].partner){cur[p+"#1"]=keep[p].partner;used.add(keep[p].partner)}}});
+Object.entries(pre).forEach(([k,o])=>{cur[k]=o;used.add(o)});
+const todo=keys.filter(k=>!pre[k]);
+const cands=k=>{const p=k.split("#")[0];return OPS().filter(o=>avail(o)&&allowed(o,p)&&!used.has(o)&&!(S.rules.norep&&wasPrev(o,p)&&!favOK(o,p))&&!S.rules.max.some(m=>m.o===o&&m.p===p&&wc(o,p)>=m.n))};
+const pk=k=>isPrio(k.split("#")[0])&&k.endsWith("#0");
+const ord=todo.map(k=>[k,(pk(k)?0:1e4)+cands(k).length+Math.random()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+ord.forEach(k=>{const p=k.split("#")[0];const c=cands(k).map(o=>({o,s:rc(o,p)*(.6+S.rules.rot*.6)+soft(o,k,cur)+Math.random()*1.5})).sort((a,b)=>a.s-b.s)[0];if(c){cur[k]=c.o;used.add(c.o);sc+=c.s}else sc+=pk(k)?1e4:100});
+if(sc<bs){bs=sc;best=cur}}
+P().forEach(p=>{if(keep[p])return;const a=best[p+"#0"],b=best[p+"#1"];if(a||b){t[p]={op:a||b};if(a&&b)t[p].partner=b}else delete t[p]})}
+function warnList(){const d=S.date,t=day(d),prev=S.days[addD(d,-1)]||{},w=[],seen={};const add=(p,m)=>w.push({p,m});
+P().forEach(p=>{const a=t[p];if(!a)return;[a.op,a.partner].filter(Boolean).forEach(o=>{if(!S.ops[o])return;if(seen[o])add(p,o+" está en dos puestos");seen[o]=1;
+if(!avail(o,d))add(p,o+" no está disponible ("+why(o)+")");
+if(!allowed(o,p))add(p,o+" no sabe hacer "+p);
+if(S.rules.norep&&prev[p]&&(prev[p].op===o||prev[p].partner===o)&&!favOK(o,p))add(p,o+" repite "+p+" respecto a ayer");
+falt(o).forEach(f=>add(p,o+" falta "+f.h+" h ("+f.m+")"));
+S.rules.max.forEach(m=>{if(m.o===o&&m.p===p&&weekCount(o,p,d)>=m.n)add(p,o+" ya hizo "+p+" "+m.n+" vez"+(m.n>1?"es":"")+" esta semana")})})});
+S.rules.sep.forEach(r=>{const ins=x=>P().some(p=>r.posts.includes(p)&&t[p]&&(t[p].op===x||t[p].partner===x));if(ins(r.a)&&ins(r.b))add(null,"Preferible no juntar a "+r.a+" y "+r.b)});return w}
+const warns=()=>[...new Set(warnList().map(x=>x.m))];
+const usedSet=()=>{const t=day(S.date);return new Set(P().filter(p=>t[p]).flatMap(p=>[t[p].op,t[p].partner].filter(Boolean)))};
+const lst=a=>a.join(", ");
+function msg(){const t=day(S.date);let s="*"+(S.area||"Planning")+" · "+cap(fl(S.date))+"*\n"+(S.tu.eq?tuTxt(S.date)+"\n":"")+(S.lider?"Jefe de equipo: "+S.lider+"\n":"")+"\n";
+P().forEach(p=>{s+="• "+p+": "+(t[p]?t[p].op+(t[p].partner?" / "+t[p].partner+" (4 h + 4 h)":""):"—")+"\n"});
+const b=OPS().filter(o=>isBaja(o));if(b.length)s+="\nBaja: "+lst(b);
+const ap=OPS().filter(o=>isAP(o));if(ap.length)s+="\nAsuntos propios: "+lst(ap);
+const fh=OPS().filter(o=>falt(o).length).map(o=>o+" ("+falt(o).map(f=>f.h+" h "+f.m.toLowerCase()).join(", ")+")");if(fh.length)s+="\nFaltan horas: "+fh.join(", ");return s}
+function purge(o,from,to,lb){let n=0,k=0;Object.keys(S.days).forEach(d=>{if(d<from||(to&&d>to))return;const t=S.days[d];if(S.conf[d]){if(P().some(p=>t[p]&&(t[p].op===o||t[p].partner===o)))k++;return}P().forEach(p=>{const a=t[p];if(!a)return;if(a.op===o){delete t[p];n++}else if(a.partner===o){delete a.partner;n++}})});
+toast((lb||"Baja apuntada")+(n?" · quitado de "+n+" puesto"+(n>1?"s":"")+" ya planificado"+(n>1?"s":""):"")+(k?" · hay "+k+" día(s) confirmado(s) con esa persona, revísalos":""))}
+function dropPerson(o){S.order=S.order.filter(x=>x!==o);delete S.ops[o];S.rules.sep=S.rules.sep.filter(r=>r.a!==o&&r.b!==o);S.rules.fav=S.rules.fav.filter(r=>r.o!==o);S.rules.max=S.rules.max.filter(r=>r.o!==o);Object.values(S.days).forEach(d=>Object.keys(d).forEach(p=>{const a=d[p];if(!a)return;if(a.op===o)delete d[p];else if(a.partner===o)delete a.partner}))}
+function dropPost(p){S.posts=S.posts.filter(x=>x!==p);S.split=S.split.filter(x=>x!==p);S.prio=S.prio.filter(x=>x!==p);Object.values(S.ops).forEach(c=>c.posts=c.posts.filter(x=>x!==p));S.rules.fav=S.rules.fav.filter(r=>r.p!==p);S.rules.max=S.rules.max.filter(r=>r.p!==p);S.rules.sep.forEach(r=>r.posts=r.posts.filter(x=>x!==p));S.rules.sep=S.rules.sep.filter(r=>r.posts.length>=1);Object.values(S.days).forEach(d=>delete d[p])}
+const setDate=d=>{S.date=d};
+/* turnos A/B: cambian cada dos semanas entre mañana y tarde */
+const wkDiff=(a,b)=>Math.round((Date.parse(mon(a)+"T12:00:00Z")-Date.parse(b+"T12:00:00Z"))/6048e5);
+const tuWeek=()=>S.tu.ref?((wkDiff(TODAY,S.tu.ref)%2)+2)%2+1:1;
+const isMan=d=>S.tu.ref?((Math.floor(wkDiff(d,S.tu.ref)/2)%2===0)===S.tu.m):null;
+const tuTxt=d=>S.tu.eq?"Turno "+S.tu.eq+(S.tu.ref?" · "+(isMan(d)?"Mañana":"Tarde"):""):"";
+/* ---------- piezas ---------- */
+const sel=(k,opts,cls="")=>{const v=(W.f[k]!==undefined&&opts.some(o=>String(o[0])===String(W.f[k])))?W.f[k]:opts[0]&&opts[0][0];return`<select data-h="fs" data-k="${k}" ${cls}>${opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?"selected":""}>${esc(b)}</option>`).join("")}</select>`};
+const fv=(k,opts)=>{const v=W.f[k];return opts.some(o=>String(o[0])===String(v))?v:opts[0]&&opts[0][0]};
+const optP=()=>OPS().map(o=>[o,o]),optQ=()=>P().map(p=>[p,p]);
+const chipsFor=(sel,act)=>P().map(p=>`<button class="chip ${sel.includes(p)?"on":""}" data-a="${act}" data-v="${esc(p)}">${esc(p)}</button>`).join("");
+const line=(txt,btn)=>`<div class="ln"><span>${txt}</span>${btn}</div>`;
+const delb=(a,i)=>`<button class="chip x" data-a="${a}" data-v="${i}">Quitar</button>`;
+const sec=(body)=>`<section class="card pad" style="display:flex;flex-direction:column;gap:12px">${body}</section>`;
+function ruleSec(q){const r=S.rules;
+if(q==="sep"){const ps=W.f.sp||[];return sec((r.sep.length?r.sep.map((x,i)=>line(esc(x.a)+" y "+esc(x.b)+`<br><span class="mu">no juntos en: ${esc(lst(x.posts))}</span>`,delb("rlSepDel",i))).join(""):'<span class="mu">Ninguna por ahora</span>')+
+`<div style="border-top:1px solid var(--ln);padding-top:12px;display:flex;flex-direction:column;gap:10px"><b>Añadir una</b><div class="row">${sel("sa",optP())}${sel("sb",optP2())}</div><span class="mu">¿En qué puestos no deben coincidir?</span><div class="chips">${chipsFor(ps,"fSepP")}</div><div class="row"><button class="btn grow" data-a="fSepAll">Todos</button><button class="btn grow" data-a="rlSepAdd">${ic("plus")} Añadir</button></div></div>`)}
+if(q==="fav")return sec((r.fav.length?r.fav.map((x,i)=>line(esc(x.o)+" · "+esc(x.p)+`<br><span class="mu">${x.pct===100?"Siempre":x.pct+" % de los días"}</span>`,delb("rlFavDel",i))).join(""):'<span class="mu">Ninguna por ahora</span>')+
+`<div style="border-top:1px solid var(--ln);padding-top:12px;display:flex;flex-direction:column;gap:10px"><b>Añadir una</b><div class="row">${sel("fo",optP())}${sel("fp",optQ())}</div>${sel("fq",[[100,"Siempre (100 %)"],[90,"Casi siempre (90 %)"],[70,"A menudo (70 %)"],[50,"La mitad de los días"]])}<button class="btn full" data-a="rlFavAdd">${ic("plus")} Añadir</button></div>`);
+if(q==="prio")return sec(`<span class="mu">Si falta gente, estos puestos se cubren antes que los demás.</span><div class="chips">${chipsFor(S.prio,"rlPrio")}</div>`);
+if(q==="split")return sec(`<span class="mu">Marca los puestos que se reparten entre dos personas, 4 h cada una.</span><div class="chips">${chipsFor(S.split,"rlSplit")}</div>`);
+if(q==="max")return sec((r.max.length?r.max.map((x,i)=>line(esc(x.o)+" · "+esc(x.p)+" · máx. "+x.n+" por semana",delb("rlMaxDel",i))).join(""):'<span class="mu">Ninguna por ahora</span>')+
+`<div style="border-top:1px solid var(--ln);padding-top:12px;display:flex;flex-direction:column;gap:10px"><b>Añadir una</b><div class="row">${sel("mo",optP())}${sel("mp",optQ())}</div>${sel("mn",[[1,"Como mucho 1 vez por semana"],[2,"Como mucho 2 veces por semana"],[3,"Como mucho 3 veces por semana"]])}<button class="btn full" data-a="rlMaxAdd">${ic("plus")} Añadir</button></div>`);
+if(q==="norep")return sec(`<div class="seg">${[[true,"Sí, que cambien"],[false,"No importa"]].map(([v,l])=>`<button class="${r.norep===v?"on":""}" data-a="rlNorep" data-v="${v}">${l}</button>`).join("")}</div>`);
+if(q==="rot")return sec(`<span class="mu">Cuánto se evita repetir el mismo puesto a la misma persona en el último mes.</span><div class="seg">${[[1,"Suave"],[2,"Normal"],[3,"Fuerte"]].map(([v,l])=>`<button class="${r.rot===v?"on":""}" data-a="rlRot" data-v="${v}">${l}</button>`).join("")}</div>`);
+if(q==="nota")return sec(`<span class="mu">Escríbela con tus palabras. Queda apuntada como recordatorio, pero la app no la tiene en cuenta al repartir.</span><textarea data-h="nt" placeholder="Ej.: Los lunes no hay nadie en Corchos" style="min-height:110px">${esc(r.nota)}</textarea>`);return""}
+const QS=[["sep","¿Hay alguien que no pueda estar con otra persona?","Si pueden, no coincidirán en los puestos que elijas."],["fav","¿Alguien tiene que estar siempre en un puesto?","Por ejemplo, una persona casi siempre en el mismo puesto."],["prio","¿Hay puestos que no pueden quedarse vacíos?","Si falta gente, la app cubre primero estos puestos."],["split","¿Algún puesto es de 4 y 4 horas?","Se reparte entre dos personas el mismo día: 4 horas cada una."],["max","¿Alguien no puede repetir un puesto más de X veces por semana?","Pon el límite que necesites."],["norep","¿Nadie debe repetir puesto al día siguiente?","La app evitará poner a alguien en el mismo puesto dos días seguidos."],["nota","¿Alguna otra regla?","Escríbela y queda apuntada como recordatorio. La app no la aplica al repartir."]];
+function tuSec(){const t=S.tu,cm=t.ref?isMan(TODAY):null,wk=tuWeek();
+return`<div class="fl">¿En qué turno estás?<div class="seg">${["A","B"].map(v=>`<button class="${t.eq===v?"on":""}" data-a="tuEq" data-v="${v}">Turno ${v}</button>`).join("")}</div></div><div class="fl">Esta semana estás de<div class="seg">${[[1,"Mañana"],[0,"Tarde"]].map(([v,l])=>`<button class="${cm!==null&&cm===!!v?"on":""}" data-a="tuM" data-v="${v}">${l}</button>`).join("")}</div></div><div class="fl">Cambiáis cada dos semanas. ¿Qué semana es esta?<div class="seg">${[[1,"1.ª semana"],[2,"2.ª semana"]].map(([v,l])=>`<button class="${t.ref&&wk===v?"on":""}" data-a="tuW" data-v="${v}">${l}</button>`).join("")}</div></div>${t.eq&&t.ref?`<p class="hint">Cuando el turno ${t.eq} está de mañana, el ${t.eq==="A"?"B":"A"} está de tarde. La semana que viene estás de ${isMan(addD(TODAY,7))?"mañana":"tarde"}${isMan(addD(TODAY,7))!==cm?" (cambias)":""}.</p>`:""}`}
+/* ---------- importar desde foto o lista ---------- */
+function impSec(k){const L=k==="posts"?"puestos":"personas",on=IM.k===k,n=on?IM.items.filter(x=>x.on).length:0;
+let h=`<span class="mu">¿Tienes los ${L} en una hoja, pizarra o cuadrante? Hazle una foto o pega la lista y la app los saca.</span><div class="row">${SMP?`<label class="btn grow" style="cursor:pointer">${ic("photo")} Foto<input type="file" accept="image/*" data-h="imgf" data-k="${k}" hidden></label>`:""}<button class="btn grow" data-a="imList" data-v="${k}">Pegar lista</button></div>`;
+if(on&&IM.mode==="list"&&!IM.items.length)h+=`<textarea id="imTx" placeholder="${k==="posts"?"Un puesto por línea":"Una persona por línea. Opcional: Nombre: puesto, puesto"}" style="min-height:120px">${esc(IM.tx)}</textarea><button class="btn p full" data-a="imParse" data-v="${k}">Sacar ${L}</button>`;
+if(on&&IM.busy)h+=`<div class="note">${ic("clock")}<span>Leyendo la foto…</span></div>`;
+if(on&&IM.err)h+=`<div class="note wa"><span>${esc(IM.err)}</span></div>`;
+if(on&&IM.items.length)h+=`<span class="mu" style="font-weight:700">He encontrado ${IM.items.length}. Toca para quitar los que no quieras.</span><div class="chips">${IM.items.map((x,i)=>`<button class="chip ${x.on?"on":""}" data-a="imTog" data-v="${i}" ${x.dup?"disabled":""}>${x.on?ic("check"):""}${esc(x.n)}${x.dup?" · ya está":""}${k==="ops"&&x.posts.length?` · ${x.posts.length} puesto${x.posts.length>1?"s":""}`:""}</button>`).join("")}</div>${k==="ops"?`<p class="hint">${P().length?"A quien no se le indiquen puestos se le ponen todos; luego lo cambias en su ficha.":"Aún no hay puestos: añádelos y después marca qué sabe hacer cada persona."}</p>`:""}<div class="row"><button class="btn grow" data-a="imCancel">Cancelar</button><button class="btn p grow" data-a="imAdd" data-v="${k}" ${n?"":"disabled"}>${ic("plus")} Añadir ${n}</button></div>`;
+return sec(`<h4 class="sl" style="margin:0">Desde foto o lista</h4>`+h)}
+function cleanItems(arr,k){const seen=new Set(),out=[],ex=(k==="posts"?P():OPS()).map(x=>x.toLowerCase());
+(Array.isArray(arr)?arr:[]).forEach(x=>{const n=String(typeof x==="string"?x:(x&&x.n)||"").replace(/[|]/g,"").replace(/\s+/g," ").trim();if(!n||n.length>60)return;const l=n.toLowerCase();if(seen.has(l)||badName(n))return;seen.add(l);
+const ps=k==="ops"&&x&&Array.isArray(x.posts)?x.posts.map(p=>P().find(q=>q.toLowerCase()===String(p).trim().toLowerCase())).filter(Boolean):[];
+const dup=ex.includes(l);out.push({n,posts:[...new Set(ps)],on:!dup,dup})});return out}
+function shrink(f){return new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{const M=1600,r=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||f),"image/jpeg",.85)}catch(e){res(f)}};im.onerror=()=>{URL.revokeObjectURL(u);res(f)};im.src=u})}
+async function readImg(f,k){if(!f)return;IM={k,mode:"",busy:true,items:[],err:"",tx:""};render();
+try{const s=await claude.use("sample");if(!s)throw{code:"not_granted"};const lm=await s.limits();if(!lm||!lm.images)throw{code:"no_img"};
+const b=await shrink(f);
+const pr=k==="posts"?'Esta foto muestra los puestos de trabajo de un área (lista, pizarra, cuadrante o tabla). Saca el nombre de cada puesto tal como aparece, sin repetir. Ignora fechas, horas y nombres de personas. Responde SOLO con JSON, sin texto alrededor: {"items":[{"n":"nombre del puesto"}]}':'Esta foto muestra trabajadores u operarios de un equipo (lista, cuadrante o tabla). Saca el nombre de cada persona tal como aparece, sin repetir.'+(P().length?' Si la foto indica qué puestos sabe hacer o tiene cada persona, ponlos usando solo estos nombres exactos: '+P().join(", ")+'.':'')+' Ignora fechas y horas. Responde SOLO con JSON, sin texto alrededor: {"items":[{"n":"Nombre Apellido","posts":["puesto"]}]}';
+const r=await s(pr,{images:[b],modelTier:"default"});const m=String(r&&r.text||"").match(/\{[\s\S]*\}/);if(!m)throw{code:"parse"};const j=JSON.parse(m[0]);
+IM.items=cleanItems(j.items,k);if(!IM.items.length)IM.err="No he encontrado ningún nombre en la foto. Prueba con otra más nítida o pega la lista."}
+catch(e){const c=e&&e.code;IM.err=c==="not_granted"?"Esta página no tiene permiso para leer fotos. Pega la lista.":c==="rate_limited"?"Has leído muchas fotos seguidas. Espera un poco y vuelve a probar.":c==="no_img"?"Aquí no se pueden leer fotos. Pega la lista.":"No he podido leer la foto. Prueba con otra más nítida o pega la lista."}
+IM.busy=false;render()}
+/* ---------- asistente ---------- */
+function peopleForm(){const ed=W.edit;return sec(`${ed?`<b>Editando a ${esc(ed)}</b>`:""}<label class="fl">Nombre<input type="text" id="wn" value="${esc(W.name)}" placeholder="Nombre y apellido" autocomplete="off" ${ed?"readonly":""}></label><span class="mu" style="font-weight:700">¿Qué puestos sabe hacer? · ${W.posts.length}</span><div class="chips">${chipsFor(W.posts,"wPost")}</div><div class="row"><button class="btn grow" data-a="wAll">Todos</button><button class="btn grow" data-a="wNone">Ninguno</button></div>${W.err?`<div class="note wa"><span>${esc(W.err)}</span></div>`:""}<button class="btn p full" data-a="wSave">${ic("check")} ${ed?"Guardar cambios":"Guardar persona"}</button>${ed?`<button class="btn full" data-a="wCancel">Cancelar</button>`:""}`)}
+function wizHTML(){const n=S.step;const head=`<div class="wh">${n>0?`<button class="ib sm" data-a="wback" aria-label="Atrás">${ic("back")}</button>`:""}<div class="pb" style="flex:1"><i style="width:${Math.round(100*(n+1)/6)}%"></i></div><b>Paso ${n+1} de 6</b></div>`;
+let h=`<div class="in wz">${head}`;
+if(n===0)h+=`<section class="hero"><span class="mark">${ic("team")}</span><h1>Vamos a preparar tu planning</h1><p>Te haré unas preguntas sobre tu trabajo, tu equipo y tus reglas. Después la app reparte a tu gente en los puestos cada día.</p></section>${sec(`<label class="fl">¿Cómo se llama tu área o departamento?<input type="text" id="wa" value="${esc(S.area)}" placeholder="Ej.: Almacén, Línea 2…" autocomplete="off"></label><label class="fl">¿Cómo se llama el jefe de equipo?<input type="text" id="wl" value="${esc(S.lider)}" placeholder="Nombre y apellido" autocomplete="off"></label>${tuSec()}`)}<div class="cta"><button class="btn y full" data-a="wnext">Empezar ${ic("chev")}</button></div>`;
+if(n===1)h+=`<h1>Conozcamos tu trabajo</h1><p class="lead">¿Qué puestos hay? Escríbelos uno a uno. Si alguno es de 4 y 4 horas (dos personas el mismo día), toca «4 y 4 h» en ese puesto.</p>${sec(`<label class="fl">Nombre del puesto<input type="text" id="wp" placeholder="Ej.: Portones" autocomplete="off"></label><button class="btn p full" data-a="wAddPost">${ic("plus")} Añadir puesto</button>`)}${impSec("posts")}${P().length?`<section class="card">${P().map((p,i)=>`<div class="li"><span class="cd">${String(i+1).padStart(2,"0")}</span><span class="lt"><b>${esc(p)}</b></span><button class="chip ${isSplit(p)?"on":""}" data-a="rlSplit" data-v="${esc(p)}" aria-pressed="${isSplit(p)}">${isSplit(p)?ic("check"):""}4 y 4 h</button><button class="chip x" data-a="wDelPost" data-v="${esc(p)}">Quitar</button></div>`).join("")}</section>`:""}<div class="cta"><button class="btn p full" data-a="wnext" ${P().length?"":"disabled"}>Siguiente: tu equipo ${ic("chev")}</button></div>`;
+if(n===2)h+=`<h1>Conozcamos tu equipo</h1><p class="lead">Añade a cada persona y elige qué puestos sabe hacer.</p>${peopleForm()}${impSec("ops")}${OPS().length?`<h4 class="sl" style="margin:4px 0 -6px">Tu equipo · ${OPS().length}</h4><section class="card">${OPS().map(o=>`<div class="li">${av(o)}<button class="lt" data-a="wEdit" data-v="${esc(o)}"><b>${esc(o)}</b><small>${S.ops[o].posts.length} de ${P().length} puestos · tocar para cambiar</small></button><button class="chip x" data-a="wDelOp" data-v="${esc(o)}">Quitar</button></div>`).join("")}</section>`:""}<div class="cta"><button class="btn p full" data-a="wnext" ${OPS().length?"":"disabled"}>Siguiente: bajas ${ic("chev")}</button></div>`;
+if(n===3)h+=`<h1>¿Alguien está de baja?</h1><p class="lead">Toca a quien esté de baja. Se queda de baja hasta que lo quites en Equipo, donde también puedes poner fechas de vuelta.</p>${sec(`<div class="chips">${OPS().map(o=>`<button class="chip ${S.ops[o].bajas.some(b=>!b.to)?"on":""}" data-a="wBaja" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`)}<div class="cta"><button class="btn p full" data-a="wnext">${OPS().some(o=>S.ops[o].bajas.length)?"Siguiente":"No hay nadie de baja"} ${ic("chev")}</button></div>`;
+if(n===4){const nb=OPS().filter(o=>isBaja(o,TODAY)).length;h+=`<section class="hero"><span class="mark">${ic("check")}</span><h1>¿Todo listo?</h1><p>${P().length} puestos · ${OPS().length} personas${nb?" · "+nb+" de baja":""}.<br>Puedes cambiar cualquier cosa después. Ahora te pregunto por tus reglas.</p></section><div class="cta"><button class="btn y full" data-a="wnext">${ic("check")} Todo listo</button></div>`}
+if(n===5){const q=QS[Math.min(S.qi,QS.length-1)],last=S.qi>=QS.length-1;h+=`<div class="q"><span>Regla ${S.qi+1} de ${QS.length}</span><b>${q[1]}</b><span>${q[2]}</span></div>${ruleSec(q[0])}<div class="cta">${S.qi>0?`<button class="btn" data-a="qprev">${ic("back")}</button>`:""}<button class="btn ${last?"y":"p"} grow" data-a="qnext">${last?"Terminar y empezar":"Siguiente"} ${ic(last?"check":"chev")}</button></div>`}
+return h+"</div>"}
+/* ---------- app ---------- */
+function stripCard(){const L=["L","M","X","J","V","S","D"];return`<section class="card strip" aria-label="Semana"><div class="sc">${[0,1,2,3,4,5,6].map(i=>addD(mon(S.date),i)).map((d,i)=>`<button class="dc ${d===S.date?"sel":""} ${d===TODAY?"td":""}" data-a="day" data-v="${d}"><i>${L[i]}</i><b>${+d.slice(8)}</b>${TAB==="equipo"?`<i style="font-weight:800">${OPS().filter(o=>avail(o,d)).length}</i>`:""}${TAB==="hoy"&&S.conf[d]?"<u></u>":""}</button>`).join("")}</div></section>`}
+function hdHTML(){if(TAB==="hoy")return"";
+const T={equipo:"Equipo",reglas:"Reglas",mas:MORE==="posts"?"Puestos del área":MORE==="ap"?"Asuntos propios":MORE==="bk"?"Copia de seguridad":MORE==="imp"?"Desde foto o lista":"Más"}[TAB];
+const left=TAB==="mas"&&MORE?`<button class="ib" data-a="more" data-v="" aria-label="Volver">${ic("back")}</button>`:"";
+const right=TAB==="equipo"?`<button class="ib" data-a="addop" aria-label="Añadir persona">${ic("plus")}</button>`:"";
+return`<div class="in"><div class="pt"><div class="row">${left}<h1>${T}</h1></div>${right}</div></div>`}
+function tabsHTML(){const NW=warns().length,cf=!!S.conf[S.date];const T=([k,i,l])=>`<button class="tb ${TAB===k?"on":""}" data-a="tab" data-v="${k}">${ic(i)}<span>${l}</span>${k==="hoy"&&NW?`<span class="bd">${NW}</span>`:""}</button>`;
+return'<div class="in">'+T(["hoy","today","Hoy"])+T(["equipo","team","Equipo"])+`<button class="fab ${cf?"ok":""}" data-a="send" aria-label="Revisar y enviar"><i>${ic("send")}</i><span>Enviar</span></button>`+T(["reglas","spark","Reglas"])+T(["mas","more","Más"])+"</div>"}
+function vHoy(){const cf=!!S.conf[S.date],t=day(S.date),used=usedSet(),cov=P().filter(p=>t[p]).length,wl=warnList(),wm={};wl.forEach(x=>{if(x.p)(wm[x.p]=wm[x.p]||[]).push(x.m)});
+const free=OPS().filter(o=>avail(o)&&!used.has(o)),nAv=OPS().filter(o=>avail(o)).length,NP=P().length,nd=need();
+const dn=new Date(S.date+"T12:00:00Z").toLocaleDateString("es-ES",{weekday:"long",timeZone:"UTC"}),dm=new Date(S.date+"T12:00:00Z").toLocaleDateString("es-ES",{day:"numeric",month:"long",timeZone:"UTC"});
+const sub=[S.date===TODAY?"Hoy":"",cf?"Confirmado":""].filter(Boolean).join(" · ");
+let h='<div class="in pg">';
+h+=`<section class="ban"><div class="top"><span class="row" style="gap:10px"><span class="mark" style="width:38px;height:38px;border-radius:12px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC.team}</svg></span><span style="display:flex;flex-direction:column;line-height:1.2"><b style="font-size:17px">${esc(S.area||"Planning")}</b>${S.lider?`<span style="font-size:13px;opacity:.85">Jefe de equipo: ${esc(S.lider)}</span>`:""}</span></span>${S.tu.eq?`<span class="pill" style="background:var(--yl);color:var(--yli);border-color:transparent;font-size:13px">${esc(tuTxt(S.date))}</span>`:""}</div><div class="dt"><button class="ib g" data-a="dd" data-v="-1" aria-label="Día anterior">${ic("back")}</button><div class="dd"><b>${esc(cap(dn))}</b><span>${esc(dm)}${sub?" · "+sub:""}</span></div><button class="ib g" data-a="dd" data-v="1" aria-label="Día siguiente">${ic("chev")}</button></div><div class="pr"><div class="pb"><i style="width:${NP?Math.round(100*cov/NP):0}%"></i></div><b>${cov}/${NP}</b></div><div class="bst"><span><b>${cov}</b> de ${NP} puestos cubiertos</span><span><b>${nAv}</b> disponibles de ${OPS().length}</span></div>${nAv<nd?`<div class="bal">${ic("warn")}<span>Faltan ${nd-nAv} persona${nd-nAv>1?"s":""}: hay ${nAv} disponibles para ${nd} plazas</span></div>`:""}${cov&&cov<NP?`<div class="bal">${ic("warn")}<span>Sin cubrir: ${P().filter(x=>!t[x]).map(esc).join(", ")}</span></div>`:""}${cf?`<div class="cfl">${ic("lock")}<span>Día confirmado</span><button class="btn gh" style="min-height:36px" data-a="unconf">Editar</button></div>`:`<div class="row"><button class="btn y grow" data-a="gen">${ic("spark")} Generar planning</button><button class="btn gh" data-a="clr">Limpiar</button></div>`}</section>`;
+h+=stripCard();
+if(!cov&&!cf)h+='<p class="hint">Toca «Generar planning» y la app propone el día. Después toca cualquier puesto para cambiar a la persona.</p>';
+if(wl.length)h+=`<button class="note wa" data-a="avisos">${ic("warn")}<span>${wl.length} aviso${wl.length>1?"s":""} en el planning</span>${ic("chev")}</button>`;
+h+='<div class="grid">'+P().map((p,i)=>{const a=t[p];const nm=a?esc(a.op)+(a.partner?" / "+esc(a.partner):""):"Sin asignar";
+return`<button class="st ${a?"":"nil"} ${wm[p]?"w":""}" data-a="post" data-v="${i}"><span class="h"><span class="cd">${String(i+1).padStart(2,"0")}</span><span>${a&&a.manual?ic("lock","mu"):""}${wm[p]?ic("warn","wi"):""}</span></span><span class="pn">${esc(p)}</span><span class="who ${a?"":"nil"}">${a?av(a.op,"sm"):'<span class="av sm nil">'+ic("plus")+"</span>"}<span>${nm}</span></span>${a&&a.partner?'<span class="wt" style="color:var(--mu)!important">4 h + 4 h</span>':""}${wm[p]?`<span class="wt">${esc(wm[p][0])}</span>`:""}</button>`}).join("")+"</div>";
+h+=`<section class="card pad"><h4 class="sl">Sin puesto · ${free.length} de ${nAv} disponibles</h4>${free.length?`<div class="chips">${free.map(o=>`<button class="chip" data-a="person" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:'<span class="mu">Todos tienen puesto</span>'}</section></div>`;return h}
+const statusPill=o=>isBaja(o)?'<span class="pill er">De baja</span>':isAP(o)?'<span class="pill wa">Asuntos propios</span>':falt(o).length?`<span class="pill wa">Faltan ${falt(o).reduce((a,x)=>a+x.h,0)} h</span>`:'<span class="pill ok">Disponible</span>';
+function bajaTxt(o,d=S.date){const b=S.ops[o].bajas.find(b=>d>=b.from&&(!b.to||d<=b.to));return b?"De baja desde "+fs(b.from)+" · "+(b.to?"hasta "+fs(b.to):"sin fecha de vuelta"):""}
+function teamRows(){const q=QF.trim().toLowerCase(),r=OPS().filter(o=>!q||o.toLowerCase().includes(q));
+return r.length?r.map(o=>{const c=S.ops[o];return`<button class="li" data-a="person" data-v="${esc(o)}">${av(o)}<span class="lt"><b>${esc(o)}</b><small>${isBaja(o)?bajaTxt(o):c.posts.length+" de "+P().length+" puestos"}</small></span>${statusPill(o)}${ic("chev","mu")}</button>`}).join(""):'<p class="hint pad">'+(OPS().length?"Nadie coincide con la búsqueda.":"Aún no hay nadie. Pulsa + para añadir a alguien.")+'</p>'}
+function vTeam(){const nAv=OPS().filter(o=>avail(o)).length;return`<div class="in pg">${stripCard()}<section class="card pad row sp"><b style="font-size:17px">${nAv} disponibles</b><span class="mu">de ${OPS().length} · ${fs(S.date)}</span></section><input type="text" id="q" data-h="q" placeholder="Buscar" value="${esc(QF)}" autocomplete="off" aria-label="Buscar"><section class="card" id="tl">${teamRows()}</section></div>`}
+function vRules(){let h='<div class="in pg"><p class="hint">Aquí mandas tú. El reparto sigue estas reglas cada vez que pulsas «Generar planning».</p>';
+[["sep","No pueden estar juntos"],["fav","Siempre en un puesto"],["prio","Puestos prioritarios"],["split","Puestos de 4 h + 4 h"],["max","Máximo por semana"],["norep","Cambiar de puesto cada día"],["rot","Rotación"],["nota","Otras reglas (nota)"]].forEach(([k,t])=>{h+=`<h4 class="sl" style="margin:6px 0 -6px">${t}</h4>`+ruleSec(k)});return h+"</div>"}
+function vMore(){
+if(MORE==="imp")return`<div class="in pg"><h4 class="sl" style="margin:0 0 -6px">Puestos</h4>${impSec("posts")}<h4 class="sl" style="margin:6px 0 -6px">Personas</h4>${impSec("ops")}</div>`;
+if(MORE==="posts"){return`<div class="in pg"><p class="hint">Añade, quita o cambia los puestos de tu área. Si quitas un puesto, desaparece también de las reglas y de lo que sabe hacer cada persona.</p>${sec(`<label class="fl">Nuevo puesto<input type="text" id="wp" placeholder="Nombre del puesto" autocomplete="off"></label><button class="btn p full" data-a="mAddPost">${ic("plus")} Añadir puesto</button>`)}<section class="card">${P().map((p,i)=>`<div class="li"><span class="cd">${String(i+1).padStart(2,"0")}</span><span class="lt"><b>${esc(p)}</b><small>${isSplit(p)?"4 h + 4 h · ":""}${OPS().filter(o=>allowed(o,p)).length} personas lo saben hacer</small></span><button class="chip ${isSplit(p)?"on":""}" data-a="rlSplit" data-v="${esc(p)}" aria-pressed="${isSplit(p)}">${isSplit(p)?ic("check"):""}4 y 4 h</button><button class="chip ${CDP===p?"x":""}" data-a="mDelPost" data-v="${esc(p)}">${CDP===p?"¿Seguro?":"Quitar"}</button></div>`).join("")||'<p class="hint pad">No hay puestos.</p>'}</section></div>`}
+if(MORE==="ap"){const all=[];OPS().forEach(o=>S.ops[o].ap.forEach(d=>all.push([d,o])));all.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+const r=([d,o])=>`<div class="li" style="${d<TODAY?"opacity:.55":""}">${av(o)}<span class="lt"><b>${esc(o)}</b><small>${fs(d)}${d===TODAY?" · hoy":""}</small></span><button class="chip" data-a="apDel" data-v="${esc(o)}|${d}">Quitar</button></div>`;
+const up=all.filter(a=>a[0]>=TODAY),pa=all.filter(a=>a[0]<TODAY).reverse().slice(0,8);
+return`<div class="in pg">${OPS().length?sec(`<label class="fl">Persona<select id="apo">${OPS().map(o=>`<option>${esc(o)}</option>`).join("")}</select></label><label class="fl">Día<input type="date" id="apd" value="${S.date}"></label><button class="btn p full" data-a="apAddP">${ic("plus")} Añadir asuntos propios</button><p class="hint">Ese día sale como asuntos propios y no se le asigna puesto.</p>`):""}<section class="card">${up.length?up.map(r).join(""):'<p class="hint pad">No hay asuntos propios próximos.</p>'}</section>${pa.length?`<h4 class="sl">Anteriores</h4><section class="card">${pa.map(r).join("")}</section>`:""}</div>`}
+if(MORE==="bk")return`<div class="in pg"><p class="hint">${CL.st==="ok"?"Tus datos se guardan también en la nube de esta app: si cierras o cambias de móvil, los recuperas al abrir.":CL.st==="err"?"No he podido guardar en la nube. De momento solo se guardan en este móvil.":"Tus datos se guardan en este móvil."} Conviene tener una copia por si acaso.</p>${sec(`<h4 class="sl" style="margin:0">Hacer copia</h4><button class="btn p full" data-a="bkCopy">${ic("save")} Copiar mi copia</button>${BK.tx?`<textarea readonly onfocus="this.select()">${esc(BK.tx)}</textarea>`:""}`)}${sec(`<h4 class="sl" style="margin:0">Restaurar</h4><textarea id="bkTx" placeholder="Pega aquí tu copia">${esc(BK.tx)}</textarea><button class="btn ${BK.cf?"dg":""} full" data-a="bkRestore">${BK.cf?"Pulsa otra vez: sustituye todo":"Restaurar copia"}</button>`)}</div>`;
+const nAp=OPS().reduce((a,o)=>a+S.ops[o].ap.filter(d=>d>=TODAY).length,0);
+const it=(i,a,t,s)=>`<button class="li" data-a="more" data-v="${a}">${ic(i)}<span class="lt"><b>${t}</b><small>${s}</small></span>${ic("chev","mu")}</button>`;
+return`<div class="in pg">${sec(`<h4 class="sl" style="margin:0">Mi área</h4><label class="fl">Área o departamento<input type="text" data-h="area" value="${esc(S.area)}" autocomplete="off"></label><label class="fl">Jefe de equipo<input type="text" data-h="lider" value="${esc(S.lider)}" placeholder="Nombre y apellido" autocomplete="off"></label>${tuSec()}`)}<section class="card">${it("photo","imp","Desde foto o lista","Sacar puestos o personas de una foto")}${it("team","posts","Puestos del área",P().length+" puestos")}${it("user","ap","Asuntos propios",nAp?nAp+" próximos":"Ninguno próximo")}${it("save","bk","Copia de seguridad","Guardar o restaurar tus datos")}</section><button class="btn dg full" data-a="reset">${BK.rs?"Pulsa otra vez: se borra todo":"Volver a empezar desde cero"}</button><p class="hint">Volver a empezar borra puestos, equipo, reglas y planning, y te lleva otra vez al asistente.</p></div>`}
+/* ---------- hojas ---------- */
+function shPost(i){const p=P()[i],t=day(S.date),a=t[p],cur=a&&a.op;
+if(S.conf[S.date])return`<div class="note ok">${ic("lock")}<span>Día confirmado. Desbloquéalo para cambiar puestos.</span></div><button class="btn full" data-a="unconf">Desbloquear</button>`;
+const at={};P().forEach(x=>{if(t[x]){at[t[x].op]=x;if(t[x].partner&&!at[t[x].partner])at[t[x].partner]=x}});
+const cand=OPS().filter(o=>allowed(o,p)||o===cur),g1=[],g2=[],g3=[];
+cand.forEach(o=>{if(!avail(o))g3.push(o);else if(at[o]&&at[o]!==p)g2.push(o);else g1.push(o)});
+const row=(o,sub,mut)=>`<button class="li ${mut?"mut":""}" data-a="setPost" data-v="${i}|${esc(o)}">${av(o)}<span class="lt"><b>${esc(o)}</b><small>${esc(sub)}</small></span>${o===cur?ic("check","okc"):""}</button>`;
+let h="";
+if(cur&&isSplit(p))h+=`<button class="note" data-a="partner" data-v="${i}">${ic("clock")}<span>Alterna 4 h + 4 h con<br><b>${a.partner?esc(a.partner):"nadie"}</b></span>${ic("chev","mu")}</button>`;
+h+='<section class="card">';
+if(cur)h+=`<button class="li" data-a="clearPost" data-v="${i}"><span class="av nil">${ic("x")}</span><span class="lt"><b>Dejar sin asignar</b></span></button>`;
+h+=g1.map(o=>row(o,"Libre",false)).join("")+g2.map(o=>row(o,"Ahora en "+at[o]+" · se intercambian",false)).join("")+g3.map(o=>row(o,why(o),true)).join("");
+if(!cand.length)h+='<p class="hint pad">Nadie sabe hacer este puesto. Marca quién puede en la ficha de cada persona.</p>';
+return h+"</section>"+(g3.length?'<p class="hint">Las personas en gris no están disponibles ese día. Puedes elegirlas igualmente y saldrá un aviso.</p>':"")}
+function shPartner(i){const p=P()[i],t=day(S.date),a=t[p];if(!a)return"";const us=usedSet();
+const cand=OPS().filter(o=>o!==a.op&&(allowed(o,p)||o===a.partner));
+const row=o=>{const sub=!avail(o)?why(o):us.has(o)&&o!==a.partner?"Ya tiene puesto":"Libre";return`<button class="li ${!avail(o)?"mut":""}" data-a="setPartner" data-v="${i}|${esc(o)}">${av(o)}<span class="lt"><b>${esc(o)}</b><small>${esc(sub)}</small></span>${o===a.partner?ic("check","okc"):""}</button>`};
+return`<p class="hint">Se reparten el puesto: 4 h cada uno.</p><section class="card">${a.partner?`<button class="li" data-a="clearPartner" data-v="${i}"><span class="av nil">${ic("x")}</span><span class="lt"><b>Sin compañero</b></span></button>`:""}${cand.map(row).join("")||'<p class="hint pad">No hay nadie más que sepa hacer este puesto.</p>'}</section>`}
+function bajaSec(o){const c=S.ops[o],n=esc(o),bm=SHEET.bm||"hasta";
+const list=c.bajas.map((b,i)=>[b,i]).filter(([b])=>!b.to||b.to>=addD(TODAY,-30)).sort((x,y)=>x[0].from<y[0].from?-1:1);
+let h=`<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><h4 class="sl" style="margin:0">Baja</h4>`;
+h+=list.length?list.map(([b,i])=>`<div class="row sp"><span class="lt" style="white-space:normal"><b style="white-space:normal;font-size:15px">Desde ${fs(b.from)}</b><small style="white-space:normal">${b.to?"Hasta "+fs(b.to):"Sin fecha de vuelta"}</small></span><button class="chip" data-a="${b.to?"bajaDel":"bajaEnd"}" data-v="${n}|${i}">${b.to?"Quitar":"Dar de alta el "+(+S.date.slice(8))}</button></div>`).join(""):'<span class="mu">No tiene bajas apuntadas</span>';
+if(SHEET.cb)h+=`<div class="note wa" style="flex-direction:column;align-items:stretch"><span><b>No se sabe cuándo vuelve</b><br>${n} estará de baja desde el ${fs(SHEET.cb.from)} y todos los días siguientes hasta que quites la baja. ¿Lo aceptas?</span><span class="row"><button class="btn p grow" data-a="bajaOk" data-v="${n}">Aceptar</button><button class="btn grow" data-a="bajaNo">Cancelar</button></span></div>`;
+else h+=`<div class="seg">${[["hasta","Hasta una fecha"],["abierta","Sin fecha de vuelta"]].map(([v,l])=>`<button class="${bm===v?"on":""}" data-a="bajaMode" data-v="${v}">${l}</button>`).join("")}</div><label class="fl">Desde<input type="date" id="bfd" data-h="bfd" value="${SHEET.bf||S.date}"></label>${bm==="hasta"?`<label class="fl">Hasta (último día de baja)<input type="date" id="bhd" data-h="bhd" value="${SHEET.bt||addD(SHEET.bf||S.date,6)}"></label>`:'<p class="hint">Se quedará de baja hasta que la quites. Te pediré que lo aceptes.</p>'}<button class="btn p full" data-a="bajaAdd" data-v="${n}">Poner de baja</button>`;
+return h+"</section>"}
+function shPerson(o){const c=S.ops[o],n=esc(o);
+const aps=c.ap.filter(d=>d>=addD(TODAY,-30)).sort(),fa=c.falta.filter(f=>f.d>=addD(TODAY,-30)).sort((a,b)=>a.d<b.d?-1:1);
+return`<div class="pid">${av(o,"lg")}<div><b>${n}</b>${statusPill(o)}</div></div>
+${bajaSec(o)}
+<section class="card pad"><h4 class="sl">Puestos que sabe hacer · ${c.posts.length}</h4><div class="chips">${P().map(p=>`<button class="chip ${c.posts.includes(p)?"on":""}" data-a="opPost" data-v="${n}|${esc(p)}">${esc(p)}</button>`).join("")}</div></section>
+<section class="card pad" style="display:flex;flex-direction:column;gap:10px"><h4 class="sl" style="margin:0">Asuntos propios</h4>${aps.length?aps.map(d=>`<div class="row sp"><span>${fs(d)}${d===TODAY?" · hoy":""}</span><button class="chip" data-a="apDel" data-v="${n}|${d}">Quitar</button></div>`).join(""):'<span class="mu">Ningún día apuntado</span>'}<div class="row"><input type="date" id="sapd" value="${S.date}"><button class="btn p" data-a="apAddS" data-v="${n}">Añadir</button></div></section>
+<section class="card pad" style="display:flex;flex-direction:column;gap:10px"><h4 class="sl" style="margin:0">Horas que falta (médico, permiso…)</h4>${fa.length?fa.map(f=>`<div class="row sp"><span>${fs(f.d)} · ${f.h} h · ${esc(f.m)}</span><button class="chip" data-a="fDel" data-v="${n}|${f.d}|${f.h}|${esc(f.m)}">Quitar</button></div>`).join(""):'<span class="mu">Ninguna</span>'}<div class="row"><input type="date" id="sfd" value="${S.date}"><input type="number" id="sfh" min="0.5" step="0.5" placeholder="Horas" style="max-width:100px"></div><select id="sfm"><option>Médico</option><option>Permiso</option><option>Sindical</option><option>Otro</option></select><button class="btn p full" data-a="fAdd" data-v="${n}">Añadir horas</button></section>
+<button class="btn dg full" data-a="opDel" data-v="${n}">${SHEET.cd?"Pulsa otra vez para eliminar":"Eliminar de mi equipo"}</button>`}
+const shAvisos=()=>{const w=warnList();return w.length?`<section class="card">${w.map(x=>`<div class="li">${ic("warn","mu")}<span class="lt" style="white-space:normal"><b style="white-space:normal;font-size:15px;font-weight:500">${esc(x.m)}</b>${x.p?`<small>${esc(x.p)}</small>`:""}</span></div>`).join("")}</section>`:'<div class="note ok"><span>Sin avisos. El planning cumple las reglas.</span></div>'};
+function shSend(){const cf=!!S.conf[S.date],m=msg(),w=warns(),nf=P().filter(p=>!day(S.date)[p]).length;
+let h=`<section class="card pad"><pre class="pre">${esc(m)}</pre></section>`;
+if(w.length)h+=`<button class="note wa" data-a="avisos">${ic("warn")}<span>${w.length} aviso${w.length>1?"s":""} sin resolver</span>${ic("chev")}</button>`;
+if(nf)h+=`<div class="note wa">${ic("warn")}<span>Faltan ${nf} puestos por cubrir</span></div>`;
+h+=cf?`<a class="btn wa full" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(m)}">${ic("send")} Enviar por WhatsApp</a><button class="btn full" data-a="copy">Copiar mensaje</button><button class="btn full" data-a="unconf">${ic("lock")} Desbloquear para editar</button>`:`<button class="btn p full" data-a="conf">${ic("check")} Confirmar planning</button><p class="hint">Al confirmar se bloquea el día y aparece el botón de WhatsApp.</p>`;return h}
+function sheetHTML(){if(!SHEET)return"";const T=SHEET.t;let title="",body="";
+if(T==="post"){title=P()[SHEET.i];body=shPost(SHEET.i)}else if(T==="partner"){title="Compañero 4 h + 4 h";body=shPartner(SHEET.i)}else if(T==="person"){title=SHEET.o;body=shPerson(SHEET.o)}
+else if(T==="avisos"){title="Avisos";body=shAvisos()}else if(T==="send"){title="Enviar planning";body=shSend()}else if(T==="addop"){title="Añadir persona";body=peopleForm()}
+else return"";
+return`<div class="sh" data-a="closeBd"><div class="shp" id="shp" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="gr"></div><div class="in"><div class="shh"><h3 id="shT">${esc(title)}</h3><button class="ib" data-a="close" aria-label="Cerrar">${ic("x")}</button></div>${body}</div></div></div>`}
+/* ---------- pintar ---------- */
+let BK={tx:"",cf:false,rs:false};
+const TOG=["wPost","fSepP","rlSplit","rlPrio","opPost","imTog","wBaja","rlNorep","rlRot","tuEq","tuM","tuW","bajaMode"];
+function a11y(fk,wasSheet){document.querySelectorAll("[data-a]").forEach(b=>{if(TOG.includes(b.dataset.a))b.setAttribute("aria-pressed",b.classList.contains("on"))});
+document.querySelectorAll(".dc").forEach(b=>{const d=b.dataset.v;b.setAttribute("aria-label",fl(d));if(d===S.date)b.setAttribute("aria-current","date")});
+const sh=$("shp");if(sh&&!wasSheet){const c=sh.querySelector("[data-a=close]");if(c)c.focus();return}
+if(fk){const el=fk.id?$(fk.id):document.querySelector(`[data-a="${CSS.escape(fk.a)}"]${fk.v!==undefined?`[data-v="${CSS.escape(fk.v)}"]`:""}`);if(el&&el!==document.activeElement)el.focus({preventScroll:true})}}
+function render(){const ae=document.activeElement,fk=ae&&ae!==document.body?{id:ae.id,a:ae.dataset&&ae.dataset.a,v:ae.dataset&&ae.dataset.v}:null;if(fk&&!fk.id&&!fk.a)fk.a=null;const wasSheet=!!$("shp");_render();a11y(fk&&(fk.id||fk.a)?fk:null,wasSheet)}
+function _render(){const wn=$("wn");if(wn&&!wn.readOnly)W.name=wn.value;const wa=$("wa");if(wa)S.area=wa.value;const wl=$("wl");if(wl)S.lider=wl.value;const itx=$("imTx");if(itx)IM.tx=itx.value;
+const m=$("main");
+if(!S.done){$("hd").innerHTML="";m.className="wzm";m.innerHTML=wizHTML();$("tabs").hidden=true;$("shr").innerHTML=sheetHTML();document.body.style.overflow=SHEET?"hidden":"";return}
+$("tabs").hidden=false;
+$("hd").innerHTML=hdHTML();m.className="d0";
+m.innerHTML=TAB==="hoy"?vHoy():TAB==="equipo"?vTeam():TAB==="reglas"?vRules():vMore();
+$("tabs").innerHTML=tabsHTML();
+const old=$("shp"),sc=old?old.scrollTop:0,key=SHEET?[SHEET.t,SHEET.i,SHEET.o].join("|"):"";
+$("shr").innerHTML=sheetHTML();const np=$("shp");if(np&&key===LAST&&sc)np.scrollTop=sc;LAST=key;
+document.body.style.overflow=SHEET?"hidden":""}
+function toast(t,u){const e=$("toast");e.innerHTML=esc(t)+(u?'<button class="tu" data-a="undo">Deshacer</button>':"");e.classList.add("show");clearTimeout(TT);TT=setTimeout(()=>e.classList.remove("show"),u?6000:1800)}
+/* ---------- acciones ---------- */
+const optP2=()=>{const a=optP();return a.slice(1).concat(a.slice(0,1))};
+const A={tab:v=>{TAB=v;MORE=null;SHEET=null;CDP=null;window.scrollTo(0,0)},day:v=>setDate(v),dd:v=>setDate(addD(S.date,Number(v))),
+gen:()=>{if(S.conf[S.date])return;if(!OPS().length){toast("Añade a alguien al equipo");return 1}snap();generate();toast("Planning generado",1)},clr:()=>{if(!S.conf[S.date]){snap();S.days[S.date]={};toast("Día limpiado",1)}},
+undo:()=>{if(UNDO){S.days[UNDO.d]=UNDO.days;UNDO=null;toast("Cambio deshecho")}},conf:()=>{S.conf[S.date]=true},unconf:()=>{delete S.conf[S.date]},
+post:v=>{SHEET={t:"post",i:Number(v)}},partner:v=>{SHEET={t:"partner",i:Number(v)}},person:v=>{SHEET={t:"person",o:v}},avisos:()=>{SHEET={t:"avisos"}},send:()=>{SHEET={t:"send"}},
+addop:()=>{W.name="";W.posts=[];W.edit=null;W.err="";SHEET={t:"addop"}},
+close:()=>{SHEET=null},closeBd:(v,b,e)=>{if(e.target!==b)return 1;SHEET=null},
+setPost:v=>{const[i,o]=sp(v),p=P()[Number(i)],t=day(S.date),cur=t[p]&&t[p].op;if(o===cur){SHEET=null;return}snap();toast("Puesto cambiado",1);
+const q=P().find(x=>x!==p&&t[x]&&(t[x].op===o||t[x].partner===o));
+if(q){const z=t[q];if(z.op===o){if(cur){z.op=cur;z.manual=true}else if(z.partner){z.op=z.partner;delete z.partner;z.manual=true}else delete t[q]}else{if(cur)z.partner=cur;else delete z.partner;z.manual=true}}
+const keepP=t[p]&&t[p].partner&&isSplit(p)?t[p].partner:null;t[p]={op:o,manual:true};if(keepP&&keepP!==o)t[p].partner=keepP;SHEET=null},
+clearPost:v=>{snap();delete day(S.date)[P()[Number(v)]];SHEET=null;toast("Puesto liberado",1)},
+setPartner:v=>{const[i,o]=sp(v),a=day(S.date)[P()[Number(i)]];if(a){a.partner=o;a.manual=true}SHEET={t:"post",i:Number(i)}},
+clearPartner:v=>{const a=day(S.date)[P()[Number(v)]];if(a){delete a.partner;a.manual=true}SHEET={t:"post",i:Number(v)}},
+copy:async()=>{try{await navigator.clipboard.writeText(msg());toast("Copiado")}catch(x){toast("No se pudo copiar")}return 1},
+opPost:v=>{const[o,p]=sp(v),c=S.ops[o];c.posts=c.posts.includes(p)?c.posts.filter(x=>x!==p):[...c.posts,p]},
+more:v=>{MORE=v||null;CDP=null;BK.cf=false;BK.rs=false;SHEET=null;window.scrollTo(0,0)},
+bkCopy:async()=>{const j=JSON.stringify(S);try{await navigator.clipboard.writeText(j);toast("Copia copiada")}catch(x){BK.tx=j;render();toast("Selecciona el texto y cópialo")}return 1},
+bkRestore:()=>{const t=$("bkTx").value.trim();BK.tx=t;if(!t){toast("Pega primero la copia");return 1}if(!BK.cf){BK.cf=true;return}BK.cf=false;try{const d=JSON.parse(t);if(!d||typeof d!=="object"||!d.ops||!d.posts)throw 0;S=d;normState();BK.tx="";toast("Copia restaurada")}catch(x){toast("Esa copia no es válida");return 1}},
+reset:()=>{if(!BK.rs){BK.rs=true;return}BK.rs=false;S=D0();W={name:"",posts:[],edit:null,err:"",bm:"",f:{}};TAB="hoy";MORE=null;toast("Empezamos de cero")},
+mAddPost:()=>{const n=nm($("wp").value);if(!n)return 1;if(badName(n)){toast("Ese nombre no se puede usar");return 1}if(P().some(x=>x.toLowerCase()===n.toLowerCase())){toast("Ese puesto ya existe");return 1}S.posts.push(n);toast("Puesto añadido")},
+mDelPost:v=>{if(CDP!==v){CDP=v;return}dropPost(v);CDP=null;toast("Puesto quitado")},
+bajaMode:v=>{SHEET.bm=v},
+bajaAdd:v=>{const f=$("bfd").value,bm=SHEET.bm||"hasta";if(!f){toast("Pon el día de inicio");return 1}
+if(bm==="hasta"){const t=$("bhd").value;if(!t||t<f){toast("El último día no puede ser anterior al inicio");return 1}S.ops[v].bajas.push({from:f,to:t});SHEET.bf=SHEET.bt=null;purge(v,f,t)}else{SHEET.cb={from:f}}},
+bajaOk:v=>{const cb=SHEET.cb;if(cb){S.ops[v].bajas.push({from:cb.from,to:null});SHEET.bf=SHEET.bt=null;purge(v,cb.from,null)}SHEET.cb=null},
+bajaNo:()=>{SHEET.cb=null},bajaDel:v=>{const[o,i]=sp(v);S.ops[o].bajas.splice(Number(i),1)},
+bajaEnd:v=>{const[o,i]=sp(v),b=S.ops[o].bajas[Number(i)];if(!b)return;b.to=addD(S.date,-1);if(b.to<b.from)S.ops[o].bajas.splice(Number(i),1)},
+apAddS:v=>{const d=$("sapd").value;if(!d)return 1;const c=S.ops[v];if(!c.ap.includes(d)){c.ap.push(d);purge(v,d,d,"Asuntos propios apuntados")}},
+apAddP:()=>{const o=$("apo").value,d=$("apd").value;if(!d)return 1;const c=S.ops[o];if(!c.ap.includes(d)){c.ap.push(d);purge(o,d,d,"Asuntos propios apuntados")}},
+apDel:v=>{const[o,d]=sp(v);S.ops[o].ap=S.ops[o].ap.filter(x=>x!==d)},
+fAdd:v=>{const d=$("sfd").value,h=parseFloat($("sfh").value);if(!d||!(h>0)){toast("Pon el día y las horas");return 1}S.ops[v].falta.push({d,h,m:$("sfm").value})},
+fDel:v=>{const[o,d,h,m]=sp(v),f=S.ops[o].falta,i=f.findIndex(x=>x.d===d&&String(x.h)===h&&x.m===m);if(i>=0)f.splice(i,1)},
+opDel:v=>{if(!SHEET.cd){SHEET.cd=true;return}dropPerson(v);SHEET=null;toast("Eliminado del equipo")},
+imList:v=>{IM={k:v,mode:"list",busy:false,items:[],err:"",tx:""}},
+imParse:v=>{const t=($("imTx")||{}).value||"";IM.tx=t;const lines=t.split(/\n+/).map(x=>x.trim()).filter(Boolean);const raw=(lines.length>1?lines:t.split(/[;,]+/)).map(x=>x.replace(/^\s*(?:\d+\s*[.)\-:]\s*|\d+\s+|[-•*·]\s*)/,"").trim()).filter(Boolean);
+const arr=raw.map(x=>{if(v!=="ops"||lines.length<2)return{n:x,posts:[]};const m=x.split(/\s*[:–—]\s*|\s+-\s+/);return{n:m[0],posts:m[1]?m[1].split(/[,\/]+/):[]}});
+IM.items=cleanItems(arr,v);IM.err=IM.items.length?"":"No he encontrado ningún nombre en la lista."},
+imTog:v=>{const x=IM.items[+v];if(x&&!x.dup)x.on=!x.on},
+imCancel:()=>{IM={k:"",mode:"",busy:false,items:[],err:"",tx:""}},
+imAdd:v=>{let n=0;IM.items.filter(x=>x.on&&!x.dup).forEach(x=>{if(v==="posts"){if(!P().some(p=>p.toLowerCase()===x.n.toLowerCase())){S.posts.push(x.n);n++}}else if(!OPS().some(o=>o.toLowerCase()===x.n.toLowerCase())){S.ops[x.n]={posts:x.posts.length?[...x.posts]:[...P()],bajas:[],ap:[],falta:[]};S.order.push(x.n);n++}});A.imCancel();toast(n===1?"Añadido 1":"Añadidos "+n)},
+tuEq:v=>{S.tu.eq=v},
+tuM:v=>{S.tu.ref=addD(mon(TODAY),-(tuWeek()-1)*7);S.tu.m=v==="1"},
+tuW:v=>{const cm=S.tu.ref?isMan(TODAY):true;S.tu.ref=addD(mon(TODAY),-(+v-1)*7);S.tu.m=cm},
+/* asistente */
+wnext:()=>{const n=S.step;if(n===0){const a=$("wa");if(a)S.area=a.value.trim();const l=$("wl");if(l)S.lider=l.value.trim()}if(n===1&&!P().length)return 1;if(n===2&&!OPS().length)return 1;S.step=Math.min(5,n+1);if(S.step===5)S.qi=0;window.scrollTo(0,0)},
+wback:()=>{S.step=Math.max(0,S.step-1);window.scrollTo(0,0)},
+wAddPost:()=>{const n=nm($("wp").value);if(!n)return 1;if(badName(n)){toast("Ese nombre no se puede usar");return 1}if(P().some(x=>x.toLowerCase()===n.toLowerCase())){toast("Ese puesto ya existe");return 1}S.posts.push(n)},
+wDelPost:v=>{dropPost(v)},
+wPost:v=>{W.posts=W.posts.includes(v)?W.posts.filter(x=>x!==v):[...W.posts,v]},wAll:()=>{W.posts=[...P()]},wNone:()=>{W.posts=[]},
+wSave:()=>{const e=$("wn"),n=((e&&e.value)||W.name||"").trim().replace(/[|]/g,"");W.name=n;
+if(!n){W.err="Escribe el nombre.";return}
+if(badName(n)){W.err="Ese nombre no se puede usar.";return}
+if(!W.edit&&OPS().some(x=>x.toLowerCase()===n.toLowerCase())){W.err="Ya tienes a alguien con ese nombre.";return}
+if(!W.posts.length){W.err="Marca al menos un puesto que sepa hacer.";return}
+if(W.edit)S.ops[n].posts=[...W.posts];else{S.ops[n]={posts:[...W.posts],bajas:[],ap:[],falta:[]};S.order.push(n)}
+W.name="";W.posts=[];W.edit=null;W.err="";if(SHEET&&SHEET.t==="addop")SHEET=null;toast("Guardado")},
+wEdit:v=>{W.name=v;W.posts=[...S.ops[v].posts];W.edit=v;W.err="";window.scrollTo(0,0)},
+wCancel:()=>{W.name="";W.posts=[];W.edit=null;W.err=""},
+wDelOp:v=>{dropPerson(v);if(W.edit===v)A.wCancel()},
+wBaja:v=>{const c=S.ops[v];if(c.bajas.some(b=>!b.to))c.bajas=c.bajas.filter(b=>b.to);else c.bajas.push({from:TODAY,to:null})},
+qnext:()=>{const nt=document.querySelector("[data-h=nt]");if(nt)S.rules.nota=nt.value;if(S.qi>=QS.length-1){S.done=true;TAB="hoy";window.scrollTo(0,0);toast("¡Todo listo! Pulsa «Generar planning»");return}S.qi++;window.scrollTo(0,0)},
+qprev:()=>{S.qi=Math.max(0,S.qi-1)},
+/* reglas */
+fSepP:v=>{const a=W.f.sp||[];W.f.sp=a.includes(v)?a.filter(x=>x!==v):[...a,v]},fSepAll:()=>{W.f.sp=[...P()]},
+rlSepDel:v=>{S.rules.sep.splice(+v,1)},
+rlSepAdd:()=>{const a=fv("sa",optP()),b=fv("sb",optP2()),ps=(W.f.sp||[]).filter(p=>P().includes(p));if(!a||!b||a===b){toast("Elige dos personas distintas");return 1}if(!ps.length){toast("Elige en qué puestos");return 1}
+if(S.rules.sep.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a))){toast("Esa pareja ya está");return 1}S.rules.sep.push({a,b,posts:ps});W.f.sp=[];toast("Regla añadida")},
+rlFavDel:v=>{S.rules.fav.splice(+v,1)},
+rlFavAdd:()=>{const o=fv("fo",optP()),p=fv("fp",optQ()),pct=+fv("fq",[[100],[90],[70],[50]]);if(!o||!p){toast("Faltan datos");return 1}if(!allowed(o,p)){toast(o+" no sabe hacer ese puesto");return 1}S.rules.fav=S.rules.fav.filter(x=>!(x.o===o&&x.p===p));S.rules.fav.push({o,p,pct});toast("Regla añadida")},
+rlSplit:v=>{S.split=S.split.includes(v)?S.split.filter(x=>x!==v):[...S.split,v]},
+rlPrio:v=>{S.prio=S.prio.includes(v)?S.prio.filter(x=>x!==v):[...S.prio,v]},
+rlMaxDel:v=>{S.rules.max.splice(+v,1)},
+rlMaxAdd:()=>{const o=fv("mo",optP()),p=fv("mp",optQ()),n=+fv("mn",[[1],[2],[3]]);if(!o||!p){toast("Faltan datos");return 1}S.rules.max=S.rules.max.filter(x=>!(x.o===o&&x.p===p));S.rules.max.push({o,p,n});toast("Regla añadida")},
+rlNorep:v=>{S.rules.norep=v==="true"},rlRot:v=>{S.rules.rot=+v}};
+const C={area:v=>{S.area=v.trim()},lider:v=>{S.lider=v.trim()},fs:(v,el)=>{W.f[el.dataset.k]=v},nt:v=>{S.rules.nota=v},bfd:v=>{SHEET.bf=v;if(SHEET.bt&&SHEET.bt<v)SHEET.bt=null},bhd:v=>{SHEET.bt=v},imgf:(v,el)=>{readImg(el.files&&el.files[0],el.dataset.k);el.value="";return 1}};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||!A[b.dataset.a])return;const r=A[b.dataset.a](b.dataset.v,b,e);if(!r){save();render()}});
+document.addEventListener("change",e=>{const el=e.target.closest("[data-h]");if(!el||!C[el.dataset.h])return;const r=C[el.dataset.h](el.value,el);if(!r){save();render()}});
+document.addEventListener("input",e=>{const el=e.target;if(el&&el.dataset&&el.dataset.h==="q"){QF=el.value;$("tl").innerHTML=teamRows()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&SHEET){SHEET=null;render();return}if(e.key!=="Enter")return;const id=e.target&&e.target.id;const m={wp:S.done?"mAddPost":"wAddPost",wn:"wSave"}[id];if(!m)return;e.preventDefault();const r=A[m]();if(!r){save();render()}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const t=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);if(t!==TODAY){if(S.date===TODAY)S.date=t;TODAY=t;render()}});
+render();cloudInit();
+(async()=>{try{if(!window.claude||!claude.use)return;const s=await claude.use("sample");if(s){SMP=true;render()}}catch(e){}})();
+</script>
+</body></html>
+
+
+
+

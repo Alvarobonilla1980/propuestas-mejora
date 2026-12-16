@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Mis apps</title>
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mis apps">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:#14213d;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+/* Fondo */
+#fondo{position:fixed;inset:0;transition:background .4s}
+.f0{background:radial-gradient(120% 80% at 20% 0%,#3a6ea5 0%,transparent 60%),radial-gradient(120% 90% at 100% 100%,#f0a830 0%,transparent 55%),linear-gradient(160deg,#14213d,#1f3b63)}
+.f1{background:radial-gradient(100% 70% at 80% 10%,#2bb3a3 0%,transparent 60%),linear-gradient(170deg,#0b3d3a,#123c69)}
+.f2{background:radial-gradient(110% 80% at 10% 90%,#e0567a 0%,transparent 60%),linear-gradient(160deg,#2b1a4a,#5a2a6e)}
+.f3{background:radial-gradient(100% 80% at 50% 0%,#ffcf5a 0%,transparent 60%),linear-gradient(180deg,#c4512b,#5b2a1c)}
+.f4{background:linear-gradient(180deg,#1b1d22,#2a2d34)}
+.f5{background:radial-gradient(100% 70% at 30% 20%,#7fb8ff 0%,transparent 60%),linear-gradient(180deg,#1d4ed8,#0b2a6b)}
+
+/* Inicio */
+#inicio{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) max(20px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 18px) max(20px,env(safe-area-inset-right));transition:transform .3s ease,opacity .3s ease}
+body.abierta #inicio{transform:scale(.94);opacity:0;pointer-events:none}
+#reloj{text-align:center;margin-top:4vh;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+#hora{font-size:68px;font-weight:300;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}
+#fecha{font-size:17px;opacity:.9;margin-top:6px}
+#saludo{font-size:15px;opacity:.75;margin-top:2px}
+#rejilla{list-style:none;margin:6vh auto 0;padding:0;width:100%;max-width:440px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 8px}
+#rejilla li{display:flex}
+.app{display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;transition:transform .15s}
+.app:active{transform:scale(.9)}
+.ico{width:64px;height:64px;border-radius:16px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.28);display:block;position:relative}
+.ico img,.ico svg{width:100%;height:100%;display:block}
+.app span{font-size:12.5px;line-height:1.2;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.5);max-width:84px}
+.fuera{position:absolute;right:3px;bottom:3px;width:17px;height:17px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+.fuera svg{width:11px;height:11px}
+.punto{width:5px;height:5px;border-radius:50%;background:#fff;opacity:0;margin-top:-3px}
+.app.viva .punto{opacity:.9}
+#pie{margin-top:auto;text-align:center;font-size:13px;opacity:.7}
+
+/* Apps abiertas */
+#capa{position:fixed;inset:0;pointer-events:none}
+.ventana{position:absolute;inset:0;background:#fff;opacity:0;transform:scale(.85);transition:transform .28s ease,opacity .28s ease;pointer-events:none}
+.ventana.ver{opacity:1;transform:none;pointer-events:auto}
+.ventana iframe{border:0;width:100%;height:100%;display:block;background:#fff}
+.carga{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#333;background:#f4f6fa;font-size:15px;transition:opacity .3s}
+.carga .ico{width:80px;height:80px;border-radius:20px}
+.carga.no{opacity:0;pointer-events:none}
+
+/* Botón flotante */
+#bola{position:fixed;z-index:20;width:52px;height:52px;border-radius:50%;background:rgba(20,22,28,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:2px solid rgba(255,255,255,.75);box-shadow:0 4px 16px rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;touch-action:none}
+#bola::after{content:"";width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.9)}
+body.abierta #bola{display:flex}
+
+/* Hojas */
+.velo{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.velo.ver{display:flex}
+.hoja{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:#f4f6fa;color:#16181d;border-radius:22px 22px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);animation:sube .25s ease}
+@keyframes sube{from{transform:translateY(40px);opacity:0}}
+.hoja .asa{width:40px;height:5px;border-radius:3px;background:#c8ccd4;margin:0 auto 12px}
+.hoja h2{font-size:19px;margin:4px 0 12px}
+.hoja h3{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:#5d6472;margin:18px 0 8px}
+.fila{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left;min-height:56px}
+.fila .ico{width:40px;height:40px;border-radius:10px;box-shadow:none;flex:none}
+.fila b{flex:1;font-weight:600}
+.fila small{display:block;font-weight:400;color:#6a7180;font-size:13px}
+.mini{width:38px;height:38px;border-radius:10px;background:#eef0f4;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.mini:disabled{opacity:.3}
+.grande{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:14px;background:#14213d;color:#fff;font-weight:700;margin-top:8px}
+.grande.claro{background:#e4e7ee;color:#16181d}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.menu button{background:#fff;border-radius:16px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:600;font-size:15px}
+.menu button i{font-style:normal;font-size:26px;line-height:1}
+.fondos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.fondos button{aspect-ratio:1/1.6;border-radius:12px;border:3px solid transparent}
+.fondos button.on{border-color:#14213d}
+input[type=text]{width:100%;font:inherit;padding:14px;border-radius:14px;border:1px solid #d5d9e1;background:#fff;color:#16181d}
+.vacio{color:#6a7180;text-align:center;padding:16px 0}
+.nota{font-size:13px;color:#6a7180;margin:10px 2px 0}
+#aviso{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-20px);opacity:0;z-index:40;background:rgba(20,22,28,.9);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#aviso.ver{opacity:1;transform:translate(-50%,0)}
+@media (min-width:700px){#rejilla{grid-template-columns:repeat(5,1fr);max-width:600px}.ico{width:76px;height:76px;border-radius:19px}}
+</style>
+</head>
+<body>
+<div id="fondo" class="f0"></div>
+
+<main id="inicio">
+  <div id="reloj">
+    <div id="hora">--:--</div>
+    <div id="fecha"></div>
+    <div id="saludo"></div>
+  </div>
+  <ul id="rejilla" aria-label="Aplicaciones"></ul>
+  <div id="pie">Mis apps</div>
+</main>
+
+<div id="capa"></div>
+<button id="bola" aria-label="Menú: inicio y apps abiertas"></button>
+
+<div class="velo" id="veloMenu"><div class="hoja">
+  <div class="asa"></div>
+  <h2 id="menuTitulo">Menú</h2>
+  <div class="menu">
+    <button data-m="inicio"><i>⌂</i>Inicio</button>
+    <button data-m="abiertas"><i>▦</i>Apps abiertas</button>
+    <button data-m="recargar"><i>↻</i>Recargar</button>
+    <button data-m="cerrar"><i>✕</i>Cerrar esta app</button>
+  </div>
+  <button class="grande claro" data-m="nada">Seguir en la app</button>
+</div></div>
+
+<div class="velo" id="veloAbiertas"><div class="hoja">
+  <div class="asa"></div>
+  <h2>Apps abiertas</h2>
+  <div id="listaAbiertas"></div>
+  <button class="grande claro" id="cerrarTodas">Cerrar todas</button>
+  <button class="grande" data-cierra>Volver</button>
+</div></div>
+
+<div class="velo" id="veloAjustes"><div class="hoja">
+  <div class="asa"></div>
+  <h2>Ajustes</h2>
+  <h3>Tu nombre</h3>
+  <input type="text" id="nombre" placeholder="Para el saludo del inicio" autocomplete="given-name">
+  <h3>Fondo</h3>
+  <div class="fondos" id="fondos"></div>
+  <h3>Orden de las apps</h3>
+  <div id="orden"></div>
+  <button class="grande claro" id="ordenOriginal">Volver al orden de siempre</button>
+  <button class="grande" data-cierra>Listo</button>
+  <p class="nota" id="version"></p>
+</div></div>
+
+<div id="aviso" role="status"></div>
+
+<script>
+'use strict';
+const VERSION_ESCRITORIO = 'escritorio-v1';
+
+// Las apps. "dentro": se abren aquí mismo. "fuera": claude.ai no deja meterla dentro, se abre aparte.
+const SVG_OPERARIOS = '<svg viewBox="0 0 64 64"><defs><linearGradient id="go" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a47a0"/><stop offset="1" stop-color="#1a2d68"/></linearGradient></defs><rect width="64" height="64" fill="url(#go)"/><rect x="13" y="16" width="38" height="34" rx="5" fill="#fff"/><rect x="13" y="16" width="38" height="9" rx="4" fill="#f0b72f"/><rect x="20" y="11" width="4" height="9" rx="2" fill="#fff"/><rect x="40" y="11" width="4" height="9" rx="2" fill="#fff"/><circle cx="25" cy="34" r="4" fill="#2a47a0"/><path d="M18 45c1-5 4-7 7-7s6 2 7 7z" fill="#2a47a0"/><circle cx="39" cy="34" r="4" fill="#5a7bd6"/><path d="M32 45c1-5 4-7 7-7s6 2 7 7z" fill="#5a7bd6"/></svg>';
+const SVG_CONVENIO = '<svg viewBox="0 0 64 64"><defs><linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f9d73"/><stop offset="1" stop-color="#0f6b4c"/></linearGradient></defs><rect width="64" height="64" fill="url(#gc)"/><path d="M19 12h20l9 9v31H19z" fill="#fff"/><path d="M39 12v9h9z" fill="#cfe9df"/><rect x="24" y="27" width="18" height="3" rx="1.5" fill="#0f6b4c"/><rect x="24" y="33" width="18" height="3" rx="1.5" fill="#0f6b4c"/><rect x="24" y="39" width="11" height="3" rx="1.5" fill="#0f6b4c"/><circle cx="44" cy="45" r="8" fill="#f0b72f"/><path d="M40 45l3 3 5-6" stroke="#0f3d2c" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SVG_AJUSTES = '<svg viewBox="0 0 64 64"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a93a3"/><stop offset="1" stop-color="#5b6372"/></linearGradient></defs><rect width="64" height="64" fill="url(#ga)"/><g transform="translate(32 32)" fill="#fff"><g id="dt"><rect x="-3.5" y="-21" width="7" height="9" rx="2"/></g><use href="#dt" transform="rotate(45)"/><use href="#dt" transform="rotate(90)"/><use href="#dt" transform="rotate(135)"/><use href="#dt" transform="rotate(180)"/><use href="#dt" transform="rotate(225)"/><use href="#dt" transform="rotate(270)"/><use href="#dt" transform="rotate(315)"/><circle r="14"/></g><circle cx="32" cy="32" r="6" fill="#6e7686"/></svg>';
+const SVG_ILUNION = '<svg viewBox="0 0 64 64"><defs><linearGradient id="gi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2733b"/><stop offset="1" stop-color="#b3471f"/></linearGradient></defs><rect width="64" height="64" fill="url(#gi)"/><circle cx="30" cy="29" r="13" fill="#ffd34d"/><rect x="24" y="40" width="12" height="4" rx="2" fill="#fff"/><rect x="25" y="46" width="10" height="3" rx="1.5" fill="#fff"/><path d="M24 29l4 4 8-8" stroke="#7a2f10" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/></svg>';
+const FLECHA = '<svg viewBox="0 0 12 12"><path d="M4 2h6v6M10 2 3 9" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
+
+const APPS = [
+  {id:'operarios',  nombre:'Control de operarios', url:'../operarios/',   ico:SVG_OPERARIOS},
+  {id:'propuestas', nombre:'Propuesta de mejora',  url:'../app/',         img:'../app/icon-192.png'},
+  {id:'estanterias',nombre:'Estanterías',          url:'../estanterias/', img:'../estanterias/icon-192.png'},
+  {id:'convenio',   nombre:'Convenio',             url:'/mi-convenio/',   ico:SVG_CONVENIO},
+  {id:'ilunion',    nombre:'Mejoras Ilunion',      url:'https://claude.ai/artifact/WkbKTgFN8AhtxvGcMmRFKY', ico:SVG_ILUNION, fuera:true},
+  {id:'ajustes',    nombre:'Ajustes',              ico:SVG_AJUSTES, sistema:true},
+];
+const FONDOS = 6;
+// Permisos que pueden pedir las apps desde dentro (cámara para fotos, compartir, pantalla encendida…).
+const PERMISOS = 'camera; microphone; geolocation; clipboard-read; clipboard-write; web-share; screen-wake-lock; fullscreen; usb; autoplay';
+
+const $ = s => document.querySelector(s);
+const leer = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const porId = id => APPS.find(a => a.id === id);
+
+const abiertas = new Map();   // id -> elemento .ventana
+let actual = null;
+
+function icono(a) {
+  const s = document.createElement('span'); s.className = 'ico';
+  if (a.img) { const i = new Image(); i.src = a.img; i.alt = ''; s.appendChild(i); } else s.innerHTML = a.ico;
+  return s;
+}
+
+function ordenApps() {
+  const o = leer('esc_orden', []);
+  const lista = o.map(porId).filter(Boolean);
+  APPS.forEach(a => { if (!lista.includes(a)) lista.push(a); });
+  return lista;
+}
+
+function pintarRejilla() {
+  const ul = $('#rejilla'); ul.textContent = '';
+  ordenApps().forEach(a => {
+    const li = document.createElement('li');
+    const b = document.createElement('button'); b.className = 'app' + (abiertas.has(a.id) ? ' viva' : ''); b.dataset.id = a.id;
+    const ic = icono(a);
+    if (a.fuera) { const f = document.createElement('span'); f.className = 'fuera'; f.innerHTML = FLECHA; ic.appendChild(f); }
+    const t = document.createElement('span'); t.textContent = a.nombre;
+    const p = document.createElement('i'); p.className = 'punto';
+    b.append(ic, t, p);
+    b.addEventListener('click', () => abrir(a.id));
+    li.appendChild(b); ul.appendChild(li);
+  });
+}
+
+function abrir(id) {
+  const a = porId(id); if (!a) return;
+  if (a.sistema) return abrirAjustes();
+  if (a.fuera) { window.open(a.url, '_blank', 'noopener'); avisar('Se abre aparte: claude.ai no deja meterla dentro'); return; }
+  let v = abiertas.get(id);
+  if (!v) {
+    v = document.createElement('div'); v.className = 'ventana'; v.dataset.id = id;
+    const f = document.createElement('iframe'); f.src = a.url; f.title = a.nombre; f.allow = PERMISOS; f.setAttribute('allowfullscreen', '');
+    const c = document.createElement('div'); c.className = 'carga'; c.append(icono(a)); const t = document.createElement('div'); t.textContent = 'Abriendo ' + a.nombre + '…'; c.appendChild(t);
+    f.addEventListener('load', () => c.classList.add('no'));
+    v.append(f, c); $('#capa').appendChild(v); abiertas.set(id, v);
+  }
+  abiertas.forEach(x => x.classList.remove('ver'));
+  requestAnimationFrame(() => v.classList.add('ver'));
+  actual = id; document.body.classList.add('abierta');
+  if (!history.state || !history.state.app) history.pushState({app:id}, ''); else history.replaceState({app:id}, '');
+  pintarRejilla();
+}
+
+function inicio(desdeAtras) {
+  abiertas.forEach(x => x.classList.remove('ver'));
+  actual = null; document.body.classList.remove('abierta');
+  if (!desdeAtras && history.state && history.state.app) history.back();
+  pintarRejilla();
+}
+
+function cerrar(id) {
+  const v = abiertas.get(id); if (!v) return;
+  v.remove(); abiertas.delete(id);
+  if (actual === id) inicio();
+  pintarRejilla();
+}
+
+// Botón "atrás" del móvil: vuelve al inicio.
+addEventListener('popstate', () => { if (actual) inicio(true); });
+
+// ---------- Hojas ----------
+function ver(id, si) { $(id).classList.toggle('ver', si); }
+document.querySelectorAll('.velo').forEach(v => v.addEventListener('click', e => { if (e.target === v || e.target.closest('[data-cierra]')) v.classList.remove('ver'); }));
+
+$('#veloMenu').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b) return;
+  ver('#veloMenu', false);
+  const m = b.dataset.m;
+  if (m === 'inicio') inicio();
+  else if (m === 'abiertas') abrirLista();
+  else if (m === 'recargar' && actual) { const f = abiertas.get(actual).querySelector('iframe'); try { f.contentWindow.location.reload(); } catch (e) { f.src = f.src; } }
+  else if (m === 'cerrar' && actual) cerrar(actual);
+});
+
+function abrirLista() {
+  const l = $('#listaAbiertas'); l.textContent = '';
+  if (!abiertas.size) { const p = document.createElement('p'); p.className = 'vacio'; p.textContent = 'No hay ninguna app abierta.'; l.appendChild(p); }
+  abiertas.forEach((v, id) => {
+    const a = porId(id);
+    const f = document.createElement('div'); f.className = 'fila';
+    const ir = document.createElement('button'); ir.style.cssText = 'display:flex;align-items:center;gap:12px;flex:1;text-align:left';
+    const b = document.createElement('b'); b.textContent = a.nombre;
+    const s = document.createElement('small'); s.textContent = id === actual ? 'Es la que tienes delante' : 'Toca para volver a ella'; b.appendChild(s);
+    ir.append(icono(a), b); ir.addEventListener('click', () => { ver('#veloAbiertas', false); abrir(id); });
+    const x = document.createElement('button'); x.className = 'mini'; x.textContent = '✕'; x.setAttribute('aria-label', 'Cerrar ' + a.nombre);
+    x.addEventListener('click', () => { cerrar(id); abrirLista(); });
+    f.append(ir, x); l.appendChild(f);
+  });
+  $('#cerrarTodas').style.display = abiertas.size ? '' : 'none';
+  ver('#veloAbiertas', true);
+}
+$('#cerrarTodas').addEventListener('click', () => { [...abiertas.keys()].forEach(cerrar); ver('#veloAbiertas', false); });
+
+// ---------- Botón flotante (se arrastra; al tocarlo sale el menú) ----------
+(function () {
+  const b = $('#bola'); let pos = leer('esc_bola', null), ini = null, movido = false;
+  function colocar() {
+    const W = innerWidth, H = innerHeight;
+    if (!pos) pos = {x: W - 64, y: H * 0.55};
+    pos.x = Math.min(Math.max(6, pos.x), W - 58); pos.y = Math.min(Math.max(40, pos.y), H - 70);
+    b.style.left = pos.x + 'px'; b.style.top = pos.y + 'px';
+  }
+  b.addEventListener('pointerdown', e => { ini = {x: e.clientX, y: e.clientY, px: pos.x, py: pos.y}; movido = false; b.setPointerCapture(e.pointerId); });
+  b.addEventListener('pointermove', e => {
+    if (!ini) return; const dx = e.clientX - ini.x, dy = e.clientY - ini.y;
+    if (Math.abs(dx) + Math.abs(dy) > 8) movido = true;
+    if (movido) { pos = {x: ini.px + dx, y: ini.py + dy}; b.style.transition = 'none'; colocar(); }
+  });
+  b.addEventListener('pointerup', () => {
+    if (!ini) return; ini = null;
+    if (movido) { pos.x = pos.x + 26 < innerWidth / 2 ? 6 : innerWidth - 58; b.style.transition = 'left .2s'; colocar(); guardar('esc_bola', pos); }
+    else { $('#menuTitulo').textContent = actual ? porId(actual).nombre : 'Menú'; ver('#veloMenu', true); }
+  });
+  addEventListener('resize', colocar); colocar();
+})();
+
+// ---------- Ajustes ----------
+function abrirAjustes() {
+  $('#nombre').value = leer('esc_nombre', '') || '';
+  const fs = $('#fondos'); fs.textContent = '';
+  for (let i = 0; i < FONDOS; i++) {
+    const b = document.createElement('button'); b.className = 'f' + i + (leer('esc_fondo', 0) === i ? ' on' : ''); b.setAttribute('aria-label', 'Fondo ' + (i + 1));
+    b.addEventListener('click', () => { guardar('esc_fondo', i); ponerFondo(); abrirAjustes(); });
+    fs.appendChild(b);
+  }
+  pintarOrden(); $('#version').textContent = 'Versión ' + VERSION_ESCRITORIO.replace('escritorio-v', '');
+  ver('#veloAjustes', true);
+}
+function pintarOrden() {
+  const o = $('#orden'); o.textContent = ''; const lista = ordenApps();
+  lista.forEach((a, i) => {
+    const f = document.createElement('div'); f.className = 'fila';
+    const b = document.createElement('b'); b.textContent = a.nombre;
+    const sube = document.createElement('button'); sube.className = 'mini'; sube.textContent = '↑'; sube.disabled = i === 0; sube.setAttribute('aria-label', 'Subir ' + a.nombre);
+    const baja = document.createElement('button'); baja.className = 'mini'; baja.textContent = '↓'; baja.disabled = i === lista.length - 1; baja.setAttribute('aria-label', 'Bajar ' + a.nombre);
+    const mover = d => { const l = lista.slice(); [l[i], l[i + d]] = [l[i + d], l[i]]; guardar('esc_orden', l.map(x => x.id)); pintarOrden(); pintarRejilla(); };
+    sube.onclick = () => mover(-1); baja.onclick = () => mover(1);
+    f.append(icono(a), b, sube, baja); o.appendChild(f);
+  });
+}
+$('#ordenOriginal').addEventListener('click', () => { guardar('esc_orden', []); pintarOrden(); pintarRejilla(); });
+$('#nombre').addEventListener('input', e => { guardar('esc_nombre', e.target.value.trim()); reloj(); });
+
+function ponerFondo() { $('#fondo').className = 'f' + (leer('esc_fondo', 0) % FONDOS); }
+
+// ---------- Reloj y saludo ----------
+function nombreUsuario() {
+  let n = leer('esc_nombre', '');
+  if (!n) { try { n = localStorage.getItem('pm_nombre') || localStorage.getItem('est_quien') || ''; } catch (e) {} }
+  return (n || '').trim().split(/\s+/)[0] || '';
+}
+function reloj() {
+  const d = new Date();
+  $('#hora').textContent = d.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'});
+  const f = d.toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'}); $('#fecha').textContent = f.charAt(0).toUpperCase() + f.slice(1);
+  const h = d.getHours(), s = h < 6 ? 'Buenas noches' : h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches';
+  const n = nombreUsuario(); $('#saludo').textContent = n ? s + ', ' + n : s;
+}
+
+let tAviso;
+function avisar(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), 2600); }
+
+ponerFondo(); reloj(); setInterval(reloj, 15000); pintarRejilla();
+history.replaceState({}, '');
+const pedida = new URLSearchParams(location.search).get('abrir'); if (pedida && porId(pedida)) abrir(pedida);
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
