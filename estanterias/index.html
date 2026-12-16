@@ -86,6 +86,7 @@ header{position:relative}
 .codigo{font:800 22px/1.2 ui-monospace,Menlo,monospace;letter-spacing:2px;background:#eef1f6;border-radius:10px;padding:8px 12px;text-align:center;margin:6px 0}
 .hoja input[type=text]{width:100%;border:1px solid var(--linea);border-radius:10px;padding:9px 10px;background:#fff}
 .boton{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;font-weight:800;background:var(--azul);color:#fff}
+.boton.peligro{background:#fdecec;color:#b42318}
 .boton.claro{background:#eef1f6;color:var(--azul)}
 .aviso{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(150%);background:var(--tinta);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:25;transition:transform .25s;max-width:92vw;font-size:15px}
 .aviso.on{transform:translateX(-50%) translateY(0)}
@@ -152,25 +153,21 @@ section[data-t].on{display:block}
 </div>
 <div class="velo" id="veloAj">
   <div class="hoja" role="dialog" aria-modal="true">
-    <h3>Lista del equipo</h3>
-    <div id="ajCon">
-      <p class="ayuda">✅ Esta lista es <b>la misma en todos los móviles</b> que tengan el código del equipo. Lo que marque uno lo ven los demás (tarda hasta un minuto).</p>
-      <label>Código del equipo</label>
-      <div class="codigo" id="ajCodigo"></div>
-      <button class="boton" id="ajEnviar">Enviar el enlace a un compañero</button>
-      <button class="boton claro" id="ajSalir">Dejar de usar la lista del equipo en este móvil</button>
-    </div>
-    <div id="ajSin">
-      <p class="ayuda">Ahora mismo lo que marcas se guarda <b>solo en este móvil</b>.</p>
-      <p class="ayuda">Si te han pasado el enlace, ábrelo y se une solo. O escribe aquí el código:</p>
-      <input id="ajCodigoIn" type="text" maxlength="12" placeholder="Código del equipo" autocapitalize="characters" autocomplete="off">
-      <button class="boton" id="ajUnir">Unirme a la lista del equipo</button>
-      <p class="ayuda" style="margin-top:16px">¿Eres el primero? Crea la lista y luego envía el enlace a los demás:</p>
-      <button class="boton claro" id="ajCrear">Crear la lista del equipo</button>
-    </div>
-    <label for="ajQuien">Tu nombre (sale en las reparadas)</label>
+    <h3>Ajustes</h3>
+    <p class="ayuda">👥 La lista es <b>la misma para todos</b> los que usan la app. Lo que marque uno lo ven los demás (tarda hasta un minuto).</p>
+    <label for="ajQuien">Tu nombre (sale en lo que repares)</label>
     <input id="ajQuien" type="text" maxlength="40" placeholder="Tu nombre" autocomplete="name">
+    <button class="boton" id="ajEnviar">Enviar la app a un compañero</button>
+    <button class="boton peligro" id="ajBorrar" style="margin-top:22px">🗑️ Borrar todo (empezar de cero)</button>
     <div class="acciones"><button class="cancel" id="ajCerrar">Cerrar</button></div>
+  </div>
+</div>
+<div class="velo" id="veloNom">
+  <div class="hoja" role="dialog" aria-modal="true">
+    <h3>¿Cómo te llamas?</h3>
+    <p class="ayuda">Tu nombre sale en lo que repares, para que el equipo sepa quién ha hecho cada cosa.</p>
+    <input id="nomIn" type="text" maxlength="40" placeholder="Tu nombre" autocomplete="name">
+    <button class="boton" id="nomOk">Empezar</button>
   </div>
 </div>
 <div class="visor" id="visor"><img id="visorImg" alt="Foto"><button id="visorX">Cerrar ✕</button></div>
@@ -327,7 +324,8 @@ async function borrar(id) { delete REP[id]; borrados[id] = Date.now(); localStor
 
 // ---- Lista del equipo (servidor) ----
 const SERVIDOR = 'https://certificados-iphone.alvarobonilla1980.workers.dev';
-let K = localStorage.est_k || '';
+const K = '7CQZD9FS3D'; // código de la lista del equipo (servidor /est); va fijo para que nadie tenga que escribirlo
+const PIN_BORRAR = '1214'; // código para «Borrar todo»
 let borrados = JSON.parse(localStorage.est_borrados || '{}');
 let estado = {tipo: '', hora: null}, sincronizando = false, otraVez = false, tSync;
 const RECIENTE = 120000; // lo cambiado en este móvil hace menos de 2 min manda sobre lo que diga el servidor (que tarda en ponerse al día)
@@ -387,57 +385,45 @@ function sincronizarPronto(ms = 300) { clearTimeout(tSync); tSync = setTimeout(s
 function pintarEstado() {
   const e = $('#estado'), n = Object.keys(COLA).length, hora = estado.hora ? estado.hora.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) : '';
   let txt, mal = false;
-  if (!K) { txt = '📱 Solo en este móvil · Toca aquí para compartir la lista con el equipo'; }
-  else if (estado.tipo === 'codigo') { txt = '⚠️ El código del equipo no es válido. Toca aquí.'; mal = true; }
+  if (estado.tipo === 'codigo') { txt = '⚠️ El código del equipo no es válido. Toca aquí.'; mal = true; }
   else if (estado.tipo === 'red') { txt = '⚠️ Sin conexión' + (n ? ' · ' + n + ' cambio(s) por enviar' : '') + '. Se enviarán solos.'; mal = true; }
   else txt = '👥 Lista del equipo' + (n ? ' · enviando ' + n + ' cambio(s)…' : hora ? ' · al día (' + hora + ')' : ' · conectando…');
   e.textContent = txt; e.classList.toggle('mal', mal);
-}
-async function usarCodigo(k) {
-  K = k.toUpperCase().replace(/[^0-9A-Z]/g, ''); localStorage.est_k = K;
-  for (const id of Object.keys(REP)) await encolar(id, 'put'); // lo marcado antes en este móvil también sube
-  estado = {tipo: '', hora: null}; pintarEstado(); sincronizar();
 }
 setInterval(() => { if (document.visibilityState === 'visible') sincronizar(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sincronizar(); });
 addEventListener('online', () => sincronizar());
 
 // ---- Ajustes ----
-function abrirAjustes() {
-  $('#ajCon').style.display = K ? '' : 'none'; $('#ajSin').style.display = K ? 'none' : '';
-  $('#ajCodigo').textContent = K; $('#ajQuien').value = localStorage.est_quien || ''; $('#ajCodigoIn').value = '';
-  $('#veloAj').classList.add('on');
-}
-const cerrarAjustes = () => { localStorage.est_quien = $('#ajQuien').value.trim(); $('#veloAj').classList.remove('on'); };
-const enlaceEquipo = () => location.origin + location.pathname + '#k=' + K;
+function abrirAjustes() { $('#ajQuien').value = localStorage.est_quien || ''; $('#veloAj').classList.add('on'); }
+const cerrarAjustes = () => { const n = $('#ajQuien').value.trim(); if (n) localStorage.est_quien = n; $('#veloAj').classList.remove('on'); };
 $('#bAjustes').onclick = abrirAjustes; $('#estado').onclick = abrirAjustes;
 $('#ajCerrar').onclick = cerrarAjustes;
 $('#veloAj').onclick = e => { if (e.target.id === 'veloAj') cerrarAjustes(); };
-$('#ajUnir').onclick = async () => {
-  const k = $('#ajCodigoIn').value.trim(); if (!k) return $('#ajCodigoIn').focus();
-  cerrarAjustes(); await usarCodigo(k); avisar('Unido a la lista del equipo', null);
-};
-$('#ajCrear').onclick = async () => {
-  const b = $('#ajCrear'); b.disabled = true; b.textContent = 'Creando…';
-  try {
-    const r = await fetch(SERVIDOR + '/est/alta', {method: 'POST'});
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || 'Error ' + r.status);
-    await usarCodigo(d.clave); abrirAjustes();
-  } catch (e) { alert(e.message === 'Failed to fetch' ? 'No hay conexión con el servidor. Prueba otra vez.' : e.message); }
-  finally { b.disabled = false; b.textContent = 'Crear la lista del equipo'; }
-};
 $('#ajEnviar').onclick = async () => {
-  const txt = 'Lista de reparación de estanterías del equipo. Ábrela en el móvil y se une sola:\n' + enlaceEquipo();
+  const url = location.origin + location.pathname, txt = 'App de reparación de estanterías del equipo:\n' + url;
   try { if (navigator.share) return await navigator.share({text: txt}); } catch (e) { if (e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(enlaceEquipo()); avisar('Enlace copiado', null); } catch (e) { prompt('Copia el enlace:', enlaceEquipo()); }
+  try { await navigator.clipboard.writeText(url); avisar('Enlace copiado', null); } catch (e) { prompt('Copia el enlace:', url); }
 };
-$('#ajSalir').onclick = async () => {
-  if (!confirm('Este móvil dejará de ver la lista del equipo. Para volver necesitarás el enlace o el código. ¿Seguro?')) return;
-  K = ''; localStorage.removeItem('est_k');
-  for (const id of Object.keys(COLA)) await desencolar(id);
-  cerrarAjustes(); pintarEstado();
+// Borrar todo: todas las reparadas vuelven a pendientes, para todo el equipo.
+$('#ajBorrar').onclick = async () => {
+  const pin = prompt('Escribe el código para borrar todo:');
+  if (pin === null) return;
+  if (pin.trim() !== PIN_BORRAR) return alert('Código incorrecto. No se ha borrado nada.');
+  if (!confirm('Se borran TODAS las reparadas (con sus fotos) para todo el equipo y la lista vuelve a empezar. ¿Seguro?')) return;
+  cerrarAjustes();
+  const ids = new Set(Object.keys(REP));
+  try { (await (await api('/est')).json()).r.forEach(x => ids.add(x.id)); } catch (e) {}
+  for (const id of ids) await borrar(id);
+  pintar(); avisar('Borrado todo. La lista empieza de cero.', null);
 };
+// Nombre obligatorio la primera vez
+function pedirNombre() { $('#nomIn').value = ''; $('#veloNom').classList.add('on'); setTimeout(() => $('#nomIn').focus(), 100); }
+$('#nomOk').onclick = () => {
+  const n = $('#nomIn').value.trim(); if (!n) return $('#nomIn').focus();
+  localStorage.est_quien = n; $('#veloNom').classList.remove('on');
+};
+$('#nomIn').onkeydown = e => { if (e.key === 'Enter') $('#nomOk').click(); };
 
 // ---- Pintar ----
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -508,7 +494,7 @@ function abrirHoja(d) {
   $('#hOb').textContent = NOMBRE_R[d.riesgo] + ' — ' + d.obs;
   $('#hFecha').value = r ? r.fecha : hoy();
   $('#hNota').value = r ? r.nota || '' : '';
-  $('#hQuien').value = r ? r.quien || '' : localStorage.est_quien || '';
+  $('#hQuien').value = r ? r.quien || localStorage.est_quien || '' : localStorage.est_quien || '';
   $('#hOk').textContent = r ? 'Guardar' : '✓ Reparada';
   $('#hExtra').style.display = r ? '' : 'none';
   verPrev(); $('#velo').classList.add('on');
@@ -595,12 +581,15 @@ $('#compartir').onclick = async () => {
   try { await navigator.clipboard.writeText(txt); avisar('Lista copiada', null); } catch (e) { prompt('Copia la lista:', txt); }
 };
 
-const kUrl = (location.hash.match(/[#&]k=([0-9A-Za-z]{6,12})/) || [])[1];
-if (kUrl) history.replaceState(null, '', location.pathname + location.search);
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+if (!localStorage.est_quien) pedirNombre();
 abrirDb().then(cargar).then(async () => {
   pintar(); pintarEstado();
-  if (kUrl && kUrl.toUpperCase() !== K) { await usarCodigo(kUrl); avisar('Unido a la lista del equipo', null); }
-  else sincronizar();
+  if (localStorage.est_k !== K) {   // lo marcado antes en este móvil también sube a la lista del equipo
+    for (const id of Object.keys(REP)) await encolar(id, 'put');
+    localStorage.est_k = K;
+  }
+  sincronizar();
 }).catch(e => { pintar(); alert('No se pueden guardar datos en este navegador: ' + e.message); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
 </script>
