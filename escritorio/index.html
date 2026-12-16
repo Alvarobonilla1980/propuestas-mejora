@@ -45,11 +45,7 @@ body.abierta #inicio{transform:scale(.94);opacity:0;pointer-events:none}
 .fuera svg{width:11px;height:11px}
 .punto{width:5px;height:5px;border-radius:50%;background:#fff;opacity:0;margin-top:-3px}
 .app.viva .punto{opacity:.9}
-#barra{list-style:none;margin:auto auto 0;padding:10px 8px 8px;width:100%;max-width:440px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-radius:28px;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 8px 24px rgba(0,0,0,.18)}
-#barra:empty{display:none}
-#barra li{display:flex}
-#barra .app span{font-size:11.5px}
-.estrella{color:#c9a200}.estrella.no{color:#b9bec8}
+#pie{margin-top:auto;text-align:center;font-size:13px;opacity:.7}
 
 /* Apps abiertas */
 #capa{position:fixed;inset:0;pointer-events:none}
@@ -105,7 +101,7 @@ input[type=text]{width:100%;font:inherit;padding:14px;border-radius:14px;border:
     <div id="saludo"></div>
   </div>
   <ul id="rejilla" aria-label="Aplicaciones"></ul>
-  <ul id="barra" aria-label="Apps favoritas"></ul>
+  <div id="pie">Mis apps</div>
 </main>
 
 <div id="capa"></div>
@@ -139,7 +135,6 @@ input[type=text]{width:100%;font:inherit;padding:14px;border-radius:14px;border:
   <h3>Fondo</h3>
   <div class="fondos" id="fondos"></div>
   <h3>Orden de las apps</h3>
-  <p class="nota" style="margin:-2px 2px 10px">Toca la ★ para poner o quitar una app de la barra de abajo (hasta 4).</p>
   <div id="orden"></div>
   <button class="grande claro" id="ordenOriginal">Volver al orden de siempre</button>
   <button class="grande" data-cierra>Listo</button>
@@ -150,7 +145,7 @@ input[type=text]{width:100%;font:inherit;padding:14px;border-radius:14px;border:
 
 <script>
 'use strict';
-const VERSION_ESCRITORIO = 'escritorio-v2';
+const VERSION_ESCRITORIO = 'escritorio-v1';
 
 // Las apps. "dentro": se abren aquí mismo. "fuera": claude.ai no deja meterla dentro, se abre aparte.
 const SVG_OPERARIOS = '<svg viewBox="0 0 64 64"><defs><linearGradient id="go" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a47a0"/><stop offset="1" stop-color="#1a2d68"/></linearGradient></defs><rect width="64" height="64" fill="url(#go)"/><rect x="13" y="16" width="38" height="34" rx="5" fill="#fff"/><rect x="13" y="16" width="38" height="9" rx="4" fill="#f0b72f"/><rect x="20" y="11" width="4" height="9" rx="2" fill="#fff"/><rect x="40" y="11" width="4" height="9" rx="2" fill="#fff"/><circle cx="25" cy="34" r="4" fill="#2a47a0"/><path d="M18 45c1-5 4-7 7-7s6 2 7 7z" fill="#2a47a0"/><circle cx="39" cy="34" r="4" fill="#5a7bd6"/><path d="M32 45c1-5 4-7 7-7s6 2 7 7z" fill="#5a7bd6"/></svg>';
@@ -192,13 +187,9 @@ function ordenApps() {
   return lista;
 }
 
-const MAX_FAVS = 4;
-const favs = () => leer('esc_favs', ['operarios', 'propuestas', 'estanterias', 'convenio']).filter(porId);
 function pintarRejilla() {
-  const ul = $('#rejilla'), barra = $('#barra'); ul.textContent = ''; barra.textContent = '';
-  const fv = favs();
+  const ul = $('#rejilla'); ul.textContent = '';
   ordenApps().forEach(a => {
-    const dest = fv.includes(a.id) ? barra : ul;
     const li = document.createElement('li');
     const b = document.createElement('button'); b.className = 'app' + (abiertas.has(a.id) ? ' viva' : ''); b.dataset.id = a.id;
     const ic = icono(a);
@@ -207,7 +198,7 @@ function pintarRejilla() {
     const p = document.createElement('i'); p.className = 'punto';
     b.append(ic, t, p);
     b.addEventListener('click', () => abrir(a.id));
-    li.appendChild(b); dest.appendChild(li);
+    li.appendChild(b); ul.appendChild(li);
   });
 }
 
@@ -324,16 +315,7 @@ function pintarOrden() {
     const baja = document.createElement('button'); baja.className = 'mini'; baja.textContent = '↓'; baja.disabled = i === lista.length - 1; baja.setAttribute('aria-label', 'Bajar ' + a.nombre);
     const mover = d => { const l = lista.slice(); [l[i], l[i + d]] = [l[i + d], l[i]]; guardar('esc_orden', l.map(x => x.id)); pintarOrden(); pintarRejilla(); };
     sube.onclick = () => mover(-1); baja.onclick = () => mover(1);
-    const fv = favs(), es = fv.includes(a.id);
-    const est = document.createElement('button'); est.className = 'mini estrella' + (es ? '' : ' no'); est.textContent = es ? '★' : '☆';
-    est.setAttribute('aria-label', (es ? 'Quitar de' : 'Poner en') + ' la barra: ' + a.nombre);
-    est.onclick = () => {
-      if (es) guardar('esc_favs', fv.filter(x => x !== a.id));
-      else if (fv.length >= MAX_FAVS) return avisar('La barra ya tiene 4 apps. Quita una antes.');
-      else guardar('esc_favs', fv.concat(a.id));
-      pintarOrden(); pintarRejilla();
-    };
-    f.append(icono(a), b, est, sube, baja); o.appendChild(f);
+    f.append(icono(a), b, sube, baja); o.appendChild(f);
   });
 }
 $('#ordenOriginal').addEventListener('click', () => { guardar('esc_orden', []); pintarOrden(); pintarRejilla(); });
