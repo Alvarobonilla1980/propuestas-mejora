@@ -12,6 +12,14 @@
 //   POST   /c            → guardar  { datos }            → { id, creado, borrar }
 //   GET    /c/<código>   → leer                          → { datos, creado }
 //   DELETE /c/<código>   → borrar (cabecera x-borrar: la clave que dio POST)
+//
+// Lista compartida de «Reparación de estanterías» (mismo KV, claves «est:…»):
+//   POST   /est/alta     → crea la lista y da el código del equipo (solo la primera vez)
+//   GET    /est          → reparadas  { r: [{ id, fecha, nota, quien, hecho, foto }] }
+//   PUT    /est/r/<id>   → marcar reparada { fecha, nota, quien, hecho, foto: base64 | null | "igual" }
+//   DELETE /est/r/<id>   → volver a pendientes
+//   GET    /est/f/<id>   → la foto (JPEG)
+//   Todas menos «alta» llevan la cabecera x-equipo con el código del equipo.
 
 const ORIGEN_DEF = 'https://alvarobonilla1980.github.io';
 const LETRAS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // sin 0/O, 1/I/L para que no se confundan
@@ -62,8 +70,8 @@ export default {
     const permitidos = (env.ALLOWED_ORIGIN || ORIGEN_DEF).split(',').map(s => s.trim()).filter(Boolean);
     const cors = {
       'Access-Control-Allow-Origin': permitidos.includes('*') ? '*' : permitidos.includes(origin) ? origin : permitidos[0],
-      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'content-type, x-borrar',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'content-type, x-borrar, x-equipo',
       'Access-Control-Max-Age': '86400',
       'Vary': 'Origin',
     };
@@ -108,6 +116,8 @@ export default {
       return json({ id, creado, borrar }, 201);
     }
 
+    if (ruta === '/est' || ruta.startsWith('/est/')) return estanterias(req, env, ruta, json, permitidos.includes('*') || permitidos.includes(origin), cors);
+
     const m = ruta.match(/^\/c\/([2-9A-HJKMNP-Z]{8})$/i);
     if (m) {
       const id = m[1].toUpperCase();
@@ -127,3 +137,67 @@ export default {
     return json({ error: 'Ruta desconocida.' }, 404);
   },
 };
+
+// ---------- Reparación de estanterías ----------
+const MAX_FOTO = 2_000_000; // bytes de la foto ya en base64 (el móvil la manda reducida, unos 300 KB)
+let claveEquipo = null;      // se guarda un rato en memoria para no leer el KV en cada petición
+const corta = (s, n) => (typeof s === 'string' ? s : '').slice(0, n);
+
+async function estanterias(req, env, ruta, json, origenOk, cors) {
+  if (req.method !== 'GET' && !origenOk) return json({ error: 'Origen no permitido.' }, 403);
+  if (ruta === '/est/alta' && req.method === 'POST') {
+    if (await env.CERTS.get('est:clave')) return json({ error: 'La lista compartida ya existe. Pide el enlace a quien la creó.' }, 409);
+    const clave = aleatorio(10);
+    await env.CERTS.put('est:clave', clave);
+    claveEquipo = clave;
+    return json({ clave }, 201);
+  }
+  if (!claveEquipo) claveEquipo = await env.CERTS.get('est:clave');
+  const dada = (req.headers.get('x-equipo') || '').toUpperCase();
+  if (!claveEquipo || !dada || dada !== claveEquipo) {
+    claveEquipo = await env.CERTS.get('est:clave'); // por si ha cambiado
+    if (!claveEquipo || dada !== claveEquipo) return json({ error: 'Código del equipo incorrecto.' }, 401);
+  }
+  const sinCache = { 'cache-control': 'no-store' };
+
+  // Un solo resumen («est:indice») con todas las reparadas: así cada móvil gasta una lectura al mirar
+  // (el plan gratis deja 100 000 lecturas al día, pero solo 1000 listados).
+  const leeIndice = async () => JSON.parse((await env.CERTS.get('est:indice')) || '{}');
+  if (ruta === '/est' && req.method === 'GET') {
+    const i = await leeIndice();
+    return json({ r: Object.entries(i).map(([id, m]) => ({ id, ...m })), ahora: new Date().toISOString() }, 200, sinCache);
+  }
+  const m = ruta.match(/^\/est\/([rf])\/(e\d{1,3})$/);
+  if (!m) return json({ error: 'Ruta desconocida.' }, 404);
+  const clave = 'est:r:' + m[2];
+
+  if (m[1] === 'f' && req.method === 'GET') {
+    const v = await env.CERTS.get(clave, 'arrayBuffer');
+    if (!v || !v.byteLength) return json({ error: 'Sin foto.' }, 404);
+    return new Response(v, { headers: { ...cors, 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400' } });
+  }
+  if (m[1] !== 'r') return json({ error: 'Ruta desconocida.' }, 404);
+  if (req.method === 'DELETE') {
+    await env.CERTS.delete(clave);
+    const i = await leeIndice();
+    if (i[m[2]]) { delete i[m[2]]; await env.CERTS.put('est:indice', JSON.stringify(i)); }
+    return json({ ok: true });
+  }
+  if (req.method === 'PUT') {
+    const texto = await req.text();
+    if (texto.length > MAX_FOTO + 2000) return json({ error: 'Foto demasiado grande.' }, 413);
+    let d; try { d = JSON.parse(texto); } catch (e) { return json({ error: 'No es JSON.' }, 400); }
+    if (!d || typeof d !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(d.fecha || '')) return json({ error: 'Fecha no válida.' }, 400);
+    let foto;
+    if (d.foto === 'igual') foto = (await env.CERTS.get(clave, 'arrayBuffer')) || new ArrayBuffer(0);
+    else if (typeof d.foto === 'string' && d.foto) {
+      try { foto = Uint8Array.from(atob(d.foto), c => c.charCodeAt(0)).buffer; } catch (e) { return json({ error: 'Foto no válida.' }, 400); }
+    } else foto = new ArrayBuffer(0);
+    const meta = { fecha: d.fecha, nota: corta(d.nota, 200), quien: corta(d.quien, 40), hecho: Number(d.hecho) || Date.now(), foto: foto.byteLength > 0 ? 1 : 0 };
+    if (foto.byteLength) await env.CERTS.put(clave, foto); else await env.CERTS.delete(clave);
+    const i = await leeIndice(); i[m[2]] = meta;
+    await env.CERTS.put('est:indice', JSON.stringify(i));
+    return json({ ok: true, ...meta });
+  }
+  return json({ error: 'Ruta desconocida.' }, 404);
+}

@@ -62,6 +62,79 @@ with sync_playwright() as p:
     pg.click('.tabs button[data-tab=rep]'); pg.locator('#listaRep .btnok').first.click(); pg.click('#hVolver'); pg.wait_for_timeout(300)
     ok(pg.locator('#listaRep .item').count() == 0 and pg.text_content('#nPend') == '88', 'volver a pendientes')
     ok(not errores, 'sin errores de JavaScript ' + str(errores))
+
+    # ---------- Lista del equipo: dos móviles con un servidor simulado ----------
+    import json, base64, re
+    SRV = 'https://certificados-iphone.alvarobonilla1980.workers.dev'
+    S = {'clave': None, 'r': {}, 'caido': False}
+    CORS = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, x-equipo', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS'}
+    def servidor(route):
+        q = route.request; ruta = q.url[len(SRV):]
+        if S['caido']: return route.abort()
+        if q.method == 'OPTIONS': return route.fulfill(status=204, headers=CORS)
+        js = lambda o, st=200: route.fulfill(status=st, headers={**CORS, 'content-type': 'application/json'}, body=json.dumps(o))
+        if ruta == '/est/alta':
+            if S['clave']: return js({'error': 'ya existe'}, 409)
+            S['clave'] = 'ABCDE23456'; return js({'clave': S['clave']}, 201)
+        if (q.headers.get('x-equipo') or '').upper() != S['clave']: return js({'error': 'código'}, 401)
+        if ruta == '/est': return js({'r': [{'id': k, **{x: v[x] for x in v if x != 'img'}} for k, v in S['r'].items()]})
+        m = re.match(r'^/est/([rf])/(e\d+)$', ruta)
+        if m and m[1] == 'f':
+            v = S['r'].get(m[2])
+            return route.fulfill(status=200, headers={**CORS, 'content-type': 'image/jpeg'}, body=v['img']) if v and v.get('img') else js({}, 404)
+        if m and q.method == 'DELETE': S['r'].pop(m[2], None); return js({'ok': True})
+        if m and q.method == 'PUT':
+            d = json.loads(q.post_data); viejo = S['r'].get(m[2], {})
+            img = viejo.get('img') if d.get('foto') == 'igual' else (base64.b64decode(d['foto']) if d.get('foto') else None)
+            S['r'][m[2]] = {'fecha': d['fecha'], 'nota': d.get('nota', ''), 'quien': d.get('quien', ''), 'hecho': d['hecho'], 'foto': 1 if img else 0, 'img': img}
+            return js({'ok': True})
+        return js({}, 404)
+    movil = lambda: b.new_context(viewport={'width': 390, 'height': 844})
+    cA, cB = movil(), movil()
+    for c in (cA, cB): c.route(SRV + '/**', servidor)
+    A = cA.new_page(); A.on('pageerror', lambda e: errores.append(str(e)))
+    A.goto(URL); A.wait_for_selector('#listaPend .item')
+    ok('Solo en este móvil' in A.text_content('#estado'), 'sin código: solo en este móvil')
+    # A marca una antes de crear la lista (debe subir al crearla)
+    A.locator('#listaPend .item').first.locator('.btnok').click()
+    A.set_input_files('#fCamara', FOTO); A.wait_for_selector('#prev.on')
+    A.fill('#hQuien', 'Operario A'); A.click('#hOk'); A.wait_for_timeout(500)
+    A.click('#bAjustes'); A.click('#ajCrear'); A.wait_for_selector('#ajCon', state='visible')
+    ok(A.text_content('#ajCodigo') == 'ABCDE23456', 'crea la lista y enseña el código')
+    A.screenshot(path=os.path.join(CAP, '4_ajustes.png'))
+    A.click('#ajCerrar')
+    A.wait_for_function('document.querySelector("#estado").textContent.includes("al día")')
+    ok('e2' in S['r'] and S['r']['e2']['foto'] == 1 and S['r']['e2']['quien'] == 'Operario A', 'lo marcado antes sube al servidor con foto y nombre')
+    # B entra con el enlace
+    B = cB.new_page(); B.on('pageerror', lambda e: errores.append(str(e)))
+    B.goto(URL + '#k=abcde23456'); B.wait_for_function('document.querySelector("#estado").textContent.includes("al día")')
+    ok('#k=' not in B.url, 'el código desaparece de la dirección')
+    ok(B.locator('#listaPend .item').count() == 87, 'el otro móvil ve la misma lista (87 pendientes)')
+    B.click('.tabs button[data-tab=rep]'); B.wait_for_selector('#listaRep img.foto')
+    ok('Operario A' in B.text_content('#listaRep'), 'y la reparada con la foto y quién la hizo')
+    B.screenshot(path=os.path.join(CAP, '5_otro_movil.png'))
+    # B marca otra sin conexión
+    B.click('.tabs button[data-tab=pend]'); S['caido'] = True
+    primera = B.locator('#listaPend .item .ub').first.evaluate('e => e.childNodes[0].textContent')
+    B.locator('#listaPend .item').first.locator('.btnok').click(); B.fill('#hQuien', 'Operario B'); B.click('#hOk')
+    B.wait_for_function('document.querySelector("#estado").textContent.includes("Sin conexión")')
+    ok('1 cambio' in B.text_content('#estado'), 'sin conexión: se queda guardado para enviar')
+    B.screenshot(path=os.path.join(CAP, '6_sin_conexion.png'))
+    B.reload(); B.wait_for_selector('#listaPend .item')
+    ok(B.locator('#listaPend .item').count() == 86, 'sin conexión y recargando sigue marcada')
+    S['caido'] = False; B.evaluate('dispatchEvent(new Event("online"))')
+    B.wait_for_function('document.querySelector("#estado").textContent.includes("al día")')
+    ok(len(S['r']) == 2, 'al volver la conexión se envía (' + primera + ')')
+    A.reload(); A.wait_for_function('document.querySelector("#estado").textContent.includes("al día")')
+    ok(A.locator('#listaPend .item').count() == 86, 'el primer móvil ve la de su compañero')
+    # B la devuelve a pendientes; A lo ve
+    B.once('dialog', lambda d: d.accept())
+    B.click('.tabs button[data-tab=rep]'); B.locator('#listaRep .item', has_text='Operario B').locator('.btnok').click(); B.click('#hVolver')
+    B.wait_for_function('document.querySelector("#estado").textContent.includes("al día")'); B.wait_for_timeout(400)
+    ok(len(S['r']) == 1, 'volver a pendientes se borra del servidor')
+    A.reload(); A.wait_for_function('document.querySelector("#estado").textContent.includes("al día")')
+    ok(A.locator('#listaPend .item').count() == 87, 'y el otro móvil la vuelve a ver pendiente')
+    ok(not errores, 'sin errores de JavaScript en los dos móviles ' + str(errores))
     b.close()
 srv.shutdown()
 print('\n' + ('TODO BIEN' if not fallos else f'{len(fallos)} FALLO(S)')); sys.exit(1 if fallos else 0)

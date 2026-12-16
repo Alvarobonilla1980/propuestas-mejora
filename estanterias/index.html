@@ -78,6 +78,15 @@ main{max-width:680px;margin:0 auto;padding:4px 12px calc(40px + env(safe-area-in
 .visor.on{display:flex}
 .visor img{max-width:100%;max-height:100%}
 .visor button{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;background:rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:8px 14px;font-weight:700}
+.estado{display:block;width:100%;margin-top:10px;text-align:left;background:rgba(255,255,255,.13);color:#fff;border-radius:10px;padding:7px 10px;font-size:13px}
+.estado.mal{background:#fff3d6;color:#7a4a00}
+.engr{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 12px);width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:20px}
+header{position:relative}
+.hoja p.ayuda{font-size:14px;color:#3d4657;margin:6px 0}
+.codigo{font:800 22px/1.2 ui-monospace,Menlo,monospace;letter-spacing:2px;background:#eef1f6;border-radius:10px;padding:8px 12px;text-align:center;margin:6px 0}
+.hoja input[type=text]{width:100%;border:1px solid var(--linea);border-radius:10px;padding:9px 10px;background:#fff}
+.boton{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;font-weight:800;background:var(--azul);color:#fff}
+.boton.claro{background:#eef1f6;color:var(--azul)}
 .aviso{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(150%);background:var(--tinta);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:25;transition:transform .25s;max-width:92vw;font-size:15px}
 .aviso.on{transform:translateX(-50%) translateY(0)}
 .aviso button{color:#8fc1ff;font-weight:800;padding:4px 6px}
@@ -94,6 +103,8 @@ section[data-t].on{display:block}
     <div><b id="nRojo">0</b><span>En rojo</span></div>
     <div><b id="nRep">0</b><span>Reparadas</span></div>
   </div>
+  <button class="estado" id="estado"></button>
+  <button class="engr" id="bAjustes" aria-label="Ajustes">⚙︎</button>
 </header>
 <div class="barra">
   <div class="tabs">
@@ -111,7 +122,7 @@ section[data-t].on{display:block}
 <main>
   <section data-t="pend" class="on"><div id="listaPend"></div></section>
   <section data-t="rep"><div id="listaRep"></div><button class="secund" id="compartir">Compartir lista de reparadas</button></section>
-  <p class="pie">Lo que marques se guarda en este móvil. <span class="dud">?</span> = ubicación que no se leía bien en el papel: compruébala.</p>
+  <p class="pie"><span class="dud">?</span> = ubicación que no se leía bien en el papel: compruébala.</p>
 </main>
 
 <div class="velo" id="velo">
@@ -128,6 +139,8 @@ section[data-t].on{display:block}
     <div class="prev" id="prev"><img id="prevImg" alt="Foto de la reparación"><button id="quitarFoto">Quitar</button></div>
     <label for="hFecha">Fecha</label>
     <input id="hFecha" type="date">
+    <label for="hQuien">Reparada por</label>
+    <input id="hQuien" type="text" maxlength="40" placeholder="Tu nombre" autocomplete="name">
     <label for="hNota">Nota (opcional)</label>
     <textarea id="hNota" rows="2" placeholder="Ej.: cambiada la diagonal"></textarea>
     <div class="acciones">
@@ -135,6 +148,29 @@ section[data-t].on{display:block}
       <button class="confirm" id="hOk">✓ Reparada</button>
     </div>
     <div class="acciones" id="hExtra"><button class="peligro" id="hVolver">Volver a pendientes</button></div>
+  </div>
+</div>
+<div class="velo" id="veloAj">
+  <div class="hoja" role="dialog" aria-modal="true">
+    <h3>Lista del equipo</h3>
+    <div id="ajCon">
+      <p class="ayuda">✅ Esta lista es <b>la misma en todos los móviles</b> que tengan el código del equipo. Lo que marque uno lo ven los demás (tarda hasta un minuto).</p>
+      <label>Código del equipo</label>
+      <div class="codigo" id="ajCodigo"></div>
+      <button class="boton" id="ajEnviar">Enviar el enlace a un compañero</button>
+      <button class="boton claro" id="ajSalir">Dejar de usar la lista del equipo en este móvil</button>
+    </div>
+    <div id="ajSin">
+      <p class="ayuda">Ahora mismo lo que marcas se guarda <b>solo en este móvil</b>.</p>
+      <p class="ayuda">Si te han pasado el enlace, ábrelo y se une solo. O escribe aquí el código:</p>
+      <input id="ajCodigoIn" type="text" maxlength="12" placeholder="Código del equipo" autocapitalize="characters" autocomplete="off">
+      <button class="boton" id="ajUnir">Unirme a la lista del equipo</button>
+      <p class="ayuda" style="margin-top:16px">¿Eres el primero? Crea la lista y luego envía el enlace a los demás:</p>
+      <button class="boton claro" id="ajCrear">Crear la lista del equipo</button>
+    </div>
+    <label for="ajQuien">Tu nombre (sale en las reparadas)</label>
+    <input id="ajQuien" type="text" maxlength="40" placeholder="Tu nombre" autocomplete="name">
+    <div class="acciones"><button class="cancel" id="ajCerrar">Cerrar</button></div>
   </div>
 </div>
 <div class="visor" id="visor"><img id="visorImg" alt="Foto"><button id="visorX">Cerrar ✕</button></div>
@@ -254,28 +290,156 @@ const POS = id => DANOS.findIndex(d => d.id === id);
 const rango = d => { const p = ORDEN.indexOf(d.pasillo); return p < 0 ? 999 : p; };
 DANOS.sort((a, b) => rango(a) - rango(b) || a.num - b.num || a.ub.localeCompare(b.ub) || a.id.slice(1) - b.id.slice(1));
 
+const $ = s => document.querySelector(s);
+
 // ---- Almacén (IndexedDB) ----
 let db;
 function abrirDb() {
   return new Promise((ok, mal) => {
-    const r = indexedDB.open('estanterias', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('rep', {keyPath: 'id'});
+    const r = indexedDB.open('estanterias', 2);
+    r.onupgradeneeded = () => {
+      const n = r.result.objectStoreNames;
+      if (!n.contains('rep')) r.result.createObjectStore('rep', {keyPath: 'id'});
+      if (!n.contains('cola')) r.result.createObjectStore('cola', {keyPath: 'id'}); // cambios por enviar al servidor
+    };
     r.onsuccess = () => ok(db = r.result);
     r.onerror = () => mal(r.error);
   });
 }
-const tx = (modo, f) => new Promise((ok, mal) => {
-  const t = db.transaction('rep', modo), s = t.objectStore('rep'); let res;
+const tx = (modo, f, almacen = 'rep') => new Promise((ok, mal) => {
+  const t = db.transaction(almacen, modo), s = t.objectStore(almacen); let res;
   const q = f(s); if (q) q.onsuccess = () => res = q.result;
   t.oncomplete = () => ok(res); t.onerror = () => mal(t.error);
 });
-let REP = {}; // id -> {id, fecha, nota, foto (Blob), hecho}
-async function cargar() { (await tx('readonly', s => s.getAll())).forEach(r => REP[r.id] = r); }
-const guardar = r => tx('readwrite', s => s.put(r));
-const borrar = id => tx('readwrite', s => s.delete(id));
+// REP: id -> {id, fecha, nota, quien, hecho, foto (Blob), fotoOk (la foto ya está en el servidor),
+//             fotoRemota (el servidor tiene foto y aún no se ha bajado), toque (hora del último cambio en este móvil)}
+let REP = {}, COLA = {};
+async function cargar() {
+  (await tx('readonly', s => s.getAll())).forEach(r => REP[r.id] = r);
+  (await tx('readonly', s => s.getAll(), 'cola')).forEach(c => COLA[c.id] = c);
+}
+const guardarLocal = r => tx('readwrite', s => s.put(r));
+const encolar = (id, tipo) => { COLA[id] = {id, tipo}; return tx('readwrite', s => s.put(COLA[id]), 'cola'); };
+const desencolar = id => { delete COLA[id]; return tx('readwrite', s => s.delete(id), 'cola'); };
+// Cambios hechos en este móvil: se guardan aquí y se envían al servidor cuando haya conexión.
+async function guardar(r) { r.toque = Date.now(); REP[r.id] = r; await guardarLocal(r); if (K) await encolar(r.id, 'put'); sincronizarPronto(); }
+async function borrar(id) { delete REP[id]; borrados[id] = Date.now(); localStorage.est_borrados = JSON.stringify(borrados); await tx('readwrite', s => s.delete(id)); if (K) await encolar(id, 'del'); sincronizarPronto(); }
+
+// ---- Lista del equipo (servidor) ----
+const SERVIDOR = 'https://certificados-iphone.alvarobonilla1980.workers.dev';
+let K = localStorage.est_k || '';
+let borrados = JSON.parse(localStorage.est_borrados || '{}');
+let estado = {tipo: '', hora: null}, sincronizando = false, otraVez = false, tSync;
+const RECIENTE = 120000; // lo cambiado en este móvil hace menos de 2 min manda sobre lo que diga el servidor (que tarda en ponerse al día)
+async function api(ruta, op = {}) {
+  const r = await fetch(SERVIDOR + ruta, {...op, cache: 'no-store', headers: {'x-equipo': K, ...(op.body ? {'content-type': 'application/json'} : {}), ...(op.headers || {})}});
+  if (!r.ok) { const e = new Error((await r.json().catch(() => ({}))).error || 'Error ' + r.status); e.status = r.status; throw e; }
+  return r;
+}
+const aBase64 = b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.readAsDataURL(b); });
+async function enviarCola() {
+  for (const c of Object.values(COLA)) {
+    const r = REP[c.id];
+    if (c.tipo === 'del' || !r) await api('/est/r/' + c.id, {method: 'DELETE'});
+    else {
+      const foto = r.foto ? (r.fotoOk ? 'igual' : await aBase64(r.foto)) : (r.fotoRemota ? 'igual' : null);
+      await api('/est/r/' + c.id, {method: 'PUT', body: JSON.stringify({fecha: r.fecha, nota: r.nota || '', quien: r.quien || '', hecho: r.hecho, foto})});
+      if (REP[c.id] === r) { r.fotoOk = !!r.foto; await guardarLocal(r); }
+    }
+    if (COLA[c.id] === c) await desencolar(c.id);
+  }
+}
+async function traer() {
+  const {r: lista} = await (await api('/est')).json();
+  const ahora = Date.now(), enServidor = new Set();
+  for (const s of lista) {
+    enServidor.add(s.id);
+    const l = REP[s.id];
+    if (COLA[s.id] || ahora - (borrados[s.id] || 0) < RECIENTE || (l && ahora - (l.toque || 0) < RECIENTE)) continue;
+    if (l && l.fecha === s.fecha && (l.nota || '') === (s.nota || '') && (l.quien || '') === (s.quien || '') && l.hecho === s.hecho && !!(l.foto || l.fotoRemota) === !!s.foto) continue;
+    const n = {id: s.id, fecha: s.fecha, nota: s.nota || '', quien: s.quien || '', hecho: s.hecho,
+      foto: s.foto && l && l.foto ? l.foto : null, fotoOk: !!(s.foto && l && l.foto), fotoRemota: !!s.foto && !(l && l.foto)};
+    REP[s.id] = n; await guardarLocal(n);
+  }
+  for (const id of Object.keys(REP)) {
+    if (!enServidor.has(id) && !COLA[id] && ahora - (REP[id].toque || 0) > RECIENTE) { delete REP[id]; await tx('readwrite', s => s.delete(id)); }
+  }
+  for (const id in borrados) if (ahora - borrados[id] > RECIENTE) delete borrados[id];
+  localStorage.est_borrados = JSON.stringify(borrados);
+  pintar();
+  for (const r of Object.values(REP)) {   // bajar las fotos de los compañeros
+    if (!r.fotoRemota || r.foto) continue;
+    try {
+      const b = await (await api('/est/f/' + r.id)).blob();
+      if (REP[r.id] === r) { r.foto = b; r.fotoRemota = false; r.fotoOk = true; await guardarLocal(r); pintar(); }
+    } catch (e) { if (e.status !== 404) throw e; r.fotoRemota = false; }
+  }
+}
+async function sincronizar() {
+  if (!K || !db) return pintarEstado();
+  if (sincronizando) { otraVez = true; return; }
+  sincronizando = true;
+  try { await enviarCola(); await traer(); estado = {tipo: 'ok', hora: new Date()}; }
+  catch (e) { estado = {tipo: e.status === 401 ? 'codigo' : 'red', hora: estado.hora}; }
+  finally { sincronizando = false; pintarEstado(); pintar(); if (otraVez) { otraVez = false; sincronizarPronto(); } }
+}
+function sincronizarPronto(ms = 300) { clearTimeout(tSync); tSync = setTimeout(sincronizar, ms); }
+function pintarEstado() {
+  const e = $('#estado'), n = Object.keys(COLA).length, hora = estado.hora ? estado.hora.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) : '';
+  let txt, mal = false;
+  if (!K) { txt = '📱 Solo en este móvil · Toca aquí para compartir la lista con el equipo'; }
+  else if (estado.tipo === 'codigo') { txt = '⚠️ El código del equipo no es válido. Toca aquí.'; mal = true; }
+  else if (estado.tipo === 'red') { txt = '⚠️ Sin conexión' + (n ? ' · ' + n + ' cambio(s) por enviar' : '') + '. Se enviarán solos.'; mal = true; }
+  else txt = '👥 Lista del equipo' + (n ? ' · enviando ' + n + ' cambio(s)…' : hora ? ' · al día (' + hora + ')' : ' · conectando…');
+  e.textContent = txt; e.classList.toggle('mal', mal);
+}
+async function usarCodigo(k) {
+  K = k.toUpperCase().replace(/[^0-9A-Z]/g, ''); localStorage.est_k = K;
+  for (const id of Object.keys(REP)) await encolar(id, 'put'); // lo marcado antes en este móvil también sube
+  estado = {tipo: '', hora: null}; pintarEstado(); sincronizar();
+}
+setInterval(() => { if (document.visibilityState === 'visible') sincronizar(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sincronizar(); });
+addEventListener('online', () => sincronizar());
+
+// ---- Ajustes ----
+function abrirAjustes() {
+  $('#ajCon').style.display = K ? '' : 'none'; $('#ajSin').style.display = K ? 'none' : '';
+  $('#ajCodigo').textContent = K; $('#ajQuien').value = localStorage.est_quien || ''; $('#ajCodigoIn').value = '';
+  $('#veloAj').classList.add('on');
+}
+const cerrarAjustes = () => { localStorage.est_quien = $('#ajQuien').value.trim(); $('#veloAj').classList.remove('on'); };
+const enlaceEquipo = () => location.origin + location.pathname + '#k=' + K;
+$('#bAjustes').onclick = abrirAjustes; $('#estado').onclick = abrirAjustes;
+$('#ajCerrar').onclick = cerrarAjustes;
+$('#veloAj').onclick = e => { if (e.target.id === 'veloAj') cerrarAjustes(); };
+$('#ajUnir').onclick = async () => {
+  const k = $('#ajCodigoIn').value.trim(); if (!k) return $('#ajCodigoIn').focus();
+  cerrarAjustes(); await usarCodigo(k); avisar('Unido a la lista del equipo', null);
+};
+$('#ajCrear').onclick = async () => {
+  const b = $('#ajCrear'); b.disabled = true; b.textContent = 'Creando…';
+  try {
+    const r = await fetch(SERVIDOR + '/est/alta', {method: 'POST'});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Error ' + r.status);
+    await usarCodigo(d.clave); abrirAjustes();
+  } catch (e) { alert(e.message === 'Failed to fetch' ? 'No hay conexión con el servidor. Prueba otra vez.' : e.message); }
+  finally { b.disabled = false; b.textContent = 'Crear la lista del equipo'; }
+};
+$('#ajEnviar').onclick = async () => {
+  const txt = 'Lista de reparación de estanterías del equipo. Ábrela en el móvil y se une sola:\n' + enlaceEquipo();
+  try { if (navigator.share) return await navigator.share({text: txt}); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(enlaceEquipo()); avisar('Enlace copiado', null); } catch (e) { prompt('Copia el enlace:', enlaceEquipo()); }
+};
+$('#ajSalir').onclick = async () => {
+  if (!confirm('Este móvil dejará de ver la lista del equipo. Para volver necesitarás el enlace o el código. ¿Seguro?')) return;
+  K = ''; localStorage.removeItem('est_k');
+  for (const id of Object.keys(COLA)) await desencolar(id);
+  cerrarAjustes(); pintarEstado();
+};
 
 // ---- Pintar ----
-const $ = s => document.querySelector(s);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 let filtroR = '', texto = '', pestana = 'pend';
 const urls = {};
@@ -323,9 +487,10 @@ function pintar() {
     it.append(el('div', 'tira ' + CLASE[d.riesgo]));
     const u = urlFoto(r);
     if (u) { const im = el('img', 'foto'); im.src = u; im.alt = 'Foto de ' + d.ub; im.onclick = () => verFoto(u); it.append(im); }
+    else if (r.fotoRemota) it.append(el('div', 'sinfoto', 'Cargando foto'));
     else { const s = el('button', 'sinfoto', '+ foto'); s.onclick = () => abrirHoja(d); it.append(s); }
     const t = cabecera(d);
-    t.append(el('div', 'me', '✓ ' + fechaBonita(r.fecha) + ' · ' + nomPasillo(d.pasillo) + (r.nota ? ' · ' + r.nota : '')));
+    t.append(el('div', 'me', '✓ ' + fechaBonita(r.fecha) + (r.quien ? ' · ' + r.quien : '') + (r.nota ? ' · ' + r.nota : '')));
     it.append(t);
     const b = el('button', 'btnok', 'Ver'); b.style.background = 'var(--azul)'; b.onclick = () => abrirHoja(d);
     it.append(b); lr.append(it);
@@ -343,6 +508,7 @@ function abrirHoja(d) {
   $('#hOb').textContent = NOMBRE_R[d.riesgo] + ' — ' + d.obs;
   $('#hFecha').value = r ? r.fecha : hoy();
   $('#hNota').value = r ? r.nota || '' : '';
+  $('#hQuien').value = r ? r.quien || '' : localStorage.est_quien || '';
   $('#hOk').textContent = r ? 'Guardar' : '✓ Reparada';
   $('#hExtra').style.display = r ? '' : 'none';
   verPrev(); $('#velo').classList.add('on');
@@ -373,19 +539,21 @@ $('#hCancel').onclick = cerrarHoja;
 $('#velo').onclick = e => { if (e.target.id === 'velo') cerrarHoja(); };
 $('#hOk').onclick = async () => {
   const d = actual, nuevo = !REP[d.id];
-  const r = {id: d.id, fecha: $('#hFecha').value || hoy(), nota: $('#hNota').value.trim(), foto: fotoNueva, hecho: REP[d.id] ? REP[d.id].hecho : Date.now()};
+  const antes = REP[d.id], quien = $('#hQuien').value.trim();
+  if (quien && nuevo) localStorage.est_quien = quien;
+  const r = {id: d.id, fecha: $('#hFecha').value || hoy(), nota: $('#hNota').value.trim(), quien, foto: fotoNueva, hecho: antes ? antes.hecho : Date.now(),
+    fotoOk: !!(antes && antes.foto && antes.foto === fotoNueva && antes.fotoOk), fotoRemota: !!(antes && antes.fotoRemota && !fotoNueva)};
   cerrarHoja();
-  await guardar(r);
   const fila = nuevo && document.querySelector('#listaPend .item[data-id="' + d.id + '"]');
   if (fila) { fila.classList.add('fuera'); await new Promise(ok => setTimeout(ok, 300)); }
-  REP[d.id] = r; pintar();
-  if (nuevo) avisar(d.ub + ' reparada', async () => { await borrar(d.id); delete REP[d.id]; pintar(); });
+  await guardar(r); pintar();
+  if (nuevo) avisar(d.ub + ' reparada', async () => { await borrar(d.id); pintar(); });
 };
 $('#hVolver').onclick = async () => {
   const d = actual, r = REP[d.id];
   if (!confirm('¿Volver ' + d.ub + ' a pendientes? Se borra la foto y la nota.')) return;
-  cerrarHoja(); await borrar(d.id); delete REP[d.id]; pintar();
-  avisar(d.ub + ' vuelve a pendientes', async () => { await guardar(r); REP[d.id] = r; pintar(); });
+  cerrarHoja(); await borrar(d.id); pintar();
+  avisar(d.ub + ' vuelve a pendientes', async () => { r.fotoOk = false; r.fotoRemota = false; await guardar(r); pintar(); });
 };
 
 // ---- Aviso con deshacer ----
@@ -427,7 +595,13 @@ $('#compartir').onclick = async () => {
   try { await navigator.clipboard.writeText(txt); avisar('Lista copiada', null); } catch (e) { prompt('Copia la lista:', txt); }
 };
 
-abrirDb().then(cargar).then(pintar).catch(e => { pintar(); alert('No se pueden guardar datos en este navegador: ' + e.message); });
+const kUrl = (location.hash.match(/[#&]k=([0-9A-Za-z]{6,12})/) || [])[1];
+if (kUrl) history.replaceState(null, '', location.pathname + location.search);
+abrirDb().then(cargar).then(async () => {
+  pintar(); pintarEstado();
+  if (kUrl && kUrl.toUpperCase() !== K) { await usarCodigo(kUrl); avisar('Unido a la lista del equipo', null); }
+  else sincronizar();
+}).catch(e => { pintar(); alert('No se pueden guardar datos en este navegador: ' + e.message); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
 </script>
 </body>
