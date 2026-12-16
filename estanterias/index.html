@@ -89,7 +89,7 @@ header{position:relative}
 .boton{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;font-weight:800;background:var(--azul);color:#fff}
 .boton.peligro{background:#fdecec;color:#b42318}
 .boton.claro{background:#eef1f6;color:var(--azul)}
-.aviso{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;visibility:hidden;background:var(--tinta);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:25;transition:transform .25s,opacity .25s,visibility .25s;max-width:92vw;font-size:15px}
+.aviso{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;visibility:hidden;background:var(--tinta);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:25;transition:transform .25s,opacity .25s,visibility .25s;max-width:92vw;font-size:15px}
 .aviso.on{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto;visibility:visible}
 .aviso button{color:#8fc1ff;font-weight:800;padding:10px 12px;font-size:16px}
 section[data-t]{display:none}
@@ -172,7 +172,7 @@ section[data-t].on{display:block}
   </div>
 </div>
 <div class="visor" id="visor"><img id="visorImg" alt="Foto"><button id="visorX">Cerrar ✕</button></div>
-<div class="aviso" id="aviso"><span id="avisoTxt"></span><button id="avisoDeshacer">Deshacer</button></div>
+<div class="aviso" id="aviso"><span id="avisoTxt"></span></div>
 
 <script>
 // Datos de la revisión anual (no cambiar el orden: la posición es la clave de cada daño).
@@ -409,7 +409,7 @@ $('#veloAj').onclick = e => { if (e.target.id === 'veloAj') cerrarAjustes(); };
 $('#ajEnviar').onclick = async () => {
   const url = location.origin + location.pathname, txt = 'App de reparación de estanterías del equipo:\n' + url;
   try { if (navigator.share) return await navigator.share({text: txt}); } catch (e) { if (e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(url); avisar('Enlace copiado', null); } catch (e) { prompt('Copia el enlace:', url); }
+  try { await navigator.clipboard.writeText(url); avisar('Enlace copiado'); } catch (e) { prompt('Copia el enlace:', url); }
 };
 // Borrar todo: todas las reparadas vuelven a pendientes, para todo el equipo.
 $('#ajBorrar').onclick = async () => {
@@ -421,7 +421,7 @@ $('#ajBorrar').onclick = async () => {
   const ids = new Set(Object.keys(REP));
   try { (await (await api('/est')).json()).r.forEach(x => ids.add(x.id)); } catch (e) {}
   for (const id of ids) await borrar(id);
-  pintar(); avisar('Borrado todo. La lista empieza de cero.', null);
+  pintar(); avisar('Borrado todo. La lista empieza de cero.');
 };
 // Nombre obligatorio la primera vez
 function pedirNombre() { $('#nomIn').value = ''; $('#veloNom').classList.add('on'); setTimeout(() => $('#nomIn').focus(), 100); }
@@ -539,12 +539,7 @@ $('#hOk').onclick = async () => {
   const fila = nuevo && document.querySelector('#listaPend .item[data-id="' + d.id + '"]');
   if (fila) { fila.classList.add('fuera'); await new Promise(ok => setTimeout(ok, 300)); }
   await guardar(r); pintar();
-  if (nuevo) avisar(d.ub + ' reparada', async () => {
-    const pin = prompt('Para deshacer, escribe el código:');
-    if (pin === null) return;
-    if (pin.trim() !== PIN_BORRAR) return alert('Código incorrecto. Sigue como reparada.');
-    await borrar(d.id); pintar();
-  });
+  if (nuevo) avisar('✓ ' + d.ub + ' reparada');
 };
 $('#hVolver').onclick = async () => {
   const d = actual, r = REP[d.id];
@@ -552,17 +547,16 @@ $('#hVolver').onclick = async () => {
   if (pin === null) return;
   if (pin.trim() !== PIN_BORRAR) return alert('Código incorrecto. No se ha cambiado nada.');
   cerrarHoja(); await borrar(d.id); pintar();
-  avisar(d.ub + ' vuelve a pendientes', async () => { r.fotoOk = false; r.fotoRemota = false; await guardar(r); pintar(); });
+  avisar(d.ub + ' vuelve a pendientes');
 };
 
-// ---- Aviso con deshacer ----
-let tAviso, deshacer;
-function avisar(txt, f) {
-  $('#avisoTxt').textContent = txt; deshacer = f; $('#avisoDeshacer').style.display = f ? '' : 'none';
+// ---- Aviso corto (sin botones) ----
+let tAviso;
+function avisar(txt) {
+  $('#avisoTxt').textContent = txt;
   $('#aviso').classList.add('on'); clearTimeout(tAviso);
-  tAviso = setTimeout(() => $('#aviso').classList.remove('on'), 6000);
+  tAviso = setTimeout(() => $('#aviso').classList.remove('on'), 2500);
 }
-$('#avisoDeshacer').onclick = () => { $('#aviso').classList.remove('on'); if (deshacer) deshacer(); deshacer = null; };
 
 // ---- Visor de fotos ----
 function verFoto(u) { $('#visorImg').src = u; $('#visor').classList.add('on'); }
@@ -591,7 +585,7 @@ $('#compartir').onclick = async () => {
     if (fotos.length && navigator.canShare && navigator.canShare({files: fotos})) return await navigator.share({text: txt, files: fotos});
     if (navigator.share) return await navigator.share({text: txt});
   } catch (e) { if (e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(txt); avisar('Lista copiada', null); } catch (e) { prompt('Copia la lista:', txt); }
+  try { await navigator.clipboard.writeText(txt); avisar('Lista copiada'); } catch (e) { prompt('Copia la lista:', txt); }
 };
 
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);

@@ -69,18 +69,17 @@ with sync_playwright() as p:
     pg.click('#hOk'); pg.wait_for_timeout(500)
     ok(pg.locator('#listaPend .item').count() == 86, 'sale de pendientes')
     ok(pg.text_content('#nRep') == '1', 'cuenta 1 reparada')
-    # reparar otra sin foto y deshacer
+    # reparar otra sin foto
     pg.locator('#listaPend .item').first.locator('.btnok').click(); pg.click('#hOk'); pg.wait_for_timeout(500)
     ok(pg.locator('#listaPend .item').count() == 85, 'segunda reparada')
+    ok(pg.locator('#aviso button').count() == 0 and 'reparada' in pg.text_content('#aviso'), 'el aviso de abajo ya no tiene «Deshacer»')
     msgs = []
     h = lambda d: (msgs.append(d.message), d.accept('0000') if d.type == 'prompt' else d.accept())
-    pg.on('dialog', h); pg.click('#avisoDeshacer'); pg.wait_for_timeout(300); pg.remove_listener('dialog', h)
-    ok(pg.locator('#listaPend .item').count() == 85 and any('incorrecto' in m for m in msgs), 'deshacer con código malo no hace nada')
-    pg.locator('#listaPend .item').first.locator('.btnok').click(); pg.click('#hOk'); pg.wait_for_timeout(500)
-    ok(pg.locator('#listaPend .item').count() == 84, 'tercera reparada')
-    pg.once('dialog', lambda d: d.accept('1214'))
-    pg.click('#avisoDeshacer'); pg.wait_for_timeout(300)
-    ok(pg.locator('#listaPend .item').count() == 85, 'deshacer con 1214 la devuelve a pendientes')
+    pg.click('.tabs button[data-tab=rep]'); pg.locator('#listaRep .btnok').first.click()
+    pg.on('dialog', h); pg.click('#hVolver'); pg.wait_for_timeout(300); pg.remove_listener('dialog', h)
+    ok(pg.locator('#listaPend .item').count() == 85 and any('incorrecto' in m for m in msgs), 'volver a pendientes con código malo no hace nada')
+    if pg.locator('#velo.on').count(): pg.click('#hCancel')
+    pg.click('.tabs button[data-tab=pend]')
     # recargar: se guarda
     pg.reload(); pg.wait_for_selector('#listaPend .item')
     ok(pg.locator('#listaPend .item').count() == 85, 'se guarda al recargar')
