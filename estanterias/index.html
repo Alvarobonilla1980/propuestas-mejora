@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reparación de estanterías</title>
+<meta name="theme-color" content="#1f3864">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Estanterías">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--azul:#1f3864;--azul2:#2c5197;--fondo:#eef1f6;--papel:#fff;--tinta:#1b2333;--suave:#667085;--linea:#dde2ea;--rojo:#e5383b;--ambar:#f4a100;--verde:#3a9d4f;--ok:#1d8a4a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+header{background:linear-gradient(160deg,var(--azul2),var(--azul));color:#fff;padding:calc(env(safe-area-inset-top) + 16px) 16px 14px}
+header h1{margin:0;font-size:22px}
+header p{margin:2px 0 10px;opacity:.85;font-size:13px}
+.cuenta{display:flex;gap:8px}
+.cuenta div{flex:1;background:rgba(255,255,255,.13);border-radius:12px;padding:6px 8px;text-align:center}
+.cuenta b{display:block;font-size:22px;line-height:1.1}
+.cuenta span{font-size:12px;opacity:.9}
+.barra{position:sticky;top:0;z-index:5;background:var(--fondo);padding:10px 12px 8px;border-bottom:1px solid var(--linea)}
+.tabs{display:flex;gap:6px;background:#dfe4ec;border-radius:12px;padding:4px}
+.tabs button{flex:1;padding:9px 4px;border-radius:9px;font-weight:700;font-size:15px;color:var(--suave)}
+.tabs button.on{background:#fff;color:var(--azul);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.filtros{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.filtros input{flex:1 1 100%;min-width:0;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;background:#fff}
+.chip{flex:1;padding:7px 6px;border-radius:99px;font-size:13px;font-weight:700;background:#fff;border:1px solid var(--linea);white-space:nowrap}
+.chip.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+main{max-width:680px;margin:0 auto;padding:4px 12px calc(40px + env(safe-area-inset-bottom))}
+.pasillo{display:flex;align-items:baseline;justify-content:space-between;margin:16px 4px 6px}
+.pasillo h2{margin:0;font-size:17px;color:var(--azul)}
+.pasillo span{font-size:13px;color:var(--suave)}
+.item{display:flex;align-items:center;gap:10px;background:var(--papel);border-radius:14px;padding:10px 10px 10px 0;margin-bottom:8px;border:1px solid var(--linea);overflow:hidden;transition:transform .3s,opacity .3s}
+.item.fuera{transform:translateX(110%);opacity:0}
+.item .tira{width:7px;align-self:stretch;border-radius:0 4px 4px 0;flex:none}
+.item .txt{flex:1;min-width:0}
+.item .ub{font-weight:800;font-size:18px}
+.item .ob{font-size:14px;color:#3d4657}
+.item .me{font-size:12px;color:var(--suave);margin-top:2px}
+.dud{font-size:11px;font-weight:700;color:#8a5a00;background:#fff3d6;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px}
+.ries{font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;color:#fff;margin-left:6px;vertical-align:2px}
+.R{background:var(--rojo)}.A{background:var(--ambar);color:#3a2600}.V{background:var(--verde)}
+.btnok{flex:none;background:var(--ok);color:#fff;font-weight:700;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.1;text-align:center}
+.foto{flex:none;width:64px;height:64px;border-radius:10px;object-fit:cover;background:#e4e8ef}
+.sinfoto{flex:none;width:64px;height:64px;border-radius:10px;background:#eef1f6;border:2px dashed #c5ccd8;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--suave);text-align:center;line-height:1.1}
+.vacio{text-align:center;color:var(--suave);padding:40px 20px}
+.vacio b{display:block;font-size:40px}
+.pie{font-size:12px;color:var(--suave);text-align:center;margin:20px 10px}
+.secund{display:block;width:100%;margin-top:14px;padding:12px;border-radius:12px;background:#fff;border:1px solid var(--linea);font-weight:700;color:var(--azul)}
+/* hoja */
+.velo{position:fixed;inset:0;background:rgba(10,15,30,.5);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.velo.on{display:flex}
+.hoja{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.hoja h3{margin:0 0 2px;font-size:22px}
+.hoja .ob{color:#3d4657;margin-bottom:12px}
+.hoja label{display:block;font-size:13px;font-weight:700;color:var(--suave);margin:12px 0 4px}
+.hoja textarea,.hoja input[type=date]{width:100%;border:1px solid var(--linea);border-radius:10px;padding:9px 10px;background:#fff}
+.dos{display:flex;gap:8px}
+.dos button{flex:1;padding:12px 6px;border-radius:12px;background:#eef1f6;font-weight:700;color:var(--azul)}
+.prev{position:relative;margin-top:10px;display:none}
+.prev.on{display:block}
+.prev img{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#111}
+.prev button{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:99px;padding:5px 10px;font-size:13px}
+.acciones{display:flex;gap:8px;margin-top:16px}
+.acciones button{flex:1;padding:14px;border-radius:14px;font-weight:800;font-size:16px}
+.cancel{background:#eef1f6;color:var(--tinta)}
+.confirm{background:var(--ok);color:#fff}
+.peligro{background:#fdecec;color:#b42318}
+.visor{position:fixed;inset:0;background:#000;z-index:30;display:none;align-items:center;justify-content:center}
+.visor.on{display:flex}
+.visor img{max-width:100%;max-height:100%}
+.visor button{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;background:rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:8px 14px;font-weight:700}
+.aviso{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(150%);background:var(--tinta);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:25;transition:transform .25s;max-width:92vw;font-size:15px}
+.aviso.on{transform:translateX(-50%) translateY(0)}
+.aviso button{color:#8fc1ff;font-weight:800;padding:4px 6px}
+section[data-t]{display:none}
+section[data-t].on{display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>Reparación de estanterías</h1>
+  <p>Revisión anual · Almacenes Edif. 66 y Edif. 4W</p>
+  <div class="cuenta">
+    <div><b id="nPend">0</b><span>Pendientes</span></div>
+    <div><b id="nRojo">0</b><span>En rojo</span></div>
+    <div><b id="nRep">0</b><span>Reparadas</span></div>
+  </div>
+</header>
+<div class="barra">
+  <div class="tabs">
+    <button data-tab="pend" class="on">Pendientes</button>
+    <button data-tab="rep">Reparadas</button>
+  </div>
+  <div class="filtros">
+    <input id="buscar" type="search" placeholder="Buscar ubicación (ej. KK 3)" autocomplete="off">
+    <button class="chip on" data-r="">Todas</button>
+    <button class="chip" data-r="ROJO"><i class="R"></i>Rojo</button>
+    <button class="chip" data-r="AMBAR"><i class="A"></i>Ámbar</button>
+    <button class="chip" data-r="VERDE"><i class="V"></i>Verde</button>
+  </div>
+</div>
+<main>
+  <section data-t="pend" class="on"><div id="listaPend"></div></section>
+  <section data-t="rep"><div id="listaRep"></div><button class="secund" id="compartir">Compartir lista de reparadas</button></section>
+  <p class="pie">Lo que marques se guarda en este móvil. <span class="dud">?</span> = ubicación que no se leía bien en el papel: compruébala.</p>
+</main>
+
+<div class="velo" id="velo">
+  <div class="hoja" role="dialog" aria-modal="true">
+    <h3 id="hUb"></h3>
+    <div class="ob" id="hOb"></div>
+    <label>Foto de la reparación (opcional)</label>
+    <div class="dos">
+      <button id="bCamara">📷 Hacer foto</button>
+      <button id="bGaleria">🖼️ Galería</button>
+    </div>
+    <input id="fCamara" type="file" accept="image/*" capture="environment" hidden>
+    <input id="fGaleria" type="file" accept="image/*" hidden>
+    <div class="prev" id="prev"><img id="prevImg" alt="Foto de la reparación"><button id="quitarFoto">Quitar</button></div>
+    <label for="hFecha">Fecha</label>
+    <input id="hFecha" type="date">
+    <label for="hNota">Nota (opcional)</label>
+    <textarea id="hNota" rows="2" placeholder="Ej.: cambiada la diagonal"></textarea>
+    <div class="acciones">
+      <button class="cancel" id="hCancel">Cancelar</button>
+      <button class="confirm" id="hOk">✓ Reparada</button>
+    </div>
+    <div class="acciones" id="hExtra"><button class="peligro" id="hVolver">Volver a pendientes</button></div>
+  </div>
+</div>
+<div class="visor" id="visor"><img id="visorImg" alt="Foto"><button id="visorX">Cerrar ✕</button></div>
+<div class="aviso" id="aviso"><span id="avisoTxt"></span><button id="avisoDeshacer">Deshacer</button></div>
+
+<script>
+// Datos de la revisión anual (no cambiar el orden: la posición es la clave de cada daño).
+const DATOS = [
+["EDIF. 66","Vv 52 (?)","ROJO","1ª y 3ª Diagonal deformada"],
+["EDIF. 66","KK 3-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","KK 6-2","AMBAR","1ª Diagonal deformada"],
+["EDIF. 66","JJ 4-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","JJ 9-2","AMBAR","Clavija inadecuada"],
+["EDIF. 66","JJ 37-2","ROJO","Clavija inexistente"],
+["EDIF. 66","JJ 30-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","JJ 25-2","AMBAR","1ª Diagonal deformada"],
+["EDIF. 66","HH 2-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","II 9","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","AA 26-2","AMBAR","1ª Diagonal deformada"],
+["EDIF. 66","AA 15-2","AMBAR","1ª Diagonal deformada"],
+["EDIF. 66","AA 3-2","AMBAR","1ª Diagonal deformada"],
+["EDIF. 66","BB 37-2","VERDE","1ª Diagonal deformada"],
+["EDIF. 66","Z 11-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","Z 16-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","Z 23-2","AMBAR","1ª y 3ª Diagonal deformada"],
+["EDIF. 66","Z 40-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","Y 34-2","AMBAR","Puntal delantero deformado"],
+["EDIF. 66","Y 34-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","Y 31-2","AMBAR","1ª Diagonal deformada"],
+["EDIF. 66","Z 9-2","AMBAR","1ª Diagonal deformada"],
+["EDIF. 66","X 4-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","X 18-2","ROJO","1ª y 3ª Diagonal deformada"],
+["EDIF. 66","X 42-2","ROJO","4ª Diagonal deformada"],
+["EDIF. 66","X 40-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","X 46-2","ROJO","1ª y 3ª Diagonal deformada"],
+["EDIF. 66","X 49-2","AMBAR","1ª y 3ª Diagonal deformada"],
+["EDIF. 66","X 46-2","AMBAR","1ª y 3ª Diagonal deformada"],
+["EDIF. 66","W 51-2","AMBAR","1ª Diagonal deformada"],
+["EDIF. 66","X 50-2","ROJO","Clavija inexistente"],
+["EDIF. 66","W 48-2","ROJO","2ª Diagonal deformada"],
+["EDIF. 66","W 39-2","ROJO","1ª y 3ª Diagonal deformada"],
+["EDIF. 66","X 27-2","VERDE","1ª Diagonal deformada"],
+["EDIF. 66","W 14-2","AMBAR","1ª Horizontal deformada"],
+["EDIF. 66","V 3-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","V 9-2","AMBAR","1ª Diagonal deformada"],
+["EDIF. 66","V 18-2","ROJO","Clavija 2º nivel inexistente"],
+["EDIF. 66","V 36-2","AMBAR","1ª y 3ª Diagonal deformada"],
+["EDIF. 66","V 37-2","AMBAR","1ª, 2ª, 3ª y 4ª Diagonal deformada"],
+["EDIF. 66","U 47-2","VERDE","Clavijas inexistentes"],
+["EDIF. 66","U 8-2","AMBAR","2ª Diagonal deformada"],
+["EDIF. 66","U 6-2","AMBAR","2ª Horizontal deformada"],
+["EDIF. 66","U 42-2","ROJO","1ª y 3ª Diagonal deformada"],
+["EDIF. 66","U 3-2","ROJO","1ª y 3ª Diagonal deformada"],
+["EDIF. 66","U 2","ROJO","2ª Diagonal deformada"],
+["EDIF. 66","W 8-2","ROJO","1ª y 3ª Diagonal deformada"],
+["EDIF. 66","T 5-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","T 5-2","ROJO","2ª Horizontal deformada"],
+["EDIF. 66","T 8-2","ROJO","Larguero 1er nivel deformado"],
+["EDIF. 66","T 14-2","AMBAR","3ª Diagonal deformada"],
+["EDIF. 66","T 14-2","AMBAR","3ª Horizontal deformada"],
+["EDIF. 66","T 3-2","AMBAR","1ª Diagonal deformada"],
+["EDIF. 66","T 32-2","ROJO","1ª Diagonal inexistente"],
+["EDIF. 66","S 40-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","S 27-2","ROJO","Rejilla en mal estado"],
+["EDIF. 66","S 3-2","ROJO","Larguero 1er nivel deformado"],
+["EDIF. 66","R 4-2","AMBAR","1ª Horizontal deformada"],
+["EDIF. 66","Q 37-2","ROJO","1ª y 3ª Diagonal deformada"],
+["EDIF. 66","Q 28-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","Q 28-2","ROJO","Puntal delantero deformado"],
+["EDIF. 66","T 25-2","AMBAR","1ª y 3ª Diagonal deformada"],
+["EDIF. 66","E 30-3","ROJO","Rejillas 1er y 2º nivel inexistentes"],
+["EDIF. 66","E 30-3","ROJO","4ª Diagonal desanclada"],
+["EDIF. 66","M 39-2","AMBAR","1ª Diagonal deformada"],
+["EDIF. 66","N 25-2","AMBAR","3ª Diagonal deformada"],
+["EDIF. 66","K 40-2","AMBAR","Larguero 1er nivel: falta clavija"],
+["EDIF. 66","K 7-2 (?)","ROJO","Rejilla 2º nivel en mal estado"],
+["EDIF. 66","DD 36-2","ROJO","Larguero 1er nivel deformado"],
+["EDIF. 66","BB 6-2","VERDE","Larguero 1er nivel deformado"],
+["EDIF. 66","BB 15-2","ROJO","1ª Horizontal deformada"],
+["EDIF. 66","BB 25-2","VERDE","Larguero 1er nivel deformado"],
+["EDIF. 66","BB 31-2","VERDE","Puntal delantero deformado"],
+["EDIF. 66","EE 40-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","AA 52-2 (?)","ROJO","1ª Diagonal inexistente"],
+["EDIF. 66","AA 50-2 (?)","ROJO","Puntal delantero deformado"],
+["EDIF. 66","HH 17-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","HH 20-2","ROJO","Clavija inadecuada"],
+["EDIF. 66","KK 6-2","AMBAR","1ª Diagonal deformada"],
+["EDIF. 66","FF 11-2","ROJO","3ª y 5ª Diagonal deformada"],
+["EDIF. 66","EE 42-2","ROJO","Clavija inexistente"],
+["EDIF. 66","FF 20-2","ROJO","Puntal delantero deformado"],
+["EDIF. 66","HH 40-2","AMBAR","Diagonal mal posicionada"],
+["EDIF. 66","EE 34-2","AMBAR","Larguero 1er nivel deformado"],
+["EDIF. 66","EE 4-2","ROJO","1ª Diagonal deformada"],
+["EDIF. 66","O 11-2","AMBAR","1ª Diagonal deformada"],
+["EDIF. 4W","B-4","ROJO","1º Clavija inadecuada"],
+["EDIF. 4W","2º Bastidor","ROJO","1ª Diagonal deformada"]
+];
+const ORDEN = ['KK','JJ','II','HH','GG','FF','EE','DD','CC','BB','AA',
+  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), '4W'];
+const NOMBRE_R = {ROJO:'ROJO', AMBAR:'ÁMBAR', VERDE:'VERDE'}, CLASE = {ROJO:'R', AMBAR:'A', VERDE:'V'};
+
+const DANOS = DATOS.map(([zona, ub, riesgo, obs], i) => {
+  const dudosa = ub.endsWith('(?)');
+  ub = ub.replace(/\s*\(\?\)$/, '');
+  let pasillo, num = 0;
+  if (zona.includes('4W')) pasillo = '4W';
+  else {
+    const m = ub.match(/^([A-Za-z]+)\s*(\d+)?/);
+    let l = m[1].toUpperCase();
+    if (l.length === 2 && l[0] !== l[1]) l = l[0];
+    if (l.length === 2 && !ORDEN.slice(0, 11).includes(l)) l = l[0]; // «Vv 52»: pasillo V
+    pasillo = l; num = +(m[2] || 0);
+  }
+  return {id: 'e' + (i + 1), zona, ub, riesgo, obs, dudosa, pasillo, num};
+});
+const POS = id => DANOS.findIndex(d => d.id === id);
+const rango = d => { const p = ORDEN.indexOf(d.pasillo); return p < 0 ? 999 : p; };
+DANOS.sort((a, b) => rango(a) - rango(b) || a.num - b.num || a.ub.localeCompare(b.ub) || a.id.slice(1) - b.id.slice(1));
+
+// ---- Almacén (IndexedDB) ----
+let db;
+function abrirDb() {
+  return new Promise((ok, mal) => {
+    const r = indexedDB.open('estanterias', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('rep', {keyPath: 'id'});
+    r.onsuccess = () => ok(db = r.result);
+    r.onerror = () => mal(r.error);
+  });
+}
+const tx = (modo, f) => new Promise((ok, mal) => {
+  const t = db.transaction('rep', modo), s = t.objectStore('rep'); let res;
+  const q = f(s); if (q) q.onsuccess = () => res = q.result;
+  t.oncomplete = () => ok(res); t.onerror = () => mal(t.error);
+});
+let REP = {}; // id -> {id, fecha, nota, foto (Blob), hecho}
+async function cargar() { (await tx('readonly', s => s.getAll())).forEach(r => REP[r.id] = r); }
+const guardar = r => tx('readwrite', s => s.put(r));
+const borrar = id => tx('readwrite', s => s.delete(id));
+
+// ---- Pintar ----
+const $ = s => document.querySelector(s);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+let filtroR = '', texto = '', pestana = 'pend';
+const urls = {};
+function urlFoto(r) { if (!r.foto) return null; if (!urls[r.id] || urls[r.id].b !== r.foto) { if (urls[r.id]) URL.revokeObjectURL(urls[r.id].u); urls[r.id] = {b: r.foto, u: URL.createObjectURL(r.foto)}; } return urls[r.id].u; }
+const norm = s => s.toUpperCase().replace(/[\s\-.]/g, '');
+const pasa = d => (!filtroR || d.riesgo === filtroR) && (!texto || norm(d.ub).includes(norm(texto)) || norm(d.obs).includes(norm(texto)));
+const fechaBonita = f => f ? new Date(f + 'T12:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+const nomPasillo = p => p === '4W' ? 'Edif. 4W' : 'Pasillo ' + p;
+
+function cabecera(d) {
+  const t = el('div', 'txt'), u = el('div', 'ub', d.ub);
+  if (d.dudosa) u.append(el('span', 'dud', '?'));
+  u.append(el('span', 'ries ' + CLASE[d.riesgo], NOMBRE_R[d.riesgo]));
+  t.append(u, el('div', 'ob', d.obs));
+  return t;
+}
+
+function pintar() {
+  const pend = DANOS.filter(d => !REP[d.id]);
+  $('#nPend').textContent = pend.length;
+  $('#nRojo').textContent = pend.filter(d => d.riesgo === 'ROJO').length;
+  $('#nRep').textContent = Object.keys(REP).length;
+
+  const lp = $('#listaPend'); lp.replaceChildren();
+  const vis = pend.filter(pasa);
+  if (!vis.length) { const v = el('div', 'vacio'); v.append(el('b', '', pend.length ? '🔍' : '🎉'), pend.length ? 'Nada con ese filtro.' : '¡Todo reparado!'); lp.append(v); }
+  let ultimo = null;
+  for (const d of vis) {
+    if (d.pasillo !== ultimo) {
+      ultimo = d.pasillo;
+      const h = el('div', 'pasillo'); h.append(el('h2', '', nomPasillo(d.pasillo)), el('span', '', vis.filter(x => x.pasillo === d.pasillo).length + ' pendiente(s)'));
+      lp.append(h);
+    }
+    const it = el('div', 'item'); it.dataset.id = d.id;
+    it.append(el('div', 'tira ' + CLASE[d.riesgo]), cabecera(d));
+    const b = el('button', 'btnok', '✓ Reparada'); b.onclick = () => abrirHoja(d);
+    it.append(b); lp.append(it);
+  }
+
+  const lr = $('#listaRep'); lr.replaceChildren();
+  const reps = DANOS.filter(d => REP[d.id] && pasa(d)).sort((a, b) => (REP[b.id].fecha || '').localeCompare(REP[a.id].fecha || '') || REP[b.id].hecho - REP[a.id].hecho);
+  if (!reps.length) { const v = el('div', 'vacio'); v.append(el('b', '', '🛠️'), Object.keys(REP).length ? 'Nada con ese filtro.' : 'Aún no hay ninguna reparada.'); lr.append(v); }
+  for (const d of reps) {
+    const r = REP[d.id], it = el('div', 'item'); it.dataset.id = d.id;
+    it.append(el('div', 'tira ' + CLASE[d.riesgo]));
+    const u = urlFoto(r);
+    if (u) { const im = el('img', 'foto'); im.src = u; im.alt = 'Foto de ' + d.ub; im.onclick = () => verFoto(u); it.append(im); }
+    else { const s = el('button', 'sinfoto', '+ foto'); s.onclick = () => abrirHoja(d); it.append(s); }
+    const t = cabecera(d);
+    t.append(el('div', 'me', '✓ ' + fechaBonita(r.fecha) + ' · ' + nomPasillo(d.pasillo) + (r.nota ? ' · ' + r.nota : '')));
+    it.append(t);
+    const b = el('button', 'btnok', 'Ver'); b.style.background = 'var(--azul)'; b.onclick = () => abrirHoja(d);
+    it.append(b); lr.append(it);
+  }
+  $('#compartir').style.display = Object.keys(REP).length ? '' : 'none';
+}
+
+// ---- Hoja de reparar ----
+let actual = null, fotoNueva = null;
+const hoy = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+function abrirHoja(d) {
+  actual = d; const r = REP[d.id];
+  fotoNueva = r ? r.foto || null : null;
+  $('#hUb').textContent = nomPasillo(d.pasillo) + ' · ' + d.ub + (d.dudosa ? ' (?)' : '');
+  $('#hOb').textContent = NOMBRE_R[d.riesgo] + ' — ' + d.obs;
+  $('#hFecha').value = r ? r.fecha : hoy();
+  $('#hNota').value = r ? r.nota || '' : '';
+  $('#hOk').textContent = r ? 'Guardar' : '✓ Reparada';
+  $('#hExtra').style.display = r ? '' : 'none';
+  verPrev(); $('#velo').classList.add('on');
+}
+function cerrarHoja() { $('#velo').classList.remove('on'); actual = null; fotoNueva = null; if (prevUrl) { URL.revokeObjectURL(prevUrl); prevUrl = null; } }
+let prevUrl = null;
+function verPrev() {
+  if (prevUrl) { URL.revokeObjectURL(prevUrl); prevUrl = null; }
+  if (fotoNueva) { prevUrl = URL.createObjectURL(fotoNueva); $('#prevImg').src = prevUrl; }
+  $('#prev').classList.toggle('on', !!fotoNueva);
+}
+// Reduce la foto para que no ocupe tanto en el móvil.
+async function reducir(file) {
+  try {
+    const bmp = await createImageBitmap(file, {imageOrientation: 'from-image'});
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(ok => c.toBlob(b => ok(b || file), 'image/jpeg', .82));
+  } catch (e) { return file; }
+}
+for (const [b, f] of [['#bCamara', '#fCamara'], ['#bGaleria', '#fGaleria']]) {
+  $(b).onclick = () => $(f).click();
+  $(f).onchange = async e => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; fotoNueva = await reducir(file); verPrev(); };
+}
+$('#quitarFoto').onclick = () => { fotoNueva = null; verPrev(); };
+$('#hCancel').onclick = cerrarHoja;
+$('#velo').onclick = e => { if (e.target.id === 'velo') cerrarHoja(); };
+$('#hOk').onclick = async () => {
+  const d = actual, nuevo = !REP[d.id];
+  const r = {id: d.id, fecha: $('#hFecha').value || hoy(), nota: $('#hNota').value.trim(), foto: fotoNueva, hecho: REP[d.id] ? REP[d.id].hecho : Date.now()};
+  cerrarHoja();
+  await guardar(r);
+  const fila = nuevo && document.querySelector('#listaPend .item[data-id="' + d.id + '"]');
+  if (fila) { fila.classList.add('fuera'); await new Promise(ok => setTimeout(ok, 300)); }
+  REP[d.id] = r; pintar();
+  if (nuevo) avisar(d.ub + ' reparada', async () => { await borrar(d.id); delete REP[d.id]; pintar(); });
+};
+$('#hVolver').onclick = async () => {
+  const d = actual, r = REP[d.id];
+  if (!confirm('¿Volver ' + d.ub + ' a pendientes? Se borra la foto y la nota.')) return;
+  cerrarHoja(); await borrar(d.id); delete REP[d.id]; pintar();
+  avisar(d.ub + ' vuelve a pendientes', async () => { await guardar(r); REP[d.id] = r; pintar(); });
+};
+
+// ---- Aviso con deshacer ----
+let tAviso, deshacer;
+function avisar(txt, f) {
+  $('#avisoTxt').textContent = txt; deshacer = f; $('#avisoDeshacer').style.display = f ? '' : 'none';
+  $('#aviso').classList.add('on'); clearTimeout(tAviso);
+  tAviso = setTimeout(() => $('#aviso').classList.remove('on'), 6000);
+}
+$('#avisoDeshacer').onclick = () => { $('#aviso').classList.remove('on'); if (deshacer) deshacer(); deshacer = null; };
+
+// ---- Visor de fotos ----
+function verFoto(u) { $('#visorImg').src = u; $('#visor').classList.add('on'); }
+$('#visor').onclick = () => $('#visor').classList.remove('on');
+
+// ---- Pestañas y filtros ----
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  pestana = b.dataset.tab;
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section[data-t]').forEach(s => s.classList.toggle('on', s.dataset.t === pestana));
+  scrollTo(0, 0);
+});
+document.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+  filtroR = b.dataset.r;
+  document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b));
+  pintar();
+});
+$('#buscar').oninput = e => { texto = e.target.value.trim(); pintar(); };
+
+// ---- Compartir reparadas (texto, para WhatsApp o correo) ----
+$('#compartir').onclick = async () => {
+  const lin = DANOS.filter(d => REP[d.id]).map(d => '✓ ' + d.ub + ' (' + NOMBRE_R[d.riesgo] + ') — ' + d.obs + ' — ' + fechaBonita(REP[d.id].fecha) + (REP[d.id].nota ? ' — ' + REP[d.id].nota : ''));
+  const txt = 'Estanterías reparadas (' + lin.length + '):\n' + lin.join('\n');
+  try {
+    const fotos = DANOS.filter(d => REP[d.id] && REP[d.id].foto).map(d => new File([REP[d.id].foto], d.ub.replace(/[^\w-]+/g, '_') + '.jpg', {type: 'image/jpeg'}));
+    if (fotos.length && navigator.canShare && navigator.canShare({files: fotos})) return await navigator.share({text: txt, files: fotos});
+    if (navigator.share) return await navigator.share({text: txt});
+  } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(txt); avisar('Lista copiada', null); } catch (e) { prompt('Copia la lista:', txt); }
+};
+
+abrirDb().then(cargar).then(pintar).catch(e => { pintar(); alert('No se pueden guardar datos en este navegador: ' + e.message); });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
