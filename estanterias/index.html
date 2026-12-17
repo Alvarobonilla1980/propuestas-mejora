@@ -70,6 +70,11 @@ main{max-width:680px;margin:0 auto;padding:4px 12px calc(140px + env(safe-area-i
 .dos button{flex:1;padding:12px 6px;border-radius:12px;background:#eef1f6;font-weight:700;color:var(--azul)}
 .prev{position:relative;margin-top:10px;display:none}
 .prev.on{display:block}
+.fotos2{display:flex;gap:8px}
+.fotos2 .prev{flex:1;min-width:0}
+.fotos2 .prev img{height:180px;object-fit:cover}
+.cuantas{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:1px 5px}
+.fotobox{position:relative;flex:none}
 .prev img{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#111}
 .prev button{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:99px;padding:5px 10px;font-size:13px}
 .acciones{display:flex;gap:8px;margin-top:16px}
@@ -79,7 +84,8 @@ main{max-width:680px;margin:0 auto;padding:4px 12px calc(140px + env(safe-area-i
 .peligro{background:#fdecec;color:#b42318}
 .visor{position:fixed;inset:0;background:#000;z-index:30;display:none;align-items:center;justify-content:center}
 .visor.on{display:flex}
-.visor img{max-width:100%;max-height:100%}
+.visor{overflow:auto;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 60px) 0 20px}
+.visor img{max-width:100%;max-height:85vh}
 .visor button{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;background:rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:8px 14px;font-weight:700}
 .estado{display:block;width:100%;margin-top:10px;text-align:left;background:rgba(255,255,255,.13);color:#fff;border-radius:10px;padding:7px 10px;font-size:13px}
 .estado.mal{background:#fff3d6;color:#7a4a00}
@@ -140,14 +146,17 @@ section[data-t].on{display:block}
   <div class="hoja" role="dialog" aria-modal="true">
     <h3 id="hUb"></h3>
     <div class="ob" id="hOb"></div>
-    <label>Foto de la reparación (opcional)</label>
-    <div class="dos">
+    <label id="lFotos">Fotos de la reparación (opcional, hasta 2)</label>
+    <div class="dos" id="botonesFoto">
       <button id="bCamara">📷 Hacer foto</button>
       <button id="bGaleria">🖼️ Galería</button>
     </div>
     <input id="fCamara" type="file" accept="image/*" capture="environment" hidden>
     <input id="fGaleria" type="file" accept="image/*" hidden>
-    <div class="prev" id="prev"><img id="prevImg" alt="Foto de la reparación"><button id="quitarFoto">Quitar</button></div>
+    <div class="fotos2">
+      <div class="prev" id="prev"><img id="prevImg" alt="Foto 1 de la reparación"><button id="quitarFoto">Quitar</button></div>
+      <div class="prev" id="prev2"><img id="prevImg2" alt="Foto 2 de la reparación"><button id="quitarFoto2">Quitar</button></div>
+    </div>
     <label for="hFecha">Fecha</label>
     <input id="hFecha" type="date">
     <label for="hQuien">Reparada por</label>
@@ -220,7 +229,7 @@ section[data-t].on{display:block}
     <button class="boton" id="nomOk">Empezar</button>
   </div>
 </div>
-<div class="visor" id="visor"><img id="visorImg" alt="Foto"><button id="visorX">Cerrar ✕</button></div>
+<div class="visor" id="visor"><div id="visorFotos"></div><button id="visorX">Cerrar ✕</button></div>
 <div class="aviso" id="aviso"><span id="avisoTxt"></span></div>
 
 <script>
@@ -343,6 +352,8 @@ const BASE = DATOS.map(([zona, ub, riesgo, obs], i) => {
 // descripción van en «nota» como JSON; la foto es la del daño). Su reparación va en el número + 250.
 const numId = id => +String(id).slice(1);
 const esNuevo = id => numId(id) >= 500 && numId(id) < 750;
+// 2.ª foto de una reparación: otro registro del servidor (base e1–e88 → e101–e188; nuevos e750–e999 → e200–e449)
+const clave2 = rk => { const n = numId(rk); return 'e' + (n < 100 ? n + 100 : n - 550); };
 const rango = d => { const p = ORDEN.indexOf(d.pasillo); return p < 0 ? 999 : p; };
 let DANOS = BASE;
 function rehacerDanos() {
@@ -550,9 +561,14 @@ function pintar() {
   for (const d of reps) {
     const r = REP[d.rk], it = el('div', 'item'); it.dataset.id = d.id;
     it.append(el('div', 'tira ' + CLASE[d.riesgo]));
-    const u = urlFoto(r);
-    if (u) { const im = el('img', 'foto'); im.src = u; im.alt = 'Foto de ' + d.ub; im.onclick = () => verFoto(u); it.append(im); }
-    else if (r.fotoRemota) it.append(el('div', 'sinfoto', 'Cargando foto'));
+    const u = urlFoto(r), r2 = REP[clave2(d.rk)], u2 = r2 && urlFoto(r2);
+    if (u || u2) {
+      const caja = el('div', 'fotobox'), im = el('img', 'foto'); im.src = u || u2; im.alt = 'Foto de ' + d.ub;
+      caja.onclick = () => verFoto(u, u2); caja.append(im);
+      if (u && u2) caja.append(el('span', 'cuantas', '2 fotos'));
+      it.append(caja);
+    }
+    else if (r.fotoRemota || (r2 && r2.fotoRemota)) it.append(el('div', 'sinfoto', 'Cargando foto'));
     else { const s = el('button', 'sinfoto', '+ foto'); s.onclick = () => abrirHoja(d); it.append(s); }
     const t = cabecera(d);
     t.append(el('div', 'me', '✓ ' + fechaBonita(r.fecha) + (r.quien ? ' · ' + r.quien : '') + (r.nota ? ' · ' + r.nota : '')));
@@ -564,11 +580,12 @@ function pintar() {
 }
 
 // ---- Hoja de reparar ----
-let actual = null, fotoNueva = null;
+let actual = null, fotoNueva = null, fotoNueva2 = null;
 const hoy = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 function abrirHoja(d) {
   actual = d; const r = REP[d.rk];
   fotoNueva = r ? r.foto || null : null;
+  const r2 = REP[clave2(d.rk)]; fotoNueva2 = r2 ? r2.foto || null : null;
   $('#hUb').textContent = nomPasillo(d.pasillo) + ' · ' + d.ub + (d.dudosa ? ' (?)' : '');
   $('#hOb').textContent = NOMBRE_R[d.riesgo] + ' — ' + d.obs;
   $('#hFecha').value = r ? r.fecha : hoy();
@@ -580,12 +597,18 @@ function abrirHoja(d) {
   $('#hEliminar').style.display = d.nuevo ? '' : 'none';
   verPrev(); $('#velo').classList.add('on');
 }
-function cerrarHoja() { $('#velo').classList.remove('on'); actual = null; fotoNueva = null; if (prevUrl) { URL.revokeObjectURL(prevUrl); prevUrl = null; } }
-let prevUrl = null;
+function cerrarHoja() { $('#velo').classList.remove('on'); actual = null; fotoNueva = fotoNueva2 = null; verPrev(); }
+let prevUrl = null, prevUrl2 = null;
 function verPrev() {
   if (prevUrl) { URL.revokeObjectURL(prevUrl); prevUrl = null; }
+  if (prevUrl2) { URL.revokeObjectURL(prevUrl2); prevUrl2 = null; }
   if (fotoNueva) { prevUrl = URL.createObjectURL(fotoNueva); $('#prevImg').src = prevUrl; }
+  if (fotoNueva2) { prevUrl2 = URL.createObjectURL(fotoNueva2); $('#prevImg2').src = prevUrl2; }
   $('#prev').classList.toggle('on', !!fotoNueva);
+  $('#prev2').classList.toggle('on', !!fotoNueva2);
+  const llenas = !!fotoNueva + !!fotoNueva2;
+  $('#botonesFoto').style.display = llenas >= 2 ? 'none' : '';
+  $('#bCamara').textContent = llenas ? '📷 Otra foto' : '📷 Hacer foto';
 }
 // Reduce la foto para que no ocupe tanto en el móvil.
 async function reducir(file) {
@@ -599,9 +622,15 @@ async function reducir(file) {
 }
 for (const [b, f] of [['#bCamara', '#fCamara'], ['#bGaleria', '#fGaleria']]) {
   $(b).onclick = () => $(f).click();
-  $(f).onchange = async e => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; fotoNueva = await reducir(file); verPrev(); };
+  $(f).onchange = async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    const b = await reducir(file);
+    if (!fotoNueva) fotoNueva = b; else fotoNueva2 = b;   // se rellena el primer hueco libre
+    verPrev();
+  };
 }
-$('#quitarFoto').onclick = () => { fotoNueva = null; verPrev(); };
+$('#quitarFoto').onclick = () => { fotoNueva = fotoNueva2; fotoNueva2 = null; verPrev(); };
+$('#quitarFoto2').onclick = () => { fotoNueva2 = null; verPrev(); };
 $('#hCancel').onclick = cerrarHoja;
 $('#velo').onclick = e => { if (e.target.id === 'velo') cerrarHoja(); };
 $('#hOk').onclick = async () => {
@@ -610,7 +639,11 @@ $('#hOk').onclick = async () => {
   if (quien && nuevo) localStorage.est_quien = quien;
   const r = {id: d.rk, fecha: $('#hFecha').value || hoy(), nota: $('#hNota').value.trim(), quien, foto: fotoNueva, hecho: antes ? antes.hecho : Date.now(),
     fotoOk: !!(antes && antes.foto && antes.foto === fotoNueva && antes.fotoOk), fotoRemota: !!(antes && antes.fotoRemota && !fotoNueva)};
+  const k2 = clave2(d.rk), a2 = REP[k2], f2 = fotoNueva2;
   cerrarHoja();
+  // 2.ª foto: se guarda aparte; si no ha cambiado no se vuelve a subir
+  if (f2 && !(a2 && a2.foto === f2)) await guardar({id: k2, fecha: r.fecha, nota: '', quien, foto: f2, hecho: Date.now(), fotoOk: false, fotoRemota: false});
+  else if (!f2 && a2 && (a2.foto || !a2.fotoRemota)) await borrar(k2);   // la quitó (si aún no se había bajado, se deja)
   const fila = nuevo && document.querySelector('#listaPend .item[data-id="' + d.id + '"]');
   if (fila) { fila.classList.add('fuera'); await new Promise(ok => setTimeout(ok, 300)); }
   await guardar(r); pintar();
@@ -621,7 +654,7 @@ $('#hVolver').onclick = async () => {
   const pin = prompt('Para volver ' + d.ub + ' a pendientes, escribe el código:');
   if (pin === null) return;
   if (pin.trim() !== PIN_BORRAR) return alert('Código incorrecto. No se ha cambiado nada.');
-  cerrarHoja(); await borrar(d.rk); pintar();
+  cerrarHoja(); await borrar(d.rk); if (REP[clave2(d.rk)]) await borrar(clave2(d.rk)); pintar();
   avisar(d.ub + ' vuelve a pendientes');
 };
 $('#hEliminar').onclick = async () => {
@@ -629,7 +662,7 @@ $('#hEliminar').onclick = async () => {
   const pin = prompt('Para eliminar el daño ' + d.ub + ' de la lista, escribe el código:');
   if (pin === null) return;
   if (pin.trim() !== PIN_BORRAR) return alert('Código incorrecto. No se ha eliminado.');
-  cerrarHoja(); if (REP[d.rk]) await borrar(d.rk); await borrar(d.id); pintar();
+  cerrarHoja(); if (REP[d.rk]) await borrar(d.rk); if (REP[clave2(d.rk)]) await borrar(clave2(d.rk)); await borrar(d.id); pintar();
   avisar(d.ub + ' eliminado de la lista');
 };
 
@@ -685,7 +718,10 @@ function avisar(txt) {
 }
 
 // ---- Visor de fotos ----
-function verFoto(u) { $('#visorImg').src = u; $('#visor').classList.add('on'); }
+function verFoto(...us) {
+  $('#visorFotos').replaceChildren(...us.filter(Boolean).map(u => { const i = el('img'); i.src = u; i.alt = 'Foto'; i.style.display = 'block'; i.style.margin = '0 auto 10px'; return i; }));
+  $('#visor').classList.add('on');
+}
 $('#visor').onclick = () => $('#visor').classList.remove('on');
 
 // ---- Pestañas y filtros ----
@@ -709,7 +745,12 @@ function textoReparadas() {
   return 'Estanterías reparadas (' + lin.length + '):\n' + lin.join('\n');
 }
 const nombreFoto = d => 'reparada_' + d.ub.normalize('NFD').replace(/[^A-Za-z0-9-]+/g, '_') + '.jpg';
-const fotosReparadas = () => DANOS.filter(d => REP[d.rk] && REP[d.rk].foto).map(d => new File([REP[d.rk].foto], nombreFoto(d), {type: 'image/jpeg'}));
+const fotosReparadas = () => DANOS.filter(d => REP[d.rk]).flatMap(d => {
+  const r2 = REP[clave2(d.rk)], out = [];
+  if (REP[d.rk].foto) out.push(new File([REP[d.rk].foto], nombreFoto(d), {type: 'image/jpeg'}));
+  if (r2 && r2.foto) out.push(new File([r2.foto], nombreFoto(d).replace('.jpg', '_2.jpg'), {type: 'image/jpeg'}));
+  return out;
+});
 function copiarTexto(txt) {   // sin esperar a nada antes, para que el iPhone lo permita
   const ta = el('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
   document.body.append(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length);
@@ -798,20 +839,23 @@ async function hacerInforme() {
   if (!reps.length) { y += 24; texto('Todavía no hay ninguno reparado.', MARGEN, y, 14, 400, '#667085'); y += 20; }
   const FW = 220, FH = 165;
   for (const d of reps) {
-    const r = REP[d.rk];
-    sitio(FH + 24); y += 12;
-    ctx.strokeStyle = '#dde2ea'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(MARGEN, y, AN - MARGEN * 2, FH + 12, 10); ctx.stroke();
-    ctx.fillStyle = COL[d.riesgo]; ctx.fillRect(MARGEN, y + 6, 5, FH);
+    const r = REP[d.rk], r2 = REP[clave2(d.rk)], foto2 = r2 && r2.foto;
+    const alto = foto2 ? FH * 2 + 8 : FH;
+    sitio(alto + 24); y += 12;
+    ctx.strokeStyle = '#dde2ea'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(MARGEN, y, AN - MARGEN * 2, alto + 12, 10); ctx.stroke();
+    ctx.fillStyle = COL[d.riesgo]; ctx.fillRect(MARGEN, y + 6, 5, alto);
     const fx = MARGEN + 14, fy = y + 6;
-    if (r.foto) {
+    const dibujaFoto = async (blob, yy) => {
       try {
-        const bmp = await createImageBitmap(r.foto);
+        const bmp = await createImageBitmap(blob);
         const k = Math.max(FW / bmp.width, FH / bmp.height), w = bmp.width * k, h = bmp.height * k;
-        ctx.save(); ctx.beginPath(); ctx.roundRect(fx, fy, FW, FH, 8); ctx.clip();
-        ctx.drawImage(bmp, fx + (FW - w) / 2, fy + (FH - h) / 2, w, h); ctx.restore();
-      } catch (e) { r.foto = null; }
-    }
-    if (!r.foto) {
+        ctx.save(); ctx.beginPath(); ctx.roundRect(fx, yy, FW, FH, 8); ctx.clip();
+        ctx.drawImage(bmp, fx + (FW - w) / 2, yy + (FH - h) / 2, w, h); ctx.restore(); return true;
+      } catch (e) { return false; }
+    };
+    let hay = r.foto && await dibujaFoto(r.foto, fy);
+    if (foto2) { if (hay) await dibujaFoto(foto2, fy + FH + 8); else hay = await dibujaFoto(foto2, fy); }
+    if (!hay) {
       ctx.fillStyle = '#f2f4f8'; ctx.beginPath(); ctx.roundRect(fx, fy, FW, FH, 8); ctx.fill();
       texto(r.fotoRemota ? 'Foto aún no descargada' : 'Sin foto', fx + 20, fy + FH / 2 + 5, 14, 600, '#98a2b3');
     }
@@ -824,8 +868,8 @@ async function hacerInforme() {
     ty += 4; texto(nomPasillo(d.pasillo), tx, ty, 13, 600, '#667085'); ty += 22;
     texto('✓ Reparado el ' + fechaBonita(r.fecha) + (r.quien ? ' por ' + r.quien : ''), tx, ty, 14, 700, '#1d8a4a'); ty += 20;
     if (r.nota) { ctx.font = 'italic 400 13px ' + F; for (const l of lineas(ctx, 'Nota: ' + r.nota, ancho).slice(0, 2)) { ctx.font = 'italic 400 13px ' + F; ctx.fillStyle = '#475467'; ctx.fillText(l, tx, ty); ty += 18; } }
-    if (d.nuevo) texto('Daño añadido el ' + fechaBonita(d.def.fecha) + (d.def.quien ? ' por ' + d.def.quien : ''), tx, Math.min(ty, y + FH + 2), 12, 400, '#667085');
-    y += FH + 12;
+    if (d.nuevo) texto('Daño añadido el ' + fechaBonita(d.def.fecha) + (d.def.quien ? ' por ' + d.def.quien : ''), tx, Math.min(ty, y + alto + 2), 12, 400, '#667085');
+    y += alto + 12;
   }
   // pendientes
   y += 30; sitio(80);

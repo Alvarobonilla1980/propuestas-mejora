@@ -178,6 +178,34 @@ with sync_playwright() as p:
     B.wait_for_function('document.querySelector("#estado").textContent.includes("al día") && !document.querySelector("#estado").textContent.includes("enviando")'); B.wait_for_timeout(500)
     ok(len(S['r']) == 2 and B.locator('#listaPend .item, #listaRep .item', has_text='T 9-2').count() == 0, 'eliminar con código lo quita de todo')
     B.click('.tabs button[data-tab=pend]')
+    # dos fotos en una reparación
+    FOTO2 = os.path.join(CAP, 'foto2.jpg'); Image.new('RGB', (800, 600), (40, 110, 200)).save(FOTO2)
+    A.locator('#listaPend .item').first.locator('.btnok').click()
+    A.set_input_files('#fCamara', FOTO); A.wait_for_selector('#prev.on')
+    A.set_input_files('#fGaleria', FOTO2); A.wait_for_selector('#prev2.on')
+    ok(A.locator('#botonesFoto').is_hidden(), 'con dos fotos ya no deja poner más')
+    A.screenshot(path=os.path.join(CAP, '10_dos_fotos.png'))
+    ub2 = A.text_content('#hUb').split(' · ')[1]
+    A.click('#hOk'); A.wait_for_timeout(400)
+    A.wait_for_function('document.querySelector("#estado").textContent.includes("al día") && !document.querySelector("#estado").textContent.includes("enviando")'); A.wait_for_timeout(500)
+    fotos_srv = [k for k, v in S['r'].items() if v['foto']]
+    ok(len([k for k in fotos_srv if 100 < int(k[1:]) < 200]) == 1, 'la 2.ª foto sube al servidor aparte: ' + str(sorted(S['r'])))
+    A.click('.tabs button[data-tab=rep]')
+    ok(A.locator('#listaRep .item', has_text=ub2).locator('.cuantas').count() == 1, 'en reparadas pone «2 fotos»')
+    A.screenshot(path=os.path.join(CAP, '11_reparadas_2fotos.png'))
+    A.locator('#listaRep .item', has_text=ub2).locator('.fotobox').click()
+    ok(A.locator('#visorFotos img').count() == 2, 'al tocar se ven las dos')
+    A.click('#visor')
+    B.reload(); B.wait_for_function('document.querySelector("#estado").textContent.includes("al día")')
+    B.click('.tabs button[data-tab=rep]'); B.wait_for_selector('#listaRep .item:has-text("' + ub2 + '") .cuantas')
+    ok(True, 'el otro móvil también ve las dos fotos')
+    B.click('.tabs button[data-tab=pend]')
+    # quitar la 2.ª foto
+    A.locator('#listaRep .item', has_text=ub2).locator('.btnok').click(); A.wait_for_selector('#prev2.on')
+    A.click('#quitarFoto2'); A.click('#hOk'); A.wait_for_timeout(400)
+    A.wait_for_function('document.querySelector("#estado").textContent.includes("al día") && !document.querySelector("#estado").textContent.includes("enviando")'); A.wait_for_timeout(500)
+    ok(not [k for k in S['r'] if 100 < int(k[1:]) < 200], 'al quitar la 2.ª foto se borra del servidor')
+    A.click('.tabs button[data-tab=pend]')
     # borrar todo
     A.click('#bAjustes'); A.screenshot(path=os.path.join(CAP, '4_ajustes.png'))
     A.once('dialog', lambda d: d.accept('0000'))
@@ -186,7 +214,7 @@ with sync_playwright() as p:
         dialogos.append(d.message); d.accept() if d.type == 'confirm' or d.type == 'alert' else None
     A.on('dialog', responde)
     A.click('#ajBorrar'); A.wait_for_timeout(300)
-    ok(len(S['r']) == 2 and any('incorrecto' in m for m in dialogos), 'con código malo no borra')
+    ok(len(S['r']) == 3 and any('incorrecto' in m for m in dialogos), 'con código malo no borra')
     A.remove_listener('dialog', responde)
     A.once('dialog', lambda d: (A.once('dialog', lambda d2: d2.accept()), d.accept('1214')))
     A.click('#ajBorrar')
