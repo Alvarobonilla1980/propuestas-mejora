@@ -96,6 +96,7 @@ header{position:relative}
 .colores button.on{border-color:var(--tinta);background:#fff}
 .hoja select{width:100%;border:1px solid var(--linea);border-radius:10px;padding:10px;background:#fff;font:inherit}
 .N{background:#5b3fd1}
+.boton:disabled{opacity:.5}
 .boton.claro{background:#eef1f6;color:var(--azul)}
 .aviso{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;visibility:hidden;background:var(--tinta);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:25;transition:transform .25s,opacity .25s,visibility .25s;max-width:92vw;font-size:15px}
 .aviso.on{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto;visibility:visible}
@@ -187,6 +188,16 @@ section[data-t].on{display:block}
       <button class="cancel" id="nCancel">Cancelar</button>
       <button class="confirm" id="nOk">Añadir</button>
     </div>
+  </div>
+</div>
+<div class="velo" id="veloC">
+  <div class="hoja" role="dialog" aria-modal="true">
+    <h3>Compartir las reparadas</h3>
+    <p class="ayuda">Envía primero la lista y, si quieres, después las fotos.</p>
+    <button class="boton" id="cTexto">📝 Enviar la lista (WhatsApp, correo…)</button>
+    <button class="boton claro" id="cFotos">📷 Enviar las fotos</button>
+    <button class="boton claro" id="cCopiar">📋 Copiar la lista</button>
+    <div class="acciones"><button class="cancel" id="cCerrar">Cerrar</button></div>
   </div>
 </div>
 <div class="velo" id="veloAj">
@@ -690,16 +701,42 @@ document.querySelectorAll('.chip').forEach(b => b.onclick = () => {
 });
 $('#buscar').oninput = e => { texto = e.target.value.trim(); pintar(); };
 
-// ---- Compartir reparadas (texto, para WhatsApp o correo) ----
-$('#compartir').onclick = async () => {
-  const lin = DANOS.filter(d => REP[d.rk]).map(d => '✓ ' + d.ub + ' (' + NOMBRE_R[d.riesgo] + ') — ' + d.obs + ' — ' + fechaBonita(REP[d.rk].fecha) + (REP[d.rk].quien ? ' — ' + REP[d.rk].quien : '') + (REP[d.rk].nota ? ' — ' + REP[d.rk].nota : ''));
-  const txt = 'Estanterías reparadas (' + lin.length + '):\n' + lin.join('\n');
-  try {
-    const fotos = DANOS.filter(d => REP[d.rk] && REP[d.rk].foto).map(d => new File([REP[d.rk].foto], d.ub.replace(/[^\w-]+/g, '_') + '.jpg', {type: 'image/jpeg'}));
-    if (fotos.length && navigator.canShare && navigator.canShare({files: fotos})) return await navigator.share({text: txt, files: fotos});
-    if (navigator.share) return await navigator.share({text: txt});
-  } catch (e) { if (e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(txt); avisar('Lista copiada'); } catch (e) { prompt('Copia la lista:', txt); }
+// ---- Compartir reparadas: cada cosa con su propio toque (el iPhone solo deja compartir o copiar justo al tocar) ----
+function textoReparadas() {
+  const lin = DANOS.filter(d => REP[d.rk]).map(d => { const r = REP[d.rk];
+    return '✓ ' + d.ub + ' (' + NOMBRE_R[d.riesgo] + ') — ' + d.obs + ' — ' + fechaBonita(r.fecha) + (r.quien ? ' — ' + r.quien : '') + (r.nota ? ' — ' + r.nota : ''); });
+  return 'Estanterías reparadas (' + lin.length + '):\n' + lin.join('\n');
+}
+const nombreFoto = d => 'reparada_' + d.ub.normalize('NFD').replace(/[^A-Za-z0-9-]+/g, '_') + '.jpg';
+const fotosReparadas = () => DANOS.filter(d => REP[d.rk] && REP[d.rk].foto).map(d => new File([REP[d.rk].foto], nombreFoto(d), {type: 'image/jpeg'}));
+function copiarTexto(txt) {   // sin esperar a nada antes, para que el iPhone lo permita
+  const ta = el('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.append(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  if (!ok && navigator.clipboard) { navigator.clipboard.writeText(txt).then(() => avisar('Lista copiada. Pégala en WhatsApp.'), () => prompt('Copia la lista:', txt)); return; }
+  if (ok) avisar('Lista copiada. Pégala en WhatsApp.'); else prompt('Copia la lista:', txt);
+}
+$('#compartir').onclick = () => {
+  const n = fotosReparadas().length;
+  $('#cFotos').textContent = n ? '📷 Enviar las fotos (' + n + ')' : '📷 No hay fotos de reparaciones';
+  $('#cFotos').disabled = !n;
+  $('#veloC').classList.add('on');
+};
+const cerrarC = () => $('#veloC').classList.remove('on');
+$('#cCerrar').onclick = cerrarC;
+$('#veloC').onclick = e => { if (e.target.id === 'veloC') cerrarC(); };
+$('#cTexto').onclick = () => {
+  const txt = textoReparadas();
+  if (!navigator.share) { cerrarC(); return copiarTexto(txt); }
+  navigator.share({text: txt}).then(cerrarC, e => { if (e.name !== 'AbortError') alert('No se ha podido enviar. Pulsa «Copiar la lista» y pégala en WhatsApp.'); });
+};
+$('#cCopiar').onclick = () => { cerrarC(); copiarTexto(textoReparadas()); };
+$('#cFotos').onclick = () => {
+  const fotos = fotosReparadas();
+  if (!fotos.length) return;
+  if (!navigator.canShare || !navigator.canShare({files: fotos})) return alert('Este móvil no deja enviar fotos desde aquí. Usa «Copiar la lista».');
+  navigator.share({files: fotos}).then(cerrarC, e => { if (e.name !== 'AbortError') alert('No se han podido enviar las fotos (' + e.message + '). Prueba con menos o envía solo la lista.'); });
 };
 
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);

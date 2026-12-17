@@ -93,6 +93,19 @@ with sync_playwright() as p:
     pg.click('.chip[data-r=""]'); pg.fill('#buscar', 't 14')
     ok(pg.locator('#listaPend .item').count() == 2, 'buscar "t 14": 2')
     pg.fill('#buscar', '')
+    # compartir
+    pg.evaluate('window.__comp = []; navigator.share = d => { window.__comp.push({text: d.text || "", files: (d.files || []).map(f => f.name)}); return Promise.resolve(); }; navigator.canShare = () => true')
+    pg.click('.tabs button[data-tab=rep]'); pg.click('#compartir'); pg.wait_for_selector('#veloC.on')
+    pg.screenshot(path=os.path.join(CAP, '9_compartir.png'))
+    ok('(1)' in pg.text_content('#cFotos'), 'cuenta las fotos a enviar')
+    pg.click('#cTexto'); pg.wait_for_timeout(200)
+    pg.click('#compartir'); pg.click('#cFotos'); pg.wait_for_timeout(200)
+    c = pg.evaluate('window.__comp')
+    ok(len(c) == 2 and 'Estanterías reparadas (2)' in c[0]['text'] and 'KK 3-2' in c[0]['text'] and c[1]['files'] == ['reparada_KK_3-2.jpg'], 'envía la lista y luego las fotos: ' + str(c))
+    pg.evaluate('delete navigator.share'); pg.evaluate('navigator.share = undefined')
+    pg.click('#compartir'); pg.click('#cCopiar'); pg.wait_for_timeout(200)
+    ok('copiada' in pg.text_content('#aviso'), 'copiar la lista')
+    pg.click('.tabs button[data-tab=pend]')
     # volver a pendientes
     pg.click('.tabs button[data-tab=rep]')
     while pg.locator('#listaRep .btnok').count():
