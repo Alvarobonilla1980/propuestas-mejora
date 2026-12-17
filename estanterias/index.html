@@ -193,8 +193,9 @@ section[data-t].on{display:block}
 <div class="velo" id="veloC">
   <div class="hoja" role="dialog" aria-modal="true">
     <h3>Compartir las reparadas</h3>
-    <p class="ayuda">Envía primero la lista y, si quieres, después las fotos.</p>
-    <button class="boton" id="cTexto">📝 Enviar la lista (WhatsApp, correo…)</button>
+    <button class="boton" id="cPdf" style="background:var(--ok)">📄 Informe completo en PDF (con fotos)</button>
+    <p class="ayuda" style="margin-top:14px">O por separado:</p>
+    <button class="boton claro" id="cTexto">📝 Enviar la lista (WhatsApp, correo…)</button>
     <button class="boton claro" id="cFotos">📷 Enviar las fotos</button>
     <button class="boton claro" id="cCopiar">📋 Copiar la lista</button>
     <div class="acciones"><button class="cancel" id="cCerrar">Cerrar</button></div>
@@ -718,12 +719,152 @@ function copiarTexto(txt) {   // sin esperar a nada antes, para que el iPhone lo
   if (ok) avisar('Lista copiada. Pégala en WhatsApp.'); else prompt('Copia la lista:', txt);
 }
 $('#compartir').onclick = () => {
+  informe = null; $('#cPdf').disabled = false; $('#cPdf').textContent = '📄 Informe completo en PDF (con fotos)';
   const n = fotosReparadas().length;
   $('#cFotos').textContent = n ? '📷 Enviar las fotos (' + n + ')' : '📷 No hay fotos de reparaciones';
   $('#cFotos').disabled = !n;
   $('#veloC').classList.add('on');
 };
 const cerrarC = () => $('#veloC').classList.remove('on');
+
+// ---- Informe en PDF: resumen, reparadas con su foto y lista de pendientes ----
+// Se dibuja cada hoja A4 en un canvas (827×1169 a ×2) y el PDF se monta a mano con las hojas en JPEG.
+let informe = null;
+const AN = 827, AL = 1169, ESC = 2, MARGEN = 50;
+const COL = {ROJO: '#e5383b', AMBAR: '#f4a100', VERDE: '#3a9d4f'};
+function lineas(ctx, txt, ancho) {
+  const pal = String(txt).split(/\s+/), out = []; let l = '';
+  for (const w of pal) { const p = l ? l + ' ' + w : w; if (ctx.measureText(p).width > ancho && l) { out.push(l); l = w; } else l = p; }
+  if (l) out.push(l); return out;
+}
+function pdfDeHojas(hojas) {
+  const PW = 595.28, PH = 841.89, partes = [], offs = []; let len = 0;
+  const pon = x => { const b = typeof x === 'string' ? new TextEncoder().encode(x) : x; partes.push(b); len += b.length; };
+  const obj = (n, c) => { offs[n] = len; pon(n + ' 0 obj\n'); for (const x of [].concat(c)) pon(x); pon('\nendobj\n'); };
+  const n = hojas.length, kids = hojas.map((_, i) => (3 + i * 3) + ' 0 R').join(' ');
+  pon('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [' + kids + '] /Count ' + n + ' >>');
+  hojas.forEach((cv, i) => {
+    const b = 3 + i * 3, jpg = Uint8Array.from(atob(cv.toDataURL('image/jpeg', .8).split(',')[1]), c => c.charCodeAt(0));
+    const cont = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im0 Do Q';
+    obj(b, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + (b + 1) + ' 0 R >> >> /Contents ' + (b + 2) + ' 0 R >>');
+    obj(b + 1, ['<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n', jpg, '\nendstream']);
+    obj(b + 2, '<< /Length ' + cont.length + ' >>\nstream\n' + cont + '\nendstream');
+  });
+  const total = 3 + n * 3, xref = len;
+  pon('xref\n0 ' + total + '\n0000000000 65535 f \n' + offs.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') +
+    'trailer\n<< /Size ' + total + ' /Root 1 0 R /Info << /Title (Informe de reparacion de estanterias) >> >>\nstartxref\n' + xref + '\n%%EOF');
+  return new Blob(partes, {type: 'application/pdf'});
+}
+async function hacerInforme() {
+  const hojas = []; let ctx, y;
+  const F = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  const nueva = () => {
+    const cv = document.createElement('canvas'); cv.width = AN * ESC; cv.height = AL * ESC;
+    ctx = cv.getContext('2d'); ctx.scale(ESC, ESC); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, AN, AL);
+    ctx.textBaseline = 'alphabetic'; hojas.push(cv); y = MARGEN;
+  };
+  const sitio = h => { if (y + h > AL - 60) nueva(); };
+  const texto = (s, x, yy, tam, peso = 400, color = '#1b2333') => { ctx.font = peso + ' ' + tam + 'px ' + F; ctx.fillStyle = color; ctx.fillText(s, x, yy); };
+  const etiqueta = (riesgo, x, yy) => {
+    ctx.font = '800 11px ' + F; const w = ctx.measureText(NOMBRE_R[riesgo]).width + 12;
+    ctx.fillStyle = COL[riesgo]; ctx.beginPath(); ctx.roundRect(x, yy - 12, w, 16, 4); ctx.fill();
+    ctx.fillStyle = riesgo === 'AMBAR' ? '#3a2600' : '#fff'; ctx.fillText(NOMBRE_R[riesgo], x + 6, yy); return w;
+  };
+  const reps = DANOS.filter(d => REP[d.rk]).sort((a, b) => rango(a) - rango(b) || a.num - b.num || a.ub.localeCompare(b.ub));
+  const pend = DANOS.filter(d => !REP[d.rk]);
+  // portada y resumen
+  nueva();
+  ctx.fillStyle = '#1f3864'; ctx.fillRect(0, 0, AN, 110);
+  texto('Informe de reparación de estanterías', MARGEN, 52, 28, 800, '#fff');
+  texto('Revisión anual · Almacenes Edif. 66 y Edif. 4W', MARGEN, 80, 15, 400, '#dfe6f3');
+  y = 150;
+  texto('Fecha del informe: ' + new Date().toLocaleDateString('es-ES', {day: 'numeric', month: 'long', year: 'numeric'}) + (localStorage.est_quien ? ' · Hecho por ' + localStorage.est_quien : ''), MARGEN, y, 14, 400, '#475467');
+  y += 26;
+  const cajas = [['Daños en total', DANOS.length, '#1f3864'], ['Reparados', reps.length, '#1d8a4a'], ['Pendientes', pend.length, '#b42318']];
+  const cw = (AN - MARGEN * 2 - 20) / 3;
+  cajas.forEach(([t, v, c], i) => {
+    const x = MARGEN + i * (cw + 10);
+    ctx.fillStyle = '#f2f4f8'; ctx.beginPath(); ctx.roundRect(x, y, cw, 80, 10); ctx.fill();
+    texto(String(v), x + 16, y + 46, 34, 800, c); texto(t, x + 16, y + 68, 13, 600, '#475467');
+  });
+  y += 100;
+  const porColor = r => pend.filter(d => d.riesgo === r).length;
+  texto('Pendientes por color:  rojo ' + porColor('ROJO') + '  ·  ámbar ' + porColor('AMBAR') + '  ·  verde ' + porColor('VERDE'), MARGEN, y, 14, 600);
+  y += 40;
+  // reparadas con foto
+  texto('Reparados (' + reps.length + ')', MARGEN, y, 20, 800, '#1f3864'); y += 14;
+  if (!reps.length) { y += 24; texto('Todavía no hay ninguno reparado.', MARGEN, y, 14, 400, '#667085'); y += 20; }
+  const FW = 220, FH = 165;
+  for (const d of reps) {
+    const r = REP[d.rk];
+    sitio(FH + 24); y += 12;
+    ctx.strokeStyle = '#dde2ea'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(MARGEN, y, AN - MARGEN * 2, FH + 12, 10); ctx.stroke();
+    ctx.fillStyle = COL[d.riesgo]; ctx.fillRect(MARGEN, y + 6, 5, FH);
+    const fx = MARGEN + 14, fy = y + 6;
+    if (r.foto) {
+      try {
+        const bmp = await createImageBitmap(r.foto);
+        const k = Math.max(FW / bmp.width, FH / bmp.height), w = bmp.width * k, h = bmp.height * k;
+        ctx.save(); ctx.beginPath(); ctx.roundRect(fx, fy, FW, FH, 8); ctx.clip();
+        ctx.drawImage(bmp, fx + (FW - w) / 2, fy + (FH - h) / 2, w, h); ctx.restore();
+      } catch (e) { r.foto = null; }
+    }
+    if (!r.foto) {
+      ctx.fillStyle = '#f2f4f8'; ctx.beginPath(); ctx.roundRect(fx, fy, FW, FH, 8); ctx.fill();
+      texto(r.fotoRemota ? 'Foto aún no descargada' : 'Sin foto', fx + 20, fy + FH / 2 + 5, 14, 600, '#98a2b3');
+    }
+    const tx = fx + FW + 18, ancho = AN - MARGEN - 14 - tx; let ty = y + 34;
+    texto(d.ub, tx, ty, 22, 800); ctx.font = '800 22px ' + F;
+    let ex = tx + ctx.measureText(d.ub).width + 10; ex += etiqueta(d.riesgo, ex, ty - 4) + 6;
+    if (d.nuevo) { ctx.font = '800 11px ' + F; ctx.fillStyle = '#5b3fd1'; ctx.beginPath(); ctx.roundRect(ex, ty - 16, 54, 16, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText('NUEVO', ex + 6, ty - 4); }
+    ty += 24; ctx.font = '400 15px ' + F;
+    for (const l of lineas(ctx, d.obs, ancho).slice(0, 2)) { texto(l, tx, ty, 15, 400, '#344054'); ty += 20; }
+    ty += 4; texto(nomPasillo(d.pasillo), tx, ty, 13, 600, '#667085'); ty += 22;
+    texto('✓ Reparado el ' + fechaBonita(r.fecha) + (r.quien ? ' por ' + r.quien : ''), tx, ty, 14, 700, '#1d8a4a'); ty += 20;
+    if (r.nota) { ctx.font = 'italic 400 13px ' + F; for (const l of lineas(ctx, 'Nota: ' + r.nota, ancho).slice(0, 2)) { ctx.font = 'italic 400 13px ' + F; ctx.fillStyle = '#475467'; ctx.fillText(l, tx, ty); ty += 18; } }
+    if (d.nuevo) texto('Daño añadido el ' + fechaBonita(d.def.fecha) + (d.def.quien ? ' por ' + d.def.quien : ''), tx, Math.min(ty, y + FH + 2), 12, 400, '#667085');
+    y += FH + 12;
+  }
+  // pendientes
+  y += 30; sitio(80);
+  texto('Pendientes (' + pend.length + ')', MARGEN, y, 20, 800, '#1f3864'); y += 10;
+  let ult = null;
+  for (const d of pend) {
+    if (d.pasillo !== ult) { ult = d.pasillo; sitio(54); y += 30; texto(nomPasillo(d.pasillo), MARGEN, y, 15, 800, '#2c5197'); y += 6; }
+    sitio(26); y += 22;
+    ctx.fillStyle = COL[d.riesgo]; ctx.beginPath(); ctx.arc(MARGEN + 6, y - 5, 5, 0, 7); ctx.fill();
+    texto(d.ub + (d.nuevo ? ' (nuevo)' : ''), MARGEN + 18, y, 14, 700);
+    texto(NOMBRE_R[d.riesgo], MARGEN + 150, y, 12, 700, d.riesgo === 'AMBAR' ? '#9a6500' : COL[d.riesgo]);
+    ctx.font = '400 14px ' + F; texto(lineas(ctx, d.obs, AN - MARGEN - 230)[0] || '', MARGEN + 220, y, 14, 400, '#344054');
+  }
+  if (!pend.length) { y += 26; texto('¡No queda ninguno pendiente!', MARGEN, y, 14, 600, '#1d8a4a'); }
+  // pie con número de página
+  hojas.forEach((cv, i) => {
+    const c = cv.getContext('2d'); c.font = '400 11px ' + F; c.fillStyle = '#98a2b3';
+    c.fillText('Reparación de estanterías · Página ' + (i + 1) + ' de ' + hojas.length, MARGEN, AL - 26);
+  });
+  return new File([pdfDeHojas(hojas)], 'informe_estanterias_' + hoy() + '.pdf', {type: 'application/pdf'});
+}
+$('#cPdf').onclick = async () => {
+  const b = $('#cPdf');
+  if (!informe) {   // 1.º toque: preparar (tarda un poco con muchas fotos)
+    b.disabled = true; b.textContent = 'Preparando el informe…';
+    try { informe = await hacerInforme(); }
+    catch (e) { b.disabled = false; b.textContent = '📄 Informe completo en PDF (con fotos)'; return alert('No se ha podido hacer el informe: ' + e.message); }
+    b.disabled = false; b.textContent = '📤 Enviar el informe PDF (' + Math.max(1, Math.round(informe.size / 1e5) / 10) + ' MB)';
+    return;
+  }
+  // 2.º toque: enviarlo (el iPhone solo deja compartir justo al tocar)
+  if (navigator.canShare && navigator.canShare({files: [informe]})) {
+    navigator.share({files: [informe], title: 'Informe de reparación de estanterías'}).then(cerrarC, e => { if (e.name !== 'AbortError') abrirInforme(); });
+  } else abrirInforme();
+};
+function abrirInforme() {   // si no se puede compartir: abrirlo para verlo o guardarlo
+  const a = el('a'); a.href = URL.createObjectURL(informe); a.download = informe.name; a.target = '_blank';
+  document.body.append(a); a.click(); a.remove();
+}
 $('#cCerrar').onclick = cerrarC;
 $('#veloC').onclick = e => { if (e.target.id === 'veloC') cerrarC(); };
 $('#cTexto').onclick = () => {

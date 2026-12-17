@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pruebas de «Reparación de estanterías». Uso: python3 desarrollo/pruebas_estanterias.py
 Deja capturas en desarrollo/capturas_estanterias/ (no se suben)."""
-import os, sys, threading, http.server, functools
+import os, sys, base64, threading, http.server, functools
 from playwright.sync_api import sync_playwright
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAP = os.path.join(RAIZ, 'desarrollo', 'capturas_estanterias'); os.makedirs(CAP, exist_ok=True)
@@ -102,6 +102,12 @@ with sync_playwright() as p:
     pg.click('#compartir'); pg.click('#cFotos'); pg.wait_for_timeout(200)
     c = pg.evaluate('window.__comp')
     ok(len(c) == 2 and 'Estanterías reparadas (2)' in c[0]['text'] and 'KK 3-2' in c[0]['text'] and c[1]['files'] == ['reparada_KK_3-2.jpg'], 'envía la lista y luego las fotos: ' + str(c))
+    pg.evaluate('() => { navigator.share = d => { window.__pdf = d.files[0]; return Promise.resolve(); }; }')
+    pg.click('#compartir'); pg.click('#cPdf'); pg.wait_for_function('document.querySelector("#cPdf").textContent.includes("Enviar el informe")', timeout=20000)
+    pg.click('#cPdf'); pg.wait_for_timeout(300)
+    info = pg.evaluate('(async () => { const f = window.__pdf; const b = new Uint8Array(await f.arrayBuffer()); return {name: f.name, size: f.size, head: String.fromCharCode(...b.slice(0, 8)), b64: btoa(Array.from(b, c => String.fromCharCode(c)).join(""))}; })()')
+    ok(info['name'].startswith('informe_estanterias_') and info['head'].startswith('%PDF'), 'informe PDF: ' + info['name'] + ' ' + str(info['size']) + ' bytes')
+    open(os.path.join(CAP, 'informe.pdf'), 'wb').write(base64.b64decode(info['b64']))
     pg.evaluate('delete navigator.share'); pg.evaluate('navigator.share = undefined')
     pg.click('#compartir'); pg.click('#cCopiar'); pg.wait_for_timeout(200)
     ok('copiada' in pg.text_content('#aviso'), 'copiar la lista')
