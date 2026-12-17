@@ -171,6 +171,7 @@ section[data-t].on{display:block}
       <button class="cancel" id="hCancel">Cancelar</button>
       <button class="confirm" id="hOk">✓ Reparada</button>
     </div>
+    <button class="boton claro" id="hEnviar" style="margin-top:12px">📤 Enviar esta reparada</button>
     <div class="acciones" id="hExtra"><button class="peligro" id="hVolver">Volver a pendientes</button><button class="peligro" id="hEliminar">Eliminar este daño</button></div>
   </div>
 </div>
@@ -655,6 +656,7 @@ function abrirHoja(d) {
   $('#hOk').textContent = r ? 'Guardar' : '✓ Reparada';
   $('#hExtra').style.display = r || d.nuevo ? '' : 'none';
   $('#hVolver').style.display = r ? '' : 'none';
+  $('#hEnviar').style.display = r ? '' : 'none';
   $('#hEliminar').style.display = d.nuevo ? '' : 'none';
   verPrev(); $('#velo').classList.add('on');
 }
@@ -721,6 +723,20 @@ $('#hEliminar').onclick = async () => {
   if (!await pedirCodigo('Escribe tu código para eliminar el daño ' + d.ub + ' de la lista.')) return;
   cerrarHoja(); if (REP[d.rk]) await borrar(d.rk); if (REP[clave2(d.rk)]) await borrar(clave2(d.rk)); await borrar(d.id); pintar();
   avisar(d.ub + ' eliminado de la lista');
+};
+
+// Enviar una sola reparada (texto y sus fotos). Sin esperas antes de compartir, para que el iPhone lo permita.
+$('#hEnviar').onclick = () => {
+  const d = actual, r = REP[d.rk]; if (!r) return;
+  const txt = 'Estantería reparada ✓\n' + nomPasillo(d.pasillo) + ' · ' + d.ub + ' (' + NOMBRE_R[d.riesgo] + ')\n' + d.obs +
+    '\nReparada el ' + fechaBonita(r.fecha) + (r.quien ? ' por ' + r.quien : '') + (r.nota ? '\nNota: ' + r.nota : '');
+  const fotos = [], r2 = REP[clave2(d.rk)], dano = d.nuevo && REP[d.id];
+  if (dano && dano.foto) fotos.push(new File([dano.foto], nombreFoto(d).replace('reparada_', 'dano_'), {type: 'image/jpeg'}));
+  if (r.foto) fotos.push(new File([r.foto], nombreFoto(d), {type: 'image/jpeg'}));
+  if (r2 && r2.foto) fotos.push(new File([r2.foto], nombreFoto(d).replace('.jpg', '_2.jpg'), {type: 'image/jpeg'}));
+  if (!navigator.share) return copiarTexto(txt);
+  const datos = fotos.length && navigator.canShare && navigator.canShare({files: fotos}) ? {text: txt, files: fotos} : {text: txt};
+  navigator.share(datos).catch(e => { if (e.name !== 'AbortError') copiarTexto(txt); });
 };
 
 // ---- Añadir un daño nuevo (con código) ----
@@ -811,8 +827,8 @@ function copiarTexto(txt) {   // sin esperar a nada antes, para que el iPhone lo
   document.body.append(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length);
   let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
   ta.remove();
-  if (!ok && navigator.clipboard) { navigator.clipboard.writeText(txt).then(() => avisar('Lista copiada. Pégala en WhatsApp.'), () => prompt('Copia la lista:', txt)); return; }
-  if (ok) avisar('Lista copiada. Pégala en WhatsApp.'); else prompt('Copia la lista:', txt);
+  if (!ok && navigator.clipboard) { navigator.clipboard.writeText(txt).then(() => avisar('Copiado. Pégalo en WhatsApp.'), () => prompt('Cópialo:', txt)); return; }
+  if (ok) avisar('Copiado. Pégalo en WhatsApp.'); else prompt('Cópialo:', txt);
 }
 $('#compartir').onclick = () => {
   informe = null; $('#cPdf').disabled = false; $('#cPdf').textContent = '📄 Informe completo en PDF (con fotos)';
