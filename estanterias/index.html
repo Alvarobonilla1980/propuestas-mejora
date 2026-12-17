@@ -103,6 +103,10 @@ header{position:relative}
 .hoja select{width:100%;border:1px solid var(--linea);border-radius:10px;padding:10px;background:#fff;font:inherit}
 .N{background:#5b3fd1}
 .boton:disabled{opacity:.5}
+.error{color:#b42318;font-weight:700;font-size:14px;min-height:1.2em;margin-top:8px}
+.hoja input[type=password]{width:100%;border:1px solid var(--linea);border-radius:10px;padding:10px;background:#fff;font-size:22px;letter-spacing:6px;text-align:center}
+.olvido{display:block;margin:14px auto 0;color:var(--azul);font-size:14px;text-decoration:underline}
+#veloNom,#veloPin{z-index:40}
 .boton.claro{background:#eef1f6;color:var(--azul)}
 .aviso{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;visibility:hidden;background:var(--tinta);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:25;transition:transform .25s,opacity .25s,visibility .25s;max-width:92vw;font-size:15px}
 .aviso.on{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto;visibility:visible}
@@ -217,16 +221,37 @@ section[data-t].on{display:block}
     <label for="ajQuien">Tu nombre (sale en lo que repares)</label>
     <input id="ajQuien" type="text" maxlength="40" placeholder="Tu nombre" autocomplete="name">
     <button class="boton" id="ajEnviar">Enviar la app a un compañero</button>
+    <button class="boton claro" id="ajCodigo">🔑 Cambiar mi código</button>
     <button class="boton peligro" id="ajBorrar" style="margin-top:22px">🗑️ Borrar todo (empezar de cero)</button>
     <div class="acciones"><button class="cancel" id="ajCerrar">Cerrar</button></div>
   </div>
 </div>
 <div class="velo" id="veloNom">
   <div class="hoja" role="dialog" aria-modal="true">
-    <h3>¿Cómo te llamas?</h3>
-    <p class="ayuda">Tu nombre sale en lo que repares, para que el equipo sepa quién ha hecho cada cosa.</p>
+    <h3 id="nomTit">¿Cómo te llamas?</h3>
+    <p class="ayuda" id="nomAyuda">Tu nombre sale en lo que repares, para que el equipo sepa quién ha hecho cada cosa.</p>
+    <label for="nomIn">Tu nombre</label>
     <input id="nomIn" type="text" maxlength="40" placeholder="Tu nombre" autocomplete="name">
+    <label for="nomPin">Elige tu código (de 4 a 8 números)</label>
+    <input id="nomPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" autocomplete="new-password">
+    <label for="nomPin2">Repite el código</label>
+    <input id="nomPin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" autocomplete="new-password">
+    <p class="ayuda">Te lo pedirá para volver a pendientes, añadir o eliminar un daño y borrar todo. No se lo digas a nadie.</p>
+    <div class="error" id="nomErr"></div>
     <button class="boton" id="nomOk">Empezar</button>
+  </div>
+</div>
+<div class="velo" id="veloPin">
+  <div class="hoja" role="dialog" aria-modal="true">
+    <h3>Tu código</h3>
+    <p class="ayuda" id="pinTxt"></p>
+    <input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" autocomplete="off">
+    <div class="error" id="pinErr"></div>
+    <div class="acciones">
+      <button class="cancel" id="pinNo">Cancelar</button>
+      <button class="confirm" id="pinOk">Aceptar</button>
+    </div>
+    <button class="olvido" id="pinOlvido">¿Has olvidado tu código?</button>
   </div>
 </div>
 <div class="visor" id="visor"><div id="visorFotos"></div><button id="visorX">Cerrar ✕</button></div>
@@ -406,7 +431,7 @@ async function borrar(id) { delete REP[id]; borrados[id] = Date.now(); localStor
 // ---- Lista del equipo (servidor) ----
 const SERVIDOR = 'https://certificados-iphone.alvarobonilla1980.workers.dev';
 const K = '7CQZD9FS3D'; // código de la lista del equipo (servidor /est); va fijo para que nadie tenga que escribirlo
-const PIN_BORRAR = '1214'; // código para «Borrar todo»
+const PIN_MAESTRO = '1214'; // solo para poner un código nuevo a quien haya olvidado el suyo
 let borrados = JSON.parse(localStorage.est_borrados || '{}');
 let estado = {tipo: '', hora: null}, sincronizando = false, otraVez = false, tSync;
 const RECIENTE = 120000; // lo cambiado en este móvil hace menos de 2 min manda sobre lo que diga el servidor (que tarda en ponerse al día)
@@ -488,9 +513,7 @@ $('#ajEnviar').onclick = async () => {
 };
 // Borrar todo: todas las reparadas vuelven a pendientes, para todo el equipo.
 $('#ajBorrar').onclick = async () => {
-  const pin = prompt('Escribe el código para borrar todo:');
-  if (pin === null) return;
-  if (pin.trim() !== PIN_BORRAR) return alert('Código incorrecto. No se ha borrado nada.');
+  if (!await pedirCodigo('Escribe tu código para BORRAR TODO.')) return;
   if (!confirm('Se borran TODAS las reparadas (con sus fotos) para todo el equipo y la lista vuelve a empezar. ¿Seguro?')) return;
   cerrarAjustes();
   const ids = new Set(Object.keys(REP));
@@ -499,12 +522,50 @@ $('#ajBorrar').onclick = async () => {
   pintar(); avisar('Borrado todo. La lista empieza de cero.');
 };
 // Nombre obligatorio la primera vez
-function pedirNombre() { $('#nomIn').value = ''; $('#veloNom').classList.add('on'); setTimeout(() => $('#nomIn').focus(), 100); }
-$('#nomOk').onclick = () => {
-  const n = $('#nomIn').value.trim(); if (!n) return $('#nomIn').focus();
-  localStorage.est_quien = n; $('#veloNom').classList.remove('on');
+// ---- Nombre y código personal ----
+// Cada uno elige su código (se guarda en su móvil, cifrado con SHA-256) y se lo pide para lo delicado.
+const hashPin = async c => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('est:' + c))), b => b.toString(16).padStart(2, '0')).join('');
+function pedirNombre(soloCodigo = false) {
+  $('#nomIn').value = localStorage.est_quien || ''; $('#nomPin').value = $('#nomPin2').value = ''; $('#nomErr').textContent = '';
+  $('#nomTit').textContent = soloCodigo ? 'Crea tu código' : '¿Cómo te llamas?';
+  $('#nomAyuda').textContent = soloCodigo ? 'Ahora cada uno tiene su propio código. Elige el tuyo.' : 'Tu nombre sale en lo que repares, para que el equipo sepa quién ha hecho cada cosa.';
+  $('#nomOk').textContent = soloCodigo ? 'Guardar' : 'Empezar';
+  $('#veloNom').classList.add('on'); setTimeout(() => (soloCodigo && $('#nomIn').value ? $('#nomPin') : $('#nomIn')).focus(), 100);
+}
+$('#nomOk').onclick = async () => {
+  const n = $('#nomIn').value.trim(), c = $('#nomPin').value.trim(), c2 = $('#nomPin2').value.trim(), err = $('#nomErr');
+  if (!n) { err.textContent = 'Escribe tu nombre.'; return $('#nomIn').focus(); }
+  if (!/^\d{4,8}$/.test(c)) { err.textContent = 'El código tiene que ser de 4 a 8 números.'; return $('#nomPin').focus(); }
+  if (c !== c2) { err.textContent = 'Los dos códigos no son iguales.'; $('#nomPin2').value = ''; return $('#nomPin2').focus(); }
+  localStorage.est_quien = n; localStorage.est_pin = await hashPin(c);
+  $('#veloNom').classList.remove('on'); avisar('Código guardado');
 };
-$('#nomIn').onkeydown = e => { if (e.key === 'Enter') $('#nomOk').click(); };
+$('#nomPin2').onkeydown = e => { if (e.key === 'Enter') $('#nomOk').click(); };
+// Pide el código de quien usa el móvil. Devuelve true si es el bueno.
+let pinResolver = null;
+function pedirCodigo(texto) {
+  if (!localStorage.est_pin) { pedirNombre(true); return Promise.resolve(false); }
+  $('#pinTxt').textContent = texto; $('#pinIn').value = ''; $('#pinErr').textContent = '';
+  $('#veloPin').classList.add('on'); setTimeout(() => $('#pinIn').focus(), 100);
+  return new Promise(ok => pinResolver = ok);
+}
+const cerrarPin = v => { $('#veloPin').classList.remove('on'); if (pinResolver) { pinResolver(v); pinResolver = null; } };
+$('#pinOk').onclick = async () => {
+  if (await hashPin($('#pinIn').value.trim()) === localStorage.est_pin) return cerrarPin(true);
+  $('#pinErr').textContent = 'Código incorrecto. Prueba otra vez.'; $('#pinIn').value = ''; $('#pinIn').focus();
+};
+$('#pinIn').onkeydown = e => { if (e.key === 'Enter') $('#pinOk').click(); };
+$('#pinNo').onclick = () => cerrarPin(false);
+$('#pinOlvido').onclick = () => {
+  const m = prompt('Si has olvidado tu código, pide al encargado el código general para poner uno nuevo:');
+  if (m === null) return;
+  if (m.trim() !== PIN_MAESTRO) return alert('Ese no es el código general.');
+  cerrarPin(false); localStorage.removeItem('est_pin'); pedirNombre(true);
+};
+$('#ajCodigo').onclick = async () => {
+  cerrarAjustes();
+  if (await pedirCodigo('Escribe tu código actual para poner uno nuevo.')) pedirNombre(true);
+};
 
 // ---- Pintar ----
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -651,17 +712,13 @@ $('#hOk').onclick = async () => {
 };
 $('#hVolver').onclick = async () => {
   const d = actual;
-  const pin = prompt('Para volver ' + d.ub + ' a pendientes, escribe el código:');
-  if (pin === null) return;
-  if (pin.trim() !== PIN_BORRAR) return alert('Código incorrecto. No se ha cambiado nada.');
+  if (!await pedirCodigo('Escribe tu código para volver ' + d.ub + ' a pendientes.')) return;
   cerrarHoja(); await borrar(d.rk); if (REP[clave2(d.rk)]) await borrar(clave2(d.rk)); pintar();
   avisar(d.ub + ' vuelve a pendientes');
 };
 $('#hEliminar').onclick = async () => {
   const d = actual;
-  const pin = prompt('Para eliminar el daño ' + d.ub + ' de la lista, escribe el código:');
-  if (pin === null) return;
-  if (pin.trim() !== PIN_BORRAR) return alert('Código incorrecto. No se ha eliminado.');
+  if (!await pedirCodigo('Escribe tu código para eliminar el daño ' + d.ub + ' de la lista.')) return;
   cerrarHoja(); if (REP[d.rk]) await borrar(d.rk); if (REP[clave2(d.rk)]) await borrar(clave2(d.rk)); await borrar(d.id); pintar();
   avisar(d.ub + ' eliminado de la lista');
 };
@@ -674,10 +731,8 @@ function verNPrev() {
   if (nFoto) { nUrl = URL.createObjectURL(nFoto); $('#nPrevImg').src = nUrl; }
   $('#nPrev').classList.toggle('on', !!nFoto);
 }
-$('#bNuevo').onclick = () => {
-  const pin = prompt('Para añadir un daño, escribe el código:');
-  if (pin === null) return;
-  if (pin.trim() !== PIN_BORRAR) return alert('Código incorrecto.');
+$('#bNuevo').onclick = async () => {
+  if (!await pedirCodigo('Escribe tu código para añadir un daño.')) return;
   nColor = ''; nFoto = null; verNPrev();
   $('#nPasillo').value = 'KK'; $('#nUb').value = ''; $('#nObs').value = '';
   document.querySelectorAll('#nColor button').forEach(b => b.classList.remove('on'));
@@ -925,7 +980,7 @@ $('#cFotos').onclick = () => {
 };
 
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-if (!localStorage.est_quien) pedirNombre();
+if (!localStorage.est_quien) pedirNombre(); else if (!localStorage.est_pin) pedirNombre(true);   // los que ya la usaban: crear su código
 abrirDb().then(cargar).then(async () => {
   pintar(); pintarEstado();
   if (localStorage.est_k !== K) {   // lo marcado antes en este móvil también sube a la lista del equipo

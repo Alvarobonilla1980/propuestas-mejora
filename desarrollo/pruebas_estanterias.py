@@ -41,6 +41,11 @@ def servidor(route):
         return js({'ok': True})
     return js({}, 404)
 
+def codigo(pg, c):   # escribe el código personal en su ventana
+    pg.wait_for_selector('#veloPin.on'); pg.fill('#pinIn', c); pg.click('#pinOk'); pg.wait_for_timeout(250)
+    if c in ('0000', '1214') and pg.locator('#veloPin.on').count(): pg.click('#pinNo')
+PIN_H = 'b022d38fdf81313763b919eed8d33dd283ba6fe464053204ac249701030e6077'  # sha256('est:2580')
+
 with sync_playwright() as p:
     b = p.chromium.launch(**({'executable_path': '/opt/pw-browsers/chromium'} if os.path.exists('/opt/pw-browsers/chromium') and os.path.isfile('/opt/pw-browsers/chromium') else {})); ctx = b.new_context(viewport={'width': 390, 'height': 844})
     ctx.route(SRV + '/**', servidor)
@@ -50,7 +55,11 @@ with sync_playwright() as p:
     pg.screenshot(path=os.path.join(CAP, '0_nombre.png'))
     pg.click('#nomOk'); ok(pg.locator('#veloNom.on').count() == 1, 'sin nombre no deja entrar')
     pg.fill('#nomIn', 'Operario A'); pg.click('#nomOk')
-    ok(pg.locator('#veloNom.on').count() == 0, 'con nombre entra')
+    ok(pg.locator('#veloNom.on').count() == 1 and 'código' in pg.text_content('#nomErr'), 'sin código no deja entrar')
+    pg.fill('#nomPin', '2580'); pg.fill('#nomPin2', '2581'); pg.click('#nomOk')
+    ok(pg.locator('#veloNom.on').count() == 1 and 'iguales' in pg.text_content('#nomErr'), 'si no repite bien el código avisa')
+    pg.fill('#nomPin2', '2580'); pg.click('#nomOk'); pg.wait_for_timeout(200)
+    ok(pg.locator('#veloNom.on').count() == 0 and pg.evaluate('localStorage.est_pin') == PIN_H, 'con nombre y código entra (el código se guarda cifrado)')
     pg.wait_for_selector('#listaPend .item')
     pas = pg.eval_on_selector_all('#listaPend .pasillo h2', 'e => e.map(x => x.textContent.replace("Pasillo ", ""))')
     print('Pasillos:', ' '.join(pas))
@@ -73,11 +82,12 @@ with sync_playwright() as p:
     pg.locator('#listaPend .item').first.locator('.btnok').click(); pg.click('#hOk'); pg.wait_for_timeout(500)
     ok(pg.locator('#listaPend .item').count() == 85, 'segunda reparada')
     ok(pg.locator('#aviso button').count() == 0 and 'reparada' in pg.text_content('#aviso'), 'el aviso de abajo ya no tiene «Deshacer»')
-    msgs = []
-    h = lambda d: (msgs.append(d.message), d.accept('0000') if d.type == 'prompt' else d.accept())
     pg.click('.tabs button[data-tab=rep]'); pg.locator('#listaRep .btnok').first.click()
-    pg.on('dialog', h); pg.click('#hVolver'); pg.wait_for_timeout(300); pg.remove_listener('dialog', h)
-    ok(pg.locator('#listaPend .item').count() == 85 and any('incorrecto' in m for m in msgs), 'volver a pendientes con código malo no hace nada')
+    pg.click('#hVolver'); pg.wait_for_selector('#veloPin.on'); pg.fill('#pinIn', '1214'); pg.click('#pinOk'); pg.wait_for_timeout(250)
+    ok('incorrecto' in pg.text_content('#pinErr'), 'el 1214 ya no vale: cada uno su código')
+    pg.screenshot(path=os.path.join(CAP, '12_codigo.png'))
+    pg.click('#pinNo')
+    ok(pg.locator('#listaPend .item').count() == 85, 'volver a pendientes con código malo no hace nada')
     if pg.locator('#velo.on').count(): pg.click('#hCancel')
     pg.click('.tabs button[data-tab=pend]')
     # recargar: se guarda
@@ -115,8 +125,7 @@ with sync_playwright() as p:
     # volver a pendientes
     pg.click('.tabs button[data-tab=rep]')
     while pg.locator('#listaRep .btnok').count():
-        pg.once('dialog', lambda d: d.accept('1214'))
-        pg.locator('#listaRep .btnok').first.click(); pg.click('#hVolver'); pg.wait_for_timeout(300)
+        pg.locator('#listaRep .btnok').first.click(); pg.click('#hVolver'); codigo(pg, '2580'); pg.wait_for_timeout(300)
     ok(pg.locator('#listaRep .item').count() == 0 and pg.text_content('#nPend') == '87', 'volver a pendientes con el código')
     ok(not errores, 'sin errores de JavaScript ' + str(errores))
 
@@ -124,7 +133,7 @@ with sync_playwright() as p:
     S['r'].clear()
     cA, cB = [b.new_context(viewport={'width': 390, 'height': 844}) for _ in range(2)]
     for c, n in ((cA, 'Operario A'), (cB, 'Operario B')):
-        c.route(SRV + '/**', servidor); c.add_init_script(f"localStorage.est_quien = '{n}'")
+        c.route(SRV + '/**', servidor); c.add_init_script(f"localStorage.est_quien = '{n}'; localStorage.est_pin = '{PIN_H}'")
     A = cA.new_page(); A.on('pageerror', lambda e: errores.append(str(e)))
     A.goto(URL); A.wait_for_function('document.querySelector("#estado").textContent.includes("al día")')
     ok(A.locator('#veloNom.on').count() == 0, 'con nombre guardado no lo vuelve a pedir')
@@ -153,10 +162,9 @@ with sync_playwright() as p:
     A.reload(); A.wait_for_function('document.querySelector("#estado").textContent.includes("al día")')
     ok(A.locator('#listaPend .item').count() == 85, 'el primer móvil ve la de su compañero')
     # añadir un daño nuevo (con código)
-    A.once('dialog', lambda d: (A.once('dialog', lambda d2: d2.accept()), d.accept('0000')))
-    A.click('#bNuevo'); A.wait_for_timeout(200)
+    A.click('#bNuevo'); codigo(A, '0000')
     ok(A.locator('#veloN.on').count() == 0, 'añadir con código malo no abre')
-    A.once('dialog', lambda d: d.accept('1214')); A.click('#bNuevo'); A.wait_for_selector('#veloN.on')
+    A.click('#bNuevo'); codigo(A, '2580'); A.wait_for_selector('#veloN.on')
     A.select_option('#nPasillo', 'T'); A.fill('#nUb', '9-2'); A.click('#nColor button[data-r=ROJO]')
     A.fill('#nObs', 'Puntal golpeado'); A.set_input_files('#nCamara', FOTO); A.wait_for_selector('#nPrev.on')
     A.screenshot(path=os.path.join(CAP, '7_nuevo.png'))
@@ -174,7 +182,7 @@ with sync_playwright() as p:
     ok(B.locator('#listaPend .item', has_text='T 9-2').count() == 0 and B.locator('#listaRep .item', has_text='T 9-2').count() == 1, 'se puede marcar como reparado')
     B.wait_for_function('document.querySelector("#estado").textContent.includes("al día") && !document.querySelector("#estado").textContent.includes("enviando")'); B.wait_for_timeout(500)
     B.click('.tabs button[data-tab=rep]'); B.locator('#listaRep .item', has_text='T 9-2').locator('.btnok').click()
-    B.once('dialog', lambda d: d.accept('1214')); B.click('#hEliminar'); B.wait_for_timeout(300)
+    B.click('#hEliminar'); codigo(B, '2580')
     B.wait_for_function('document.querySelector("#estado").textContent.includes("al día") && !document.querySelector("#estado").textContent.includes("enviando")'); B.wait_for_timeout(500)
     ok(len(S['r']) == 2 and B.locator('#listaPend .item, #listaRep .item', has_text='T 9-2').count() == 0, 'eliminar con código lo quita de todo')
     B.click('.tabs button[data-tab=pend]')
@@ -208,22 +216,29 @@ with sync_playwright() as p:
     A.click('.tabs button[data-tab=pend]')
     # borrar todo
     A.click('#bAjustes'); A.screenshot(path=os.path.join(CAP, '4_ajustes.png'))
-    A.once('dialog', lambda d: d.accept('0000'))
-    dialogos = []
-    def responde(d):
-        dialogos.append(d.message); d.accept() if d.type == 'confirm' or d.type == 'alert' else None
-    A.on('dialog', responde)
-    A.click('#ajBorrar'); A.wait_for_timeout(300)
-    ok(len(S['r']) == 3 and any('incorrecto' in m for m in dialogos), 'con código malo no borra')
-    A.remove_listener('dialog', responde)
-    A.once('dialog', lambda d: (A.once('dialog', lambda d2: d2.accept()), d.accept('1214')))
-    A.click('#ajBorrar')
+    A.click('#ajBorrar'); codigo(A, '0000')
+    ok(len(S['r']) == 3, 'con código malo no borra')
+    A.once('dialog', lambda d: d.accept()); A.click('#ajBorrar'); codigo(A, '2580')
     A.wait_for_function('document.querySelector("#estado").textContent.includes("al día") && !document.querySelector("#estado").textContent.includes("enviando")'); A.wait_for_timeout(500)
-    ok(len(S['r']) == 0, 'con 1214 borra todo en el servidor')
+    ok(len(S['r']) == 0, 'con su código borra todo en el servidor')
     ok(A.locator('#listaPend .item').count() == 87, 'y la lista vuelve a 87 pendientes')
     B.evaluate('Object.values(REP).forEach(r => r.toque = 0)')   # como si hubieran pasado 2 minutos desde que B marcó la suya
     B.evaluate('sincronizar()'); B.wait_for_timeout(800)
     ok(B.locator('#listaPend .item').count() == 87, 'el otro móvil también empieza de cero')
+    # quien ya usaba la app (con nombre, sin código) tiene que crearlo
+    cC = b.new_context(viewport={'width': 390, 'height': 844}); cC.route(SRV + '/**', servidor)
+    cC.add_init_script("if (!sessionStorage.hecho) { localStorage.est_quien = 'Operario C'; sessionStorage.hecho = 1; }")
+    C = cC.new_page(); C.on('pageerror', lambda e: errores.append(str(e))); C.goto(URL); C.wait_for_selector('#veloNom.on')
+    ok(C.text_content('#nomTit') == 'Crea tu código' and C.input_value('#nomIn') == 'Operario C', 'al que ya la usaba le pide crear su código (con su nombre puesto)')
+    C.screenshot(path=os.path.join(CAP, '13_crear_codigo.png'))
+    C.fill('#nomPin', '4455'); C.fill('#nomPin2', '4455'); C.click('#nomOk'); C.wait_for_timeout(200)
+    C.reload(); C.wait_for_selector('#listaPend .item'); C.wait_for_timeout(300)
+    ok(C.locator('#veloNom.on').count() == 0, 'y ya no lo vuelve a pedir')
+    # olvidó el código: con el general 1214 pone uno nuevo
+    C.click('#bNuevo'); C.wait_for_selector('#veloPin.on'); C.once('dialog', lambda d: d.accept('1214')); C.click('#pinOlvido')
+    C.wait_for_selector('#veloNom.on'); C.fill('#nomPin', '7788'); C.fill('#nomPin2', '7788'); C.click('#nomOk'); C.wait_for_timeout(200)
+    C.click('#bNuevo'); codigo(C, '7788')
+    C.wait_for_selector('#veloN.on'); ok(True, 'si lo olvida, con el código general pone uno nuevo')
     ok(not errores, 'sin errores de JavaScript en los dos móviles ' + str(errores))
     b.close()
 srv.shutdown()
