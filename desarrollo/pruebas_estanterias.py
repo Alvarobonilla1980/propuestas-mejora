@@ -63,8 +63,8 @@ with sync_playwright() as p:
     pg.wait_for_selector('#listaPend .item')
     pas = pg.eval_on_selector_all('#listaPend .pasillo h2', 'e => e.map(x => x.textContent.replace("Pasillo ", ""))')
     print('Pasillos:', ' '.join(pas))
-    esperado = ['KK', 'JJ', 'II', 'HH', 'FF', 'EE', 'DD', 'BB', 'AA', 'E', 'K', 'M', 'N', 'O', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'Edif. 4W']
-    ok(pas == esperado, 'orden de pasillos KK→AA, luego A→Z, al final Edif. 4W')
+    esperado = ['KK', 'JJ', 'II', 'HH', 'FF', 'EE', 'DD', 'BB', 'AA', 'Z', 'Y', 'X', 'W', 'V', 'U', 'T', 'S', 'R', 'Q', 'O', 'N', 'M', 'K', 'E', 'Edif. 4W']
+    ok(pas == esperado, 'orden de pasillos KK→AA, luego Z→A, al final Edif. 4W')
     ok(pg.locator('#listaPend .item').count() == 87, '87 daños pendientes')
     ok(pg.text_content('#nPend') == '87' and pg.text_content('#nRojo') == '51', 'contadores 87 / 51 en rojo')
     kk = pg.eval_on_selector_all('#listaPend .item .ub', 'e => e.slice(0,3).map(x => x.childNodes[0].textContent)')
