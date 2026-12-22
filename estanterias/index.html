@@ -52,6 +52,11 @@ main{max-width:680px;margin:0 auto;padding:4px 12px calc(140px + env(safe-area-i
 .ries{font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;color:#fff;margin-left:6px;vertical-align:2px}
 .R{background:var(--rojo)}.A{background:var(--ambar);color:#3a2600}.V{background:var(--verde)}
 .btnok{flex:none;background:var(--ok);color:#fff;font-weight:700;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.1;text-align:center}
+.botones{flex:none;display:flex;flex-direction:column;gap:6px}
+.btnnota{background:#e9eef8;color:var(--azul);font-weight:700;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.1}
+.item .comen{font-size:13px;color:#1f3864;background:#eef3ff;border-radius:8px;padding:4px 7px;margin-top:5px;overflow-wrap:anywhere}
+.hAviso{font-size:14px;color:#1f3864;background:#eef3ff;border-radius:10px;padding:8px 10px;margin-top:10px;display:none;gap:10px;align-items:center}
+.hAviso.on{display:flex}.hAviso img{width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none}
 .foto{flex:none;width:64px;height:64px;border-radius:10px;object-fit:cover;background:#e4e8ef}
 .sinfoto{flex:none;width:64px;height:64px;border-radius:10px;background:#eef1f6;border:2px dashed #c5ccd8;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--suave);text-align:center;line-height:1.1}
 .vacio{text-align:center;color:var(--suave);padding:40px 20px}
@@ -150,6 +155,7 @@ section[data-t].on{display:block}
   <div class="hoja" role="dialog" aria-modal="true">
     <h3 id="hUb"></h3>
     <div class="ob" id="hOb"></div>
+    <div class="hAviso" id="hAviso"><img id="hAvisoImg" alt="Foto añadida al daño"><span id="hAvisoTxt"></span></div>
     <label id="lFotos">Fotos de la reparación (opcional, hasta 2)</label>
     <div class="dos" id="botonesFoto">
       <button id="bCamara">📷 Hacer foto</button>
@@ -202,6 +208,27 @@ section[data-t].on{display:block}
       <button class="cancel" id="nCancel">Cancelar</button>
       <button class="confirm" id="nOk">Añadir</button>
     </div>
+  </div>
+</div>
+<div class="velo" id="veloA">
+  <div class="hoja" role="dialog" aria-modal="true">
+    <h3 id="aUb"></h3>
+    <div class="ob" id="aOb"></div>
+    <label>Foto (opcional)</label>
+    <div class="dos" id="aBotones">
+      <button id="aCamaraB">📷 Hacer foto</button>
+      <button id="aGaleriaB">🖼️ Galería</button>
+    </div>
+    <input id="aCamara" type="file" accept="image/*" capture="environment" hidden>
+    <input id="aGaleria" type="file" accept="image/*" hidden>
+    <div class="prev" id="aPrev"><img id="aPrevImg" alt="Foto del daño"><button id="aQuitar">Quitar</button></div>
+    <label for="aCom">Comentario (opcional)</label>
+    <textarea id="aCom" rows="3" maxlength="150" placeholder="Ej.: falta el material, avisado al encargado"></textarea>
+    <div class="acciones">
+      <button class="cancel" id="aCancel">Cancelar</button>
+      <button class="confirm" id="aOk">Guardar</button>
+    </div>
+    <div class="acciones"><button class="peligro" id="aBorrar">Quitar foto y comentario</button></div>
   </div>
 </div>
 <div class="velo" id="veloC">
@@ -372,12 +399,19 @@ const BASE = DATOS.map(([zona, ub, riesgo, obs], i) => {
   vistos.add(firma);
   const dudosa = ub.endsWith('(?)');
   ub = ub.replace(/\s*\(\?\)$/, '');
-  return {id: 'e' + (i + 1), rk: 'e' + (i + 1), zona, ub, riesgo, obs, dudosa, ...pasilloDe(zona, ub)};
+  return {id: 'e' + (i + 1), rk: 'e' + (i + 1), pk: 'e0' + String(i + 1).padStart(2, '0'), zona, ub, riesgo, obs, dudosa, ...pasilloDe(zona, ub)};
 }).filter(Boolean);
 // Daños añadidos desde la app: se guardan en el servidor como e500–e749 (la ubicación, el color y la
 // descripción van en «nota» como JSON; la foto es la del daño). Su reparación va en el número + 250.
 const numId = id => +String(id).slice(1);
 const esNuevo = id => numId(id) >= 500 && numId(id) < 750;
+// Foto o comentario en un daño pendiente: en los del papel, otro registro «e0NN» (e001–e088, el cero delante
+// lo distingue de e1–e88); en los nuevos, el comentario va en su JSON (c, q, f) y la foto es la del daño.
+function avisoDe(d) {
+  if (d.nuevo) { let x = {}; try { x = JSON.parse(d.def.nota) || {}; } catch (e) {}
+    return x.c ? {c: x.c, quien: x.q || '', fecha: x.f || '', rec: null} : null; }
+  const r = REP[d.pk]; return r ? {c: r.nota || '', quien: r.quien || '', fecha: r.fecha, rec: r} : null;
+}
 // 2.ª foto de una reparación: otro registro del servidor (base e1–e88 → e101–e188; nuevos e750–e999 → e200–e449)
 const clave2 = rk => { const n = numId(rk); return 'e' + (n < 100 ? n + 100 : n - 550); };
 const rango = d => { const p = ORDEN.indexOf(d.pasillo); return p < 0 ? 999 : p; };
@@ -612,9 +646,18 @@ function pintar() {
       if (u) { const im = el('img', 'foto'); im.src = u; im.alt = 'Foto del daño en ' + d.ub; im.onclick = () => verFoto(u); it.append(im); }
       else if (d.def.fotoRemota) it.append(el('div', 'sinfoto', 'Cargando foto'));
     }
-    it.append(cabecera(d));
-    const b = el('button', 'btnok', '✓ Reparada'); b.onclick = () => abrirHoja(d);
-    it.append(b); lp.append(it);
+    const av = avisoDe(d);
+    if (!d.nuevo && av && av.rec) {   // foto añadida a un daño del papel
+      const u = urlFoto(av.rec);
+      if (u) { const im = el('img', 'foto'); im.src = u; im.alt = 'Foto de ' + d.ub; im.onclick = () => verFoto(u); it.append(im); }
+      else if (av.rec.fotoRemota) it.append(el('div', 'sinfoto', 'Cargando foto'));
+    }
+    const t = cabecera(d);
+    if (av && av.c) t.append(el('div', 'comen', '💬 ' + av.c + (av.quien ? ' — ' + av.quien : '') + (av.fecha ? ', ' + fechaBonita(av.fecha) : '')));
+    it.append(t);
+    const bs = el('div', 'botones'), b = el('button', 'btnok', '✓ Reparada'), bn = el('button', 'btnnota', '📝 Nota');
+    b.onclick = () => abrirHoja(d); bn.onclick = () => abrirAviso(d); bn.setAttribute('aria-label', 'Añadir foto o comentario a ' + d.ub);
+    bs.append(b, bn); it.append(bs); lp.append(it);
   }
 
   const lr = $('#listaRep'); lr.replaceChildren();
@@ -658,6 +701,10 @@ function abrirHoja(d) {
   $('#hVolver').style.display = r ? '' : 'none';
   $('#hEnviar').style.display = r ? '' : 'none';
   $('#hEliminar').style.display = d.nuevo ? '' : 'none';
+  const av = avisoDe(d), ua = av && av.rec && urlFoto(av.rec);
+  $('#hAviso').classList.toggle('on', !!(av && (av.c || ua)));
+  $('#hAvisoImg').style.display = ua ? '' : 'none'; if (ua) { $('#hAvisoImg').src = ua; $('#hAvisoImg').onclick = () => verFoto(ua); }
+  $('#hAvisoTxt').textContent = av ? (av.c ? '💬 ' + av.c : 'Foto añadida') + (av.quien ? ' — ' + av.quien : '') : '';
   verPrev(); $('#velo').classList.add('on');
 }
 function cerrarHoja() { $('#velo').classList.remove('on'); actual = null; fotoNueva = fotoNueva2 = null; verPrev(); }
@@ -778,6 +825,53 @@ $('#nOk').onclick = async () => {
   const r = {id, fecha: hoy(), nota, quien: localStorage.est_quien || '', foto: nFoto, hecho: Date.now(), fotoOk: false, fotoRemota: false};
   cerrarN(); await guardar(r); pintar();
   avisar('➕ ' + ub + ' añadido a pendientes');
+};
+
+// ---- Foto o comentario en un daño pendiente (sin código: es solo información) ----
+let aDano = null, aFoto = null, aUrl = null;
+function verAPrev() {
+  if (aUrl) { URL.revokeObjectURL(aUrl); aUrl = null; }
+  if (aFoto) { aUrl = URL.createObjectURL(aFoto); $('#aPrevImg').src = aUrl; }
+  $('#aPrev').classList.toggle('on', !!aFoto); $('#aBotones').style.display = aFoto ? 'none' : '';
+}
+function abrirAviso(d) {
+  aDano = d; const av = avisoDe(d);
+  aFoto = d.nuevo ? d.def.foto || null : (av && av.rec && av.rec.foto) || null;
+  $('#aUb').textContent = nomPasillo(d.pasillo) + ' · ' + d.ub; $('#aOb').textContent = NOMBRE_R[d.riesgo] + ' — ' + d.obs;
+  $('#aCom').value = av ? av.c : '';
+  $('#aBorrar').style.display = av || (!d.nuevo && REP[d.pk]) ? '' : 'none';
+  verAPrev(); $('#veloA').classList.add('on');
+}
+const cerrarA = () => { $('#veloA').classList.remove('on'); aDano = null; aFoto = null; verAPrev(); };
+for (const [b, f] of [['#aCamaraB', '#aCamara'], ['#aGaleriaB', '#aGaleria']]) {
+  $(b).onclick = () => $(f).click();
+  $(f).onchange = async e => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; aFoto = await reducir(file); verAPrev(); };
+}
+$('#aQuitar').onclick = () => { aFoto = null; verAPrev(); };
+$('#aCancel').onclick = cerrarA;
+$('#veloA').onclick = e => { if (e.target.id === 'veloA') cerrarA(); };
+async function guardarAviso(d, c, foto) {
+  const quien = localStorage.est_quien || '';
+  if (d.nuevo) {
+    const r = d.def; let x = {}; try { x = JSON.parse(r.nota) || {}; } catch (e) {}
+    delete x.c; delete x.q; delete x.f;
+    if (c) { x.q = quien.slice(0, 20); x.f = hoy(); x.c = c; while (JSON.stringify(x).length > 200) x.c = x.c.slice(0, -1); }
+    await guardar({...r, nota: JSON.stringify(x), foto, hecho: Date.now(), fotoOk: !!(r.foto && r.foto === foto && r.fotoOk), fotoRemota: !!(r.fotoRemota && !foto && !r.foto)});
+    return;
+  }
+  const antes = REP[d.pk], remota = !!(antes && antes.fotoRemota && !antes.foto);   // foto aún sin bajar: se deja como está
+  if (!c && !foto && !remota) { if (antes) await borrar(d.pk); return; }
+  await guardar({id: d.pk, fecha: hoy(), nota: c, quien, foto, hecho: Date.now(),
+    fotoOk: !!(antes && antes.foto && antes.foto === foto && antes.fotoOk), fotoRemota: remota && !foto});
+}
+$('#aOk').onclick = async () => {
+  const d = aDano, c = $('#aCom').value.trim(), f = aFoto; cerrarA();
+  await guardarAviso(d, c, f); pintar(); avisar(c || f ? '📝 Guardado en ' + d.ub : 'Quitado de ' + d.ub);
+};
+$('#aBorrar').onclick = async () => {
+  const d = aDano; if (!confirm('¿Quitar la foto y el comentario de ' + d.ub + '?')) return;
+  cerrarA(); if (d.nuevo) await guardarAviso(d, '', null); else if (REP[d.pk]) await borrar(d.pk);
+  pintar(); avisar('Quitado de ' + d.ub);
 };
 
 // ---- Aviso corto (sin botones) ----
@@ -953,6 +1047,8 @@ async function hacerInforme() {
     texto(d.ub + (d.nuevo ? ' (nuevo)' : ''), MARGEN + 18, y, 14, 700);
     texto(NOMBRE_R[d.riesgo], MARGEN + 150, y, 12, 700, d.riesgo === 'AMBAR' ? '#9a6500' : COL[d.riesgo]);
     ctx.font = '400 14px ' + F; texto(lineas(ctx, d.obs, AN - MARGEN - 230)[0] || '', MARGEN + 220, y, 14, 400, '#344054');
+    const av = avisoDe(d);
+    if (av && av.c) { ctx.font = 'italic 400 13px ' + F; for (const l of lineas(ctx, '💬 ' + av.c + (av.quien ? ' — ' + av.quien : ''), AN - MARGEN - 230).slice(0, 2)) { sitio(20); y += 18; ctx.font = 'italic 400 13px ' + F; ctx.fillStyle = '#2c5197'; ctx.fillText(l, MARGEN + 220, y); } }
   }
   if (!pend.length) { y += 26; texto('¡No queda ninguno pendiente!', MARGEN, y, 14, 600, '#1d8a4a'); }
   // pie con número de página
