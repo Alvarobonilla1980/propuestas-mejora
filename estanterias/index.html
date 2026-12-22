@@ -250,6 +250,7 @@ section[data-t].on{display:block}
     <input id="ajQuien" type="text" maxlength="40" placeholder="Tu nombre" autocomplete="name">
     <button class="boton" id="ajEnviar">Enviar la app a un compañero</button>
     <button class="boton claro" id="ajCodigo">🔑 Cambiar mi código</button>
+    <button class="boton claro" id="ajRecuperar">♻️ Recuperar daños eliminados</button>
     <button class="boton peligro" id="ajBorrar" style="margin-top:22px">🗑️ Borrar todo (empezar de cero)</button>
     <div class="acciones"><button class="cancel" id="ajCerrar">Cerrar</button></div>
   </div>
@@ -415,9 +416,23 @@ function avisoDe(d) {
 // 2.ª foto de una reparación: otro registro del servidor (base e1–e88 → e101–e188; nuevos e750–e999 → e200–e449)
 const clave2 = rk => { const n = numId(rk); return 'e' + (n < 100 ? n + 100 : n - 550); };
 const rango = d => { const p = ORDEN.indexOf(d.pasillo); return p < 0 ? 999 : p; };
+// Daños del papel eliminados: un solo registro «e000» con la lista en la nota (88 bits en hexadecimal).
+// Las reparaciones y fotos se quedan guardadas (ocultas), así se pueden recuperar.
+const OCULTOS = 'e000';
+function ocultos() {
+  const s = new Set(), h = REP[OCULTOS] && REP[OCULTOS].nota;
+  if (!h || !/^[0-9a-f]+$/.test(h)) return s;
+  const n = BigInt('0x' + h); for (let i = 1; i <= DATOS.length; i++) if ((n >> BigInt(i)) & 1n) s.add('e' + i);
+  return s;
+}
+async function guardarOcultos(s) {
+  if (!s.size) { if (REP[OCULTOS]) await borrar(OCULTOS); return; }
+  let n = 0n; for (const id of s) n |= 1n << BigInt(numId(id));
+  await guardar({id: OCULTOS, fecha: hoy(), nota: n.toString(16), quien: localStorage.est_quien || '', foto: null, hecho: Date.now(), fotoOk: false, fotoRemota: false});
+}
 let DANOS = BASE;
 function rehacerDanos() {
-  const nuevos = [];
+  const nuevos = [], fuera = ocultos();
   for (const r of Object.values(REP)) {
     if (!esNuevo(r.id)) continue;
     let x; try { x = JSON.parse(r.nota); } catch (e) { continue; }
@@ -425,7 +440,7 @@ function rehacerDanos() {
     const zona = x.z === '4W' ? 'EDIF. 4W' : 'EDIF. 66';
     nuevos.push({id: r.id, rk: 'e' + (numId(r.id) + 250), zona, ub: x.u, riesgo: x.r, obs: x.o || '', nuevo: true, def: r, ...pasilloDe(zona, x.u)});
   }
-  DANOS = BASE.concat(nuevos).sort((a, b) => rango(a) - rango(b) || a.num - b.num || a.ub.localeCompare(b.ub) || numId(a.id) - numId(b.id));
+  DANOS = BASE.filter(d => !fuera.has(d.id)).concat(nuevos).sort((a, b) => rango(a) - rango(b) || a.num - b.num || a.ub.localeCompare(b.ub) || numId(a.id) - numId(b.id));
 }
 
 const $ = s => document.querySelector(s);
@@ -536,7 +551,9 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 addEventListener('online', () => sincronizar());
 
 // ---- Ajustes ----
-function abrirAjustes() { $('#ajQuien').value = localStorage.est_quien || ''; $('#veloAj').classList.add('on'); }
+function abrirAjustes() {
+  const n = ocultos().size; $('#ajRecuperar').style.display = n ? '' : 'none'; $('#ajRecuperar').textContent = '♻️ Recuperar daños eliminados (' + n + ')';
+  $('#ajQuien').value = localStorage.est_quien || ''; $('#veloAj').classList.add('on'); }
 const cerrarAjustes = () => { const n = $('#ajQuien').value.trim(); if (n) localStorage.est_quien = n; $('#veloAj').classList.remove('on'); };
 $('#bAjustes').onclick = abrirAjustes; $('#estado').onclick = abrirAjustes;
 $('#ajCerrar').onclick = cerrarAjustes;
@@ -596,6 +613,12 @@ $('#pinOlvido').onclick = () => {
   if (m === null) return;
   if (m.trim() !== PIN_MAESTRO) return alert('Ese no es el código general.');
   cerrarPin(false); localStorage.removeItem('est_pin'); pedirNombre(true);
+};
+$('#ajRecuperar').onclick = async () => {
+  const s = ocultos(); if (!s.size) return;
+  const nombres = BASE.filter(d => s.has(d.id)).map(d => d.ub).join(', ');
+  if (!await pedirCodigo('Escribe tu código para recuperar los daños eliminados: ' + nombres + '.')) return;
+  cerrarAjustes(); await guardarOcultos(new Set()); pintar(); avisar('♻️ Recuperados: ' + nombres);
 };
 $('#ajCodigo').onclick = async () => {
   cerrarAjustes();
@@ -700,7 +723,7 @@ function abrirHoja(d) {
   $('#hExtra').style.display = r || d.nuevo ? '' : 'none';
   $('#hVolver').style.display = r ? '' : 'none';
   $('#hEnviar').style.display = r ? '' : 'none';
-  $('#hEliminar').style.display = d.nuevo ? '' : 'none';
+  $('#hEliminar').style.display = d.nuevo || r ? '' : 'none';
   const av = avisoDe(d), ua = av && av.rec && urlFoto(av.rec);
   $('#hAviso').classList.toggle('on', !!(av && (av.c || ua)));
   $('#hAvisoImg').style.display = ua ? '' : 'none'; if (ua) { $('#hAvisoImg').src = ua; $('#hAvisoImg').onclick = () => verFoto(ua); }
@@ -768,8 +791,11 @@ $('#hVolver').onclick = async () => {
 $('#hEliminar').onclick = async () => {
   const d = actual;
   if (!await pedirCodigo('Escribe tu código para eliminar el daño ' + d.ub + ' de la lista.')) return;
-  cerrarHoja(); if (REP[d.rk]) await borrar(d.rk); if (REP[clave2(d.rk)]) await borrar(clave2(d.rk)); await borrar(d.id); pintar();
-  avisar(d.ub + ' eliminado de la lista');
+  if (!confirm('¿Eliminar ' + d.ub + ' de la lista? Desaparece de pendientes y de reparadas para todo el equipo.')) return;
+  cerrarHoja();
+  if (d.nuevo) { if (REP[d.rk]) await borrar(d.rk); if (REP[clave2(d.rk)]) await borrar(clave2(d.rk)); await borrar(d.id); }
+  else { const s = ocultos(); s.add(d.id); await guardarOcultos(s); }   // los del papel se ocultan (se pueden recuperar en Ajustes)
+  pintar(); avisar(d.ub + ' eliminado de la lista');
 };
 
 // Enviar una sola reparada (texto y sus fotos). Sin esperas antes de compartir, para que el iPhone lo permita.
