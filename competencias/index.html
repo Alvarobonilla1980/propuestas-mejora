@@ -48,6 +48,7 @@ header.inicio{background:#fff;color:var(--tinta);border:0;padding-bottom:10px}
 .item.con{display:flex;gap:12px}.item.con>div{flex:1;min-width:0}
 .nivel{display:flex;gap:4px;align-items:center;margin-top:7px;font-size:13px;color:var(--suave)}
 .nivel i{width:22px;height:6px;border-radius:3px;background:#dbe6f0}.nivel i.si{background:var(--pri2)}.nivel span{margin-left:5px}
+.nube{margin:-4px 6px 12px;font-size:14px;color:var(--suave)}
 .pdf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.pdf .boton{margin:0}.pdf .boton:first-child{grid-column:1/-1}
 .pdf p{grid-column:1/-1;margin:0 4px 4px;font-size:14px;color:var(--suave)}
 #papel{display:none}
@@ -237,7 +238,9 @@ async function enBD(modo, f) {
 }
 const fallo = () => toast('No se ha podido guardar en este móvil');
 let pend = null, tG;
-function cambia(r) { r.mod = Date.now(); pend = r; clearTimeout(tG); tG = setTimeout(guardaYa, 400); }
+function cambia(r) {
+  r.mod = Date.now(); delete r._error; if (SES && r.estado === 'cerrada') { r._pend = 1; prontoSinc(); }
+  pend = r; clearTimeout(tG); tG = setTimeout(guardaYa, 400); }
 function guardaYa() {
   clearTimeout(tG); if (!pend) return Promise.resolve();
   const r = pend; pend = null; return enBD('readwrite', s => s.put(r)).catch(fallo);
@@ -255,6 +258,97 @@ function sumaListas(nuevas) {
   guardarLS('comp_listas', l);
 }
 
+// ───────── Base de datos común (worker/competencias.js, guía GUIA_BASE_COMUN.md). Sin entrar, todo se queda en el móvil.
+// En cada evaluación: _rev = versión del servidor, _autor = quién la guardó, _pend = falta enviarla, _error = por qué no entra.
+const SERVIDOR = 'https://competencias.alvarobonilla1980.workers.dev';
+const ROL = {admin: 'Administrador', responsable: 'Responsable', jefe: 'Jefe de equipo'};
+let SES = leer('comp_ses', null), nube = '';   // {token, yo, desde}
+const guardaSes = () => SES ? guardarLS('comp_ses', SES) : localStorage.removeItem('comp_ses');
+const esAdmin = () => !!SES && SES.yo.rol === 'admin';
+const puede = r => !SES || !r._autor || SES.yo.rol !== 'jefe' || r._autor === SES.yo.usuario;
+const sinEnviar = () => E.filter(r => r._pend && r.estado === 'cerrada');
+async function pide(metodo, ruta, cuerpo, token = SES && SES.token) {
+  let q;
+  try { q = await fetch(SERVIDOR + ruta, {method: metodo, headers: {'Content-Type': 'application/json', ...(token ? {Authorization: 'Bearer ' + token} : {})}, body: cuerpo && JSON.stringify(cuerpo), signal: AbortSignal.timeout(20000)}); }
+  catch (e) { throw Object.assign(new Error('No se puede conectar. Puede que no haya cobertura o que la base de datos común aún no esté en marcha.'), {st: 0}); }
+  const d = await q.json().catch(() => ({}));
+  if (!q.ok) throw Object.assign(new Error(d.error || 'Fallo del servidor'), {st: q.status});
+  return d;
+}
+async function derivar(usuario, clave) {   // la contraseña no sale del móvil: se manda esto
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+  const b = await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', iterations: 600000, salt: new TextEncoder().encode('competencias:' + usuario)}, k, 256);
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+const paraEnviar = r => Object.fromEntries(Object.entries(r).filter(([k]) => k[0] !== '_'));
+const quita = async rs => { if (!rs.length) return; await enBD('readwrite', s => { rs.forEach(r => s.delete(r.id)); }); E = E.filter(r => !rs.includes(r)); };
+const bajadas = () => E.filter(r => r._rev && !r._pend && r.estado === 'cerrada');   // están en el servidor: se pueden quitar del móvil
+async function fueraSesion(aviso) { SES = null; guardaSes(); localStorage.removeItem('comp_borrar'); await quita(bajadas()); nube = ''; pintar(); if (aviso) toast(aviso); }
+function ponNube(t) { nube = t; const e = $('#nube'); if (e) e.textContent = textoNube(); }
+function textoNube() { if (!SES) return ''; const n = sinEnviar().length; return '☁︎ ' + (nube || 'Base de datos común') + (n ? ' · ' + n + ' sin enviar' : ''); }
+function refresca() {   // sin molestar a quien está escribiendo, firmando o rellenando
+  const a = document.activeElement, id = location.hash.split('/')[1];
+  if ((a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.querySelector('dialog[open]')) return;
+  if (/^#(ajustes|entrar|clave|usuarios|actividad)/.test(location.hash) || (location.hash.startsWith('#e/') && E.some(r => r.id === id && r.estado === 'abierta'))) return;
+  pintar();
+}
+let enMarcha = null;
+const sincroniza = () => enMarcha = enMarcha || sinc().finally(() => { enMarcha = null; });
+async function sinc() {
+  const ses = SES; if (!ses || ses.yo.cambiar) return;
+  let cambios = 0; const vivo = () => { if (SES !== ses) throw Object.assign(new Error(), {st: -1}); };
+  try {
+    ponNube('Sincronizando…'); await guardaYa();
+    for (const id of leer('comp_borrar', [])) {
+      try { await pide('DELETE', '/ev/' + id); } catch (e) { if (e.st !== 403) throw e; }
+      vivo(); guardarLS('comp_borrar', leer('comp_borrar', []).filter(x => x !== id));
+    }
+    for (let vuelta = 0; vuelta < 3; vuelta++) {
+      for (const r of sinEnviar().filter(r => !r._error)) {
+        const mod = r.mod;
+        try {
+          const d = await pide('PUT', '/ev/' + r.id, {base: r._rev || 0, datos: paraEnviar(r)}); vivo();
+          r._rev = d.rev; r._autor = d.autor; if (r.mod === mod) delete r._pend; cambios++;
+        } catch (e) {
+          vivo();
+          if (e.st === 409) continue;   // alguien la cambió antes: se resuelve al bajar
+          if (e.st === 410) { await quita([r]); cambios++; continue; }
+          if (![400, 403, 413].includes(e.st)) throw e;
+          r._error = e.message; cambios++;
+        }
+        if (E.includes(r)) await enBD('readwrite', s => s.put(r));
+      }
+      for (let mas = true; mas;) {
+        const d = await pide('GET', '/ev?desde=' + (ses.desde || 0)); vivo();
+        if (d.yo.rol !== ses.yo.rol || d.yo.centro !== ses.yo.centro) { ses.yo = d.yo; ses.desde = 0; guardaSes(); await quita(bajadas()); cambios++; continue; }
+        ses.yo = d.yo; sumaListas(d.listas);
+        for (const x of d.ev) {
+          const r = E.find(y => y.id === x.id);
+          if (x.borrada) { if (r) { if (pend === r) pend = null; await quita([r]); cambios++; } continue; }
+          if (r && r._rev === x.rev) continue;
+          const n = sanea(x.datos); if (!n || n.id !== x.id) continue;
+          if (r && (r.estado === 'abierta' || (r._pend && r.mod >= n.mod))) { r._rev = x.rev; r._autor = x.autor; await enBD('readwrite', s => s.put(r)); continue; }   // manda la más reciente
+          const f = r || n; Object.assign(f, n, {_rev: x.rev, _autor: x.autor}); delete f._pend; delete f._error;
+          await enBD('readwrite', s => s.put(f)); if (!r) E.push(f); cambios++;
+        }
+        if (d.ev.length) ses.desde = d.ev[d.ev.length - 1].rev;
+        guardaSes(); mas = d.mas;
+      }
+      if (!sinEnviar().some(r => !r._error)) break;
+    }
+    ponNube('Al día · ' + new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}));
+  } catch (e) {
+    if (e.st === -1) return;
+    if (e.st === 401) return fueraSesion('Tienes que volver a entrar en la base de datos común');
+    ponNube(e.st === 0 ? 'Sin conexión: se enviará después' : e.st ? e.message : 'No se ha podido sincronizar');
+  }
+  if (cambios) refresca();
+}
+let tS; const prontoSinc = () => { if (SES) { clearTimeout(tS); tS = setTimeout(sincroniza, 1200); } };
+setInterval(() => document.hidden || sincroniza(), 60000);
+addEventListener('online', () => sincroniza());
+document.addEventListener('visibilitychange', () => document.hidden || sincroniza());
+
 // ───────── Una evaluación
 function crear(de) {
   const u = leer('comp_ultimo', {});
@@ -262,8 +356,9 @@ function crear(de) {
     centro: u.centro || '', nombre: '', num: '', puesto: '', linea: '', turno: u.turno || '', fecha: hoy(), evaluador: leer('comp_yo', '') || '', tipo: '',
     con: CONOC.map(() => ({r: '', o: ''})), niv: NIVELES.map(() => ({r: '', f: ''})),
     res: '', acciones: '', prox: '', obs: '', resp: '', firmas: {}};
+  if (SES) { r.evaluador = SES.yo.nombre; if (!esAdmin()) r.centro = SES.yo.centro; }
   if (de) {   // seguimiento: mismos datos y niveles ya alcanzados; los conocimientos se vuelven a comprobar
-    for (const k of ['centro', 'nombre', 'num', 'puesto', 'linea', 'turno']) r[k] = de[k];
+    for (const k of ['centro', 'nombre', 'num', 'puesto', 'linea', 'turno']) if (k !== 'centro' || !SES || esAdmin()) r[k] = de[k];
     r.tipo = 'Seguimiento'; r.niv = de.niv.map(n => n.r === 'si' ? {...n} : {r: '', f: ''});
   }
   return r;
@@ -313,8 +408,13 @@ function pintar() {
   const r = que === 'e' && E.find(x => x.id === id);
   const y = location.hash === antes ? scrollY : 0; antes = location.hash;
   $('#dock').hidden = true;
-  if (r) r.estado === 'cerrada' ? verCerrada(r) : verPaso(r, Math.min(4, Math.max(0, +p || 0)));
+  if (SES && SES.yo.cambiar) verClave(true);
+  else if (r) r.estado === 'cerrada' ? verCerrada(r) : verPaso(r, Math.min(4, Math.max(0, +p || 0)));
   else if (que === 'ajustes') verAjustes();
+  else if (que === 'entrar' && !SES) verEntrar();
+  else if (que === 'clave' && SES) verClave();
+  else if (que === 'usuarios' && esAdmin()) verUsuarios(id);
+  else if (que === 'actividad' && esAdmin()) verActividad();
   else if (que === 'operarios' || que === 'puestos') verGrupos(que, id && decodeURIComponent(id));
   else if (que === 'kpi') verKpi();
   else verLista();
@@ -365,7 +465,7 @@ function verLista() {
       [h('div', {class: 'vacio'}, E.length ? 'No hay ninguna evaluación aquí.' : 'Todavía no hay evaluaciones. Toca el botón amarillo para hacer la primera.')]));
   };
   lista();
-  $('#pant').replaceChildren(...[hero(),
+  $('#pant').replaceChildren(...[hero(), SES && h('p', {class: 'nube', id: 'nube', role: 'status'}, textoNube()),
     E.length > 0 && h('input', {type: 'search', 'aria-label': 'Buscar', placeholder: 'Buscar operario, puesto, línea…', value: busca, oninput: e => { busca = e.target.value; lista(); }}),
     E.length > 0 && h('div', {class: 'chips'}, Object.keys(FI).map(k => h('button', {class: filtro === k ? 'on' : '', 'aria-pressed': String(filtro === k), onclick: () => { filtro = k; pintar(); }}, FI[k][0] + ' ' + n(FI[k][1])))),
     caja].filter(Boolean));
@@ -492,7 +592,7 @@ function paso0(r, fijo) {
       campo(r, 'num', 'Nº de empleado', fijo),
       campo(r, 'puesto', 'Puesto evaluado', fijo, {lista: l.puesto}),
       h('div', {class: 'par'}, campo(r, 'linea', 'Línea / sección', fijo, {lista: l.linea}), campo(r, 'turno', 'Turno', fijo, {lista: l.turno})),
-      campo(r, 'centro', 'Centro de trabajo', fijo, {lista: l.centro})),
+      campo(r, 'centro', 'Centro de trabajo', fijo || (!!SES && !esAdmin() && plano(r.centro.trim()) === plano(SES.yo.centro)), {lista: l.centro})),
     h('div', {class: 'caja'},
       campo(r, 'evaluador', 'Evaluador (jefe de equipo)', fijo, {autocapitalize: 'words'}),
       campo(r, 'fecha', 'Fecha de evaluación', fijo, {type: 'date', max: hoy()}),
@@ -559,8 +659,9 @@ function cerrar(r) {
   toast('Evaluación cerrada'); history.replaceState(null, '', '#e/' + r.id); pintar();
 }
 async function eliminar(r) {
-  if (!await preguntar('¿Eliminar esta evaluación?', (r.nombre || 'Sin nombre') + ' · ' + (r.puesto || 'sin puesto') + '. No se puede recuperar.', 'Eliminar')) return;
+  if (!await preguntar('¿Eliminar esta evaluación?', (r.nombre || 'Sin nombre') + ' · ' + (r.puesto || 'sin puesto') + '. No se puede recuperar.' + (SES && r._rev ? ' Se elimina para todos.' : ''), 'Eliminar')) return;
   if (pend === r) { pend = null; clearTimeout(tG); }
+  if (SES && r._rev) { guardarLS('comp_borrar', [...leer('comp_borrar', []), r.id]); prontoSinc(); }
   try { await enBD('readwrite', s => s.delete(r.id)); } catch (e) { return fallo(); }
   E = E.filter(x => x !== r); ir(''); toast('Evaluación eliminada');
 }
@@ -569,15 +670,16 @@ function verCerrada(r) {
   const dato = (n, v) => h('div', {}, h('dt', {}, n), h('dd', {}, v || '—'));
   const sino = x => x === 'si' ? 'Sí' : 'No';
   $('#pant').replaceChildren(
+    ...(SES && r._pend ? [h('div', {class: 'aviso'}, r._error ? 'No se ha guardado en la base de datos común: ' + r._error : 'Falta enviarla a la base de datos común. Se hará sola.')] : []),
     botonPdf(r),
     h('button', {class: 'boton dos', onclick: () => empezar(r)}, 'Nueva evaluación de seguimiento'),
     h('h2', {}, 'Datos generales'), h('div', {class: 'caja'}, h('dl', {}, dato('Nº de registro', refDe(r)), DATOS.map(([k, n]) => dato(n, k === 'fecha' ? fechaES(r[k]) : r[k])), dato('Tipo de evaluación', r.tipo))),
     h('h2', {}, 'Conocimientos'), h('div', {class: 'caja'}, h('dl', {}, r.con.map((c, i) => h('div', {}, h('dd', {}, (i + 1) + '. ' + CONOC[i] + (c.o ? '\n→ ' + c.o : '')), h('b', {}, sino(c.r)))))),
     h('h2', {}, 'Nivel de autonomía: ' + nivelDe(r) + ' de 5'), h('div', {class: 'caja'}, h('dl', {}, r.niv.map((n, i) => h('div', {}, h('dd', {}, (i + 1) + '. ' + NIVELES[i]), h('b', {}, n.r === 'si' ? fechaES(n.f) : 'No'))))),
     h('h2', {}, 'Resultado'), h('div', {class: 'caja'}, h('dl', {}, dato('Resultado', RES[r.res][0]), dato('Acciones de formación', r.acciones), dato('Próxima evaluación', fechaES(r.prox)), dato('Observaciones', r.obs))),
-    h('h2', {}, 'Firmas'), ...['ev', 'op', 're'].map(k => bloqueFirma(r, k, true)),
-    h('button', {class: 'boton dos', onclick: () => borrarFirmas(r)}, 'Corregir (borra las firmas)'),
-    h('button', {class: 'boton rojo', onclick: () => eliminar(r)}, 'Eliminar esta evaluación'));
+    h('h2', {}, 'Firmas'), ...['ev', 'op', 're'].map(k => bloqueFirma(r, k, puede(r))),
+    ...(puede(r) ? [h('button', {class: 'boton dos', onclick: () => borrarFirmas(r)}, 'Corregir (borra las firmas)'),
+      h('button', {class: 'boton rojo', onclick: () => eliminar(r)}, 'Eliminar esta evaluación')] : [h('p', {class: 'pie'}, 'Solo la puede cambiar quien la hizo o un responsable.')]));
 }
 
 // ───────── Firma con el dedo
@@ -765,7 +867,7 @@ function hacerCsv() {
     ...E.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).map(r => [refDe(r), ...DATOS.map(([k]) => k === 'fecha' ? fechaES(r[k]) : r[k]), r.tipo, r.estado === 'cerrada' ? 'Cerrada' : 'Sin terminar', r.res ? RES[r.res][0] : '', nivelDe(r), ...r.con.map(c => sn(c.r)), ...r.niv.map(n => fechaES(n.f)), r.acciones, fechaES(r.prox), r.obs])];
   return new File(['\ufeff' + filas.map(f => f.map(cel).join(';')).join('\r\n')], 'evaluaciones-' + hoy() + '.csv', {type: 'text/csv'});
 }
-const copia = (evals, nombre) => new File([JSON.stringify({app: 'competencias', v: 1, listas: listas(), evals})], nombre + '-' + hoy() + '.json', {type: 'application/json'});
+const copia = (evals, nombre) => new File([JSON.stringify({app: 'competencias', v: 1, listas: listas(), evals: evals.map(paraEnviar)})], nombre + '-' + hoy() + '.json', {type: 'application/json'});
 function sanea(x) {   // un archivo puede venir de cualquiera: solo se acepta lo que tiene la forma correcta
   if (!x || typeof x !== 'object' || !/^[0-9a-f]{20}$/.test(x.id)) return null;
   const s = (v, n = 200) => typeof v === 'string' ? v.slice(0, n) : '', f = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '', sn = v => v === 'si' || v === 'no' ? v : '';
@@ -785,6 +887,8 @@ async function cargar(file) {
   if (!d || d.app !== 'competencias') return toast('Ese archivo no es de esta aplicación');
   const buenas = (Array.isArray(d.evals) ? d.evals : []).map(sanea).filter(Boolean)
     .filter(r => { const o = E.find(x => x.id === r.id); return !o || r.mod > o.mod; });
+  for (const r of buenas) { const o = E.find(x => x.id === r.id); if (o) { r._rev = o._rev; r._autor = o._autor; } if (SES && r.estado === 'cerrada') r._pend = 1; }
+  prontoSinc();
   try { await enBD('readwrite', s => { buenas.forEach(r => s.put(r)); }); } catch (e) { return fallo(); }
   const l = d.listas && typeof d.listas === 'object' ? d.listas : {};
   sumaListas(Object.fromEntries(Object.keys(LISTAS).map(k => [k, Array.isArray(l[k]) ? l[k].filter(x => typeof x === 'string').slice(0, 500) : []])));
@@ -800,11 +904,13 @@ function verAjustes() {
   setTimeout(async () => { const r = crear(); Object.assign(r, {centro: '', turno: '', fecha: '', evaluador: ''}); f = new File([pdfDeHojas(await hojasDe(r, true))], 'evaluacion-en-blanco.pdf', {type: 'application/pdf'}); blanca.disabled = false; }, 60);
   $('#pant').replaceChildren(
     h('div', {class: 'caja'}, h('label', {for: 'yo'}, 'Mi nombre (sale como evaluador)'), h('input', {id: 'yo', value: leer('comp_yo', '') || '', autocapitalize: 'words', oninput: e => guardarLS('comp_yo', e.target.value.trim())})),
+    ...cajaNube(b),
     h('h2', {}, 'Listas de la empresa'), h('p', {class: 'guia'}, 'Salen como sugerencia al rellenar. Escribe uno en cada línea. Envíaselas a los demás jefes de equipo para que todos usen los mismos nombres.'),
     h('div', {class: 'caja'}, Object.keys(LISTAS).map(k => h('div', {class: 'campo'}, h('label', {for: 'l' + k}, LISTAS[k]),
       h('textarea', {id: 'l' + k, value: l[k].join('\n'), onchange: e => { const x = listas(); x[k] = [...new Set(e.target.value.split('\n').map(s => s.trim()).filter(Boolean))]; guardarLS('comp_listas', x); }})))),
-    b('Enviar mis listas', () => enviar(copia([], 'listas-competencia'))),
-    h('h2', {style: 'margin-top:20px'}, 'Evaluaciones'), h('p', {class: 'guia'}, 'Se guardan solo en este móvil. Haz una copia de vez en cuando. Con las copias de varios jefes de equipo puedes juntarlas todas en un mismo aparato.'),
+    esAdmin() ? b('Publicar estas listas para todos', async () => { try { await pide('PUT', '/listas', listas()); toast('Listas publicadas'); } catch (e) { toast(e.message); } })
+      : b('Enviar mis listas', () => enviar(copia([], 'listas-competencia'))),
+    h('h2', {style: 'margin-top:20px'}, 'Evaluaciones'), h('p', {class: 'guia'}, SES ? 'Las cerradas se guardan en la base de datos común; las que están sin terminar, solo en este móvil.' : 'Se guardan solo en este móvil. Haz una copia de vez en cuando. Con las copias de varios jefes de equipo puedes juntarlas todas en un mismo aparato.'),
     b('Guardar o enviar copia', () => enviar(copia(E, 'copia-competencia'))),
     b('Cargar copia o listas', () => $('#archivo').click()),
     b('Lista para Excel', () => enviar(hacerCsv())),
@@ -812,9 +918,105 @@ function verAjustes() {
     h('p', {class: 'pie'}, 'Las copias, los PDF y la lista llevan datos personales de los operarios: envíalos solo a quien deba verlos.'));
 }
 
+// ───────── Base de datos común: entrar, contraseña, usuarios y actividad
+const linea = (id, t, at = {}) => h('div', {class: 'campo'}, h('label', {for: id}, t), h('input', {id, autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', ...at}));
+// Botón que hace algo en el servidor: no se puede tocar dos veces y dice qué ha fallado.
+const accion = (t, f, c = '') => h('button', {class: 'boton' + c, onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await f(); } catch (x) { toast(x.message || 'No se ha podido hacer'); } b.disabled = false; }}, t);
+const vale = (cl, otra) => { if (cl.length < 8) throw new Error('La contraseña tiene que tener 8 letras o números como mínimo'); if (cl !== otra) throw new Error('Las dos contraseñas no son iguales'); };
+const usu = () => $('#nU').value.trim().toLowerCase();
+function cajaNube(b) {
+  const cab = [h('h2', {}, 'Base de datos común')];
+  if (!SES) return [...cab, h('p', {class: 'guia'}, 'Para que todos los jefes de equipo compartan las evaluaciones. Hace falta un usuario, que da el administrador.'), b('Entrar con mi usuario', () => ir('entrar'), '')];
+  return [...cab, h('div', {class: 'caja'}, h('b', {}, SES.yo.nombre), h('div', {}, ROL[SES.yo.rol] + (esAdmin() ? ' · todos los centros' : ' · ' + SES.yo.centro)), h('div', {id: 'nube', class: 'guia', style: 'margin:6px 0 0', role: 'status'}, textoNube())),
+    b('Sincronizar ahora', () => { E.forEach(r => delete r._error); sincroniza(); }),
+    ...(esAdmin() ? [b('Usuarios', () => ir('usuarios')), b('Actividad: quién ha hecho qué', () => ir('actividad'))] : []),
+    b('Cambiar mi contraseña', () => ir('clave')),
+    b('Salir de la base de datos común', async () => {
+      const n = sinEnviar().length;
+      if (!await preguntar('¿Salir?', 'Las evaluaciones de la base de datos común se quitan de este móvil. Al volver a entrar se descargan otra vez.' + (n ? ' Hay ' + n + ' sin enviar, que se quedan aquí.' : ''), 'Salir')) return;
+      pide('POST', '/salir', {}).catch(() => {}); await fueraSesion('Has salido');
+    }, ' rojo')];
+}
+async function entrar(d) {
+  SES = {token: d.token, yo: d.yo, desde: 0}; guardaSes(); guardarLS('comp_yo', d.yo.nombre);
+  const mias = E.filter(r => r.estado === 'cerrada' && (!r._rev || r._pend));
+  if (mias.length) {
+    const si = await preguntar('¿Subir las de este móvil?', 'Hay ' + mias.length + (mias.length === 1 ? ' evaluación cerrada' : ' evaluaciones cerradas') + ' solo en este móvil. Si las subes, las verán los demás de su centro.', 'Subir');
+    for (const r of mias) { delete r._error; if (si) r._pend = 1; else delete r._pend; }
+    await enBD('readwrite', s => { mias.forEach(r => s.put(r)); });
+  }
+  ir(''); sincroniza();
+}
+function verEntrar() {
+  cabecera('Entrar', 'Base de datos común', volver('ajustes'));
+  $('#pant').replaceChildren(
+    h('div', {class: 'caja'}, linea('nU', 'Usuario', {autocomplete: 'username'}), linea('nC', 'Contraseña', {type: 'password', autocomplete: 'current-password'})),
+    accion('Entrar', async () => { const u = usu(); await entrar(await pide('POST', '/entrar', {usuario: u, clave: await derivar(u, $('#nC').value)}, '')); }),
+    h('p', {class: 'pie'}, '¿Has olvidado la contraseña? Pídele una nueva al administrador.'),
+    h('details', {class: 'caja'}, h('summary', {}, 'Soy el administrador y es la primera vez'),
+      h('p', {class: 'guia', style: 'margin:10px 0'}, 'Escribe arriba el usuario y la contraseña que quieras tener. Aquí, tu nombre y el código de alta que pusiste en Cloudflare.'),
+      linea('nN', 'Tu nombre', {autocapitalize: 'words'}), linea('nR', 'Repite la contraseña', {type: 'password', autocomplete: 'new-password'}), linea('nA', 'Código de alta', {type: 'password', autocomplete: 'off'}),
+      accion('Crear administrador', async () => { const u = usu(), c = $('#nC').value; vale(c, $('#nR').value); await entrar(await pide('POST', '/alta', {codigo: $('#nA').value.trim(), usuario: u, nombre: $('#nN').value, clave: await derivar(u, c)}, '')); }, ' dos')));
+}
+function verClave(obligada) {
+  cabecera('Cambiar contraseña', SES.yo.usuario, obligada ? null : volver('ajustes'));
+  $('#pant').replaceChildren(...[obligada && h('div', {class: 'aviso'}, 'Has entrado con una contraseña provisional. Pon ahora la tuya: solo la sabrás tú.'),
+    h('div', {class: 'caja'}, linea('nC', obligada ? 'Contraseña provisional' : 'Contraseña actual', {type: 'password', autocomplete: 'current-password'}), linea('nK', 'Contraseña nueva (8 o más)', {type: 'password', autocomplete: 'new-password'}), linea('nR', 'Repite la nueva', {type: 'password', autocomplete: 'new-password'})),
+    accion('Guardar', async () => {
+      const u = SES.yo.usuario, c = $('#nK').value; vale(c, $('#nR').value);
+      await pide('POST', '/clave', {vieja: await derivar(u, $('#nC').value), nueva: await derivar(u, c)});
+      SES.yo.cambiar = 0; guardaSes(); toast('Contraseña cambiada'); ir(obligada ? '' : 'ajustes'); sincroniza();
+    }), obligada && h('button', {class: 'boton dos', onclick: () => fueraSesion()}, 'Salir')].filter(Boolean));
+}
+const provisional = () => [...crypto.getRandomValues(new Uint8Array(10))].map(x => 'abcdefghjkmnpqrstuvwxyz23456789+'[x & 31]).join('').replace(/\+/g, 'x');
+let USU = [];
+async function verUsuarios(id) {
+  const uno = id !== undefined;
+  cabecera(uno ? (id === 'nuevo' ? 'Usuario nuevo' : 'Usuario') : 'Usuarios', 'Base de datos común', volver(uno ? 'usuarios' : 'ajustes'));
+  if (uno) return verUsuario(id === 'nuevo' ? null : USU.find(u => u.usuario === id));
+  const caja = h('div', {}, h('p', {class: 'vacio'}, 'Cargando…'));
+  $('#pant').replaceChildren(h('button', {class: 'boton', onclick: () => ir('usuarios/nuevo')}, 'Usuario nuevo'), caja);
+  try {
+    USU = (await pide('GET', '/usuarios')).usuarios;
+    caja.replaceChildren(...USU.map(u => h('button', {class: 'item con', onclick: () => ir('usuarios/' + u.usuario)}, cara(u.nombre), h('div', {}, h('div', {class: 'l1'}, h('b', {}, u.nombre), h('span', {class: 'eti' + (u.activo ? '' : ' noap')}, u.activo ? ROL[u.rol] : 'Desactivado')), h('small', {}, u.usuario + (u.centro ? ' · ' + u.centro : ''))))));
+  } catch (e) { caja.replaceChildren(h('p', {class: 'vacio'}, e.message)); }
+}
+function verUsuario(u) {
+  if (!u && location.hash !== '#usuarios/nuevo') return ir('usuarios');
+  const yo = !!u && u.usuario === SES.yo.usuario, dar = h('div'), sel = h('select', {id: 'nT', disabled: yo}, Object.keys(ROL).reverse().map(k => h('option', {value: k}, ROL[k])));
+  sel.value = u ? u.rol : 'jefe';
+  const centro = linea('nZ', 'Centro de trabajo', {value: u ? u.centro : '', list: 'nZl', autocapitalize: 'words'}), ver = () => { centro.hidden = sel.value === 'admin'; }; sel.onchange = ver; ver();
+  const manda = async x => { const d = {usuario: u ? u.usuario : usu(), nombre: $('#nN').value, rol: sel.value, centro: $('#nZ').value, activo: u ? !!u.activo : true, nuevo: !u, ...x}; await pide('POST', '/usuarios', d); return d; };
+  const conClave = async () => {
+    const n = u ? u.usuario : usu(), c = provisional(); await manda({clave: await derivar(n, c)});
+    const t = 'Evaluación de competencia\n' + location.origin + location.pathname + '\nAjustes → Entrar con mi usuario\nUsuario: ' + n + '\nContraseña provisional: ' + c;
+    dar.replaceChildren(h('div', {class: 'aviso bien'}, 'Dale estos datos. La contraseña no se vuelve a ver y tendrá que cambiarla al entrar.', h('dl', {}, h('div', {}, h('dt', {}, 'Usuario'), h('dd', {}, n)), h('div', {}, h('dt', {}, 'Contraseña'), h('dd', {id: 'prov'}, c)))),
+      h('button', {class: 'boton', onclick: () => navigator.share ? navigator.share({text: t}).catch(() => {}) : navigator.clipboard.writeText(t).then(() => toast('Copiado'), () => toast('Apúntala a mano'))}, 'Enviar a esa persona'));
+    dar.scrollIntoView({block: 'center'});
+  };
+  $('#pant').replaceChildren(...[
+    h('div', {class: 'caja'}, linea('nN', 'Nombre', {value: u ? u.nombre : '', autocapitalize: 'words'}), linea('nU', 'Usuario (sin espacios ni tildes)', {value: u ? u.usuario : '', disabled: !!u, autocomplete: 'off'}),
+      h('div', {class: 'campo'}, h('label', {for: 'nT'}, 'Tipo'), sel), centro, h('datalist', {id: 'nZl'}, listas().centro.map(v => h('option', {value: v})))),
+    h('p', {class: 'guia'}, 'Jefe de equipo: ve las de su centro y solo cambia las suyas. Responsable: ve y cambia las de su centro. Administrador: todo, y lleva los usuarios.'),
+    dar,
+    u ? accion('Guardar', async () => { await manda(); toast('Guardado'); ir('usuarios'); }) : accion('Crear usuario', async () => { await conClave(); $('#nU').disabled = true; $('#crea').hidden = true; }),
+    u && !yo && accion('Dar contraseña nueva', conClave, ' dos'),
+    u && !yo && accion(u.activo ? 'Desactivar usuario' : 'Volver a activar', async () => { if (u.activo && !await preguntar('¿Desactivar a ' + u.nombre + '?', 'Dejará de poder entrar. Sus evaluaciones se conservan.', 'Desactivar')) return; await manda({activo: !u.activo}); ir('usuarios'); }, u.activo ? ' rojo' : ' dos')].filter(Boolean));
+  if (!u) $('#pant').lastChild.id = 'crea';
+}
+async function verActividad() {
+  cabecera('Actividad', 'Los últimos 200 movimientos', volver('ajustes'));
+  const caja = h('div', {class: 'caja'}, 'Cargando…'); $('#pant').replaceChildren(caja);
+  try {
+    const {actividad} = await pide('GET', '/actividad');
+    caja.replaceChildren(h('dl', {}, actividad.map(a => { const r = E.find(x => x.id === a.id); return h('div', {}, h('dt', {}, new Date(a.cuando).toLocaleString('es-ES', {dateStyle: 'short', timeStyle: 'short'})), h('dd', {}, a.usuario + ' ' + a.que + (r ? ' ' + refDe(r) : a.id ? ' ' + (a.id.length === 20 ? a.id.slice(0, 6).toUpperCase() : a.id) : ''))); })));
+  } catch (e) { caja.textContent = e.message; }
+}
+
 (async () => {
   try { E = (await enBD('readonly', s => s.getAll())) || []; } catch (e) { toast('Este navegador no deja guardar. Prueba sin modo privado.'); }
-  pintar();
+  if (SES && !E.some(r => r._rev)) SES.desde = 0;   // el móvil vació la base de datos: se baja todo otra vez
+  pintar(); sincroniza();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
