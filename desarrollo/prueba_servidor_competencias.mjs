@@ -1,7 +1,10 @@
 // Prueba de la base de datos común de competencias.  Uso: node desarrollo/prueba_servidor_competencias.mjs
-import worker from '../worker/competencias.js';
-import { d1 } from './d1_simulado.mjs';
-const env = { DB: d1(), CLAVE_ALTA: 'codigo-de-prueba-1' }, O = 'https://alvarobonilla1980.github.io';
+// Con «d1» al final prueba la variante con base de datos D1.
+import worker, { Base } from '../worker/competencias.js';
+import { d1, enlaceBase } from './d1_simulado.mjs';
+const env = { CLAVE_ALTA: 'codigo-de-prueba-1' }; let mira;
+if (process.argv[2] === 'd1') { env.DB = d1(); mira = async t => (await env.DB.prepare(t).all()).results; } else { env.BASE = enlaceBase(Base, env); mira = async t => env.BASE.exec(t).toArray(); }
+const O = 'https://alvarobonilla1980.github.io';
 let fallos = 0; const ok = (c, t) => { console.log((c ? 'OK   ' : 'FALLO ') + t); if (!c) fallos++; };
 const p = async (met, ruta, token, body, ip = '1.1.1.1', origen = O) => {
   const r = await worker.fetch(new Request('https://s' + ruta, { method: met, headers: { Origin: origen, 'cf-connecting-ip': ip, ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined }), env);
@@ -32,7 +35,7 @@ ok((await p('PUT', '/ev/' + id(1), J1, { ...ev(1, 'Centro Uno'), base: 1 })).st 
 ok((await p('GET', '/ev?desde=2', J1)).ev.length === 0, 'solo baja lo nuevo');
 ok((await p('GET', '/usuarios', R)).st === 403 && (await p('POST', '/usuarios', J1, { usuario: 'jefe1', nombre: 'x', rol: 'admin' })).st === 403 && (await p('GET', '/actividad', J1)).st === 403, 'solo el administrador lleva los usuarios');
 ok((await p('DELETE', '/ev/' + id(1), J1)).st === 200, 'quien la hizo la elimina'); r = await p('GET', '/ev?desde=2', J2); ok(r.ev[0].borrada === 1 && r.ev[0].datos === null, 'los demás se enteran y no quedan datos');
-ok((await env.DB.prepare('SELECT datos FROM ev').first()).datos === '', 'los datos se borran de verdad'); ok((await p('PUT', '/ev/' + id(1), J1, { ...ev(1, 'Centro Uno'), base: 3 })).st === 410, 'una eliminada no vuelve');
+ok((await mira('SELECT datos FROM ev'))[0].datos === '', 'los datos se borran de verdad'); ok((await p('PUT', '/ev/' + id(1), J1, { ...ev(1, 'Centro Uno'), base: 3 })).st === 410, 'una eliminada no vuelve');
 for (let i = 10; i < 60; i++) await p('PUT', '/ev/' + id(i), J1, ev(i, 'Centro Uno'));
 r = await p('GET', '/ev?desde=0', A); const r2 = await p('GET', '/ev?desde=' + r.ev.at(-1).rev, A); ok(r.mas && !r2.mas && r.ev.length + r2.ev.length === 51, 'por páginas');
 ok((await p('POST', '/usuarios', A, { usuario: 'admin1', nombre: 'A', rol: 'jefe', centro: 'x' })).st === 400, 'el administrador no se puede quitar a sí mismo');
@@ -43,5 +46,5 @@ ok((await p('POST', '/entrar', '', { usuario: 'jefe2', clave: K(3) }, '2.2.2.2')
 await p('POST', '/salir', J2); ok((await p('GET', '/ev', J2)).st === 401, 'salir');
 ok((await p('PUT', '/listas', A, { puesto: ['P1'] })).st === 200 && (await p('GET', '/ev', J3)).listas.puesto[0] === 'P1', 'listas comunes');
 ok((await p('GET', '/actividad', A)).actividad.some(a => a.que === 'elimina' && a.usuario === 'jefe1'), 'queda apuntado quién hizo qué');
-ok(!JSON.stringify(await env.DB.prepare('SELECT * FROM usuarios').all()).includes(K(3)) && !JSON.stringify(await env.DB.prepare('SELECT * FROM sesiones').all()).includes(R), 'ni claves ni sesiones a la vista en la base de datos');
+ok(!JSON.stringify(await mira('SELECT * FROM usuarios')).includes(K(3)) && !JSON.stringify(await mira('SELECT * FROM sesiones')).includes(R), 'ni claves ni sesiones a la vista en la base de datos');
 console.log(fallos ? '\nFALLOS: ' + fallos : '\nTodo bien'); process.exit(fallos ? 1 : 0);

@@ -11,7 +11,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, dir
 ORI = f'http://127.0.0.1:{srv.server_port}'; URL = ORI + '/competencias/'
 with socket.socket() as s: s.bind(('127.0.0.1', 0)); PU = s.getsockname()[1]
 W = subprocess.Popen(['node', '--no-warnings', os.path.join(RAIZ, 'desarrollo/d1_simulado.mjs'), str(PU), ORI], stdout=subprocess.PIPE); W.stdout.readline()
-SRV = 'https://competencias.alvarobonilla1980.workers.dev'
+SRV = 'https://competencias.cumple-sofia.workers.dev'
 fallos = []; errs = []
 def ok(c, m): print(('OK   ' if c else 'FALLO ') + m, flush=True); c or fallos.append(m)
 RELLENA = '''([nombre, centro]) => { const r = crear(); Object.assign(r, {nombre, num: nombre, puesto: 'Puesto 1', linea: 'L1', turno: 'A', centro: centro || r.centro, evaluador: r.evaluador || 'Ev', tipo: 'Inicial', res: 'form'});

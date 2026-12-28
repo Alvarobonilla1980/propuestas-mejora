@@ -260,7 +260,7 @@ function sumaListas(nuevas) {
 
 // ───────── Base de datos común (worker/competencias.js, guía GUIA_BASE_COMUN.md). Sin entrar, todo se queda en el móvil.
 // En cada evaluación: _rev = versión del servidor, _autor = quién la guardó, _pend = falta enviarla, _error = por qué no entra.
-const SERVIDOR = 'https://competencias.alvarobonilla1980.workers.dev';
+const SERVIDOR = 'https://competencias.cumple-sofia.workers.dev';
 const ROL = {admin: 'Administrador', responsable: 'Responsable', jefe: 'Jefe de equipo'};
 let SES = leer('comp_ses', null), nube = '';   // {token, yo, desde}
 const guardaSes = () => SES ? guardarLS('comp_ses', SES) : localStorage.removeItem('comp_ses');

@@ -1,7 +1,8 @@
-// Base de datos común de «Evaluación de competencia» (Cloudflare Worker + D1).
-// Cómo ponerlo en marcha: GUIA_BASE_COMUN.md.   Prueba: node desarrollo/prueba_servidor_competencias.mjs
+// Base de datos común de «Evaluación de competencia» (Cloudflare Worker).
+// Se publica con: python3 desarrollo/publicar_servidor_competencias.py  (a mano: GUIA_BASE_COMUN.md)   Prueba: node desarrollo/prueba_servidor_competencias.mjs
 //
-// Necesita:  DB          enlace (binding) a una base de datos D1. Las tablas se crean solas.
+// Necesita:  BASE        enlace a la clase Base (Durable Object con SQLite, limitado a la UE). Es lo que está en marcha.
+//            DB          o, en su lugar, una base de datos D1. Las tablas se crean solas en los dos casos.
 //            CLAVE_ALTA  secreto. Sirve una sola vez, para crear el primer administrador.
 //            ORIGEN      opcional: dirección de la app, si no es la de GitHub Pages.
 //
@@ -53,7 +54,7 @@ async function atiende(req, env) {
     return {token, yo: publico(u)};
   };
   // Freno a quien prueba contraseñas: 6 fallos por usuario y conexión, 40 por conexión, 60 por usuario; espera 15 min.
-  const ip = req.headers.get('cf-connecting-ip') || '?';
+  const ip = req.headers.get('x-ip') || '?';
   const frenos = u => [['a:' + u + ':' + ip, 6], ['i:' + ip, 40], ['u:' + u, 60]];
   const mira = async u => {
     for (const [k, max] of frenos(u)) { const f = await q('SELECT n, hasta FROM intentos WHERE quien = ?', k).first(); if (f && f.hasta > ahora && f.n >= max) throw new Mal(429, 'Demasiados intentos. Espera 15 minutos.'); }
@@ -159,16 +160,32 @@ async function atiende(req, env) {
   throw new Mal(404, 'No encontrado');
 }
 
+// La base de datos dentro del propio servidor: el SQLite del Durable Object, usado igual que una D1.
+export class Base {
+  constructor(ctx, env) {
+    const sql = ctx.storage.sql, haz = (t, v) => { const c = sql.exec(t, ...v), results = c.toArray(); return {results, meta: {changes: c.rowsWritten}}; };
+    const prep = (t, v = []) => ({bind: (...x) => prep(t, x), run: async () => haz(t, v), all: async () => haz(t, v), first: async () => haz(t, v).results[0] || null, ya: () => haz(t, v)});
+    this.env = {...env, DB: {prepare: prep, batch: async l => ctx.storage.transactionSync(() => l.map(x => x.ya()))}};
+  }
+  fetch(req) { return responde(req, this.env); }
+}
+
 export default {
   async fetch(req, env) {
-    const permitido = env.ORIGEN || ORIGEN, o = req.headers.get('origin');
-    const cab = {'Access-Control-Allow-Origin': permitido, 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE', 'Access-Control-Max-Age': '86400',
-      Vary: 'Origin', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Type': 'application/json; charset=utf-8'};
-    const da = (d, status = 200) => new Response(JSON.stringify(d), {status, headers: cab});
-    if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: cab});
-    if (new URL(req.url).pathname === '/' && req.method === 'GET') return da({app: 'competencias', baseDeDatos: !!env.DB, claveAlta: !!env.CLAVE_ALTA});
-    if (o && o !== permitido) return da({error: 'Origen no permitido'}, 403);
-    try { return da(await atiende(req, env)); }
-    catch (e) { if (e instanceof Mal) return da({error: e.message}, e.st); console.error(e); return da({error: 'Fallo del servidor'}, 500); }
+    req = new Request(req); req.headers.set('x-ip', req.headers.get('cf-connecting-ip') || '?');   // siempre la de Cloudflare, no la que diga el móvil
+    if (!env.BASE) return responde(req, env);
+    const ue = env.BASE.jurisdiction('eu');
+    return ue.get(ue.idFromName('comun')).fetch(req);
   },
 };
+async function responde(req, env) {
+  const permitido = env.ORIGEN || ORIGEN, o = req.headers.get('origin');
+  const cab = {'Access-Control-Allow-Origin': permitido, 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE', 'Access-Control-Max-Age': '86400',
+    Vary: 'Origin', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Type': 'application/json; charset=utf-8'};
+  const da = (d, status = 200) => new Response(JSON.stringify(d), {status, headers: cab});
+  if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: cab});
+  if (new URL(req.url).pathname === '/' && req.method === 'GET') return da({app: 'competencias', baseDeDatos: !!env.DB, claveAlta: !!env.CLAVE_ALTA});
+  if (o && o !== permitido) return da({error: 'Origen no permitido'}, 403);
+  try { return da(await atiende(req, env)); }
+  catch (e) { if (e instanceof Mal) return da({error: e.message}, e.st); console.error(e); return da({error: 'Fallo del servidor'}, 500); }
+}
