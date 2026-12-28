@@ -12,27 +12,34 @@ const estrella = (x, y, R, f, n = 5, k = .5) => { let d = ''; for (let i = 0; i 
 
 const PIEL = '#ffd3b0', ROJO = '#e8283c', BLANCO = '#ffffff', VERDE = '#23a55a', AMAR = '#ffcb2e', MARRON = '#a5673f', CREMA = '#f6dcb8', AZUL = '#3d8bff', ROSA = '#ff8fc0', MORADO = '#9a5be0';
 
-// Las perritas Mel y Lana: se dibujan sueltas (con su cuenco) y también las dos juntas.
-const nube = (x, y, rx, ry, n, f) => { let d = ''; for (let i = 0; i <= n; i++) { const a = 2 * Math.PI * i / n - Math.PI / 2, X = (x + rx * Math.cos(a)).toFixed(1), Y = (y + ry * Math.sin(a)).toFixed(1), R = (Math.PI * (rx + ry) / n * .58).toFixed(1); d += i ? `A${R} ${R} 0 0 1 ${X} ${Y}` : `M${X} ${Y}`; } return p(d + 'Z', f); };
-const lazo = (x, y, f, g = 0) => giro(p(`M${x} ${y} Q${x - 50} ${y - 75} ${x - 95} ${y - 50} Q${x - 115} ${y} ${x - 95} ${y + 50} Q${x - 50} ${y + 70} ${x} ${y} Z`, f) + p(`M${x} ${y} Q${x + 50} ${y - 75} ${x + 95} ${y - 50} Q${x + 115} ${y} ${x + 95} ${y + 50} Q${x + 50} ${y + 70} ${x} ${y} Z`, f) + e(x, y, 27, 30, f), g, x, y);
-const pestañas = espejo(p('M312 398 L282 386 M322 376 L298 354'));
+// Las perritas Mel (blanca y marrón) y Lana (negra, de pelo alborotado): sueltas, con su cuenco, y las dos juntas.
+const pelo = (x, y, rx, ry, n, f, m = 24) => { let d = ''; for (let i = 0; i < n * 2; i++) { const a = Math.PI * (i + (i % 2 ? 0 : .45)) / n - Math.PI / 2, q = i % 2 ? -m : 0; d += (i ? 'L' : 'M') + (x + (rx + q) * Math.cos(a)).toFixed(1) + ' ' + (y + (ry + q) * Math.sin(a)).toFixed(1); } return p(d + 'Z', f); };
+const ojazo = (x, y, f) => e(x, y, 37, 42, f) + ojo(x, y + 2, 21);
 const chapa = (f, letra) => p('M450 838 Q372 780 384 736 Q408 700 450 736 Q492 700 516 736 Q528 780 450 838 Z', f) + p(letra);
-const HOCICO = '#fff1dc', MIEL = '#f2b04e', LANA = '#fffaf2';
-const morro = f => p('M450 440 Q500 440 540 485 Q595 520 560 570 Q500 606 450 562 Q400 606 340 570 Q305 520 360 485 Q400 440 450 440 Z', f) + p('M416 580 Q450 640 484 580 Q466 578 450 562 Q434 578 416 580 Z', '#ff7f96') + p('M450 438 Q508 438 500 474 Q484 512 450 514 Q416 512 400 474 Q392 438 450 438 Z', '#5a4a6a') + p('M450 514 V560');
+const NATA = '#fffaf2', CHOCO = '#84502f', NEGRO = '#5a5370', CANELA = '#cf9560';
+const nariz = f => p('M450 474 Q502 474 496 508 Q482 542 450 544 Q418 542 404 508 Q398 474 450 474 Z', f);
 const MEL =
-  p('M620 900 Q700 860 690 760 Q700 690 750 720 Q800 860 650 985 Z', MIEL) +
-  p('M325 620 Q225 780 245 960 Q255 1040 450 1040 Q645 1040 655 960 Q675 780 575 620 Z', MIEL) + p('M450 700 Q560 740 548 880 Q538 990 450 990 Q362 990 352 880 Q340 740 450 700 Z', HOCICO) +
-  espejo(e(338, 1008, 86, 54, HOCICO) + p('M318 990 V1025 M358 990 V1025')) +
-  p('M450 180 Q655 180 668 400 Q678 640 450 650 Q222 640 232 400 Q245 180 450 180 Z', MIEL) + p('M450 184 Q500 260 482 360 Q470 420 450 438 Q430 420 418 360 Q400 260 450 184 Z', HOCICO) +
-  espejo(p('M345 205 Q240 120 165 200 Q105 300 150 450 Q215 460 250 390 Q262 280 345 205 Z', '#c97f2c')) +
-  morro(HOCICO) + ojo(345, 400, 26) + ojo(555, 400, 26) + pestañas + e(290, 480, 32, 21, '#ff9d9d') + e(610, 480, 32, 21, '#ff9d9d') +
-  p('M302 625 Q450 700 598 625 L612 680 Q450 765 288 680 Z', ROSA) + chapa(AMAR, 'M424 796 V758 L450 784 L476 758 V796') + lazo(590, 190, ROSA, 22);
+  p('M600 960 Q700 900 690 780 L735 800 L745 745 L785 790 L815 760 Q850 900 760 990 Q690 1030 610 1020 Z', CHOCO) +
+  p('M325 620 Q225 780 245 960 Q255 1040 450 1040 Q645 1040 655 960 Q675 780 575 620 Z', NATA) +
+  espejo(p('M300 665 Q225 790 243 930 Q315 920 335 830 Q350 740 300 665 Z', CHOCO)) +
+  espejo(e(338, 1008, 86, 54, NATA) + p('M318 990 V1025 M358 990 V1025')) +
+  espejo(p('M262 350 Q195 200 225 50 Q350 95 425 215 Z', CHOCO) + p('M288 290 Q250 200 262 120 Q325 155 362 215 Z', '#f0b9a0')) +
+  p('M450 190 Q600 185 640 330 L690 420 L655 430 L680 500 L635 505 L640 565 L590 560 Q530 650 450 650 Q370 650 310 560 L260 565 L265 505 L220 500 L245 430 L210 420 L260 330 Q300 185 450 190 Z', NATA) +
+  p('M505 194 Q612 215 640 330 L690 420 L655 430 Q635 495 565 482 Q495 465 508 380 Q525 290 505 194 Z', CHOCO) + p('M395 194 Q288 215 260 330 L210 420 L245 430 Q300 400 305 330 Q330 250 395 194 Z', CHOCO) +
+  p('M390 566 Q450 580 510 566 Q505 636 450 638 Q395 636 390 566 Z', '#ff7f96') + p('M450 542 V568 M370 545 Q400 590 450 568 Q500 590 530 545') +
+  nariz('#a5654a') + ojazo(357, 405, '#bfe3a0') + ojazo(553, 405, '#ffd27a') +
+  p('M305 640 Q450 715 595 640 L612 695 Q450 772 288 695 Z', ROSA) + chapa(AMAR, 'M424 796 V758 L450 784 L476 758 V796');
 const LANITA =
-  nube(700, 800, 82, 82, 8, LANA) + nube(450, 840, 215, 200, 15, LANA) + nube(450, 870, 110, 115, 10, '#ffe3ec') +
-  espejo(nube(325, 1000, 88, 52, 9, LANA)) +
-  nube(450, 405, 212, 215, 13, LANA) + espejo(nube(205, 440, 78, 150, 11, '#ecd9c0')) + nube(450, 225, 112, 72, 9, '#ecd9c0') +
-  morro('#ffffff') + ojo(355, 400, 26) + ojo(545, 400, 26) + espejo(p('M322 398 L294 386 M332 376 L308 354')) + e(318, 482, 30, 20, '#ff9d9d') + e(582, 482, 30, 20, '#ff9d9d') +
-  p('M302 640 Q450 705 598 640 L612 695 Q450 770 288 695 Z', '#3fc4d8') + chapa(ROSA, 'M434 754 V796 H470') + lazo(450, 150, '#3fc4d8');
+  p('M610 960 Q690 900 680 800 L715 820 L725 760 L765 800 L800 765 L805 850 L835 860 Q820 1000 620 1020 Z', NEGRO) +
+  pelo(450, 840, 225, 205, 17, NEGRO, 26) + p('M380 700 H520 L545 800 L515 815 L525 870 L490 870 L480 925 L450 895 L420 925 L410 870 L375 870 L385 815 L355 800 Z', NATA) +
+  espejo(e(335, 1005, 88, 52, '#ecd9c0') + p('M315 988 V1022 M355 988 V1022')) +
+  espejo(p('M262 380 L205 340 L222 305 L165 265 L185 225 L130 140 Q275 130 395 235 Z', NEGRO) + p('M282 305 L238 265 L246 240 L212 195 Q285 200 345 245 Z', '#a596b8')) +
+  pelo(450, 405, 222, 222, 17, NEGRO, 28) +
+  p('M345 470 Q400 440 450 470 Q500 440 555 470 L625 500 L590 535 L618 580 L568 590 L575 640 L525 628 L505 690 L470 655 L450 705 L430 655 L395 690 L375 628 L325 640 L332 590 L282 580 L310 535 L275 500 Z', CANELA) +
+  p('M395 570 Q450 590 505 570 Q500 632 450 634 Q400 632 395 570 Z', '#ff7f96') + p('M450 542 V572 M385 555 Q410 590 450 572 Q490 590 515 555') +
+  nariz('#3d3650') + ojazo(357, 392, '#ffb35c') + ojazo(543, 392, '#ffb35c') +
+  p('M450 175 L475 235 L510 190 L515 250 L560 225 L535 305 L490 290 L470 335 L450 300 L430 335 L410 290 L365 305 L340 225 L385 250 L390 190 L425 235 Z', '#786f92') +
+  p('M322 648 L375 628 L395 690 L430 655 L450 705 L470 655 L505 690 L525 628 L578 648 L612 700 Q450 780 288 700 Z', '#3fc4d8') + chapa(AMAR, 'M434 754 V796 H470');
 const TRAZO = k => `stroke-width="${(12 / k).toFixed(1)}"`;
 const conCuenco = (perra, f, nombre) => `<g transform="translate(63 -18) scale(.86)" ${TRAZO(.86)}>${perra}</g>` + p('M255 925 H645 L690 1070 H210 Z', f) + e(450, 925, 195, 34, '#b5753f') + `<g stroke-width="15">${p(nombre)}</g>`;
 
@@ -63,11 +70,11 @@ const DIBUJOS = [
 
 { id: 'mel', nombre: 'la perrita Mel', a: 1, fondo: '#b9e88a', musica: 'alegria', frase: '¡Guau, guau! ¡Soy Mel! ¡Qué guapa me has dejado!', svg: conCuenco(MEL, ROSA, 'M335 1042 V982 L365 1018 L395 982 V1042 M470 982 H428 V1042 H470 M428 1012 H464 M508 982 V1042 H552') },
 
-{ id: 'lana', nombre: 'la perrita Lana', a: 1, fondo: '#ff9ec7', musica: 'alegria', frase: '¡Guau, guau! ¡Soy Lana! ¡Me encanta mi pelo de colores!', svg: conCuenco(LANITA, '#3fc4d8', 'M302 982 V1042 H342 M368 1042 L394 982 L420 1042 M378 1022 H410 M452 1042 V982 L496 1042 V982 M528 1042 L554 982 L580 1042 M538 1022 H570') },
+{ id: 'lana', nombre: 'la perrita Lana', a: 1, fondo: '#ff9ec7', musica: 'alegria', frase: '¡Guau, guau! ¡Soy Lana! ¡Me encanta mi pelo alborotado!', svg: conCuenco(LANITA, '#3fc4d8', 'M302 982 V1042 H342 M368 1042 L394 982 L420 1042 M378 1022 H410 M452 1042 V982 L496 1042 V982 M528 1042 L554 982 L580 1042 M538 1022 H570') },
 
 { id: 'mel-lana', nombre: 'las perritas Mel y Lana', a: 1, fondo: '#ffd94a', musica: 'jingle', frase: '¡Guau, guau! ¡Somos Mel y Lana, y te queremos mucho!', svg:
-  p('M450 330 Q290 215 305 125 Q340 40 450 118 Q560 40 595 125 Q610 215 450 330 Z', ROJO) +
-  `<g transform="translate(-52 352) scale(.64)" ${TRAZO(.64)}>${MEL}</g><g transform="translate(378 352) scale(.64)" ${TRAZO(.64)}>${LANITA}</g>` },
+  p('M450 355 Q290 240 305 150 Q340 65 450 143 Q560 65 595 150 Q610 240 450 355 Z', ROJO) +
+  `<g transform="translate(-100 385) scale(.62)" ${TRAZO(.62)}>${MEL}</g><g transform="translate(360 385) scale(.62)" ${TRAZO(.62)}>${LANITA}</g>` },
 
 { id: 'reno', nombre: 'el reno', fondo: '#7be0b0', musica: 'jingle', frase: '¡Hola! ¡Soy Rodolfo y mi nariz brilla mucho!', svg:
   espejo(p('M360 300 Q300 250 310 160 Q250 190 215 130 Q250 140 270 100 Q290 130 312 112 Q305 60 345 40 Q360 70 355 120 Q380 110 400 130 Q390 170 358 172 Q365 230 415 270 Z', CREMA)) +
