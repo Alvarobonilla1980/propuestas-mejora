@@ -137,6 +137,24 @@ with sync_playwright() as p:
     firma(0); firma(0); bt('Cerrar evaluación'); pg.wait_for_selector('text=Guardar PDF'); ok(pg.evaluate('E.at(-1).estado') == 'cerrada' and pg.locator('dl div > b', has_text='—').count() == 5, 'se cierra con huecos y no salen como No'); descarga(lambda: bt('Guardar PDF'), 'con-huecos.pdf')
     ok(pg.evaluate('actuales().length') == n0 + 1 and pg.evaluate('new Set(actuales().map(claveOp)).size') == 1, 'sin nº sigue siendo el mismo operario')
     ok(pg.evaluate("sanea(JSON.parse(JSON.stringify(E.at(-1)))).estado") == 'cerrada', 'con huecos sigue cerrada al pasar a otro móvil'); pg.goto(URL + '#kpi'); pg.wait_for_selector('.kpis'); pg.set_viewport_size({'width': 320, 'height': 600})
+    # tabla de polivalencia
+    g = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block').new_page(); g.set_default_timeout(5000); g.on('pageerror', lambda e: errs.append(str(e))); g.goto(URL); g.wait_for_selector('.vacio')
+    g.evaluate('''() => { const gente = ['Ana Ejemplo', 'Bruno Ejemplo', 'Carla de Ejemplo Larguísimo', 'Darío Ejemplo', 'Elena Ejemplo', 'Pepito Ejemplo'];
+      gente.forEach((n, o) => ['Flejado', 'Carretilla', 'Secuenciación línea 1', 'Recepción', 'Expedición de embalajes', 'Limpieza', 'Reparación'].forEach((p, i) => { const v = (o * 3 + i * 2) % 7; if (v > 5) return;
+        const r = crear(); Object.assign(r, {nombre: n, num: '10' + o, puesto: p, centro: 'Centro', turno: o % 2 ? 'B' : 'A', evaluador: 'Ev', res: v === 5 ? 'apto' : v ? 'form' : 'noap', estado: 'cerrada', prox: v === 2 ? '2026-01-01' : ''});
+        r.con.forEach(c => c.r = 'si'); r.niv.forEach((x, j) => { x.r = j < v ? 'si' : 'no'; }); E.push(r); })); ir('operarios'); }''')
+    g.get_by_role('button', name='Tabla de polivalencia').click(); g.wait_for_selector('.tabla'); g.screenshot(path=os.path.join(CAP, '23-tabla.png'), full_page=True)
+    ok(g.locator('.tabla tbody tr').count() == 6 and g.locator('.tabla thead button').count() == 7 and g.evaluate("[...document.querySelectorAll('.tabla tfoot td')].map(t => +t.textContent).join() === polivalencia().pus.map(p => E.filter(r => r.puesto === p.n && nivelDe(r) > 2 && r.res !== 'noap').length).join()"), 'tabla: operarios, puestos y cuántos trabajan solos')
+    g.get_by_role('button', name='Flejado', exact=True).click(); ok(g.evaluate("(v => v.join() === v.slice().sort((a, b) => b - a).join())([...document.querySelectorAll('.tabla tbody tr')].map(t => parseInt((t.children[3].querySelector('button') || {textContent: '-1'}).textContent)))") and g.evaluate("document.querySelectorAll('.tabla thead th')[3].textContent") == 'Flejado', 'al tocar un puesto salen primero los mejores')
+    g.select_option('[aria-label="Filtrar por turno"]', 'a'); ok(g.locator('.tabla tbody tr').count() == 3, 'filtro por turno'); g.select_option('[aria-label="Filtrar por turno"]', '')
+    g.locator('.tabla td button').first.click(); g.wait_for_selector('dl'); g.click('.redondo'); ok(g.locator('.tabla').count() == 1, 'de la celda a la evaluación y vuelta')
+    ok(g.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'la tabla no descuadra la pantalla'); bt2 = lambda t: g.get_by_role('button', name=t, exact=True).click(); bt2('Hacer PDF de la tabla'); g.wait_for_selector('text=Guardar PDF')
+    with g.expect_download() as d: bt2('Guardar PDF')
+    d.value.save_as(os.path.join(CAP, 'tabla.pdf')); ok(b'/MediaBox [0 0 841.89 595.28]' in open(os.path.join(CAP, 'tabla.pdf'), 'rb').read(), 'PDF apaisado')
+    g.evaluate("window.print = () => { window._imp = document.querySelectorAll('#papel img').length; }"); bt2('Imprimir'); g.wait_for_function('window._imp === 1'); g.pdf(path=os.path.join(CAP, 'tabla-impresa.pdf'), prefer_css_page_size=True, print_background=True)
+    ok(open(os.path.join(CAP, 'tabla-impresa.pdf'), 'rb').read().count(b'/Type /Page\n') == 1, 'se imprime en una hoja'); g.evaluate("dispatchEvent(new Event('afterprint'))")
+    # muchos operarios y puestos: varias hojas
+    ok(g.evaluate('''async () => { for (let o = 0; o < 45; o++) for (let i = 0; i < 24; i++) { const r = crear(); Object.assign(r, {nombre: 'Op ' + o, num: '9' + o, puesto: 'Puesto ' + i, res: 'form', estado: 'cerrada'}); E.push(r); } memo = {}; return (await hojasTabla()).length; }''') >= 6, 'si no cabe, sigue en más hojas'); g.context.close()
     # pasar la app
     pg.goto(URL + '#pasar'); pg.wait_for_function("(document.querySelector('#pant img') || {}).naturalWidth > 200"); pg.evaluate("void (navigator.share = async d => { window._txt = d.text; })")
     bt('Enviar por WhatsApp u otra app'); ok('/propuestas-mejora/competencias/' in pg.evaluate('window._txt') and ancho(), 'pasar la app: QR y mensaje con el enlace'); pg.set_viewport_size({'width': 390, 'height': 844}); foto('14-pasar')

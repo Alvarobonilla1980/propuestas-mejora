@@ -123,6 +123,23 @@ dialog::backdrop{background:rgba(8,25,30,.6)}
 dialog h3{margin:0 0 6px;font-size:20px;overflow-wrap:anywhere}dialog p{margin:0 0 14px;color:var(--suave)}
 #lienzo{display:block;width:100%;height:min(46vh,250px);border:2px dashed #bccddd;border-radius:12px;touch-action:none;background:#fff;margin-bottom:12px}
 .fila{display:flex;gap:8px}.fila .boton{margin:0}
+.tabla{overflow:auto;max-height:68vh;max-height:68svh;border:1px solid var(--linea);border-radius:14px;background:#fff;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.tabla table{border-collapse:separate;border-spacing:0;font-size:14px}
+.tabla th,.tabla td{padding:0;border-bottom:1px solid var(--linea);font-weight:400}
+.tabla thead th{position:sticky;top:0;z-index:2;background:#fff;vertical-align:bottom}
+.tabla th:first-child{position:sticky;left:0;z-index:1;background:#fff;width:128px;min-width:128px;max-width:128px;border-right:1px solid var(--linea)}
+.tabla thead th:first-child{z-index:3;padding:8px;text-align:left;color:var(--suave);font-size:13px}
+.tabla th button{display:block;width:100%;text-align:left;padding:8px;min-height:44px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.tabla thead button{writing-mode:vertical-rl;transform:rotate(180deg);width:46px;height:132px;padding:8px 4px;overflow:hidden}
+.tabla thead button[aria-pressed=true]{background:var(--sol);border-radius:0 0 10px 10px}
+.tabla td{width:46px;min-width:46px;height:46px;text-align:center}
+.tabla td button,.muestra{display:inline-flex;align-items:center;justify-content:center;position:relative;width:40px;height:40px;border-radius:9px;font-weight:700;font-size:16px}
+.tabla td sup,.muestra sup{font-size:11px;line-height:1;margin:-10px 0 0 1px}
+.n0{background:#fff;box-shadow:inset 0 0 0 1.5px #8fa3b7;color:var(--tinta)}.n1{background:#85b9e3;color:#0b1a2b}.n2{background:#5fa5db;color:#0b1a2b}.n3{background:#2f86c9;color:#0b1a2b}.n4{background:#0a62ab;color:#fff}.n5{background:#06396b;color:#fff}
+.tabla tfoot th,.tabla tfoot td{position:sticky;bottom:0;background:var(--claro);font-weight:700;border-bottom:0}
+.tabla tfoot th:first-child{background:var(--claro);z-index:2;padding:8px;text-align:left;font-size:13px}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--suave);margin-bottom:12px}.leyenda span{display:inline-flex;align-items:center;gap:5px}.muestra{width:24px;height:24px;font-size:13px;border-radius:6px}
+.sel.dos{grid-template-columns:1fr 1fr}
 .sel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
 select{width:100%;min-width:0;min-height:46px;border:1px solid #bccddd;border-radius:10px;padding:8px;background:#fff;font:inherit;font-size:15px;color:inherit}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
@@ -142,6 +159,7 @@ select{width:100%;min-width:0;min-height:46px;border:1px solid #bccddd;border-ra
   body.imprime>*:not(#papel){display:none!important}
   body.imprime #papel{display:block}
   #papel img{display:block;width:210mm;height:296.5mm;break-after:page}
+  #papel.ancha img{width:297mm;height:209.5mm}
   #papel img:last-child{break-after:auto}
 }
 /* Fallo del iPhone: en una app de la pantalla de inicio el borde de abajo se queda corto (ver escritorio/index.html). */
@@ -453,7 +471,7 @@ function pintar() {
   const r = que === 'e' && E.find(x => x.id === id);
   if (aqui !== antes) {
     altura[antes] = scrollY; const [q0, id0] = antes.split('/');
-    if (r && !(q0 === 'e' && (id0 === id || !E.some(x => x.id === id0) || (padre[id0] || '').startsWith('e/' + id)))) padre[id] = /^(e|operarios|puestos|kpi)$/.test(q0) ? antes : '';
+    if (r && !(q0 === 'e' && (id0 === id || !E.some(x => x.id === id0) || (padre[id0] || '').startsWith('e/' + id)))) padre[id] = /^(e|operarios|puestos|kpi|tabla)$/.test(q0) ? antes : '';
   }
   const y = aqui === antes ? scrollY : que === 'e' ? 0 : altura[aqui] || 0; antes = aqui;
   $('#dock').hidden = true;
@@ -467,6 +485,7 @@ function pintar() {
   else if (que === 'actividad' && esAdmin()) verActividad();
   else if (que === 'operarios' || que === 'puestos') verGrupos(que, id && decodeURIComponent(id));
   else if (que === 'kpi') verKpi();
+  else if (que === 'tabla') verTabla();
   else verLista();
   scrollTo(0, y);
 }
@@ -569,7 +588,77 @@ function verGrupos(que, abierto) {
     }, h('div', {class: 'vacio'}, g.size ? 'No se ha encontrado nada con esa búsqueda.' : 'Aquí saldrán los ' + que + ' cuando hagas la primera evaluación.'));
   };
   lista();
-  $('#pant').replaceChildren(h('input', {type: 'search', style: 'margin-bottom:12px', 'aria-label': 'Buscar', placeholder: op ? 'Buscar por nombre, nº o puesto…' : 'Buscar por puesto u operario…', value: buscaG[que], oninput: e => { buscaG[que] = e.target.value; lista(); }}), caja);
+  $('#pant').replaceChildren(...(actuales().length ? [h('button', {class: 'boton dos', onclick: () => { deTabla = que; ir('tabla'); }}, 'Tabla de polivalencia: quién sabe hacer qué')] : []), h('input', {type: 'search', style: 'margin:4px 0 12px', 'aria-label': 'Buscar', placeholder: op ? 'Buscar por nombre, nº o puesto…' : 'Buscar por puesto u operario…', value: buscaG[que], oninput: e => { buscaG[que] = e.target.value; lista(); }}), caja);
+}
+
+// ───────── Tabla de polivalencia: operarios × puestos, con el nivel de cada uno (última evaluación cerrada)
+let deTabla = 'operarios', ordenT = ''; const FT = {centro: '', turno: ''}, sitioT = {x: 0, y: 0};
+const solo = r => nivelDe(r) >= 3 && r.res !== 'noap';   // nivel 3: trabaja solo y sin supervisión
+const marcaT = r => r.res === 'apto' ? '✓' : r.res === 'noap' ? '✕' : '';   // además del color: nunca solo por el color
+function polivalencia() {
+  const todas = actuales(), rs = todas.filter(r => Object.keys(FT).every(k => !FT[k] || plano(r[k].trim()) === FT[k])), ops = new Map(), pus = new Map();
+  for (const r of rs.slice().sort((a, b) => b.fecha.localeCompare(a.fecha))) {
+    const o = claveOp(r), u = clavePu(r);
+    if (!ops.has(o)) ops.set(o, {k: o, n: r.nombre, num: r.num, c: new Map()});
+    if (!pus.has(u)) pus.set(u, {k: u, n: r.puesto, solos: 0});
+    ops.get(o).c.set(u, r); if (solo(r)) pus.get(u).solos++;
+  }
+  if (!pus.has(ordenT)) ordenT = '';
+  const val = o => { const r = o.c.get(ordenT); return !r ? -1 : r.res === 'noap' ? 0 : nivelDe(r) + 1; };
+  return {todas, ops: [...ops.values()].sort((a, b) => (ordenT && val(b) - val(a)) || a.n.localeCompare(b.n, 'es')), pus: [...pus.values()].sort((a, b) => a.n.localeCompare(b.n, 'es', {numeric: true}))};
+}
+function verTabla() {
+  cabecera('Tabla de polivalencia', 'Quién sabe hacer qué', volver(deTabla));
+  const {todas, ops, pus} = polivalencia();
+  if (!todas.length) return $('#pant').replaceChildren(h('div', {class: 'vacio'}, 'La tabla saldrá cuando cierres la primera evaluación.'));
+  const elige = (k, t) => { const v = new Map(); for (const r of todas) if (r[k].trim()) v.set(plano(r[k].trim()), r[k].trim());
+    return h('select', {'aria-label': 'Filtrar por ' + t.toLowerCase(), onchange: e => { FT[k] = e.target.value; pintar(); }}, h('option', {value: ''}, t + ': todos'), [...v].sort().map(([x, n]) => { const o = h('option', {value: x}, n); o.selected = FT[k] === x; return o; })); };
+  const pocos = pus.filter(p => p.solos < 2), n = cuantas.tabla || 60, muestra = (c, t) => h('i', {class: 'muestra ' + c, style: 'font-style:normal'}, t);
+  const celda = (o, p) => { const r = o.c.get(p.k); return h('td', {}, r && h('button', {class: 'n' + nivelDe(r), 'aria-label': o.n + ', ' + p.n + ': nivel ' + nivelDe(r) + ', ' + RES[r.res][0] + (vencida(r) ? ', toca evaluar' : ''), onclick: () => ir('e/' + r.id)}, nivelDe(r), h('sup', {}, marcaT(r) + (vencida(r) ? '!' : '')))); };
+  const caja = h('div', {class: 'tabla', onscroll: e => { sitioT.x = e.target.scrollLeft; sitioT.y = e.target.scrollTop; }}, h('table', {},
+    h('thead', {}, h('tr', {}, h('th', {}, 'Toca un puesto para ver primero a quien mejor lo hace'), pus.map(p => h('th', {scope: 'col'}, h('button', {'aria-pressed': String(ordenT === p.k), onclick: () => { ordenT = ordenT === p.k ? '' : p.k; sitioT.y = 0; pintar(); }}, p.n))))),
+    h('tbody', {}, ops.slice(0, n).map(o => h('tr', {}, h('th', {scope: 'row'}, h('button', {onclick: () => ir('operarios/' + encodeURIComponent(o.k))}, o.n)), pus.map(p => celda(o, p))))),
+    h('tfoot', {}, h('tr', {}, h('th', {scope: 'row'}, 'Trabajan solos (nivel 3 o más)'), pus.map(p => h('td', {}, p.solos))))));
+  $('#pant').replaceChildren(...[
+    h('div', {class: 'sel dos'}, elige('centro', 'Centro'), elige('turno', 'Turno')),
+    pocos.length > 0 && h('div', {class: 'aviso'}, h('b', {}, 'Difíciles de cubrir si falta alguien'), h('div', {}, pocos.slice(0, 8).map(p => p.n + ' (' + (p.solos ? 'solo 1 persona' : 'nadie') + ')').join(', ') + (pocos.length > 8 ? ' y ' + (pocos.length - 8) + ' más' : '') + ', contando a quien trabaja sin supervisión.')),
+    caja,
+    ops.length > n && h('button', {class: 'boton dos', onclick: () => { cuantas.tabla = n + 60; pintar(); }}, 'Ver más operarios (quedan ' + (ops.length - n) + ')'),
+    h('div', {class: 'leyenda'}, h('span', {}, 'Nivel:'), [0, 1, 2, 3, 4, 5].map(i => muestra('n' + i, i)), h('span', {}, h('b', {}, '✓'), 'Apto'), h('span', {}, h('b', {}, '✕'), 'No apto'), h('span', {}, h('b', {}, '!'), 'Toca evaluar'), h('span', {}, 'Vacío: sin evaluar')),
+    botonesPdf(() => hojasTabla(), ['polivalencia', FT.centro && limpio(FT.centro), FT.turno && limpio(FT.turno), hoy()], {pedir: 'Hacer PDF de la tabla', titulo: 'Tabla de polivalencia'})].filter(Boolean));
+  caja.scrollLeft = sitioT.x; caja.scrollTop = sitioT.y;
+}
+async function hojasTabla() {   // A4 apaisado; si no cabe, sigue en más hojas
+  const {ops, pus} = polivalencia(), AW = AL, AH = AN, M = 40, NOM = 200, CAB = 130, FIL = 25, hojas = [];
+  const logo = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'logo-ilunion.png'; });
+  const POR = Math.floor((AW - 2 * M - NOM) / 46), FILAS = Math.floor((AH - 86 - CAB - FIL - 66) / FIL), COL = {n0: '#fff', n1: '#85b9e3', n2: '#5fa5db', n3: '#2f86c9', n4: '#0a62ab', n5: '#06396b'};
+  let c; const f = (t, p = 400) => { c.font = p + ' ' + t + 'px system-ui, -apple-system, Roboto, sans-serif'; };
+  const corta = (s, w) => { if (c.measureText(s).width <= w) return s; while (s && c.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; };
+  const pon = (s, x, y, t, p, col = '#14253a', al = 'left') => { f(t, p); c.fillStyle = col; c.textAlign = al; c.fillText(s, x, y); };
+  const filtro = Object.keys(FT).filter(k => FT[k]).map(k => { const r = actuales().find(r => plano(r[k].trim()) === FT[k]); return (k === 'centro' ? 'Centro: ' : 'Turno: ') + (r ? r[k].trim() : ''); }).join(' · ') || 'Todos los centros y turnos';
+  for (let a = 0; a < ops.length; a += FILAS) for (let b = 0; b < pus.length; b += POR) {
+    const cv = document.createElement('canvas'); cv.width = AW * ESC; cv.height = AH * ESC; c = cv.getContext('2d'); c.scale(ESC, ESC); hojas.push(cv);
+    c.fillStyle = '#fff'; c.fillRect(0, 0, AW, AH); if (logo) c.drawImage(logo, M, 20, 148, 148 * logo.height / logo.width);
+    pon('Tabla de polivalencia', AW - M, 38, 21, 700, '#005da6', 'right'); pon(filtro + ' · ' + fechaES(hoy()), AW - M, 57, 13, 400, '#53657a', 'right');
+    c.fillStyle = '#005da6'; c.fillRect(M, 72, (AW - 2 * M) * .7, 4); c.fillStyle = '#ffd100'; c.fillRect(M + (AW - 2 * M) * .7, 72, (AW - 2 * M) * .3, 4);
+    const ps = pus.slice(b, b + POR), os = ops.slice(a, a + FILAS), w = Math.min(90, (AW - 2 * M - NOM) / ps.length), y0 = 86 + CAB, ancho = NOM + w * ps.length;
+    ps.forEach((p, i) => { c.save(); c.translate(M + NOM + i * w + w / 2 + 4, y0 - 7); c.rotate(-Math.PI / 2); f(12, 600);
+      const ls = ['']; for (const x of p.n.split(/\s+/)) { const u = ls[ls.length - 1], t = u ? u + ' ' + x : x; if (ls.length === 3 || !u || c.measureText(t).width <= CAB - 12) ls[ls.length - 1] = t; else ls.push(x); }   // hasta 3 líneas
+      ls.forEach((l, j) => pon(corta(l, CAB - 12), 0, (j - (ls.length - 1) / 2) * 14, 12, 600)); c.restore(); });
+    pon('Operario', M + 6, y0 - 8, 12.5, 600, '#53657a');
+    os.forEach((o, j) => {
+      const y = y0 + j * FIL; c.strokeStyle = '#dbe6f0'; c.lineWidth = 1; c.beginPath(); c.moveTo(M, y); c.lineTo(M + ancho, y); c.stroke();
+      f(13); const con = o.n + (o.num.trim() ? '  ' + o.num.trim() : ''); pon(c.measureText(con).width <= NOM - 12 ? con : corta(o.n, NOM - 12), M + 6, y + 17, 13, 400);
+      ps.forEach((p, i) => { const r = o.c.get(p.k); if (!r) return; const n = nivelDe(r), x = M + NOM + i * w + w / 2 - 19;
+        c.fillStyle = COL['n' + n]; c.beginPath(); c.rect(x, y + 2, 38, FIL - 4); c.fill(); if (!n) { c.strokeStyle = '#8fa3b7'; c.stroke(); }
+        pon(n + (marcaT(r) ? ' ' + marcaT(r) : '') + (vencida(r) ? ' !' : ''), x + 19, y + 17, 13, 700, n > 3 ? '#fff' : '#0b1a2b', 'center'); });
+    });
+    const yt = y0 + os.length * FIL; c.fillStyle = '#e4f0fa'; c.fillRect(M, yt, ancho, FIL); pon('Trabajan solos (nivel 3 o más)', M + 6, yt + 17, 12.5, 700);
+    ps.forEach((p, i) => pon(String(p.solos), M + NOM + i * w + w / 2, yt + 17, 13, 700, '#14253a', 'center'));
+    pon('Nivel de autonomía de 0 a 5 en la última evaluación cerrada.  ✓ Apto   ✕ No apto   ! Toca evaluar   Vacío: sin evaluar', M, AH - 24, 11, 400, '#53657a');
+  }
+  hojas.forEach((cv, i) => { c = cv.getContext('2d'); pon((i + 1) + ' / ' + hojas.length, AW - M, AH - 24, 11, 400, '#53657a', 'right'); });
+  return hojas;
 }
 
 // Indicadores: situación actual de cada operario en cada puesto
@@ -593,6 +682,7 @@ function verKpi() {
   const meses = [5, 4, 3, 2, 1, 0].map(i => { const m = new Date(d.getFullYear(), d.getMonth() - i, 1); return [m.toLocaleDateString('es-ES', {month: 'long', year: 'numeric'}), cerradas.filter(r => r.fecha.startsWith(iso(m).slice(0, 7))).length]; });
   const maxM = Math.max(...meses.map(m => m[1]));
   $('#pant').replaceChildren(
+    h('button', {class: 'boton dos', onclick: () => { deTabla = 'kpi'; ir('tabla'); }}, 'Tabla de polivalencia: quién sabe hacer qué'),
     h('div', {class: 'sel'}, [['centro', 'Centro'], ['puesto', 'Puesto'], ['turno', 'Turno']].map(([k, t]) =>
       h('select', {'aria-label': 'Filtrar por ' + t.toLowerCase(), onchange: e => { FK[k] = e.target.value; pintar(); }}, h('option', {value: ''}, t), [...val[k]].map(([v, x]) => { const o = h('option', {value: v}, x); o.selected = FK[k] === v; return o; })))),
     h('div', {class: 'kpis'},
@@ -957,8 +1047,8 @@ async function hojasDe(r, blanco) {
   });
   return hojas;
 }
-function pdfDeHojas(hojas) {
-  const PW = 595.28, PH = 841.89, partes = [], offs = []; let len = 0;
+function pdfDeHojas(hojas, titulo = 'Evaluacion de competencia en el puesto') {
+  const tumbada = hojas[0].width > hojas[0].height, PW = tumbada ? 841.89 : 595.28, PH = tumbada ? 595.28 : 841.89, partes = [], offs = []; let len = 0;
   const pon = x => { const b = typeof x === 'string' ? new TextEncoder().encode(x) : x; partes.push(b); len += b.length; };
   const obj = (n, c) => { offs[n] = len; pon(n + ' 0 obj\n'); for (const x of [].concat(c)) pon(x); pon('\nendobj\n'); };
   const n = hojas.length;
@@ -974,7 +1064,7 @@ function pdfDeHojas(hojas) {
   });
   const total = 3 + n * 3, xref = len;
   pon('xref\n0 ' + total + '\n0000000000 65535 f \n' + offs.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') +
-    'trailer\n<< /Size ' + total + ' /Root 1 0 R /Info << /Title (Evaluacion de competencia en el puesto) >> >>\nstartxref\n' + xref + '\n%%EOF');
+    'trailer\n<< /Size ' + total + ' /Root 1 0 R /Info << /Title (' + titulo + ') >> >>\nstartxref\n' + xref + '\n%%EOF');
   return new Blob(partes, {type: 'application/pdf'});
 }
 const limpio = s => plano(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -983,30 +1073,36 @@ const comparte = f => !!(navigator.canShare && navigator.canShare({files: [f]}))
 // Botones de enviar, guardar e imprimir. En el iPhone solo se puede compartir justo al tocar (el PDF se prepara antes,
 // al abrir la pantalla) y las tres cosas están en su menú de compartir: por eso allí sale un solo botón.
 function botonPdf(r, borrador) {
-  const marca = r.mod, caja = h('div', {class: 'pdf'}, h('button', {class: 'boton dos', disabled: true}, 'Preparando PDF…'));
+  const marca = r.mod;
+  return botonesPdf(() => hojasDe(r), ['evaluacion', limpio(r.nombre), limpio(r.puesto), r.fecha], {pedir: borrador && 'PDF sin cerrar', nota: borrador && 'Todavía sin cerrar: el PDF lo dice abajo.', vale: () => r.mod === marca});
+}
+// pedir: texto del botón si solo se hace al pedirlo (si no, se hace al abrir la pantalla); vale: false si lo hecho ya no sirve
+function botonesPdf(hacer, nombre, {pedir, nota, titulo, vale = () => true} = {}) {
+  const caja = h('div', {class: 'pdf'}, h('button', {class: 'boton dos', disabled: true}, 'Preparando PDF…'));
   let f, hojas;
-  const b = (t, g, c = '') => h('button', {class: 'boton' + c, onclick: () => r.mod === marca ? g() : pintar()}, t);
+  const b = (t, g, c = '') => h('button', {class: 'boton' + c, onclick: () => vale() ? g() : pintar()}, t);
   const prepara = async () => {
     if (!caja.isConnected) return;
-    hojas = await hojasDe(r);
-    f = new File([pdfDeHojas(hojas)], 'evaluacion-' + [limpio(r.nombre), limpio(r.puesto), r.fecha].filter(Boolean).join('-') + '.pdf', {type: 'application/pdf'});
+    hojas = await hacer();
+    f = new File([pdfDeHojas(hojas, titulo)], nombre.filter(Boolean).join('-') + '.pdf', {type: 'application/pdf'});
     if (IOS && comparte(f)) { hojas.forEach(x => { x.width = x.height = 0; }); hojas = null; }   // libera memoria
-    const c = borrador ? ' dos' : '';
+    const c = pedir ? ' dos' : '';
     caja.replaceChildren(...(IOS && comparte(f) ? [b('Enviar, guardar o imprimir PDF', () => enviar(f, true), c), h('p', {}, 'Se abre el menú del iPhone: elige WhatsApp, «Guardar en Archivos» o «Imprimir».')]
       : [comparte(f) ? b('Enviar por WhatsApp o correo', () => enviar(f, true), c)
                      : b('Enviar por WhatsApp o correo', () => { bajar(f); toast('PDF descargado: adjúntalo en WhatsApp o en el correo'); }, c),
          b('Guardar PDF', () => bajar(f), ' dos'), b('Imprimir', () => imprimir(hojas), ' dos')]),
-      ...(borrador ? [h('p', {}, 'Todavía sin cerrar: el PDF lo dice abajo.')] : []));
+      ...(nota ? [h('p', {}, nota)] : []));
   };
   const va = () => setTimeout(() => prepara().catch(() => { caja.textContent = 'No se ha podido hacer el PDF'; }), 60);
-  if (borrador) caja.replaceChildren(h('button', {class: 'boton dos', onclick: e => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Preparando PDF…'; va(); }}, 'PDF sin cerrar')); else va();
+  if (pedir) caja.replaceChildren(h('button', {class: 'boton dos', onclick: e => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Preparando PDF…'; va(); }}, pedir)); else va();
   return caja;
 }
 async function imprimir(hojas) {
   const is = hojas.map(c => h('img', {src: c.toDataURL('image/jpeg', .9), alt: ''}));
-  $('#papel').replaceChildren(...is); await Promise.all(is.map(i => i.decode()));
+  const ancha = hojas[0].width > hojas[0].height, st = h('style', {}, ancha ? '@page{size:A4 landscape;margin:0}' : ''); document.head.append(st);
+  $('#papel').className = ancha ? 'ancha' : ''; $('#papel').replaceChildren(...is); await Promise.all(is.map(i => i.decode()));
   document.body.classList.add('imprime');
-  addEventListener('afterprint', () => { document.body.classList.remove('imprime'); $('#papel').replaceChildren(); }, {once: true});
+  addEventListener('afterprint', () => { document.body.classList.remove('imprime'); st.remove(); $('#papel').replaceChildren(); }, {once: true});
   print();
 }
 function enviar(f, siempre) {   // en un ordenador se descarga, salvo que se pida compartir
