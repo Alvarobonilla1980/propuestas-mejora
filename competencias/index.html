@@ -409,6 +409,11 @@ function claveOp(r) {
   return s.size === 1 ? [...s][0] : n;
 }
 const clavePu = r => plano(r.puesto.trim());
+// «pe» encuentra «Pepito» o «José Pérez»: cada palabra buscada tiene que ser el principio de alguna palabra
+const empieza = (q, ...textos) => { const ps = plano(textos.join(' ')).split(/[^a-z0-9]+/); return plano(q).split(/[^a-z0-9]+/).filter(Boolean).every(x => ps.some(p => p.startsWith(x))); };
+const contiene = (q, ...textos) => plano(textos.join(' ')).includes(plano(q));
+// Primero, lo que empieza así; si no hay nada, lo que lo lleve dentro
+const busqueda = (v, q, de, mas = () => []) => { if (!q) return v; const a = v.filter(x => empieza(q, ...de(x))); return a.length ? a : v.filter(x => contiene(q, ...de(x), ...mas(x))); };
 // Situación actual: la última evaluación cerrada de cada operario en cada puesto. De aquí salen operarios, puestos y KPI.
 function actuales() {
   const ult = new Map();
@@ -490,7 +495,7 @@ function verLista() {
   const caja = h('div');
   const lista = () => {
     const q = plano(busca.trim());
-    const v = E.filter(FI[filtro][1]).filter(r => !q || plano([r.nombre, r.num, r.puesto, r.linea, r.centro, r.evaluador, refDe(r)].join(' ')).includes(q))
+    const v = busqueda(E.filter(FI[filtro][1]), q, r => [r.nombre, r.num, r.puesto, r.linea], r => [r.centro, r.evaluador, refDe(r)])
       .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || b.creada - a.creada);
     caja.replaceChildren(...(v.length ? v.map(r => ficha(r, r.nombre || 'Sin nombre', r.puesto || 'Sin puesto', toca)) :
       [h('div', {class: 'vacio'}, E.length ? 'No hay ninguna evaluación aquí.' : 'Todavía no hay evaluaciones. Toca el botón amarillo para hacer la primera.')]));
@@ -512,18 +517,19 @@ const ficha = (r, t1, t2, toca) => h('button', {class: 'item con', onclick: () =
 const buscaG = {operarios: '', puestos: ''};
 function verGrupos(que, abierto) {
   const op = que === 'operarios', toca = tocan(), g = new Map();
-  for (const r of actuales().sort((a, b) => b.fecha.localeCompare(a.fecha))) {
-    const k = op ? claveOp(r) : clavePu(r);
-    if (!g.has(k)) g.set(k, {k, n: op ? r.nombre : r.puesto, sub: op ? [r.num && 'Nº ' + r.num, r.centro].filter(Boolean).join(' · ') : '', rs: []});
-    g.get(k).rs.push(r);
+  for (const r of [...actuales().sort((a, b) => b.fecha.localeCompare(a.fecha)), ...E.filter(r => r.estado === 'abierta')]) {
+    const k = op ? claveOp(r) : clavePu(r); if (!k) continue;
+    if (!g.has(k)) g.set(k, {k, n: op ? r.nombre : r.puesto, sub: op ? [r.num && 'Nº ' + r.num, r.centro].filter(Boolean).join(' · ') : '', rs: [], sin: []});
+    g.get(k)[r.estado === 'cerrada' ? 'rs' : 'sin'].push(r);
   }
   const x = abierto && g.get(abierto);
   if (x) {
     cabecera(x.n, x.sub || 'Puesto de trabajo', volver(que));
     const rs = x.rs.sort((a, b) => nivelDe(b) - nivelDe(a) || (op ? a.puesto.localeCompare(b.puesto) : a.nombre.localeCompare(b.nombre)));
     const ids = new Set(rs.map(r => r.id)), otras = E.filter(r => r.estado === 'cerrada' && !ids.has(r.id) && (op ? claveOp(r) : clavePu(r)) === x.k).sort((a, b) => b.fecha.localeCompare(a.fecha));
-    const una = r => ficha(r, op ? r.puesto : r.nombre, op ? r.centro : r.num && 'Nº ' + r.num, toca);
-    $('#pant').replaceChildren(h('h2', {}, op ? 'Puestos en los que está evaluado' : 'Operarios evaluados'), ...rs.map(una),
+    const una = r => ficha(r, (op ? r.puesto : r.nombre) || (op ? 'Sin puesto' : 'Sin nombre'), op ? r.centro : r.num && 'Nº ' + r.num, toca);
+    $('#pant').replaceChildren(...(rs.length ? [h('h2', {}, op ? 'Puestos en los que está evaluado' : 'Operarios evaluados'), ...rs.map(una)] : []),
+      ...(x.sin.length ? [h('h2', {}, 'Sin terminar'), ...x.sin.map(una)] : []),
       ...(otras.length ? [h('h2', {}, 'Evaluaciones anteriores'), ...otras.map(una)] : []));
     return;
   }
@@ -531,16 +537,16 @@ function verGrupos(que, abierto) {
   const caja = h('div');
   const lista = () => {
     const q = plano(buscaG[que].trim());
-    const v = [...g.values()].filter(x => !q || plano(x.n + ' ' + x.sub).includes(q)).sort((a, b) => a.n.localeCompare(b.n, 'es'));
+    const v = busqueda([...g.values()], q, x => [x.n, x.sub, ...[...x.rs, ...x.sin].map(r => op ? r.puesto : r.nombre)]).sort((a, b) => a.n.localeCompare(b.n, 'es'));
     caja.replaceChildren(...(v.length ? v.map(x => {
       const a = x.rs.filter(r => r.res === 'apto').length, t = x.rs.filter(vencida).length;
-      return h('button', {class: 'item con', onclick: () => ir(que + '/' + encodeURIComponent(x.k))}, cara(x.n), h('div', {}, h('div', {class: 'l1'}, h('b', {}, x.n), h('span', {class: 'eti'}, a + ' de ' + x.rs.length + (a === 1 && x.rs.length === 1 ? ' apto' : ' aptos'))),
-        x.sub && h('small', {}, x.sub), h('small', {}, x.rs.map(r => (op ? r.puesto : r.nombre) + ' (nivel ' + nivelDe(r) + ')').join(', ')),
+      return h('button', {class: 'item con', onclick: () => ir(que + '/' + encodeURIComponent(x.k))}, cara(x.n), h('div', {}, h('div', {class: 'l1'}, h('b', {}, x.n), h('span', {class: 'eti'}, !x.rs.length ? 'Sin terminar' : a + ' de ' + x.rs.length + (a === 1 && x.rs.length === 1 ? ' apto' : ' aptos'))),
+        x.sub && h('small', {}, x.sub), h('small', {}, [...x.rs.map(r => (op ? r.puesto : r.nombre) + ' (nivel ' + nivelDe(r) + ')'), ...x.sin.map(r => ((op ? r.puesto : r.nombre) || '—') + ' (sin terminar)')].join(', ')),
         t > 0 && h('small', {class: 'toca'}, 'Evaluaciones que ya tocan: ' + t)));
-    }) : [h('div', {class: 'vacio'}, g.size ? 'No se ha encontrado nada con esa búsqueda.' : 'Aquí saldrán los ' + que + ' cuando cierres la primera evaluación.')]));
+    }) : [h('div', {class: 'vacio'}, g.size ? 'No se ha encontrado nada con esa búsqueda.' : 'Aquí saldrán los ' + que + ' cuando hagas la primera evaluación.')]));
   };
   lista();
-  $('#pant').replaceChildren(h('input', {type: 'search', style: 'margin-bottom:12px', 'aria-label': 'Buscar', placeholder: op ? 'Buscar por nombre o nº de empleado…' : 'Buscar puesto…', value: buscaG[que], oninput: e => { buscaG[que] = e.target.value; lista(); }}), caja);
+  $('#pant').replaceChildren(h('input', {type: 'search', style: 'margin-bottom:12px', 'aria-label': 'Buscar', placeholder: op ? 'Buscar por nombre, nº o puesto…' : 'Buscar por puesto u operario…', value: buscaG[que], oninput: e => { buscaG[que] = e.target.value; lista(); }}), caja);
 }
 
 // Indicadores: situación actual de cada operario en cada puesto
@@ -592,7 +598,7 @@ function verPaso(r, p) {
     ...cont].filter(Boolean));
   dock(p > 0 && h('button', {class: 'boton dos', onclick: () => ir('e/' + r.id + '/' + (p - 1))}, 'Atrás'),
     p < 4 ? h('button', {class: 'boton', onclick: () => ir('e/' + r.id + '/' + (p + 1))}, 'Siguiente')
-          : h('button', {class: 'boton', disabled: !!f.length || !r.firmas.ev || !r.firmas.op, onclick: () => cerrar(r)}, 'Cerrar evaluación'));
+          : h('button', {class: 'boton', onclick: () => intentaCerrar(r)}, 'Cerrar evaluación'));
 }
 async function borrarFirmas(r) {
   if (!await preguntar('¿Borrar las firmas?', 'Para corregir la evaluación hay que volver a firmarla.', 'Borrar firmas')) return;
@@ -662,8 +668,8 @@ function paso0(r, fijo) {
   const puestos = new Map(); for (const v of l.puesto) puestos.set(plano(v), {n: v, linea: ''});
   for (const x of E.filter(x => x !== r && x.puesto.trim()).sort((a, b) => b.fecha.localeCompare(a.fecha))) { const o = puestos.get(clavePu(x)); if (!o) puestos.set(clavePu(x), {n: x.puesto.trim(), linea: x.linea}); else if (!o.linea) o.linea = x.linea; }
   const trasPuesto = () => { const o = puestos.get(clavePu(r)); if (o) rellena(r, {linea: o.linea}); avisa(); };
-  const porGente = k => q => !q ? [] : gente.filter(g => plano(g[k]).includes(q) && !(plano(g[k]) === q && g.num === r.num.trim())).map(g => ({t: g.nombre, s: g.num && 'Nº ' + g.num, pon: () => persona(g, true)}));
-  const porPuesto = q => [...puestos].filter(([k]) => k.includes(q) && k !== q).map(([, o]) => ({t: o.n, pon: () => { rellena(r, {puesto: o.n}, true); trasPuesto(); }}));
+  const porGente = k => q => !q ? [] : busqueda(gente, q, g => [g[k]]).filter(g => !(plano(g[k]) === q && g.num === r.num.trim())).map(g => ({t: g.nombre, s: g.num && 'Nº ' + g.num, pon: () => persona(g, true)}));
+  const porPuesto = q => busqueda([...puestos], q, ([k]) => [k]).filter(([k]) => k !== q).map(([, o]) => ({t: o.n, pon: () => { rellena(r, {puesto: o.n}, true); trasPuesto(); }}));
   return [...titulo('1. Datos generales', 'Al escribir salen los operarios y puestos que ya están guardados: toca uno y se rellena solo.'),
     h('div', {class: 'caja'},
       sugiere(campo(r, 'nombre', 'Nombre del operario', fijo, {autocapitalize: 'words'}, () => exacto('nombre')), porGente('nombre')),
@@ -717,19 +723,29 @@ function bloqueFirma(r, k, puede) {
     k === 're' && !f && campo(r, 'resp', 'Nombre del responsable / supervisor (opcional)', !puede, {autocapitalize: 'words'}, () => { $('#quien-re').textContent = r.resp || '—'; }),
     h('div', {class: 'firma'}, h('div', {class: 'q'}, h('b', {id: 'quien-' + k}, quien || '—'), h('small', {}, FIRMAS[k]), f && h('small', {}, h('br'), 'Firmado el ' + fechaES(f.fecha))),
       f ? h('img', {src: f.img, alt: 'Firma'}) : h('button', {class: 'mini', disabled: !puede && r.estado === 'cerrada', onclick: () => {
-        if (!puede) { const l = faltan(r), a = $('#faltan'); toast('Para firmar hace falta: ' + l[0][1] + (l.length > 1 ? ' y ' + (l.length - 1) + ' más' : '')); if (a) a.scrollIntoView({block: 'center', behavior: 'smooth'}); return; }
+        if (!puede) return diFalta(r);
         if (!(k === 're' ? r.resp : quien).trim()) { if (k === 're') $('[data-k=resp]').focus(); return toast('Escribe primero el nombre del responsable'); }
         firmar(r, k);
       }}, 'Firmar')));
 }
 function paso4(r, fijo, f) {
-  return [...titulo('6. Firmas', 'Cada uno firma con el dedo. El responsable es opcional y también puede firmar después de cerrar.'),
+  return [...titulo('6. Firmas', 'Para cerrar hacen falta dos firmas: la del evaluador y la del operario. La del responsable es opcional y puede ir después.'),
     f.length > 0 && h('div', {class: 'aviso', id: 'faltan'}, 'Para firmar hace falta:', h('ul', {}, f.map(([p, t]) => h('li', {}, h('button', {onclick: () => ir('e/' + r.id + '/' + p)}, t))))),
     !fijo && vacios(r).length > 0 && h('div', {class: 'aviso azul'}, 'Se queda en blanco (puedes firmar igual):', h('ul', {}, vacios(r).map(([p, t]) => h('li', {}, h('button', {onclick: () => ir('e/' + r.id + '/' + p)}, t))))),
     ...['ev', 'op', 're'].map(k => bloqueFirma(r, k, !f.length)),
+    h('button', {class: 'boton dos', onclick: () => { ir(''); toast('Guardada sin terminar: la tienes en el Registro'); }}, 'Guardar y terminar otro día'),
     botonPdf(r, true),
     fijo && h('button', {class: 'boton dos', onclick: () => borrarFirmas(r)}, 'Borrar las firmas y corregir'),
     h('button', {class: 'boton rojo', onclick: () => eliminar(r)}, 'Eliminar esta evaluación')];
+}
+function diFalta(r) {
+  const l = faltan(r), a = $('#faltan'); toast('Todavía hace falta: ' + l[0][1] + (l.length > 1 ? ' y ' + (l.length - 1) + ' más' : ''));
+  if (a) a.scrollIntoView({block: 'center', behavior: 'smooth'});
+}
+function intentaCerrar(r) {   // el botón nunca está apagado: si falta algo lo dice, y si falta una firma abre su recuadro
+  if (faltan(r).length) return diFalta(r);
+  const k = ['ev', 'op'].find(x => !r.firmas[x]); if (!k) return cerrar(r);
+  firmar(r, k); avisoFirma('Para cerrar falta esta firma: ' + FIRMAS[k].toLowerCase() + '. Firma aquí con el dedo y pulsa Guardar.');
 }
 function cerrar(r) {
   r.estado = 'cerrada'; r.cerrada = hoy(); cambia(r); guardaYa();
