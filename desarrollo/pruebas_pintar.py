@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pruebas de «Pinta con Santa». Uso: python3 desarrollo/pruebas_pintar.py [carpeta para capturas]"""
+"""Pruebas de «Juego Sofía». Uso: python3 desarrollo/pruebas_pintar.py [carpeta para capturas]"""
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
