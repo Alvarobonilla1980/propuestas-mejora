@@ -150,7 +150,7 @@ select{width:100%;min-width:0;min-height:46px;border:1px solid #bccddd;border-ra
 <main id="pant"></main>
 <div class="dock" id="dock" hidden></div>
 <dialog id="dFirma" aria-labelledby="dfT">
-  <h3 id="dfT"></h3><p>Firma con el dedo dentro del recuadro.</p>
+  <h3 id="dfT"></h3><p id="dfP" role="status"></p>
   <canvas id="lienzo"></canvas>
   <div class="fila"><button class="boton dos" id="dfNo">Cancelar</button><button class="boton dos" id="dfBorra">Borrar</button><button class="boton" id="dfOk">Guardar</button></div>
 </dialog>
@@ -651,14 +651,15 @@ function bloqueFirma(r, k, puede) {
   return h('div', {class: 'caja'},
     k === 're' && !f && campo(r, 'resp', 'Nombre del responsable / supervisor (opcional)', !puede, {autocapitalize: 'words'}, () => { $('#quien-re').textContent = r.resp || '—'; }),
     h('div', {class: 'firma'}, h('div', {class: 'q'}, h('b', {id: 'quien-' + k}, quien || '—'), h('small', {}, FIRMAS[k]), f && h('small', {}, h('br'), 'Firmado el ' + fechaES(f.fecha))),
-      f ? h('img', {src: f.img, alt: 'Firma'}) : h('button', {class: 'mini', disabled: !puede, onclick: () => {
-        if (!(k === 're' ? r.resp : quien).trim()) return toast('Escribe primero el nombre');
+      f ? h('img', {src: f.img, alt: 'Firma'}) : h('button', {class: 'mini', disabled: !puede && r.estado === 'cerrada', onclick: () => {
+        if (!puede) { const l = faltan(r), a = $('#faltan'); toast('Antes de firmar falta: ' + l[0][1] + (l.length > 1 ? ' y ' + (l.length - 1) + ' más' : '')); if (a) a.scrollIntoView({block: 'center', behavior: 'smooth'}); return; }
+        if (!(k === 're' ? r.resp : quien).trim()) { if (k === 're') $('[data-k=resp]').focus(); return toast('Escribe primero el nombre del responsable'); }
         firmar(r, k);
       }}, 'Firmar')));
 }
 function paso4(r, fijo, f) {
   return [...titulo('6. Firmas', 'Cada uno firma con el dedo. El responsable es opcional y también puede firmar después de cerrar.'),
-    f.length > 0 && h('div', {class: 'aviso'}, 'Antes de firmar falta:', h('ul', {}, f.map(([p, t]) => h('li', {}, h('button', {onclick: () => ir('e/' + r.id + '/' + p)}, t))))),
+    f.length > 0 && h('div', {class: 'aviso', id: 'faltan'}, 'Antes de firmar falta:', h('ul', {}, f.map(([p, t]) => h('li', {}, h('button', {onclick: () => ir('e/' + r.id + '/' + p)}, t))))),
     ...['ev', 'op', 're'].map(k => bloqueFirma(r, k, !f.length)),
     botonPdf(r, true),
     fijo && h('button', {class: 'boton dos', onclick: () => borrarFirmas(r)}, 'Borrar las firmas y corregir'),
@@ -699,13 +700,13 @@ function verCerrada(r) {
 let trazos, firmando;
 function firmar(r, k) {
   firmando = {r, k}; trazos = [];
-  $('#dfT').textContent = {ev: r.evaluador, op: r.nombre, re: r.resp}[k];
-  $('#dFirma').showModal(); pintaTrazos();
+  $('#dfT').textContent = {ev: r.evaluador, op: r.nombre, re: r.resp}[k]; avisoFirma();
+  $('#dFirma').showModal();
+  const c = $('#lienzo'); c.width = c.clientWidth * 2; c.height = c.clientHeight * 2; pintaTrazos();   // el tamaño, una sola vez: cambiarlo en cada trazo agota la memoria del iPhone
 }
-function pintaTrazos() {
-  const c = $('#lienzo'), b = c.getBoundingClientRect(), e = 2;
-  c.width = b.width * e; c.height = b.height * e; dibujaTrazos(c.getContext('2d'), e, 0, 0);
-}
+// Los avisos van dentro de la ventana: los de abajo (toast) quedan tapados por ella.
+function avisoFirma(mal) { const p = $('#dfP'); p.textContent = mal || 'Firma con el dedo dentro del recuadro.'; p.style.color = mal ? 'var(--mal)' : ''; }
+function pintaTrazos() { const c = $('#lienzo'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); dibujaTrazos(x, 2, 0, 0); }
 function dibujaTrazos(x, e, dx, dy) {
   x.lineWidth = 2.6 * e; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = '#14224a';
   for (const t of trazos) {
@@ -715,16 +716,24 @@ function dibujaTrazos(x, e, dx, dy) {
   }
 }
 {
-  const c = $('#lienzo'); let t = null, pid;
+  const c = $('#lienzo'); let t = null, dedo = null;
   const pto = e => { const b = c.getBoundingClientRect(); return [e.clientX - b.left - c.clientLeft, e.clientY - b.top - c.clientTop]; };
-  c.addEventListener('pointerdown', e => { if (t) return; e.preventDefault(); pid = e.pointerId; c.setPointerCapture(pid); t = [pto(e)]; trazos.push(t); pintaTrazos(); });
-  c.addEventListener('pointermove', e => { if (t && e.pointerId === pid) { t.push(pto(e)); pintaTrazos(); } });
-  for (const x of ['pointerup', 'pointercancel']) c.addEventListener(x, e => { if (e.pointerId === pid) t = null; });
-  $('#dfBorra').onclick = () => { trazos = []; pintaTrazos(); };
+  const empieza = e => { t = [pto(e)]; trazos.push(t); avisoFirma(); pintaTrazos(); }, sigue = e => { if (t) { t.push(pto(e)); pintaTrazos(); } };
+  // Con el dedo, eventos táctiles sin el gesto del navegador: si no, toma el trazo por un deslizamiento y se come el toque en «Guardar».
+  const suyo = e => [...e.changedTouches].find(x => x.identifier === dedo);
+  c.addEventListener('touchstart', e => { e.preventDefault(); if (e.touches.length === 1) t = null; if (!t) { dedo = e.changedTouches[0].identifier; empieza(e.changedTouches[0]); } }, {passive: false});
+  c.addEventListener('touchmove', e => { e.preventDefault(); const x = suyo(e); if (x) sigue(x); }, {passive: false});
+  for (const k of ['touchend', 'touchcancel']) c.addEventListener(k, e => { e.preventDefault(); if (suyo(e)) t = null; }, {passive: false});
+  // Con ratón o lápiz
+  c.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') return; c.setPointerCapture(e.pointerId); empieza(e); });
+  c.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') sigue(e); });
+  for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, e => { if (e.pointerType !== 'touch') t = null; });
+  $('#dfBorra').onclick = () => { trazos = []; avisoFirma(); pintaTrazos(); };
   $('#dfNo').onclick = () => $('#dFirma').close();
   $('#dfOk').onclick = () => {
-    const ps = trazos.flat(); if (ps.length < 5) return toast('Falta la firma');
-    const xs = ps.map(p => p[0]), ys = ps.map(p => p[1]), m = 6, x0 = Math.min(...xs) - m, y0 = Math.min(...ys) - m;
+    const ps = trazos.flat(), xs = ps.map(p => p[0]), ys = ps.map(p => p[1]), m = 6;
+    if (!ps.length || Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys) < 15) return avisoFirma('Falta la firma: dibújala con el dedo en el recuadro.');
+    const x0 = Math.min(...xs) - m, y0 = Math.min(...ys) - m;
     const cv = document.createElement('canvas'); cv.width = (Math.max(...xs) + m - x0) * 2; cv.height = (Math.max(...ys) + m - y0) * 2;
     dibujaTrazos(cv.getContext('2d'), 2, x0, y0);
     const {r, k} = firmando; r.firmas[k] = {img: cv.toDataURL('image/png'), fecha: hoy()};
@@ -848,6 +857,7 @@ function botonPdf(r, borrador) {
   const prepara = async () => {
     hojas = await hojasDe(r);
     f = new File([pdfDeHojas(hojas)], 'evaluacion-' + [limpio(r.nombre), limpio(r.puesto), r.fecha].filter(Boolean).join('-') + '.pdf', {type: 'application/pdf'});
+    if (IOS && comparte(f)) { hojas.forEach(x => { x.width = x.height = 0; }); hojas = null; }   // libera memoria
     const c = borrador ? ' dos' : '';
     caja.replaceChildren(...(IOS && comparte(f) ? [b('Enviar, guardar o imprimir PDF', () => enviar(f, true), c), h('p', {}, 'Se abre el menú del iPhone: elige WhatsApp, «Guardar en Archivos» o «Imprimir».')]
       : [comparte(f) ? b('Enviar por WhatsApp o correo', () => enviar(f, true), c)

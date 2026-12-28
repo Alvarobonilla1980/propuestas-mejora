@@ -32,7 +32,7 @@ with sync_playwright() as p:
 
     pg.goto(URL); pg.wait_for_selector('.vacio'); foto('0-vacio')
     bt('Nueva evaluación'); paso(4)
-    ok(pg.locator('.aviso li').count() > 10 and pg.locator('.firma .mini').first.is_disabled(), 'sin rellenar no se puede firmar y dice lo que falta')
+    pg.locator('.firma .mini').first.click(); ok(pg.locator('.aviso li').count() > 10 and not pg.locator('#dFirma[open]').count() and 'Antes de firmar falta' in pg.inner_text('#toast'), 'sin rellenar no se puede firmar y dice lo que falta')
     paso(0)
     for k, v in dict(nombre='Operario de Prueba', num='0001', puesto='Puesto de ejemplo', linea='Línea 1', turno='A', centro='Centro de ejemplo', evaluador='Evaluador de Prueba').items(): pon(k, v)
     bt('Inicial'); ok(pg.input_value('[data-k=nombre]') == 'Operario de Prueba', 'los datos siguen al elegir el tipo'); foto('1-datos')
@@ -115,6 +115,18 @@ with sync_playwright() as p:
     # pasar la app
     pg.goto(URL + '#pasar'); pg.wait_for_function("(document.querySelector('#pant img') || {}).naturalWidth > 200"); pg.evaluate("void (navigator.share = async d => { window._txt = d.text; })")
     bt('Enviar por WhatsApp u otra app'); ok('/propuestas-mejora/competencias/' in pg.evaluate('window._txt') and ancho(), 'pasar la app: QR y mensaje con el enlace'); pg.set_viewport_size({'width': 390, 'height': 844}); foto('14-pasar')
+    # firmar con el dedo, dentro de Mis apps, y tocar Guardar enseguida
+    tc = b.new_context(viewport={'width': 440, 'height': 894}, has_touch=True, is_mobile=True, service_workers='block'); t = tc.new_page(); t.set_default_timeout(5000); t.on('pageerror', lambda e: errs.append(str(e)))
+    t.goto(URL.replace('competencias/', 'escritorio/?abrir=competencias')); f = t.frame_locator('iframe'); f.locator('.hero').wait_for(); fr = [x for x in t.frames if '/competencias/' in x.url][0]; t.wait_for_timeout(500)
+    fr.evaluate('''() => { const r = crear(); Object.assign(r, {nombre: 'Prueba', num: '1', puesto: 'P', linea: 'L', turno: 'A', centro: 'C', evaluador: 'Ev', tipo: 'Inicial', res: 'form'});
+      r.con.forEach(c => c.r = 'si'); r.niv.forEach((n, i) => { n.r = i ? 'no' : 'si'; n.f = i ? '' : r.fecha; }); E.push(r); cambia(r); ir('e/' + r.id + '/4'); }''')
+    cdp = tc.new_cdp_session(t); toca = lambda k, p: cdp.send('Input.dispatchTouchEvent', {'type': k, 'touchPoints': p})
+    f.locator('.firma .mini').first.tap(); f.locator('#dfOk').tap(); ok('Falta la firma' in f.locator('#dfP').inner_text(), 'guardar sin firmar lo dice dentro de la ventana')
+    for k in range(2):
+        if k: f.locator('.firma .mini').first.tap()
+        q = f.locator('#lienzo').bounding_box(); P = lambda j: [{'x': q['x'] + 40 + j * 25, 'y': q['y'] + 80 + j % 2 * 40}]
+        toca('touchStart', P(0)); [toca('touchMove', P(j)) for j in range(1, 10)]; toca('touchEnd', []); f.locator('#dfOk').tap(); t.wait_for_timeout(200)
+    ok(fr.evaluate('Object.keys(E[0].firmas).join()') == 'ev,op', 'firmar con el dedo y guardar enseguida'); f.get_by_role('button', name='Cerrar evaluación').tap(); t.wait_for_timeout(200); ok(fr.evaluate('E[0].estado') == 'cerrada', 'y cerrar'); t.screenshot(path=os.path.join(CAP, '15-dedo.png'))
     # iPhone: un solo botón, que abre el menú de compartir con el PDF
     ip = b.new_context(viewport={'width': 390, 'height': 844}, user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)').new_page(); ip.set_default_timeout(5000)
     ip.add_init_script("navigator.canShare = () => true; navigator.share = async d => { window._env = d.files[0].name + ' ' + d.files[0].type; };")
