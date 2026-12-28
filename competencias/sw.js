@@ -1,5 +1,5 @@
 // Guarda la app para que funcione sin conexión. Cambia VERSION al publicar cambios.
-const VERSION = 'competencias-v9';
+const VERSION = 'competencias-v10';
 const FILES = ['./', './index.html', './manifest.webmanifest', './logo-ilunion.png', './qr.png', './icon-192.png', './icon-512.png',
                './icon-maskable.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {

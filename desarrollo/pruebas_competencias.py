@@ -32,7 +32,7 @@ with sync_playwright() as p:
 
     pg.goto(URL); pg.wait_for_selector('.vacio'); foto('0-vacio')
     bt('Nueva evaluación'); paso(4)
-    pg.locator('.firma .mini').first.click(); ok(pg.locator('.aviso li').count() > 10 and not pg.locator('#dFirma[open]').count() and 'Antes de firmar falta' in pg.inner_text('#toast'), 'sin rellenar no se puede firmar y dice lo que falta')
+    pg.locator('.firma .mini').first.click(); ok(pg.locator('#faltan li').count() == 5 and pg.locator('.aviso.azul li').count() == 3 and not pg.locator('#dFirma[open]').count() and 'Para firmar hace falta' in pg.inner_text('#toast'), 'solo lo imprescindible impide firmar; lo demás sale como en blanco')
     paso(0)
     for k, v in dict(nombre='Operario de Prueba', num='0001', puesto='Puesto de ejemplo', linea='Línea 1', turno='A', centro='Centro de ejemplo', evaluador='Evaluador de Prueba').items(): pon(k, v)
     bt('Inicial'); ok(pg.input_value('[data-k=nombre]') == 'Operario de Prueba', 'los datos siguen al elegir el tipo'); foto('1-datos')
@@ -112,6 +112,18 @@ with sync_playwright() as p:
     abre('Operario'); ok(ancho(), 'cabe en un móvil pequeño')
     bt('Nueva evaluación de seguimiento'); pg.wait_for_selector('.pasos')
     for i in range(5): paso(i); ok(ancho(), f'paso {i + 1} cabe a 320')
+    # sugerencias, operario ya evaluado y cerrar con huecos en blanco
+    pg.set_viewport_size({'width': 390, 'height': 844}); pg.goto(URL + '#'); pg.reload(); n0 = pg.evaluate('actuales().length'); pg.evaluate('empezar()'); pg.wait_for_selector('.pasos')
+    pg.locator('[data-k=nombre]').press_sequentially('operario de'); foto('16-sugerencia'); pg.locator('.suge button').first.click()
+    ok(pg.input_value('[data-k=num]') == '0001' and pg.locator('.suge button').count() == 0 and 'otros puestos' in pg.inner_text('#ya'), 'al tocar un nombre guardado se rellena y dice dónde está evaluado')
+    pg.locator('[data-k=puesto]').press_sequentially('ejem'); pg.locator('.suge button').first.click()
+    ok(pg.input_value('[data-k=linea]') == 'Línea 1' and 'Ya está evaluado en este puesto' in pg.inner_text('#ya'), 'el puesto guardado rellena la línea y avisa de que ya está evaluado'); foto('17-ya')
+    bt('Seguir desde esa evaluación'); ok(pg.evaluate("(r => r.tipo + r.niv.filter(n => n.r === 'si').length)(E.at(-1))") == 'Seguimiento5', 'sigue desde la anterior con sus niveles')
+    pon('num', ''); pon('puesto', 'Puesto nuevo'); pg.locator('[data-k=linea]').focus(); pg.fill('[data-k=linea]', ''); paso(3); pg.click('.res.form'); paso(4); foto('18-blancos')
+    ok(pg.locator('#faltan').count() == 0 and 'Nº de empleado' in pg.inner_text('.aviso.azul') and 'Conocimientos sin contestar: 1, 2, 3, 4, 5' in pg.inner_text('.aviso.azul'), 'dice lo que queda en blanco')
+    firma(0); firma(0); bt('Cerrar evaluación'); pg.wait_for_selector('text=Guardar PDF'); ok(pg.evaluate('E.at(-1).estado') == 'cerrada' and pg.locator('dl div > b', has_text='—').count() == 5, 'se cierra con huecos y no salen como No'); descarga(lambda: bt('Guardar PDF'), 'con-huecos.pdf')
+    ok(pg.evaluate('actuales().length') == n0 + 1 and pg.evaluate('new Set(actuales().map(claveOp)).size') == 1, 'sin nº sigue siendo el mismo operario')
+    ok(pg.evaluate("sanea(JSON.parse(JSON.stringify(E.at(-1)))).estado") == 'cerrada', 'con huecos sigue cerrada al pasar a otro móvil'); pg.goto(URL + '#kpi'); pg.wait_for_selector('.kpis'); pg.set_viewport_size({'width': 320, 'height': 600})
     # pasar la app
     pg.goto(URL + '#pasar'); pg.wait_for_function("(document.querySelector('#pant img') || {}).naturalWidth > 200"); pg.evaluate("void (navigator.share = async d => { window._txt = d.text; })")
     bt('Enviar por WhatsApp u otra app'); ok('/propuestas-mejora/competencias/' in pg.evaluate('window._txt') and ancho(), 'pasar la app: QR y mensaje con el enlace'); pg.set_viewport_size({'width': 390, 'height': 844}); foto('14-pasar')

@@ -85,6 +85,11 @@ input:disabled,textarea:disabled{background:#f2f6fa;color:var(--tinta);opacity:1
 .res.on.noap{border-color:var(--mal);background:#fdecec}
 .aviso{border-radius:12px;padding:11px 13px;margin-bottom:10px;background:#fff5e2;border:1px solid #efcf95;font-size:15px}
 .aviso.bien{background:#e9f6ee;border-color:#a9d9bb}
+.aviso.azul{background:var(--claro);border-color:#bcd5ea}
+.aviso .mini{margin-top:6px;width:100%}
+#ya .aviso{margin-top:4px}
+.suge{display:flex;flex-direction:column;gap:6px}.suge:not(:empty){margin-top:6px}
+.suge button{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:10px;background:var(--claro);color:var(--pri);text-align:left;overflow-wrap:anywhere}.suge span{flex:none;color:var(--suave);font-size:14px}
 .aviso ul{margin:6px 0 0;padding:0;list-style:none}
 .aviso li button{padding:7px 0;text-align:left;text-decoration:underline;font-weight:600}
 .rapido{display:flex;gap:6px;margin-top:8px}
@@ -372,25 +377,38 @@ const refDe = r => 'EC-' + new Date(r.creada).getFullYear() + '-' + r.id.slice(0
 const nivelDe = r => { const i = r.niv.findIndex(n => n.r !== 'si'); return i < 0 ? 5 : i; };
 function ajustaRes(r) { if (cumple(r)) r.res = 'apto'; else if (r.res === 'apto') r.res = ''; }
 const firmada = r => !!(r.firmas.ev || r.firmas.op || r.firmas.re);
+// Solo esto impide firmar: sin ello la evaluación no dice de quién es ni qué salió, o se contradice. Lo demás puede quedar en blanco (vacios).
+const PRECISOS = ['centro', 'nombre', 'puesto', 'evaluador', 'fecha'];   // el centro decide quién la ve en la base de datos común
 function faltan(r) {
   const f = [];
-  for (const [k, n] of DATOS) if (!r[k].trim()) f.push([0, n]);
+  for (const [k, n] of DATOS) if (PRECISOS.includes(k) && !r[k].trim()) f.push([0, n]);
   if (r.fecha > hoy()) f.push([0, 'La fecha de evaluación es futura']);
-  if (!r.tipo) f.push([0, 'Tipo de evaluación']);
-  r.con.forEach((c, i) => c.r || f.push([1, 'Conocimiento ' + (i + 1) + ': Sí o No']));
   r.niv.forEach((n, i) => {
-    if (!n.r) f.push([2, 'Nivel ' + (i + 1) + ': Sí o No']);
-    else if (n.r === 'si') {
-      if (!n.f) f.push([2, 'Nivel ' + (i + 1) + ': fecha alcanzado']);
-      else if (r.fecha && n.f > r.fecha) f.push([2, 'Nivel ' + (i + 1) + ': la fecha es posterior a la evaluación']);
-      else if (i && r.niv[i - 1].f && n.f < r.niv[i - 1].f) f.push([2, 'Nivel ' + (i + 1) + ': la fecha es anterior a la del nivel ' + i]);
-    }
+    if (n.r !== 'si' || !n.f) return;
+    if (r.fecha && n.f > r.fecha) f.push([2, 'Nivel ' + (i + 1) + ': la fecha es posterior a la evaluación']);
+    else if (i && r.niv[i - 1].f && n.f < r.niv[i - 1].f) f.push([2, 'Nivel ' + (i + 1) + ': la fecha es anterior a la del nivel ' + i]);
   });
   if (!r.res) f.push([3, 'Resultado de la evaluación']);
   if (r.prox && r.fecha && r.prox <= r.fecha) f.push([3, 'La próxima evaluación tiene que ser posterior a esta']);
   return f;
 }
-const claveOp = r => plano((r.num || r.nombre).trim()), clavePu = r => plano(r.puesto.trim());
+function vacios(r) {   // [paso, qué se queda en blanco]
+  const f = [], nums = (a, si) => a.map((x, i) => si(x) ? i + 1 : 0).filter(Boolean).join(', ');
+  const d = DATOS.filter(([k]) => !PRECISOS.includes(k) && !r[k].trim()).map(x => x[1]); if (!r.tipo) d.push('Tipo de evaluación');
+  if (d.length) f.push([0, d.join(', ')]);
+  const c = nums(r.con, x => !x.r), n = nums(r.niv, x => !x.r), q = nums(r.niv, x => x.r === 'si' && !x.f);
+  if (c) f.push([1, 'Conocimientos sin contestar: ' + c]);
+  if (n) f.push([2, 'Niveles sin contestar: ' + n]);
+  if (q) f.push([2, 'Niveles sin fecha: ' + q]);
+  return f;
+}
+// Un operario es su nº de empleado. Si en una evaluación se dejó en blanco, vale el que tenga ese nombre en las demás (si solo hay uno).
+function claveOp(r) {
+  if (r.num.trim()) return plano(r.num.trim());
+  const n = plano(r.nombre.trim()), s = new Set(E.filter(x => x.num.trim() && plano(x.nombre.trim()) === n).map(x => plano(x.num.trim())));
+  return s.size === 1 ? [...s][0] : n;
+}
+const clavePu = r => plano(r.puesto.trim());
 // Situación actual: la última evaluación cerrada de cada operario en cada puesto. De aquí salen operarios, puestos y KPI.
 function actuales() {
   const ult = new Map();
@@ -504,7 +522,7 @@ function verGrupos(que, abierto) {
     cabecera(x.n, x.sub || 'Puesto de trabajo', volver(que));
     const rs = x.rs.sort((a, b) => nivelDe(b) - nivelDe(a) || (op ? a.puesto.localeCompare(b.puesto) : a.nombre.localeCompare(b.nombre)));
     const ids = new Set(rs.map(r => r.id)), otras = E.filter(r => r.estado === 'cerrada' && !ids.has(r.id) && (op ? claveOp(r) : clavePu(r)) === x.k).sort((a, b) => b.fecha.localeCompare(a.fecha));
-    const una = r => ficha(r, op ? r.puesto : r.nombre, op ? r.centro : 'Nº ' + r.num, toca);
+    const una = r => ficha(r, op ? r.puesto : r.nombre, op ? r.centro : r.num && 'Nº ' + r.num, toca);
     $('#pant').replaceChildren(h('h2', {}, op ? 'Puestos en los que está evaluado' : 'Operarios evaluados'), ...rs.map(una),
       ...(otras.length ? [h('h2', {}, 'Evaluaciones anteriores'), ...otras.map(una)] : []));
     return;
@@ -564,7 +582,7 @@ function empezar(de) { const r = crear(de); E.push(r); cambia(r); guardaYa(); ir
 
 // ───────── Pasos
 function verPaso(r, p) {
-  const f = faltan(r), malos = new Set(f.map(x => x[0]));
+  const f = faltan(r), malos = new Set([...f, ...vacios(r)].map(x => x[0]));
   cabecera(r.nombre || 'Nueva evaluación', r.puesto || 'Competencia en el puesto', volver(), null,
     h('nav', {class: 'pasos', 'aria-label': 'Pasos'}, PASOS.map((n, i) => h('button', {class: (i === p ? 'on ' : '') + ((i < 4 ? !malos.has(i) : r.firmas.ev && r.firmas.op) ? 'hecho' : ''), 'aria-current': i === p ? 'step' : null, onclick: () => ir('e/' + r.id + '/' + i)}, n))));
   const fijo = firmada(r);
@@ -595,15 +613,62 @@ function opciones(nombre, ops, val, fijo, pon) {   // ops: [valor, texto, clase]
 const SINO = [['si', 'Sí', 'si'], ['no', 'No', 'no']];
 const hecho = r => { ajustaRes(r); cambia(r); pintar(); };
 
+// ───────── Lo que ya está en la base de datos: sugerencias al escribir y evaluaciones anteriores
+function conocidos(r) {   // cada operario con sus datos más recientes
+  const g = new Map();
+  for (const x of E.filter(x => x !== r && x.nombre.trim()).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.mod - a.mod)) {
+    const k = claveOp(x), o = g.get(k); if (!o) g.set(k, {nombre: x.nombre.trim(), num: x.num.trim(), turno: x.turno, centro: x.centro});
+    else for (const c of ['num', 'turno', 'centro']) if (!o[c].trim()) o[c] = x[c];
+  }
+  return [...g.values()];
+}
+// Escribe en la evaluación y en la pantalla sin repintar: el dedo ya puede estar en otro campo.
+function rellena(r, datos, pisa) {
+  for (const k in datos) {
+    if (!datos[k] || (r[k].trim() && !pisa)) continue;
+    const e = $('#pant [data-k=' + k + ']'); if (e && e.disabled) continue;
+    r[k] = datos[k]; if (e) e.value = r[k];
+  }
+  cambia(r);
+}
+// Botones debajo del campo con lo que coincide. busca(texto) → [{t: título, s: detalle, pon: al elegir}]
+function sugiere(campo, busca) {
+  const e = campo.querySelector('input'), caja = h('div', {class: 'suge'}); campo.append(caja);
+  const pinta = () => caja.replaceChildren(...(e.disabled ? [] : busca(plano(e.value.trim())).slice(0, 5)).map(x =>
+    h('button', {type: 'button', onclick: () => { x.pon(); caja.replaceChildren(); }}, h('b', {}, x.t), x.s && h('span', {}, x.s))));
+  e.addEventListener('input', pinta); e.addEventListener('focus', pinta);
+  $('#pant').addEventListener('focusin', ev => { if (ev.target.matches('input') && ev.target !== e) caja.replaceChildren(); });
+  return campo;
+}
+function seguirDesde(r, de) {   // copia lo que esté en blanco; los conocimientos se vuelven a comprobar
+  for (const k of ['num', 'linea', 'turno']) if (!r[k].trim()) r[k] = de[k];
+  r.tipo = 'Seguimiento'; r.niv = r.niv.map((n, i) => !n.r && de.niv[i].r === 'si' ? {...de.niv[i]} : n);
+  hecho(r); toast('Copiados los niveles que ya tenía');
+}
+function yaEvaluado(r, fijo) {   // aviso si este operario ya tiene evaluaciones
+  if (fijo || !r.nombre.trim()) return [];
+  const k = claveOp(r), suyas = actuales().filter(x => claveOp(x) === k), una = suyas.find(x => clavePu(x) === clavePu(r)), otras = suyas.filter(x => x !== una);
+  const como = x => RES[x.res][0] + ', nivel ' + nivelDe(x) + ' de 5 (' + fechaES(x.fecha) + ')', ver = x => h('button', {type: 'button', onclick: () => ir('e/' + x.id)}, x.puesto + ': ' + como(x));
+  const puedeSeguir = una && (r.tipo !== 'Seguimiento' || una.niv.some((n, i) => n.r === 'si' && !r.niv[i].r));
+  return [una && h('div', {class: 'aviso'}, h('b', {}, 'Ya está evaluado en este puesto'), h('ul', {}, h('li', {}, ver(una))),
+      puedeSeguir && h('button', {type: 'button', class: 'mini', onclick: () => seguirDesde(r, una)}, 'Seguir desde esa evaluación')),
+    otras.length > 0 && h('div', {class: 'aviso azul'}, una ? 'También está evaluado en:' : 'Ya está evaluado en otros puestos:', h('ul', {}, otras.map(x => h('li', {}, ver(x)))))].filter(Boolean);
+}
+
 function paso0(r, fijo) {
-  const l = listas(), gente = new Map();
-  for (const x of E) if (x !== r && x.nombre) gente.set(x.nombre, x.num);
-  const conocido = () => { const n = gente.get(r.nombre); if (n && !r.num) { r.num = $('[data-k=num]').value = n; cambia(r); } };   // sin repintar: el dedo ya está en otro campo
-  return [...titulo('1. Datos generales', 'Quién se evalúa, en qué puesto y quién lo evalúa.'),
+  const l = listas(), gente = conocidos(r), ya = h('div', {id: 'ya', role: 'status'}, yaEvaluado(r, fijo)), avisa = () => ya.replaceChildren(...yaEvaluado(r, fijo));
+  const persona = (g, pisa) => { rellena(r, {nombre: g.nombre, num: g.num, turno: g.turno, centro: g.centro}, pisa); avisa(); };
+  const exacto = k => { const v = plano(r[k].trim()), c = v ? gente.filter(g => plano(g[k]) === v) : []; if (c.length === 1) persona(c[0]); else avisa(); };
+  const puestos = new Map(); for (const v of l.puesto) puestos.set(plano(v), {n: v, linea: ''});
+  for (const x of E.filter(x => x !== r && x.puesto.trim()).sort((a, b) => b.fecha.localeCompare(a.fecha))) { const o = puestos.get(clavePu(x)); if (!o) puestos.set(clavePu(x), {n: x.puesto.trim(), linea: x.linea}); else if (!o.linea) o.linea = x.linea; }
+  const trasPuesto = () => { const o = puestos.get(clavePu(r)); if (o) rellena(r, {linea: o.linea}); avisa(); };
+  const porGente = k => q => !q ? [] : gente.filter(g => plano(g[k]).includes(q) && !(plano(g[k]) === q && g.num === r.num.trim())).map(g => ({t: g.nombre, s: g.num && 'Nº ' + g.num, pon: () => persona(g, true)}));
+  const porPuesto = q => [...puestos].filter(([k]) => k.includes(q) && k !== q).map(([, o]) => ({t: o.n, pon: () => { rellena(r, {puesto: o.n}, true); trasPuesto(); }}));
+  return [...titulo('1. Datos generales', 'Al escribir salen los operarios y puestos que ya están guardados: toca uno y se rellena solo.'),
     h('div', {class: 'caja'},
-      campo(r, 'nombre', 'Nombre del operario', fijo, {lista: [...gente.keys()], autocapitalize: 'words'}, conocido),
-      campo(r, 'num', 'Nº de empleado', fijo),
-      campo(r, 'puesto', 'Puesto evaluado', fijo, {lista: l.puesto}),
+      sugiere(campo(r, 'nombre', 'Nombre del operario', fijo, {autocapitalize: 'words'}, () => exacto('nombre')), porGente('nombre')),
+      sugiere(campo(r, 'num', 'Nº de empleado', fijo, {}, () => exacto('num')), porGente('num')),
+      sugiere(campo(r, 'puesto', 'Puesto evaluado', fijo, {}, trasPuesto), porPuesto), ya,
       h('div', {class: 'par'}, campo(r, 'linea', 'Línea / sección', fijo, {lista: l.linea}), campo(r, 'turno', 'Turno', fijo, {lista: l.turno})),
       campo(r, 'centro', 'Centro de trabajo', fijo || (!!SES && !esAdmin() && plano(r.centro.trim()) === plano(SES.yo.centro)), {lista: l.centro})),
     h('div', {class: 'caja'},
@@ -652,14 +717,15 @@ function bloqueFirma(r, k, puede) {
     k === 're' && !f && campo(r, 'resp', 'Nombre del responsable / supervisor (opcional)', !puede, {autocapitalize: 'words'}, () => { $('#quien-re').textContent = r.resp || '—'; }),
     h('div', {class: 'firma'}, h('div', {class: 'q'}, h('b', {id: 'quien-' + k}, quien || '—'), h('small', {}, FIRMAS[k]), f && h('small', {}, h('br'), 'Firmado el ' + fechaES(f.fecha))),
       f ? h('img', {src: f.img, alt: 'Firma'}) : h('button', {class: 'mini', disabled: !puede && r.estado === 'cerrada', onclick: () => {
-        if (!puede) { const l = faltan(r), a = $('#faltan'); toast('Antes de firmar falta: ' + l[0][1] + (l.length > 1 ? ' y ' + (l.length - 1) + ' más' : '')); if (a) a.scrollIntoView({block: 'center', behavior: 'smooth'}); return; }
+        if (!puede) { const l = faltan(r), a = $('#faltan'); toast('Para firmar hace falta: ' + l[0][1] + (l.length > 1 ? ' y ' + (l.length - 1) + ' más' : '')); if (a) a.scrollIntoView({block: 'center', behavior: 'smooth'}); return; }
         if (!(k === 're' ? r.resp : quien).trim()) { if (k === 're') $('[data-k=resp]').focus(); return toast('Escribe primero el nombre del responsable'); }
         firmar(r, k);
       }}, 'Firmar')));
 }
 function paso4(r, fijo, f) {
   return [...titulo('6. Firmas', 'Cada uno firma con el dedo. El responsable es opcional y también puede firmar después de cerrar.'),
-    f.length > 0 && h('div', {class: 'aviso', id: 'faltan'}, 'Antes de firmar falta:', h('ul', {}, f.map(([p, t]) => h('li', {}, h('button', {onclick: () => ir('e/' + r.id + '/' + p)}, t))))),
+    f.length > 0 && h('div', {class: 'aviso', id: 'faltan'}, 'Para firmar hace falta:', h('ul', {}, f.map(([p, t]) => h('li', {}, h('button', {onclick: () => ir('e/' + r.id + '/' + p)}, t))))),
+    !fijo && vacios(r).length > 0 && h('div', {class: 'aviso azul'}, 'Se queda en blanco (puedes firmar igual):', h('ul', {}, vacios(r).map(([p, t]) => h('li', {}, h('button', {onclick: () => ir('e/' + r.id + '/' + p)}, t))))),
     ...['ev', 'op', 're'].map(k => bloqueFirma(r, k, !f.length)),
     botonPdf(r, true),
     fijo && h('button', {class: 'boton dos', onclick: () => borrarFirmas(r)}, 'Borrar las firmas y corregir'),
@@ -682,14 +748,14 @@ async function eliminar(r) {
 function verCerrada(r) {
   cabecera(r.nombre, r.puesto, volver(), etiqueta(r));
   const dato = (n, v) => h('div', {}, h('dt', {}, n), h('dd', {}, v || '—'));
-  const sino = x => x === 'si' ? 'Sí' : 'No';
+  const sino = x => x === 'si' ? 'Sí' : x === 'no' ? 'No' : '—';
   $('#pant').replaceChildren(
     ...(SES && r._pend ? [h('div', {class: 'aviso'}, r._error ? 'No se ha guardado en la base de datos común: ' + r._error : 'Falta enviarla a la base de datos común. Se hará sola.')] : []),
     botonPdf(r),
     h('button', {class: 'boton dos', onclick: () => empezar(r)}, 'Nueva evaluación de seguimiento'),
     h('h2', {}, 'Datos generales'), h('div', {class: 'caja'}, h('dl', {}, dato('Nº de registro', refDe(r)), DATOS.map(([k, n]) => dato(n, k === 'fecha' ? fechaES(r[k]) : r[k])), dato('Tipo de evaluación', r.tipo))),
     h('h2', {}, 'Conocimientos'), h('div', {class: 'caja'}, h('dl', {}, r.con.map((c, i) => h('div', {}, h('dd', {}, (i + 1) + '. ' + CONOC[i] + (c.o ? '\n→ ' + c.o : '')), h('b', {}, sino(c.r)))))),
-    h('h2', {}, 'Nivel de autonomía: ' + nivelDe(r) + ' de 5'), h('div', {class: 'caja'}, h('dl', {}, r.niv.map((n, i) => h('div', {}, h('dd', {}, (i + 1) + '. ' + NIVELES[i]), h('b', {}, n.r === 'si' ? fechaES(n.f) : 'No'))))),
+    h('h2', {}, 'Nivel de autonomía: ' + nivelDe(r) + ' de 5'), h('div', {class: 'caja'}, h('dl', {}, r.niv.map((n, i) => h('div', {}, h('dd', {}, (i + 1) + '. ' + NIVELES[i]), h('b', {}, n.r === 'si' ? fechaES(n.f) || 'Sí' : sino(n.r)))))),
     h('h2', {}, 'Resultado'), h('div', {class: 'caja'}, h('dl', {}, dato('Resultado', RES[r.res][0]), dato('Acciones de formación', r.acciones), dato('Próxima evaluación', fechaES(r.prox)), dato('Observaciones', r.obs))),
     h('h2', {}, 'Firmas'), ...['ev', 'op', 're'].map(k => bloqueFirma(r, k, puede(r))),
     ...(puede(r) ? [h('button', {class: 'boton dos', onclick: () => borrarFirmas(r)}, 'Corregir (borra las firmas)'),
