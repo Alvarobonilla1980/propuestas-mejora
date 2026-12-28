@@ -17,6 +17,7 @@ with sync_playwright() as pw:
     pg = cx.new_page(); pg.set_default_timeout(6000); errores = []
     pg.on('pageerror', lambda e: errores.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errores.append(m.text))
     foto = lambda x: FOTOS and pg.screenshot(path=f'{FOTOS}/{x}.png')
+    pg.add_init_script('window.dicho = []; SpeechSynthesis.prototype.speak = u => dicho.push(u.text)')
     pg.goto(f'http://127.0.0.1:{srv.server_port}/pintar/'); pg.wait_for_timeout(500); foto('1-portada')
     px = lambda x, y: pg.evaluate('([x,y])=>[...cPinta.getContext("2d").getImageData(x,y,1,1).data]', [x, y])
     def en(x, y):
@@ -29,7 +30,7 @@ with sync_playwright() as pw:
     def abre(i): pg.locator(f'.carta[data-id={i}]').click(); pg.wait_for_function('D !== null')
     ok('hay 15 dibujos', pg.locator('.carta').count() == 15)
 
-    print('Santa'); abre('santa')
+    print('Santa'); abre('santa'); ok('saluda a Sofía', pg.evaluate('dicho[0]') == '¡Hola, Sofía! ¡Vamos a pintar a Santa Claus!')
     pg.click('#listo', force=True); ok('sin pintar nada no baila', pg.evaluate('donde') == 'pintar')
     traza((450, 150), (860, 150)); ok('no se sale de la raya', px(450, 150)[3] == 255 and px(850, 150)[3] == 0)
     pg.click('#bAtras'); ok('deshacer', px(450, 150)[3] == 0)
@@ -45,7 +46,7 @@ with sync_playwright() as pw:
     ok('el cubo rellena el fondo', px(20, 1080)[3] == 255)
     pg.click('[data-t=pincel]'); pg.click('[data-c=arco]'); traza((330, 560), (560, 560), (400, 620), (500, 660)); foto('2-santa')
     pg.click('[data-t=pegatina]'); pg.click('[data-k=copo]'); toca(110, 200); pg.click('[data-k=corazon]'); toca(140, 930); foto('3-pegatinas')
-    pg.click('#listo', force=True); pg.wait_for_timeout(2600); ok('baila', pg.evaluate('bailando')); foto('4-baile')
+    pg.click('#listo', force=True); pg.wait_for_timeout(2600); ok('baila', pg.evaluate('bailando')); ok('la felicita y solo saluda una vez', pg.evaluate("dicho.at(-1).startsWith('¡Qué bonito, Sofía!') && dicho.filter(t => t.includes('Hola, Sofía')).length === 1")); foto('4-baile')
     e = pg.evaluate('recorta().width'); ok('el personaje va recortado, sin el fondo', 600 < e < 900)
     pg.click('#fFoto'); pg.click('#ops [data-ok="0"] >> nth=0'); ok('la cuenta mal no deja pasar', not pg.evaluate('dFoto.open'))
     pg.click('#fFoto'); foto('5-mayores'); pg.click('#ops [data-ok="1"]'); pg.wait_for_function('fotoLista')

@@ -215,8 +215,12 @@ function musica(cual) {
   musicaFin = performance.now() + t * 1000;
 }
 function pararMusica() { notas.flat().forEach(o => { try { o && o.stop(); } catch (e) {} }); notas = []; musicaFin = 0; }
+// La app es para Sofía: la saluda con el primer toque (el iPhone no deja hablar antes) y la felicita al terminar.
+const NOMBRE = 'Sofía', BRAVO = [`¡Qué bonito, ${NOMBRE}!`, `¡Muy bien, ${NOMBRE}!`, `¡Hala, ${NOMBRE}, qué chulo!`, `¡Bravo, ${NOMBRE}!`];
+let saludada = false, vecesBravo = 0;
 function di(t) {
   if (!son || !window.speechSynthesis) return;
+  if (!saludada) { saludada = true; t = `¡Hola, ${NOMBRE}! ` + t; }
   try {
     speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = .95; u.pitch = 1.25;
     const v = speechSynthesis.getVoices(), es = v.find(x => /^es[-_]ES/i.test(x.lang)) || v.find(x => /^es/i.test(x.lang)); if (es) u.voice = es;
@@ -439,7 +443,7 @@ async function abre(d, obra) {
   $('#listo').classList.toggle('late', !!obra);
   hoja.style.background = d.papel || '#fff'; ir('pintar'); mide();
   $('#pMagia').classList.toggle('no', !d.svg);
-  if (!obra) di(d.id === 'libre' ? '¡Pinta lo que tú quieras!' : '¡Vamos a pintar ' + d.nombre.replace(/^el /, 'el ') + '!');
+  if (!obra) di(d.id === 'libre' ? '¡Pinta lo que tú quieras!' : '¡Vamos a pintar ' + (d.id === 'santa' ? 'a ' : '') + d.nombre + '!');
   await prepara(d);
   if (obra) { const u = URL.createObjectURL(obra.img); try { const i = await cargaImg(u); if (mio === turno) g.drawImage(i, 0, 0); } catch (e) {} URL.revokeObjectURL(u); }
   if (mio === turno) D = d;
@@ -520,7 +524,8 @@ function abreBaile() {
   if (!S.hayAlgo) { avisa('¡Primero pinta un poquito!'); di('¡Primero pinta un poquito!'); return; }
   actor = recorta(); guardar(); const d = D; ir('baile'); mideB();
   nieve = Array.from({ length: CALMA ? 40 : 90 }, () => ({ x: Math.random(), y: Math.random(), r: azar(1.500, 5), v: azar(.03, .1), f: azar(0, 6) }));
-  chispas = []; regalos = []; t0 = performance.now(); salto = 0; bailando = true; musica(d.musica); setTimeout(() => { if (bailando) di(d.frase); }, 700);
+  chispas = []; regalos = []; t0 = performance.now(); salto = 0; bailando = true; musica(d.musica);
+  const bravo = BRAVO[vecesBravo++ % BRAVO.length]; avisa(bravo); setTimeout(() => { if (bailando) di(bravo + ' ' + d.frase); }, 700);
   fiesta(cB.w / 2, cB.h * .5, 60); requestAnimationFrame(cuadro);
 }
 function mideB() { const k = Math.min(2, devicePixelRatio || 1), w = $('#baile').clientWidth, h = $('#baile').clientHeight; if (!w) return; cB.w = w; cB.h = h; cB.width = w * k; cB.height = h * k; cB.k = k; }
@@ -625,7 +630,7 @@ $('#cartas').innerHTML = DIBUJOS.map(d => `<button class="carta${d.libre ? ' bor
 $('#cartas').onclick = ev => { const b = ev.target.closest('.carta'); if (b) abre(DIBUJOS.find(d => d.id === b.dataset.id)); };
 $('#santa').src = $('#vImg').src = aUrl(svgColor(DIBUJOS[0]));
 for (let i = 0; i < 26; i++) { const s = document.createElement('i'), t = azar(4, 11); s.style.cssText = `left:${azar(0, 100)}%;width:${t}px;height:${t}px;animation-duration:${azar(5, 11)}s;animation-delay:-${azar(0, 11)}s`; $('#cab').insertBefore(s, $('#santa')); }
-verSon(); verMagia(); verGordo(); eligeColor(S.color); eligePeg(S.peg); eligeTec('pincel');
+avisa(`¡Hola, ${NOMBRE}!`); verSon(); verMagia(); verGordo(); eligeColor(S.color); eligePeg(S.peg); eligeTec('pincel');
 try { speechSynthesis.getVoices(); history.replaceState(null, ''); } catch (e) {}
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>

@@ -157,7 +157,7 @@ const DIBUJOS = [
   e(450, 340, 105, 100, '#ffd9a8') + ojo(410, 330, 20) + ojo(490, 330, 20) + p('M412 375 Q450 415 488 375') + e(375, 372, 18, 12, '#ff9fc4') + e(525, 372, 18, 12, '#ff9fc4') },
 
 { id: 'copo', nombre: 'el copo mágico', fondo: '#2a62d9', papel: '#1f4fb8', simetria: 6, gira: true, musica: 'jingle', frase: '¡Hala! ¡Has hecho un copo mágico, y no hay otro igual!', svg: '' },
-{ id: 'libre', nombre: 'lo que tú quieras', fondo: '#ffffff', libre: true, musica: 'alegria', frase: '¡Qué dibujo tan chulo! ¡Eres un artista!', svg: '' },
+{ id: 'libre', nombre: 'lo que tú quieras', fondo: '#ffffff', libre: true, musica: 'alegria', frase: '¡Qué dibujo tan chulo! ¡Eres una artista!', svg: '' },
 ];
 
 const PEGATINAS = (() => {
