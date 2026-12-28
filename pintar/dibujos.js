@@ -12,6 +12,30 @@ const estrella = (x, y, R, f, n = 5, k = .5) => { let d = ''; for (let i = 0; i 
 
 const PIEL = '#ffd3b0', ROJO = '#e8283c', BLANCO = '#ffffff', VERDE = '#23a55a', AMAR = '#ffcb2e', MARRON = '#a5673f', CREMA = '#f6dcb8', AZUL = '#3d8bff', ROSA = '#ff8fc0', MORADO = '#9a5be0';
 
+// Las perritas Mel y Lana: se dibujan sueltas (con su cuenco) y también las dos juntas.
+const nube = (x, y, rx, ry, n, f) => { let d = ''; for (let i = 0; i <= n; i++) { const a = 2 * Math.PI * i / n - Math.PI / 2, X = (x + rx * Math.cos(a)).toFixed(1), Y = (y + ry * Math.sin(a)).toFixed(1), R = (Math.PI * (rx + ry) / n * .58).toFixed(1); d += i ? `A${R} ${R} 0 0 1 ${X} ${Y}` : `M${X} ${Y}`; } return p(d + 'Z', f); };
+const lazo = (x, y, f, g = 0) => giro(p(`M${x} ${y} Q${x - 50} ${y - 75} ${x - 95} ${y - 50} Q${x - 115} ${y} ${x - 95} ${y + 50} Q${x - 50} ${y + 70} ${x} ${y} Z`, f) + p(`M${x} ${y} Q${x + 50} ${y - 75} ${x + 95} ${y - 50} Q${x + 115} ${y} ${x + 95} ${y + 50} Q${x + 50} ${y + 70} ${x} ${y} Z`, f) + e(x, y, 27, 30, f), g, x, y);
+const pestañas = espejo(p('M312 398 L282 386 M322 376 L298 354'));
+const chapa = (f, letra) => p('M450 838 Q372 780 384 736 Q408 700 450 736 Q492 700 516 736 Q528 780 450 838 Z', f) + p(letra);
+const HOCICO = '#fff1dc', MIEL = '#f2b04e', LANA = '#fffaf2';
+const morro = f => p('M450 440 Q500 440 540 485 Q595 520 560 570 Q500 606 450 562 Q400 606 340 570 Q305 520 360 485 Q400 440 450 440 Z', f) + p('M416 580 Q450 640 484 580 Q466 578 450 562 Q434 578 416 580 Z', '#ff7f96') + p('M450 438 Q508 438 500 474 Q484 512 450 514 Q416 512 400 474 Q392 438 450 438 Z', '#5a4a6a') + p('M450 514 V560');
+const MEL =
+  p('M620 900 Q700 860 690 760 Q700 690 750 720 Q800 860 650 985 Z', MIEL) +
+  p('M325 620 Q225 780 245 960 Q255 1040 450 1040 Q645 1040 655 960 Q675 780 575 620 Z', MIEL) + p('M450 700 Q560 740 548 880 Q538 990 450 990 Q362 990 352 880 Q340 740 450 700 Z', HOCICO) +
+  espejo(e(338, 1008, 86, 54, HOCICO) + p('M318 990 V1025 M358 990 V1025')) +
+  p('M450 180 Q655 180 668 400 Q678 640 450 650 Q222 640 232 400 Q245 180 450 180 Z', MIEL) + p('M450 184 Q500 260 482 360 Q470 420 450 438 Q430 420 418 360 Q400 260 450 184 Z', HOCICO) +
+  espejo(p('M345 205 Q240 120 165 200 Q105 300 150 450 Q215 460 250 390 Q262 280 345 205 Z', '#c97f2c')) +
+  morro(HOCICO) + ojo(345, 400, 26) + ojo(555, 400, 26) + pestañas + e(290, 480, 32, 21, '#ff9d9d') + e(610, 480, 32, 21, '#ff9d9d') +
+  p('M302 625 Q450 700 598 625 L612 680 Q450 765 288 680 Z', ROSA) + chapa(AMAR, 'M424 796 V758 L450 784 L476 758 V796') + lazo(590, 190, ROSA, 22);
+const LANITA =
+  nube(700, 800, 82, 82, 8, LANA) + nube(450, 840, 215, 200, 15, LANA) + nube(450, 870, 110, 115, 10, '#ffe3ec') +
+  espejo(nube(325, 1000, 88, 52, 9, LANA)) +
+  nube(450, 405, 212, 215, 13, LANA) + espejo(nube(205, 440, 78, 150, 11, '#ecd9c0')) + nube(450, 225, 112, 72, 9, '#ecd9c0') +
+  morro('#ffffff') + ojo(355, 400, 26) + ojo(545, 400, 26) + espejo(p('M322 398 L294 386 M332 376 L308 354')) + e(318, 482, 30, 20, '#ff9d9d') + e(582, 482, 30, 20, '#ff9d9d') +
+  p('M302 640 Q450 705 598 640 L612 695 Q450 770 288 695 Z', '#3fc4d8') + chapa(ROSA, 'M434 754 V796 H470') + lazo(450, 150, '#3fc4d8');
+const TRAZO = k => `stroke-width="${(12 / k).toFixed(1)}"`;
+const conCuenco = (perra, f, nombre) => `<g transform="translate(63 -18) scale(.86)" ${TRAZO(.86)}>${perra}</g>` + p('M255 925 H645 L690 1070 H210 Z', f) + e(450, 925, 195, 34, '#b5753f') + `<g stroke-width="15">${p(nombre)}</g>`;
+
 const DIBUJOS = [
 { id: 'santa', nombre: 'Santa Claus', fondo: '#ffd94a', musica: 'jingle', frase: '¡Jo, jo, jo! ¡Qué guapo me has pintado! ¡Feliz Navidad!', svg:
   // saco
@@ -36,6 +60,14 @@ const DIBUJOS = [
   p('M350 342 Q380 318 412 340') + p('M488 340 Q520 318 550 342') +
   // gorro
   p('M300 300 Q330 90 500 80 Q650 85 700 250 Q640 190 580 195 Q610 240 602 300 Z', ROJO) + e(708, 282, 50, 50, BLANCO) + r(262, 262, 376, 76, 38, BLANCO) },
+
+{ id: 'mel', nombre: 'la perrita Mel', a: 1, fondo: '#b9e88a', musica: 'alegria', frase: '¡Guau, guau! ¡Soy Mel! ¡Qué guapa me has dejado!', svg: conCuenco(MEL, ROSA, 'M335 1042 V982 L365 1018 L395 982 V1042 M470 982 H428 V1042 H470 M428 1012 H464 M508 982 V1042 H552') },
+
+{ id: 'lana', nombre: 'la perrita Lana', a: 1, fondo: '#ff9ec7', musica: 'alegria', frase: '¡Guau, guau! ¡Soy Lana! ¡Me encanta mi pelo de colores!', svg: conCuenco(LANITA, '#3fc4d8', 'M302 982 V1042 H342 M368 1042 L394 982 L420 1042 M378 1022 H410 M452 1042 V982 L496 1042 V982 M528 1042 L554 982 L580 1042 M538 1022 H570') },
+
+{ id: 'mel-lana', nombre: 'las perritas Mel y Lana', a: 1, fondo: '#ffd94a', musica: 'jingle', frase: '¡Guau, guau! ¡Somos Mel y Lana, y te queremos mucho!', svg:
+  p('M450 330 Q290 215 305 125 Q340 40 450 118 Q560 40 595 125 Q610 215 450 330 Z', ROJO) +
+  `<g transform="translate(-52 352) scale(.64)" ${TRAZO(.64)}>${MEL}</g><g transform="translate(378 352) scale(.64)" ${TRAZO(.64)}>${LANITA}</g>` },
 
 { id: 'reno', nombre: 'el reno', fondo: '#7be0b0', musica: 'jingle', frase: '¡Hola! ¡Soy Rodolfo y mi nariz brilla mucho!', svg:
   espejo(p('M360 300 Q300 250 310 160 Q250 190 215 130 Q250 140 270 100 Q290 130 312 112 Q305 60 345 40 Q360 70 355 120 Q380 110 400 130 Q390 170 358 172 Q365 230 415 270 Z', CREMA)) +

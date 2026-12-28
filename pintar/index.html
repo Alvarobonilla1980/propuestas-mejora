@@ -443,7 +443,7 @@ async function abre(d, obra) {
   $('#listo').classList.toggle('late', !!obra);
   hoja.style.background = d.papel || '#fff'; ir('pintar'); mide();
   $('#pMagia').classList.toggle('no', !d.svg);
-  if (!obra) di(d.id === 'libre' ? '¡Pinta lo que tú quieras!' : '¡Vamos a pintar ' + (d.id === 'santa' ? 'a ' : '') + d.nombre + '!');
+  if (!obra) di(d.id === 'libre' ? '¡Pinta lo que tú quieras!' : '¡Vamos a pintar ' + (d.id === 'santa' || d.a ? 'a ' : '') + d.nombre + '!');
   await prepara(d);
   if (obra) { const u = URL.createObjectURL(obra.img); try { const i = await cargaImg(u); if (mio === turno) g.drawImage(i, 0, 0); } catch (e) {} URL.revokeObjectURL(u); }
   if (mio === turno) D = d;
