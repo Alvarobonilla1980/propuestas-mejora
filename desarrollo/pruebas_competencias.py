@@ -34,8 +34,8 @@ with sync_playwright() as p:
     bt('Nueva evaluación'); paso(4)
     pg.locator('.firma .mini').first.click(); ok(pg.locator('#faltan li').count() == 5 and pg.locator('.aviso.azul li').count() == 3 and not pg.locator('#dFirma[open]').count() and 'Todavía hace falta' in pg.inner_text('#toast'), 'solo lo imprescindible impide firmar; lo demás sale como en blanco')
     paso(0)
-    for k, v in dict(nombre='Operario de Prueba', num='0001', puesto='Puesto de ejemplo', linea='Línea 1', turno='A', centro='Centro de ejemplo', evaluador='Evaluador de Prueba').items(): pon(k, v)
-    bt('Inicial'); ok(pg.input_value('[data-k=nombre]') == 'Operario de Prueba', 'los datos siguen al elegir el tipo'); foto('1-datos')
+    for k, v in dict(nombre='Operario de Prueba', num='0001', puesto='Puesto de ejemplo', linea='Línea 1', centro='Centro de ejemplo', evaluador='Evaluador de Prueba').items(): pon(k, v)
+    bt('A'); bt('Inicial'); ok(pg.evaluate('E[0].turno') == 'A' and pg.input_value('[data-k=nombre]') == 'Operario de Prueba', 'los datos siguen al elegir el tipo'); foto('1-datos')
     bt('Siguiente')
     for i in range(5): bt('Sí', i)
     pg.locator('.caja input').first.fill('Repasar <b>parada</b> de emergencia'); foto('2-conocimientos')
@@ -49,7 +49,7 @@ with sync_playwright() as p:
     pg.click('.res.form'); pon('acciones', 'Practicar una semana con un compañero'); bt('3 meses'); foto('4-resultado')
     ok(pg.input_value('[data-k=acciones]').startswith('Practicar'), 'el texto no se pierde al elegir la fecha')
     bt('Siguiente'); ok(pg.locator('.aviso').count() == 0, 'no falta nada ' + ' '.join(pg.locator('.aviso').all_inner_texts()))
-    firma(0); bt('Cerrar evaluación'); ok(pg.inner_text('#dfT') == 'Operario de Prueba' and 'falta esta firma' in pg.inner_text('#dfP') and pg.evaluate('E[0].estado') == 'abierta', 'con una sola firma, Cerrar pide la otra'); pg.click('#dfNo')
+    firma(0); bt('Firma del operario'); ok(pg.inner_text('#dfT') == 'Operario de Prueba' and 'Operario evaluado' in pg.inner_text('#dfP') and pg.evaluate('E[0].estado') == 'abierta', 'con una sola firma, el botón pide la otra'); pg.click('#dfNo')
     bt('Guardar y terminar otro día'); ok(pg.locator('.item', has_text='Sin terminar').count() == 1, 'se guarda sin terminar'); pg.locator('.tabs button:not(.mas)').nth(1).click(); pg.fill('[type=search]', 'op'); ok(pg.locator('.item').count() == 1 and 'Sin terminar' in pg.inner_text('.item'), 'lo que está sin terminar también sale en Operarios'); pg.locator('.item').click(); foto('19-sin-terminar'); pg.locator('.item').click(); paso(4)
     firma(0); foto('5-firmas')
     paso(1); ok(pg.get_by_role('button', name='No', exact=True).first.is_disabled(), 'una vez firmada no se puede cambiar'); paso(4)
@@ -65,7 +65,7 @@ with sync_playwright() as p:
 
     # seguimiento hasta apto
     bt('Nueva evaluación de seguimiento'); pg.wait_for_selector('[data-k=nombre]')
-    ok(pg.input_value('[data-k=nombre]') == 'Operario de Prueba' and pg.locator('.op button.on').inner_text() == 'Seguimiento', 'el seguimiento copia los datos')
+    ok(pg.input_value('[data-k=nombre]') == 'Operario de Prueba' and pg.locator('.op button.on').last.inner_text() == 'Seguimiento', 'el seguimiento copia los datos')
     paso(1); ok(pg.locator('.op button.on').count() == 0, 'los conocimientos se vuelven a comprobar')
     for i in range(5): bt('Sí', i)
     paso(2); ok(pg.locator('.op button.si.on').count() == 3, 'conserva los niveles alcanzados'); bt('Sí', 3); bt('Sí', 4)
@@ -113,6 +113,15 @@ with sync_playwright() as p:
     abre('Operario'); ok(ancho(), 'cabe en un móvil pequeño')
     bt('Nueva evaluación de seguimiento'); pg.wait_for_selector('.pasos')
     for i in range(5): paso(i); ok(ancho(), f'paso {i + 1} cabe a 320')
+    # fluidez y navegación
+    pg.set_viewport_size({'width': 390, 'height': 844}); pg.goto(URL + '#'); pg.reload(); pg.wait_for_selector('.item'); n = pg.evaluate('E.length')
+    pg.click('.mas'); pg.wait_for_selector('.pasos'); pg.click('.redondo'); ok(pg.evaluate('E.length') == n, 'una nueva sin tocar no se queda en la lista')
+    pg.locator('.tabs button:not(.mas)').nth(1).click(); pg.locator('.item').first.click(); pg.locator('.item').first.click(); pg.wait_for_selector('text=Datos generales'); pg.click('.redondo'); ok(pg.evaluate('location.hash').startswith('#operarios/'), 'volver lleva a donde estabas')
+    pg.goto(URL + '#'); pg.click('.mas'); pg.locator('[data-k=nombre]').press_sequentially('operario'); pg.locator('.suge button').first.click(); pon('puesto', 'Puesto de ejemplo'); pg.locator('[data-k=linea]').focus(); pg.locator('#ya .aviso li button').first.click(); pg.wait_for_selector('dl'); pg.click('.redondo'); ok(pg.input_value('[data-k=puesto]') == 'Puesto de ejemplo', 'de la evaluación anterior se vuelve a la que se estaba haciendo'); pg.click('.redondo'); ok(pg.locator('.hero').count() == 1, 'y de ahí al registro')
+    pg.locator('.item', has_text='Sin terminar').click(); pg.locator('[data-k=nombre]').press('Enter'); ok(pg.evaluate('document.activeElement.dataset.k') == 'num', 'Intro pasa al campo siguiente'); bt('Otro'); pg.fill('[data-k=turno]', 'Noche'); ok(pg.evaluate("E.find(r => r.estado === 'abierta').turno") == 'Noche', 'otro turno')
+    paso(2); bt('3'); ok(pg.locator('.op button.si.on').count() == 3 and pg.locator('.op button.no.on').count() == 2, 'el nivel se marca de un toque'); foto('20-nivel')
+    ayer = str(datetime.date.today() - datetime.timedelta(days=1)); paso(0); pg.fill('[data-k=fecha]', ayer); pg.locator('[data-k=fecha]').blur(); ok(pg.evaluate("E.find(r => r.estado === 'abierta').niv[0].f") == ayer, 'al cambiar la fecha, los niveles van con ella'); foto('21-datos')
+    paso(4); bt('PDF sin cerrar'); pg.wait_for_selector('text=Guardar PDF'); ok(True, 'PDF sin cerrar'); foto('22-firmas'); bt('Eliminar esta evaluación'); pg.click('#dpSi'); pg.wait_for_selector('.hero')
     # buscar por el principio de cada palabra
     ok(pg.evaluate('''(() => { const v = [{n: 'Pepito Grillo', p: 'Flejado'}, {n: 'José Pérez', p: 'Carretilla'}, {n: 'Ana', p: 'Operario de línea'}], b = q => busqueda(v, q, x => [x.n, x.p]).map(x => x.n).join();
       return [b('pe'), b('PEPI'), b('perez jo'), b('fle'), b('illo'), b('zzz')].join('|'); })()''') == 'Pepito Grillo,José Pérez|Pepito Grillo|José Pérez|Pepito Grillo|Pepito Grillo|', 'con «pe» sale Pepito')
