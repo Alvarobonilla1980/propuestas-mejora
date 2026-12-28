@@ -630,7 +630,7 @@ $('#cartas').innerHTML = DIBUJOS.map(d => `<button class="carta${d.libre ? ' bor
 $('#cartas').onclick = ev => { const b = ev.target.closest('.carta'); if (b) abre(DIBUJOS.find(d => d.id === b.dataset.id)); };
 $('#santa').src = $('#vImg').src = aUrl(svgColor(DIBUJOS[0]));
 for (let i = 0; i < 26; i++) { const s = document.createElement('i'), t = azar(4, 11); s.style.cssText = `left:${azar(0, 100)}%;width:${t}px;height:${t}px;animation-duration:${azar(5, 11)}s;animation-delay:-${azar(0, 11)}s`; $('#cab').insertBefore(s, $('#santa')); }
-avisa(`¡Hola, ${NOMBRE}!`); verSon(); verMagia(); verGordo(); eligeColor(S.color); eligePeg(S.peg); eligeTec('pincel');
+verSon(); verMagia(); verGordo(); eligeColor(S.color); eligePeg(S.peg); eligeTec('pincel');
 try { speechSynthesis.getVoices(); history.replaceState(null, ''); } catch (e) {}
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
