@@ -114,8 +114,11 @@ svg.i{fill:none;stroke:var(--tinta);stroke-width:2.4;stroke-linecap:round;stroke
 .no-es{animation:tiembla .4s;opacity:.38}@keyframes tiembla{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 .ok{animation:late .6s 2;box-shadow:0 0 0 6px var(--verde)!important}
 .tablero{position:absolute;background:#fff;border-radius:6px;box-shadow:0 0 0 5px #fff,0 6px 0 5px rgba(43,33,64,.14)}.tablero canvas{width:100%;height:100%;opacity:.2;display:block}
-.pieza{position:absolute;left:0;top:0;touch-action:none;filter:drop-shadow(0 3px 2px rgba(43,33,64,.3))}.pieza.coge{filter:drop-shadow(0 9px 6px rgba(43,33,64,.35))}.pieza.puesta{filter:none;pointer-events:none;transition:transform .15s}
-.hecho .pieza{animation:brilla .8s}@keyframes brilla{50%{filter:brightness(1.25) drop-shadow(0 0 14px #fff)}}
+.tablero{overflow:hidden}.huecos{position:absolute;inset:0;width:100%;height:100%;opacity:1!important}
+.pieza{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;transition:transform .18s;z-index:2}.pieza.coge{z-index:9;transition:none}.pieza.puesta{z-index:1}
+.pista{position:absolute;z-index:1;border-radius:14px;background:rgba(255,210,31,.55);border:4px solid #ff8a2b;animation:late 1s infinite;pointer-events:none}
+#piSon[hidden]{display:none}
+.hecho .tablero{box-shadow:0 0 0 8px #ffd21f}
 .cartas{display:grid;gap:8px;justify-content:center;align-content:center;height:100%}
 .vuelta{position:relative;border-radius:20px;perspective:700px}.vuelta span{position:absolute;inset:0;border-radius:20px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .35s;overflow:hidden;box-shadow:0 4px 0 rgba(43,33,64,.18)}
 .vuelta .ca{transform:rotateY(180deg)}.vuelta .cb{background:#fff}.vuelta.ab .ca{transform:none}.vuelta.ab .cb{transform:rotateY(-180deg)}.ca img{width:88%;height:90%;object-fit:contain}.cb img{width:46%}.vuelta.ok{box-shadow:none!important}.vuelta.ok .ca{box-shadow:0 0 0 5px var(--verde)}
@@ -224,8 +227,8 @@ dialog .g{display:block;width:100%;min-height:56px;border-radius:18px;background
 <dialog id="dFoto"><h3>Foto del dibujo</h3><p>Envíala o guárdala en tus fotos.</p><button class="g" id="gFoto">Enviar o guardar</button><button class="x" id="gNo">Volver</button></dialog>
 <div id="aviso" role="status"></div>
 
-<script src="dibujos.js"></script>
-<script src="temporadas.js"></script>
+<script src="dibujos.js?v=7"></script>
+<script src="temporadas.js?v=7"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -238,23 +241,43 @@ const azar = (a, b) => a + Math.random() * (b - a);
 const CALMA = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Sonido y voz ---------- */
-let son = leer('pin_son', '1') === '1', ac = null, musicaFin = 0, notas = [];
+let son = leer('pin_son', '1') === '1', ac = null, salida = null, musicaFin = 0, notas = [];
 function audio() {
   if (!son) return null;
-  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch (e) { return null; }
+  try {
+    if (!ac) {
+      // Sin esto, el iPhone calla la música y el piano con el botón de silencio (la voz no).
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      ac = new (window.AudioContext || window.webkitAudioContext)(); salida = ac.createDynamicsCompressor(); salida.connect(ac.destination);
+    }
+    if (ac.state !== 'running') { const q = ac.resume(); q && q.catch(() => {}); }
+  } catch (e) { return null; }
   return ac;
 }
+// El iPhone solo deja encender el sonido al levantar el dedo, y lo apaga al hablar o al salir de la app: se despierta en cada toque.
+let mudo = null, dormida = false;
+const despierta = () => {
+  if (!son) return;
+  if (dormida && ac) { dormida = false; if (!musicaFin) { const v = ac; ac = null; try { v.close(); } catch (e) {} } }
+  audio();
+  if (!navigator.audioSession && /iP(hone|ad|od)/.test(navigator.userAgent)) {   // iPhone antiguo: un audio en silencio hace lo mismo
+    if (!mudo) { const b = new Uint8Array(844).fill(128); b.set([82, 73, 70, 70, 68, 3, 0, 0, 87, 65, 86, 69, 102, 109, 116, 32, 16, 0, 0, 0, 1, 0, 1, 0, 64, 31, 0, 0, 64, 31, 0, 0, 1, 0, 8, 0, 100, 97, 116, 97, 32, 3, 0, 0]); mudo = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); mudo.loop = true; }
+    if (mudo.paused) mudo.play().catch(() => {});
+  }
+};
+for (const q of ['touchend', 'pointerup', 'click']) addEventListener(q, despierta, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { dormida = true; if (mudo) mudo.pause(); } });
 function nota(f, t = 0, dur = .35, vol = .16, tipo = 'triangle') {
   const a = audio(); if (!a) return;
   const o = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t;
   o.type = tipo; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 3;
   const g2 = a.createGain(); g2.gain.value = .22;
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .012); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur);
-  o.connect(g); o2.connect(g2).connect(g); g.connect(a.destination);
+  o.connect(g); o2.connect(g2).connect(g); g.connect(salida);
   o.start(t0); o2.start(t0); o.stop(t0 + dur + .02); o2.stop(t0 + dur + .02);
   return [o, o2];
 }
-const plop = () => { const a = audio(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(820, t + .12); g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g).connect(a.destination); o.start(); o.stop(t + .2); };
+const plop = () => { const a = audio(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(820, t + .12); g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g).connect(salida); o.start(); o.stop(t + .2); };
 const ESCALA = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319, 1397, 1568, 1760, 880, 1047, 1319];
 const FR = { G: 392, C: 523.25, D: 587.33, E: 659.25, F: 698.46, A: 440, B: 493.88, g: 784 };
 // Melodías populares, sin derechos: Jingle Bells (estribillo), Cumpleaños feliz y el Himno de la alegría.
@@ -711,6 +734,6 @@ verSon(); verMagia(); verGordo(); eligeColor(S.color); eligePeg(S.peg); eligeTec
 try { speechSynthesis.getVoices(); history.replaceState(null, ''); } catch (e) {}
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<script src="juegos.js"></script>
+<script src="juegos.js?v=7"></script>
 </body>
 </html>

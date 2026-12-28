@@ -44,10 +44,19 @@ with sync_playwright() as pw:
             pg.locator('#pzLista [data-id=mel]').click(); pg.wait_for_function(f'piezas.length === {tot}'); pg.wait_for_timeout(100)
             dentro = pg.evaluate('''() => { const z = $('#pzZona').getBoundingClientRect(); return piezas.every(o => { const r = o.q.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return x > z.left + 20 && x < z.right - 20 && y > z.top && y < z.bottom - 20; }) }''')
             ok(f'{tot} piezas, todas a la vista', dentro); foto(f'puzle{tot}')
+            sep = pg.evaluate('''() => { const l = piezas.map(o => ({ x: o.x, y: o.y, a: o.q.offsetWidth * o.k, b: o.q.offsetHeight * o.k })); return l.every((p, i) => l.every((q, j) => i === j || Math.abs(p.x - q.x) >= p.a - 1 || Math.abs(p.y - q.y) >= p.b - 1)); }''')
+            ok(f'{tot} piezas sin taparse, de {pg.evaluate("Math.round(piezas[0].w * PZ.k)")} puntos', sep)
+            sitio = lambda k: pg.evaluate('''k => { const z = $('#pzZona').getBoundingClientRect(), o = piezas[k]; return [z.left + o.x, z.top + o.y, z.left + o.sx, z.top + o.sy]; }''', k)
+            if niv:
+                for _ in range(2): c = sitio(0); d = sitio(11); arrastra(c[:2], d[2:])
+                ok('mal puesta vuelve a la bandeja', pg.evaluate('!piezas[0].bien && piezas[0].x === piezas[0].cx')); ok('a la segunda sale la pista', pg.locator('.pista').count() == 1); foto('puzle-pista')
             for k in range(tot):
-                c = pg.evaluate('''k => { const z = $('#pzZona').getBoundingClientRect(), o = piezas[k]; z_ = o.q; z_.style.zIndex = 5; const r = o.q.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return [x, y, x + o.sx - o.x, y + o.sy - o.y]; }'''.replace('z_ = o.q', 'const z_ = o.q'), k)
-                arrastra(c[:2], (c[2] + 6, c[3] - 6))
-            foto(f'puzle{tot}b'); ok('se completa ' + str(pg.evaluate('piezas.map((o, i) => o.bien ? 0 : [i, o.x - o.sx | 0, o.y - o.sy | 0]).filter(Boolean)')), pg.evaluate('piezas.every(o => o.bien)')); premio()
+                c = sitio(k); arrastra((c[0] + 12, c[1] + 8), (c[2] + 16, c[3] + 2))
+                if k == 4: foto('puzle-medio')
+                if k == 4:
+                    pg.set_viewport_size({'width': 844, 'height': 390}); pg.wait_for_timeout(450); foto('puzle-girado'); ok('al girar no se pierde nada', pg.evaluate('piezas.filter(o => o.bien).length') == 5)
+                    pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(450)
+            foto(f'puzle{tot}b'); ok('se completa ' + str(pg.evaluate('piezas.map((o, i) => o.bien ? 0 : i).filter(Boolean)')), pg.evaluate('piezas.every(o => o.bien)')); premio()
     
         print('Parejas'); juego('Parejas'); pg.locator('#paNiv button').nth(1).click(); foto('parejas'); pg.wait_for_timeout(3000)
         ids = pg.locator('.vuelta').evaluate_all('l => l.map(b => b.dataset.id)'); ok('12 cartas y 6 parejas', len(ids) == 12 and len(set(ids)) == 6)
@@ -93,6 +102,10 @@ with sync_playwright() as pw:
         premio()
     
         print('Piano'); juego('Piano'); pg.click('[data-k=alegria]'); pg.wait_for_timeout(150); foto('piano')
+        r = pg.evaluate('''async () => { const m = ac.createAnalyser(); m.fftSize = 2048; salida.connect(m); const out = []; for (const b of $('#piTeclas').children) { b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await new Promise(r => setTimeout(r, 120)); const d = new Float32Array(2048); m.getFloatTimeDomainData(d); out.push(Math.max(...d.map(Math.abs))); } return [ac.state, ...out]; }''')
+        ok(f'las 8 teclas suenan ({r[0]}, volumen {min(r[1:]):.2f}–{max(r[1:]):.2f})', r[0] == 'running' and min(r[1:]) > .2)
+        pg.evaluate("$('#bSon').onclick(); abrePiano()"); ok('sin sonido, sale el altavoz para ponerlo', pg.locator('#piSon').is_visible()); pg.click('#piSon'); ok('y lo pone', pg.evaluate('son') and pg.locator('#piSon').is_hidden())
+        pg.evaluate("ac.suspend()"); pg.wait_for_timeout(100); pg.touchscreen.tap(40, 600); pg.wait_for_timeout(200); ok('si el móvil lo apaga, un toque lo enciende', pg.evaluate('ac.state') == 'running'); pg.click('[data-k=alegria]')
         for _ in range(30): pg.locator('#piTeclas .toca').dispatch_event('pointerdown')
         premio('#prArbol'); pg.wait_for_timeout(300); ok('los premios están en el árbol', pg.locator('.ad').count() == premios); foto('arbol')
         c = pg.locator('.ad').first.bounding_box(); arrastra((c['x'] + 20, c['y'] + 20), (100, 300)); y = pg.evaluate('arbol.map(q => q.y).join()'); pg.reload()

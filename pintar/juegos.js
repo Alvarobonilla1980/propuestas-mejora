@@ -121,43 +121,94 @@ async function abrePuzles() {
   const v = vez; await guardando; const l = (await listaObras()).filter(o => dib(o.dib)).slice(0, 8); if (v !== vez) return;
   for (const o of l.reverse()) { const u = URL.createObjectURL(o.mini); urlsPz.push(u); const b = document.createElement('button'); b.className = 'carta mia'; b.setAttribute('aria-label', 'Puzle con mi dibujo'); b.innerHTML = `<img alt="" src="${u}">`; b.onclick = async e_ => { e_.stopPropagation(); empiezaPuzle(await cuadroDe(dib(o.dib), o), 'tu dibujo'); }; c.prepend(b); }
 }
-async function cuadroDe(d, obra) {
-  const c = lienzo(W, H), x = c.getContext('2d'); x.fillStyle = obra ? d.papel || '#fff' : d.fondo; x.fillRect(0, 0, W, H);
-  if (obra) { const u = URL.createObjectURL(obra.img); x.drawImage(await cargaImg(u), 0, 0, W, H); URL.revokeObjectURL(u); if (d.svg) { x.globalCompositeOperation = 'multiply'; x.drawImage(await cargaImg(aUrl(svgLineas(d))), 0, 0, W, H); } }
-  else x.drawImage(await cargaImg(urlDib(d)), 0, 0, W, H);
+// Paisaje de fondo, para que cada pieza tenga algo distinto (con un color liso, las esquinas eran todas iguales).
+function paisaje(color) {
+  const c = lienzo(W, H), x = c.getContext('2d'), bola = (a, b, r_, col) => { x.fillStyle = col; x.beginPath(); x.arc(a, b, r_, 0, 7); x.fill(); };
+  x.fillStyle = color; x.fillRect(0, 0, W, H);
+  for (const [r_, a] of [[190, .25], [150, .4]]) bola(95, 95, r_, `rgba(255,255,255,${a})`);
+  bola(95, 95, 105, '#ffd21f');
+  for (const [a, b, k] of [[760, 120, 1], [70, 420, .7], [850, 480, .8]]) for (const [m, n, q] of [[-60, 10, 45], [0, -10, 62], [62, 12, 42]]) bola(a + m * k, b + n * k, q * k, '#fff');
+  const monte = (y, q, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, H); x.lineTo(0, y); x.quadraticCurveTo(W * .3, y - q, W * .55, y); x.quadraticCurveTo(W * .8, y + q, W, y - q / 2); x.lineTo(W, H); x.fill(); };
+  monte(800, 90, '#8fdc6a'); monte(930, -60, '#5fc25a');
+  for (const [a, b, col] of [[60, 860, '#ff5fa8'], [130, 1020, '#ffd21f'], [270, 1060, '#b58bff'], [430, 1050, '#ff5b6b'], [620, 1060, '#ffd21f'], [760, 1010, '#ff5fa8'], [850, 880, '#ff8a2b'], [840, 1060, '#4fc6ff']]) { for (let k = 0; k < 5; k++) bola(a + 20 * Math.cos(k * 1.257), b + 20 * Math.sin(k * 1.257), 14, col); bola(a, b, 12, '#fff'); }
   return c;
 }
-let piezas = [], encima = 10;   // lo último que se coge va encima (con z-index: mover el elemento soltaría el dedo)
+async function cuadroDe(d, obra) {
+  if (!obra) { const c = paisaje(d.fondo); c.getContext('2d').drawImage(await cargaImg(urlDib(d)), 0, 0, W, H); return c; }
+  const c = lienzo(W, H), x = c.getContext('2d'); x.fillStyle = d.papel || '#fff'; x.fillRect(0, 0, W, H);
+  const u = URL.createObjectURL(obra.img); x.drawImage(await cargaImg(u), 0, 0, W, H); URL.revokeObjectURL(u); x.globalCompositeOperation = 'multiply';
+  if (d.svg) {   // lo que ella pinta se respeta: el paisaje solo va por fuera del dibujo
+    x.drawImage(await cargaImg(aUrl(svgLineas(d))), 0, 0, W, H); await prepara(d);
+    const p_ = paisaje('#cfeeff'), y = p_.getContext('2d'); y.globalCompositeOperation = 'destination-in'; y.drawImage(deBits(i => fuera.has(zona[i])), 0, 0); x.drawImage(p_, 0, 0);
+  } else { const g = x.createLinearGradient(0, 0, W, H); ['#ffc2c2', '#ffe9a8', '#c8f2b8', '#b8e6ff', '#e0c8ff'].forEach((k, i) => g.addColorStop(i / 4, k)); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  return c;
+}
+// Las piezas esperan pequeñas y separadas en la bandeja; al cogerlas crecen y, si no van ahí, vuelven solas.
+let encima = 10;   // árbol: lo último que se coge va encima (con z-index: mover el elemento soltaría el dedo)
+let piezas = [], PZ = null, tPz = 0; const dedosPz = new Map();
 function empiezaPuzle(cuadro_, nombre) {
-  ir('puzle'); plop(); di('Lleva cada pieza a su sitio.'); const z = $('#pzZona'); z.textContent = '';
-  const [C, F] = [[2, 2], [2, 3], [3, 4]][nivPz()], zw = z.clientWidth, zh = z.clientHeight, ancho = zw > zh;
-  const bw = ancho ? Math.min(zw * .5, (zh - 16) * W / H) : Math.min(zw - 24, zh * (C * F > 6 ? .52 : .56) * W / H), bh = bw * H / W, bx = ancho ? 14 : (zw - bw) / 2, by = ancho ? (zh - bh) / 2 : 6;
-  const w = bw / C, h = bh / F, t = Math.min(w, h) * .24, m = t * 1.250, Q = 2;
+  ir('puzle'); plop(); di('Lleva cada pieza a su sitio.');
+  const [C, F] = [[2, 2], [2, 3], [3, 4]][nivPz()];
+  PZ = { cuadro: cuadro_, nombre, C, F, hv: Array.from({ length: F }, () => Array.from({ length: C }, () => [una([1, -1]), una([1, -1])])), orden: mezcla([...Array(C * F).keys()]), bien: new Set(), fallos: {} };
+  montaPuzle();
+}
+function montaPuzle() {
+  const { C, F, hv, orden, cuadro } = PZ, n = C * F, z = $('#pzZona'), zw = z.clientWidth, zh = z.clientHeight, ancho = zw > zh; z.textContent = ''; z.classList.remove('hecho'); dedosPz.clear();
+  PZ.zw = zw; PZ.zh = zh;
+  const bw = ancho ? Math.min(zw * .5, (zh - 16) * W / H) : Math.min(zw - 24, zh * .6 * W / H), bh = bw * H / W, bx = ancho ? 14 : (zw - bw) / 2, by = ancho ? (zh - bh) / 2 : 6;
+  const w = bw / C, h = bh / F, t = Math.min(w, h) * .2, m = t * 1.250, Q = Math.min(2, devicePixelRatio || 1), pw = w + 2 * m, ph = h + 2 * m;
   const mesa = document.createElement('div'); mesa.className = 'tablero'; mesa.style.cssText = `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px`;
-  const sombra = lienzo(W, H); sombra.getContext('2d').drawImage(cuadro_, 0, 0); mesa.appendChild(sombra); z.appendChild(mesa);
-  const hv = Array.from({ length: F }, () => Array.from({ length: C }, () => [una([1, -1]), una([1, -1])]));   // salientes a la derecha y abajo
-  const orden = mezcla([...Array(C * F).keys()]), col = ancho ? Math.max(1, Math.floor((zw - bw - 30) / (w * .9))) : C + (C * F > 6 ? 1 : 0), filas = Math.ceil(C * F / col);
+  const sombra = lienzo(W, H); sombra.getContext('2d').drawImage(cuadro, 0, 0); mesa.appendChild(sombra); z.appendChild(mesa);
+  const huecos = lienzo(bw * Q, bh * Q), hx = huecos.getContext('2d'); huecos.className = 'huecos'; hx.scale(Q, Q); hx.lineWidth = 2; hx.setLineDash([6, 6]); hx.strokeStyle = 'rgba(43,33,64,.4)'; mesa.appendChild(huecos);
+  // Bandeja: el reparto en columnas que deja las piezas más grandes sin que se toquen
+  const tx = ancho ? bx + bw + 14 : 8, ty = ancho ? 6 : by + bh + 12, tw = zw - tx - 8, th = zh - ty - 8; let k = 0, col = 1;
+  for (let c = 1; c <= n; c++) { const q = Math.min(1, tw / c / pw, th / Math.ceil(n / c) / ph); if (q > k) { k = q; col = c; } }
+  const filas = Math.ceil(n / col);
   piezas = [];
   for (let f = 0; f < F; f++) for (let c = 0; c < C; c++) {
-    const q = lienzo((w + 2 * m) * Q, (h + 2 * m) * Q), x = q.getContext('2d'); x.scale(Q, Q); x.translate(m, m); x.beginPath(); x.moveTo(0, 0);
-    const lado = (x0, y0, x1, y1, s) => { const L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L, P = (a, b) => [x0 + ux * a * L + uy * b, y0 + uy * a * L - ux * b]; if (s) { x.lineTo(...P(.4, 0)); x.bezierCurveTo(...P(.2, s * t * 1.5), ...P(.8, s * t * 1.5), ...P(.6, 0)); } x.lineTo(x1, y1); };
-    lado(0, 0, w, 0, f ? -hv[f - 1][c][1] : 0); lado(w, 0, w, h, c < C - 1 ? hv[f][c][0] : 0); lado(w, h, 0, h, f < F - 1 ? hv[f][c][1] : 0); lado(0, h, 0, 0, c ? -hv[f][c - 1][0] : 0); x.closePath();
-    x.save(); x.clip(); x.drawImage(cuadro_, -c * w, -f * h, bw, bh); x.restore(); x.lineWidth = 2; x.strokeStyle = 'rgba(43,33,64,.55)'; x.lineJoin = 'round'; x.stroke();
-    q.className = 'pieza'; q.style.width = w + 2 * m + 'px'; q.style.height = h + 2 * m + 'px';
-    const i = orden[f * C + c], cx = i % col, cy = i / col | 0, tw = ancho ? zw - bw - 30 : zw - 12, tx = ancho ? bx + bw + 10 : 6, ty = ancho ? 6 : by + bh + 10, th = zh - ty - 6;
-    const o = { q, bien: false, sx: bx + c * w - m, sy: by + f * h - m, x: tx + (cx + .5) * tw / col - w / 2 - m, y: ty + (filas > 1 ? cy * Math.max(0, th - h) / (filas - 1) : Math.max(0, (th - h) / 2)) - m };
-    const pon = () => { q.style.transform = `translate(${o.x}px,${o.y}px)`; }; pon(); let a = null;
-    q.onpointerdown = ev => { if (o.bien) return; ev.preventDefault(); a = [ev.clientX - o.x, ev.clientY - o.y]; try { q.setPointerCapture(ev.pointerId); } catch (e) {} q.style.zIndex = ++encima; q.classList.add('coge'); nota(660, 0, .12); };
-    q.onpointermove = ev => { if (!a) return; o.x = Math.max(-m, Math.min(zw - w - m, ev.clientX - a[0])); o.y = Math.max(-m, Math.min(zh - h - m, ev.clientY - a[1])); pon(); };
-    q.onpointerup = q.onpointercancel = () => {
-      if (!a) return; a = null; q.classList.remove('coge');
-      if (Math.hypot(o.x - o.sx, o.y - o.sy) < Math.min(w, h) * .42) {
-        o.x = o.sx; o.y = o.sy; o.bien = true; q.classList.add('puesta'); pon(); q.style.zIndex = 0; nota(784, 0, .2); nota(1047, .08, .3);
-        if (piezas.every(k => k.bien)) { z.classList.add('hecho'); luego(() => { z.classList.remove('hecho'); gana(() => empiezaPuzle(cuadro_, nombre)); }, 900); }
-      }
-    };
+    const id = f * C + c, q = lienzo(pw * Q, ph * Q), x = q.getContext('2d'), P2 = new Path2D(); P2.moveTo(0, 0);
+    const lado = (x0, y0, x1, y1, s) => { const L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L, P = (a, b) => [x0 + ux * a * L + uy * b, y0 + uy * a * L - ux * b]; if (s) { P2.lineTo(...P(.4, 0)); P2.bezierCurveTo(...P(.2, s * t * 1.5), ...P(.8, s * t * 1.5), ...P(.6, 0)); } P2.lineTo(x1, y1); };
+    lado(0, 0, w, 0, f ? -hv[f - 1][c][1] : 0); lado(w, 0, w, h, c < C - 1 ? hv[f][c][0] : 0); lado(w, h, 0, h, f < F - 1 ? hv[f][c][1] : 0); lado(0, h, 0, 0, c ? -hv[f][c - 1][0] : 0); P2.closePath();
+    hx.save(); hx.translate(c * w, f * h); hx.stroke(P2); hx.restore();
+    x.scale(Q, Q); x.translate(m, m); x.save(); x.clip(P2); x.drawImage(cuadro, -c * w, -f * h, bw, bh); x.restore(); x.lineWidth = 2; x.strokeStyle = 'rgba(43,33,64,.65)'; x.lineJoin = 'round'; x.stroke(P2);
+    q.className = 'pieza'; q.style.width = pw + 'px'; q.style.height = ph + 'px';
+    const i = orden[id], fila = i / col | 0, enFila = fila === filas - 1 ? n - col * fila : col;
+    // x, y: centro de la pieza · sx, sy: su sitio · cx, cy: su hueco en la bandeja
+    const o = { q, id, bien: PZ.bien.has(id), sx: bx + (c + .5) * w, sy: by + (f + .5) * h, cx: tx + (i % col + .5) * tw / enFila, cy: ty + (fila + .5) * th / filas, k: 1, w, h };
+    o.pon = () => { q.style.transform = `translate(${o.x - pw / 2}px,${o.y - ph / 2}px) scale(${o.k})`; };
+    o.espera = () => { o.x = o.cx; o.y = o.cy; o.k = k; o.pon(); };
+    if (o.bien) { o.x = o.sx; o.y = o.sy; o.pon(); q.classList.add('puesta'); } else o.espera();
     piezas.push(o); z.appendChild(q);
   }
+  PZ.radio = Math.max(44, Math.hypot(pw, ph) * k * .6); PZ.k = k;
+}
+{ const z = $('#pzZona');
+  z.onpointerdown = ev => {
+    if (!PZ || ev.button > 0) return; ev.preventDefault(); const b = z.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+    const usadas = [...dedosPz.values()].map(d => d.o); let o = null, dist = PZ.radio;   // la pieza más cercana al dedo
+    for (const q of piezas) { const e_ = Math.hypot(q.x - x, q.y - y); if (!q.bien && !usadas.includes(q) && e_ < dist) { dist = e_; o = q; } }
+    if (!o) return;
+    try { z.setPointerCapture(ev.pointerId); } catch (e) {}
+    dedosPz.set(ev.pointerId, { o, dx: (o.x - x) / o.k, dy: (o.y - y) / o.k }); o.q.classList.add('coge'); mueve(ev); nota(660, 0, .12);
+  };
+  const mueve = ev => { const d = dedosPz.get(ev.pointerId); if (!d) return; const b = z.getBoundingClientRect(), o = d.o; o.k = 1; o.x = Math.max(0, Math.min(PZ.zw, ev.clientX - b.left + d.dx)); o.y = Math.max(0, Math.min(PZ.zh, ev.clientY - b.top + d.dy)); o.pon(); };
+  z.onpointermove = mueve;
+  z.onpointerup = z.onpointercancel = ev => {
+    const d = dedosPz.get(ev.pointerId); if (!d) return; dedosPz.delete(ev.pointerId); const o = d.o; o.q.classList.remove('coge');
+    if (ev.type === 'pointerup' && Math.hypot(o.x - o.sx, o.y - o.sy) < Math.min(o.w, o.h) * .5) {
+      o.x = o.sx; o.y = o.sy; o.bien = true; PZ.bien.add(o.id); o.pon(); o.q.classList.add('puesta'); nota(784, 0, .2); nota(1047, .08, .3); z.querySelectorAll('.pista').forEach(p_ => p_.remove());
+      if (piezas.every(q => q.bien)) { z.classList.add('hecho'); const { cuadro, nombre } = PZ; luego(() => gana(() => empiezaPuzle(cuadro, nombre)), 900); }
+      return;
+    }
+    const lejos = Math.hypot(o.x - o.cx, o.y - o.cy) > 60; o.espera(); if (!lejos) return;
+    nota(330, 0, .15, .1);
+    if ((PZ.fallos[o.id] = (PZ.fallos[o.id] || 0) + 1) >= 2) {   // a la segunda, una pista: brilla su sitio
+      z.querySelectorAll('.pista').forEach(p_ => p_.remove()); const p_ = document.createElement('div'); p_.className = 'pista'; p_.style.cssText = `left:${o.sx - o.w / 2}px;top:${o.sy - o.h / 2}px;width:${o.w}px;height:${o.h}px`; z.appendChild(p_); di('Mira dónde brilla.');
+    }
+  };
+  // Al girar el móvil se vuelve a colocar todo, sin perder lo que ya está puesto.
+  const recoloca = () => { clearTimeout(tPz); tPz = setTimeout(() => { if (donde !== 'puzle' || !PZ) return; if (dedosPz.size) return recoloca(); if (z.clientWidth !== PZ.zw || z.clientHeight !== PZ.zh) { const fin = piezas.every(q => q.bien); montaPuzle(); if (fin) z.classList.add('hecho'); } }, 200); };
+  addEventListener('resize', recoloca);
 }
 
 /* ---------- Parejas ---------- */
@@ -279,14 +330,15 @@ $('#buVoz').onclick = () => BU.di && BU.di();
 const TECLAS = [['C', 523.25, '#ff3b4e'], ['D', 587.33, '#ff8a2b'], ['E', 659.25, '#ffd21f'], ['F', 698.46, '#5fcf3f'], ['G', 784, '#23b7a5'], ['A', 880, '#2f9bff'], ['B', 987.77, '#7a5bff'], ['c', 1046.5, '#ff5bc0']];
 // Melodías populares sin derechos, simplificadas a una octava.
 const PIEZAS = { jingle: ['Navidad', 'arbol', 'EEEEEEEGCDEFFFFFEEEEDDEDGEEEEEEEGCDEFFFFFEEEGGFDC'], estrella: ['Estrellita', 'estrella', 'CCGGAAGFFEEDDCGGFFEEDGGFFEEDCCGGAAGFFEEDDC'], alegria: ['Alegría', 'sol', 'EEFGGFEDCCDEEDDEEFGGFEDCCDEDCC'] };
-pantalla('piano', '#2a62d9', '', `<div class="zona" id="piZona"><div id="piPerras"><img alt="" src="${urlDib(dib('mel'))}"><img alt="" src="${urlDib(dib('lana'))}"></div><div id="piTeclas">${TECLAS.map(([n, , c], i) => `<button data-i="${i}" aria-label="Tecla ${i + 1}" style="background:${c};height:${100 - i * 5}%"><i></i></button>`).join('')}</div></div>`, `<div class="niv can" id="piCan">${Object.entries(PIEZAS).map(([k, v]) => `<button data-k="${k}" aria-label="Canción: ${v[0]}"><img alt="" src="${urlAlgo(v[1])}"></button>`).join('')}</div>`);
+pantalla('piano', '#2a62d9', '', `<div class="zona" id="piZona"><div id="piPerras"><img alt="" src="${urlDib(dib('mel'))}"><img alt="" src="${urlDib(dib('lana'))}"></div><div id="piTeclas">${TECLAS.map(([n, , c], i) => `<button data-i="${i}" aria-label="Tecla ${i + 1}" style="background:${c};height:${100 - i * 5}%"><i></i></button>`).join('')}</div></div>`, `<button class="red" id="piSon" hidden aria-label="Poner el sonido"><svg class="i" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500z" fill="#ffcb2e"/><path d="M17 9.500l5 5M22 9.500l-5 5" style="stroke:#e8283c"/></svg></button><div class="niv can" id="piCan">${Object.entries(PIEZAS).map(([k, v]) => `<button data-k="${k}" aria-label="Canción: ${v[0]}"><img alt="" src="${urlAlgo(v[1])}"></button>`).join('')}</div>`);
+$('#piSon').onclick = () => { $('#bSon').onclick(); $('#piSon').hidden = son; };
 const PI = { k: null, i: 0, n: 0 };
 const verTecla = () => [...$('#piTeclas').children].forEach((b, i) => b.classList.toggle('toca', !!PI.k && TECLAS[i][0] === PIEZAS[PI.k][2][PI.i]));
-function abrePiano() { ir('piano'); plop(); PI.k = null; verTecla(); verCan(); di('¡Toca el piano! O elige una canción y sigue la estrella.'); }
+function abrePiano() { ir('piano'); $('#piSon').hidden = son; plop(); PI.k = null; verTecla(); verCan(); di('¡Toca el piano! O elige una canción y sigue la estrella.'); }
 const verCan = () => [...$('#piCan').children].forEach(b => b.classList.toggle('si', b.dataset.k === PI.k));
 $('#piCan').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; PI.k = PI.k === b.dataset.k ? null : b.dataset.k; PI.i = 0; plop(); verCan(); verTecla(); if (PI.k) di('Toca la tecla de la estrella.'); };
 $('#piTeclas').addEventListener('pointerdown', ev => {
-  const b = ev.target.closest('button'); if (!b) return; ev.preventDefault(); const i = +b.dataset.i; try { speechSynthesis.cancel(); } catch (e) {} nota(TECLAS[i][1], 0, .9, .24);
+  const b = ev.target.closest('button'); if (!b) return; ev.preventDefault(); const i = +b.dataset.i; try { speechSynthesis.cancel(); } catch (e) {} if (!son) { avisa('El sonido está quitado'); $('#piSon').classList.add('late'); } nota(TECLAS[i][1], 0, 1.1, .5);
   b.classList.add('pul'); setTimeout(() => b.classList.remove('pul'), 160); const q = $('#piPerras').children[PI.n++ % 2]; q.classList.remove('salta'); void q.offsetWidth; q.classList.add('salta');
   if (PI.k && TECLAS[i][0] === PIEZAS[PI.k][2][PI.i]) { if (++PI.i >= PIEZAS[PI.k][2].length) { const k = PI.k; PI.k = null; verCan(); luego(() => gana(() => { PI.k = k; PI.i = 0; verCan(); verTecla(); }), 900); } verTecla(); }
 });
