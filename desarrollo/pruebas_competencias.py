@@ -112,6 +112,9 @@ with sync_playwright() as p:
     abre('Operario'); ok(ancho(), 'cabe en un móvil pequeño')
     bt('Nueva evaluación de seguimiento'); pg.wait_for_selector('.pasos')
     for i in range(5): paso(i); ok(ancho(), f'paso {i + 1} cabe a 320')
+    # pasar la app
+    pg.goto(URL + '#pasar'); pg.wait_for_function("(document.querySelector('#pant img') || {}).naturalWidth > 200"); pg.evaluate("void (navigator.share = async d => { window._txt = d.text; })")
+    bt('Enviar por WhatsApp u otra app'); ok('/propuestas-mejora/competencias/' in pg.evaluate('window._txt') and ancho(), 'pasar la app: QR y mensaje con el enlace'); pg.set_viewport_size({'width': 390, 'height': 844}); foto('14-pasar')
     # iPhone: un solo botón, que abre el menú de compartir con el PDF
     ip = b.new_context(viewport={'width': 390, 'height': 844}, user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)').new_page(); ip.set_default_timeout(5000)
     ip.add_init_script("navigator.canShare = () => true; navigator.share = async d => { window._env = d.files[0].name + ' ' + d.files[0].type; };")

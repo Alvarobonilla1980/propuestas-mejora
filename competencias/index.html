@@ -293,7 +293,7 @@ function textoNube() { if (!SES) return ''; const n = sinEnviar().length; return
 function refresca() {   // sin molestar a quien está escribiendo, firmando o rellenando
   const a = document.activeElement, id = location.hash.split('/')[1];
   if ((a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.querySelector('dialog[open]')) return;
-  if (/^#(ajustes|entrar|clave|usuarios|actividad)/.test(location.hash) || (location.hash.startsWith('#e/') && E.some(r => r.id === id && r.estado === 'abierta'))) return;
+  if (/^#(ajustes|pasar|entrar|clave|usuarios|actividad)/.test(location.hash) || (location.hash.startsWith('#e/') && E.some(r => r.id === id && r.estado === 'abierta'))) return;
   pintar();
 }
 let enMarcha = null;
@@ -423,6 +423,7 @@ function pintar() {
   if (SES && SES.yo.cambiar) verClave(true);
   else if (r) r.estado === 'cerrada' ? verCerrada(r) : verPaso(r, Math.min(4, Math.max(0, +p || 0)));
   else if (que === 'ajustes') verAjustes();
+  else if (que === 'pasar') verPasar();
   else if (que === 'entrar' && !SES) verEntrar();
   else if (que === 'clave' && SES) verClave();
   else if (que === 'usuarios' && esAdmin()) verUsuarios(id);
@@ -916,6 +917,7 @@ function verAjustes() {
   setTimeout(async () => { const r = crear(); Object.assign(r, {centro: '', turno: '', fecha: '', evaluador: ''}); f = new File([pdfDeHojas(await hojasDe(r, true))], 'evaluacion-en-blanco.pdf', {type: 'application/pdf'}); blanca.disabled = false; }, 60);
   $('#pant').replaceChildren(
     h('div', {class: 'caja'}, h('label', {for: 'yo'}, 'Mi nombre (sale como evaluador)'), h('input', {id: 'yo', value: leer('comp_yo', '') || '', autocapitalize: 'words', oninput: e => guardarLS('comp_yo', e.target.value.trim())})),
+    b('Pasar la app a otra persona', () => ir('pasar'), ''),
     ...cajaNube(b),
     h('h2', {}, 'Listas de la empresa'), h('p', {class: 'guia'}, 'Salen como sugerencia al rellenar. Escribe uno en cada línea. Envíaselas a los demás jefes de equipo para que todos usen los mismos nombres.'),
     h('div', {class: 'caja'}, Object.keys(LISTAS).map(k => h('div', {class: 'campo'}, h('label', {for: 'l' + k}, LISTAS[k]),
@@ -928,6 +930,21 @@ function verAjustes() {
     b('Lista para Excel', () => enviar(hacerCsv())),
     blanca,
     h('p', {class: 'pie'}, 'Las copias, los PDF y la lista llevan datos personales de los operarios: envíalos solo a quien deba verlos.'));
+}
+
+// ───────── Pasar la app: QR para enseñarlo y mensaje para enviarlo (el QR es fijo: desarrollo/qr_competencias.py)
+const DIRECCION = 'https://alvarobonilla1980.github.io/propuestas-mejora/competencias/';
+const MENSAJE = 'Esta es la app para las evaluaciones de competencia en el puesto:\n' + DIRECCION + '\n\n1. Ábrela en Safari (iPhone) o en Chrome (Android).\n2. Añádela a la pantalla de inicio: en iPhone, Compartir → «Añadir a pantalla de inicio»; en Android, menú ⋮ → «Añadir a pantalla de inicio».\n3. Ábrela desde el icono, toca la rueda de arriba y luego «Entrar con mi usuario».\n\nEl usuario y la contraseña se dan aparte.';
+function verPasar() {
+  cabecera('Pasar la app', 'Para jefes de equipo y responsables', volver('ajustes'));
+  const copiar = () => navigator.clipboard.writeText(MENSAJE).then(() => toast('Mensaje copiado: pégalo donde quieras'), () => toast('No se ha podido copiar'));
+  $('#pant').replaceChildren(
+    h('div', {class: 'caja', style: 'text-align:center'}, h('b', {}, 'Si está a tu lado'), h('p', {class: 'guia', style: 'margin:2px 0 8px'}, 'Que apunte aquí con la cámara de su móvil.'),
+      h('img', {src: 'qr.png', alt: 'Código QR con la dirección de la app', style: 'width:min(100%,280px);image-rendering:pixelated'})),
+    h('button', {class: 'boton', onclick: () => navigator.share ? navigator.share({text: MENSAJE}).catch(e => { if (e.name !== 'AbortError') copiar(); }) : copiar()}, 'Enviar por WhatsApp u otra app'),
+    h('button', {class: 'boton dos', onclick: copiar}, 'Copiar el mensaje'),
+    h('p', {class: 'guia', style: 'margin-top:12px'}, 'El mensaje lleva el enlace y los pasos para ponerla en el móvil. No lleva evaluaciones ni contraseñas: sin usuario no se ve nada de la base de datos común.'),
+    ...(esAdmin() ? [h('button', {class: 'boton dos', onclick: () => ir('usuarios/nuevo')}, 'Crear su usuario')] : []));
 }
 
 // ───────── Base de datos común: entrar, contraseña, usuarios y actividad
