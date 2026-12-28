@@ -274,7 +274,8 @@ const vencida = r => !!r.prox && r.prox <= hoy();
 const tocan = () => new Set(actuales().filter(vencida).map(r => r.id));
 
 // ───────── Pantallas (la dirección #… dice cuál; así funciona el «atrás» del móvil)
-const ir = x => { guardaYa(); if (location.hash.slice(1) !== x) history.pushState(null, '', '#' + x); pintar(); };
+// Dentro de «Mis apps» (iframe) no se añaden pasos al historial: allí el «atrás» y el botón Inicio son del escritorio.
+const ir = x => { guardaYa(); if (location.hash.slice(1) !== x) history[parent === window ? 'pushState' : 'replaceState'](null, '', '#' + x); pintar(); };
 let filtro = 'todas', busca = '', antes = '';
 function pintar() {
   const [que, id, p] = location.hash.slice(1).split('/');
