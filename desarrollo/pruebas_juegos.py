@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Pruebas de los demás juegos de «Juego Sofía» (puzles, parejas, letras, contar, busca, piano y árbol).
+Uso: python3 desarrollo/pruebas_juegos.py [carpeta para capturas]"""
+import functools, http.server, os, sys, threading
+from playwright.sync_api import sync_playwright
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FOTOS = sys.argv[1] if len(sys.argv) > 1 else None
+CHROME = os.environ.get('CHROMIUM') or ('/opt/pw-browsers/chromium' if os.path.exists('/opt/pw-browsers/chromium') else None)
+class M(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(M, directory=RAIZ))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+PARTE = sys.argv[2] if len(sys.argv) > 2 else ''   # '1' juegos, '2' tamaños y temporadas; se pueden lanzar a la vez
+fallos = 0
+def ok(t, c):
+    global fallos; fallos += not c; print(('  ✓ ' if c else '  ✗ ') + t)
+with sync_playwright() as pw:
+    n = pw.chromium.launch(executable_path=CHROME)
+    pg = n.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True).new_page(); pg.set_default_timeout(7000); errores = []
+    pg.on('pageerror', lambda e: errores.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errores.append(m.text))
+    pg.add_init_script('window.dicho = []; SpeechSynthesis.prototype.speak = u => dicho.push(u.text)')
+    foto = lambda x: FOTOS and pg.screenshot(path=f'{FOTOS}/j-{x}.png')
+    pg.goto(f'http://127.0.0.1:{srv.server_port}/pintar/?fecha=2026-12-20'); pg.wait_for_timeout(300); foto('portada')
+    ok('8 juegos en la portada', pg.locator('.jue').count() == 8)
+    juego = lambda t: pg.locator('.jue', has_text=t).click()
+    premios = 0
+    def premio(boton='#prCasa'):
+        global premios
+        pg.wait_for_selector('#premio:not(.no)')
+        if pg.evaluate('doble'): pg.click('#prRegalo', force=True); premios += 1; pg.wait_for_function("!$('#prRegalo').disabled"); print('  · juego de la semana: dos regalos')
+        if not premios: pg.wait_for_timeout(500); foto('regalo')
+        pg.click('#prRegalo', force=True); premios += 1
+        if premios == 1: pg.wait_for_timeout(500); foto('regalo2')
+        ok('da un premio', pg.evaluate('arbol.length') == premios); pg.click(boton)
+        if boton == '#prCasa': pg.wait_for_function("donde === 'inicio'")
+    def arrastra(a, b):
+        pg.mouse.move(*a); pg.mouse.down(); pg.mouse.move(*b, steps=5); pg.mouse.up()
+
+    if PARTE != '2':
+        print('Puzles')
+        for niv, tot in [(0, 4), (2, 12)]:
+            juego('Puzles'); pg.locator('#pzNiv button').nth(niv).click()
+            if not niv: foto('puzles')
+            pg.locator('#pzLista [data-id=mel]').click(); pg.wait_for_function(f'piezas.length === {tot}'); pg.wait_for_timeout(100)
+            dentro = pg.evaluate('''() => { const z = $('#pzZona').getBoundingClientRect(); return piezas.every(o => { const r = o.q.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return x > z.left + 20 && x < z.right - 20 && y > z.top && y < z.bottom - 20; }) }''')
+            ok(f'{tot} piezas, todas a la vista', dentro); foto(f'puzle{tot}')
+            for k in range(tot):
+                c = pg.evaluate('''k => { const z = $('#pzZona').getBoundingClientRect(), o = piezas[k]; z_ = o.q; z_.style.zIndex = 5; const r = o.q.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return [x, y, x + o.sx - o.x, y + o.sy - o.y]; }'''.replace('z_ = o.q', 'const z_ = o.q'), k)
+                arrastra(c[:2], (c[2] + 6, c[3] - 6))
+            foto(f'puzle{tot}b'); ok('se completa ' + str(pg.evaluate('piezas.map((o, i) => o.bien ? 0 : [i, o.x - o.sx | 0, o.y - o.sy | 0]).filter(Boolean)')), pg.evaluate('piezas.every(o => o.bien)')); premio()
+    
+        print('Parejas'); juego('Parejas'); pg.locator('#paNiv button').nth(1).click(); foto('parejas'); pg.wait_for_timeout(3000)
+        ids = pg.locator('.vuelta').evaluate_all('l => l.map(b => b.dataset.id)'); ok('12 cartas y 6 parejas', len(ids) == 12 and len(set(ids)) == 6)
+        malo = next(i for i in range(1, 12) if ids[i] != ids[0]); pg.locator('.vuelta').nth(0).click(); pg.locator('.vuelta').nth(malo).click(); pg.wait_for_timeout(1500)
+        ok('si no son pareja se tapan', pg.locator('.vuelta.ab').count() == 0)
+        for d in set(ids):
+            for i in [i for i, x in enumerate(ids) if x == d]: pg.locator('.vuelta').nth(i).click()
+            pg.wait_for_timeout(450)
+        premio()
+    
+        print('Letras'); juego('Letras'); pg.wait_for_timeout(200); foto('letras')
+        REPASA = '''() => { const s = $('#leSvg'), r = s.getBoundingClientRect(), ev = (t, q) => s.dispatchEvent(new PointerEvent(t, { clientX: r.left + (q.x + 14) / 128 * r.width, clientY: r.top + (q.y + 36) / 184 * r.height, pointerId: 1, bubbles: true }));
+          for (const p of [...s.querySelectorAll('.cam')]) { const L = p.getTotalLength(); ev('pointerdown', p.getPointAtLength(0)); for (let d = 0; d <= L; d += 12) ev('pointermove', p.getPointAtLength(d)); ev('pointermove', p.getPointAtLength(L)); ev('pointerup', p.getPointAtLength(L)); } return !s.querySelector('.gui'); }'''
+        malas = []
+        for c in pg.evaluate('Object.keys(TRAZOS)'):
+            pg.evaluate('c => abreLetra([c], 0, false)', c)
+            if not pg.evaluate(REPASA): malas.append(c)
+        ok('todas las letras y números se pueden repasar ' + ''.join(malas), not malas); pg.evaluate("ir('letras')")
+        pg.click('#lNombre')
+        ok('un toque suelto no completa la letra', pg.evaluate('''() => { const s = $('#leSvg'); s.dispatchEvent(new PointerEvent('pointerdown', { clientX: 200, clientY: 800, bubbles: true })); return !!s.querySelector('.gui') }'''))
+        for i in range(5):
+            pg.wait_for_function(f'LE.i === {i}'); pg.wait_for_timeout(60); ok('SOFIA'[i], pg.evaluate(REPASA))
+            if i == 1: pg.wait_for_timeout(400); foto('sofia')
+            if i == 2: pg.wait_for_function('LE.i === 3'); pg.wait_for_timeout(700); foto('sofia2')
+        premio(); ok('dice que ha escrito Sofía', pg.evaluate("dicho.includes('¡Has escrito Sofía!')"))
+    
+        print('Contar'); juego('Contar')
+        for i in range(5):
+            pg.wait_for_function(f"CO.r === {i} && !document.querySelector('#coPerra.salta')"); pg.wait_for_timeout(80); foto(f'contar{i}') if i < 2 else 0
+            k = pg.evaluate('CO.n')
+            if i % 2: pg.click(f'#coOps [data-v="{k}"]')
+            else:
+                for q in range(k): pg.locator('#coCosas button:not([disabled])').first.click()
+        premio()
+    
+        print('Busca'); juego('Busca')
+        ok('cada pregunta tiene una sola buena', pg.evaluate('''() => { for (const k in PREGUNTAS) for (let i = 0; i < 15; i++) { const P = PREGUNTAS[k](); if (new Set(P.l.map(x => x.h)).size !== P.l.length || /undefined/.test(JSON.stringify(P))) return false; } return true; }'''))
+        pg.evaluate("BU.tipos = ['cosa', 'color', 'sombra', 'letra', 'inicial', 'grande']; pregunta('')")
+        for i in range(6):
+            pg.wait_for_function(f"BU.r === {i} && !document.querySelector('#buOps .ok')"); pg.wait_for_timeout(120); foto(f'busca{i}')
+            if not i: pg.locator('#buOps button:not([data-ok])').first.click(); ok('si falla, puede seguir', pg.evaluate('BU.r') == 0)
+            pg.click('#buOps [data-ok]')
+        premio()
+    
+        print('Piano'); juego('Piano'); pg.click('[data-k=alegria]'); pg.wait_for_timeout(150); foto('piano')
+        for _ in range(30): pg.locator('#piTeclas .toca').dispatch_event('pointerdown')
+        premio('#prArbol'); pg.wait_for_timeout(300); ok('los premios están en el árbol', pg.locator('.ad').count() == premios); foto('arbol')
+        c = pg.locator('.ad').first.bounding_box(); arrastra((c['x'] + 20, c['y'] + 20), (100, 300)); y = pg.evaluate('arbol.map(q => q.y).join()'); pg.reload()
+        ok('se guardan donde los pone', pg.evaluate('arbol.map(q => q.y).join()') == y)
+    
+        print('Puzle con su dibujo'); pg.locator('.jue').first.click(); pg.click('.carta[data-id=gato]'); pg.wait_for_function('D !== null'); pg.click('[data-t=cubo]')
+        c = pg.locator('#hoja').bounding_box(); pg.touchscreen.tap(c['x'] + c['width'] * .5, c['y'] + c['height'] * .5); pg.wait_for_timeout(650)
+        pg.click('#pCasa'); pg.click('#dCasa'); pg.wait_for_function("donde === 'inicio'"); juego('Puzles'); pg.click('.carta.mia'); pg.wait_for_function("donde === 'puzle'"); pg.wait_for_timeout(200); foto('puzle-mio')
+        pg.go_back(); pg.wait_for_function("donde === 'puzles'"); pg.wait_for_timeout(100); pg.go_back(); pg.wait_for_function("donde === 'inicio'"); ok('«atrás» sube de nivel en nivel', True)
+    
+    if PARTE != '1':
+        print('Tamaños')
+        for w, h in [(320, 568), (844, 390), (820, 1180)]:
+            pg.set_viewport_size({'width': w, 'height': h})
+            for j in ['Parejas', 'Contar', 'Busca', 'Piano', 'Mi árbol']:
+                juego(j); pg.wait_for_timeout(350)
+                r = pg.evaluate('''() => [...document.querySelectorAll('.p.ver .zona button, .p.ver .barra button, #aHoja')].filter(b => b.offsetWidth).every(b => { const r = b.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.width > 28; })''')
+                ok(f'{j} cabe en {w}×{h}', r); foto(f'{j[:3]}-{w}'); pg.locator('.p.ver .vuelve').click(); pg.wait_for_function("donde === 'inicio'")
+        print('Temporadas'); pg.set_viewport_size({'width': 390, 'height': 844})
+        r = pg.evaluate('''() => Object.fromEntries(['2026-12-28','2027-01-01','2027-01-04','2027-01-07','2027-02-15','2027-02-18','2027-02-19','2027-02-21','2027-02-22','2027-03-21','2027-06-21','2027-09-21','2027-09-22','2027-10-18','2027-11-02','2027-11-03','2027-12-01'].map(f => { const c = calendario(new Date(f + 'T12:00')); return [f, c.id + '|' + c.heroe + '|' + c.saluda]; }))''')
+        for f, t in {'2026-12-28': 'navidad|santa', '2027-01-01': 'navidad|santa|¡Feliz año nuevo!', '2027-01-04': 'navidad|rey', '2027-01-07': 'invierno', '2027-02-15': 'cumple|tarta|¡Faltan 4 días', '2027-02-18': 'cumple|tarta|¡Mañana', '2027-02-19': 'cumple|tarta|¡Feliz cumpleaños!', '2027-02-21': 'cumple', '2027-02-22': 'invierno', '2027-03-21': 'primavera', '2027-06-21': 'verano', '2027-09-21': 'verano', '2027-09-22': 'otono', '2027-10-18': 'halloween', '2027-11-02': 'halloween', '2027-11-03': 'otono', '2027-12-01': 'navidad'}.items(): ok(f'{f}: {r[f]}', r[f].startswith(t))
+        ok('todos los días de 3 años: 16 pegatinas, dibujo de la semana y nada repetido', pg.evaluate('''() => { let ant = null; for (let i = 0; i < 1100; i++) { const f = new Date(2026, 11, 1 + i), c = calendario(f); if (c.peg.length !== 16 || new Set(c.peg).size !== 16 || c.peg.some(k => !PEGATINAS[k]) || !c.dibujo || !c.dibujo.svg || !c.juego || new Set(c.dibujos).size !== c.dibujos.length || !DIBUJOS.some(d => d.id === c.heroe)) return false; if (f.getDay() === 1 && ant && ant === c.dibujo.id) { dicho.push('REPE ' + f + ant); return false; } if (f.getDay() === 1) ant = c.dibujo.id; } return true; }'''))
+        print('   Dibujo de cada semana:', pg.evaluate('''() => Array.from({ length: 53 }, (_, i) => calendario(new Date(2027, 0, 4 + i * 7)).dibujo.id).join(' ')'''))
+        ok('dibujos bien cerrados', pg.evaluate('''async () => { for (const d of DIBUJOS.filter(d => d.svg)) { await prepara(d); const t = {}; for (const q of zona) t[q] = (t[q] || 0) + 1; if (fuera.size !== 1 || Object.keys(t).length < 10 || t[-1]) { console.log(d.id); dicho.push('MAL ' + d.id + ' ' + fuera.size + ' ' + Object.keys(t).length); return false; } } return true; }''')); print('   ', pg.evaluate("dicho.filter(t => t.startsWith('MAL')).join()"))
+        for f in ['2027-01-04', '2027-02-21', '2027-01-20', '2027-02-19', '2027-04-20', '2027-07-20', '2027-10-05', '2027-10-28']:
+            pg.goto(f'http://127.0.0.1:{srv.server_port}/pintar/?fecha={f}'); pg.wait_for_timeout(400); foto('t-' + f); ok(f'{f}: el saludo no pisa el dibujo', pg.evaluate("$('#saludo').getBoundingClientRect().right < 195 && $('#saludo').getBoundingClientRect().top >= $('.cab h1').getBoundingClientRect().bottom - 8"))
+            pg.click('#semana'); pg.wait_for_function('D !== null'); pg.click('[data-t=cubo]'); c = pg.locator('#hoja').bounding_box()
+            for x, y in [(.5, .4), (.5, .7), (.3, .5)]: pg.touchscreen.tap(c['x'] + c['width'] * x, c['y'] + c['height'] * y); pg.wait_for_timeout(80)
+            pg.click('#listo', force=True); pg.wait_for_timeout(2300); foto('b-' + f); ok(f'{f}: baila con su temporada', pg.evaluate('bailando')); pg.evaluate("ir('dibujos'); ir('inicio'); abreArbol()"); pg.wait_for_timeout(150); foto('a-' + f)
+    ok('sin errores ' + '; '.join(errores[:4]), not errores); n.close()
+print('TODO BIEN' if not fallos else f'{fallos} FALLOS'); sys.exit(bool(fallos))

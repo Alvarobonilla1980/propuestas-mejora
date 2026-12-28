@@ -1,7 +1,7 @@
 // Guarda la app para que funcione sin conexión. Cambia VERSION al publicar cambios.
-const VERSION = 'pintar-v5';
+const VERSION = 'pintar-v6';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
-               './dibujos.js', './baloo.woff2', './icon-maskable.png', './apple-touch-icon.png'];
+               './dibujos.js', './temporadas.js', './juegos.js', './baloo.woff2', './icon-maskable.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
