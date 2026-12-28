@@ -33,9 +33,10 @@ try:
         def nombres(m): return sorted(m.g.evaluate('E.map(r => r.nombre)'))
         def foto(m, n): m.g.screenshot(path=os.path.join(CAP, n + '.png'), full_page=True)
     A = Movil('admin'); g = A.g
-    A.hace('Local', 'Centro Uno'); A.ir('entrar'); g.fill('#nU', 'Admin1'); g.fill('#nC', 'clave-admin'); g.click('summary'); g.fill('#nN', 'Administración'); g.fill('#nR', 'clave-admin'); g.fill('#nA', 'codigo-de-prueba-1'); A.foto('20-entrar')
+    A.hace('Local', 'Centro Uno'); A.ir('entrar'); g.fill('#nU', ' Ádmin  Uno '); g.fill('#nC', 'clave-admin'); g.click('summary'); g.fill('#nN', 'Administración'); g.fill('#nR', 'clave-admin'); g.fill('#nA', 'codigo-de-prueba-1'); A.foto('20-entrar')
     A.bt('Crear administrador'); g.wait_for_selector('#dPreg[open]'); ok('Hay 1 evaluación' in g.inner_text('#dpP'), 'pregunta antes de subir las del móvil'); g.click('#dpSi'); g.wait_for_selector('#nube:has-text("Al día")'); A.sinc()
     ok(g.evaluate('E[0]._rev') == 1 and not g.evaluate('E[0]._pend'), 'sube la que había')
+    ok(g.evaluate('SES.yo.usuario') == 'admin.uno', 'el usuario con espacios y tildes se arregla solo')
     def usuario(u, nombre, tipo, centro):
         A.ir('usuarios/nuevo'); g.fill('#nN', nombre); g.fill('#nU', u); g.select_option('#nT', tipo); g.fill('#nZ', centro); A.bt('Crear usuario'); g.wait_for_selector('#prov'); return g.inner_text('#prov')
     pv = {u: usuario(u, n, t, c) for u, n, t, c in [('jefe1', 'Jefe Uno', 'jefe', 'Centro Uno'), ('jefe2', 'Jefe Dos', 'jefe', 'Centro Uno'), ('jefe3', 'Jefe Tres', 'jefe', 'Centro Dos'), ('resp1', 'Resp Uno', 'responsable', 'Centro Uno')]}; A.foto('21-usuario')

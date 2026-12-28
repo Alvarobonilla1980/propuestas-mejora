@@ -923,7 +923,8 @@ const linea = (id, t, at = {}) => h('div', {class: 'campo'}, h('label', {for: id
 // Botón que hace algo en el servidor: no se puede tocar dos veces y dice qué ha fallado.
 const accion = (t, f, c = '') => h('button', {class: 'boton' + c, onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await f(); } catch (x) { toast(x.message || 'No se ha podido hacer'); } b.disabled = false; }}, t);
 const vale = (cl, otra) => { if (cl.length < 8) throw new Error('La contraseña tiene que tener 8 letras o números como mínimo'); if (cl !== otra) throw new Error('Las dos contraseñas no son iguales'); };
-const usu = () => $('#nU').value.trim().toLowerCase();
+// «Álvaro Pérez» vale igual que «alvaro.perez»: se arregla solo, al darlo de alta y al entrar.
+const usu = () => { const u = plano($('#nU').value.trim()).replace(/\s+/g, '.'); if (!/^[a-z0-9._-]{3,30}$/.test(u)) throw new Error('Usuario: de 3 a 30 letras o números'); return $('#nU').value = u; };
 function cajaNube(b) {
   const cab = [h('h2', {}, 'Base de datos común')];
   if (!SES) return [...cab, h('p', {class: 'guia'}, 'Para que todos los jefes de equipo compartan las evaluaciones. Hace falta un usuario, que da el administrador.'), b('Entrar con mi usuario', () => ir('entrar'), '')];
@@ -954,7 +955,7 @@ function verEntrar() {
     accion('Entrar', async () => { const u = usu(); await entrar(await pide('POST', '/entrar', {usuario: u, clave: await derivar(u, $('#nC').value)}, '')); }),
     h('p', {class: 'pie'}, '¿Has olvidado la contraseña? Pídele una nueva al administrador.'),
     h('details', {class: 'caja'}, h('summary', {}, 'Soy el administrador y es la primera vez'),
-      h('p', {class: 'guia', style: 'margin:10px 0'}, 'Escribe arriba el usuario y la contraseña que quieras tener. Aquí, tu nombre y el código de alta que pusiste en Cloudflare.'),
+      h('p', {class: 'guia', style: 'margin:10px 0'}, 'Escribe arriba el usuario y la contraseña que quieras tener. Aquí, tu nombre y el código de alta que te han dado.'),
       linea('nN', 'Tu nombre', {autocapitalize: 'words'}), linea('nR', 'Repite la contraseña', {type: 'password', autocomplete: 'new-password'}), linea('nA', 'Código de alta', {type: 'password', autocomplete: 'off'}),
       accion('Crear administrador', async () => { const u = usu(), c = $('#nC').value; vale(c, $('#nR').value); await entrar(await pide('POST', '/alta', {codigo: $('#nA').value.trim(), usuario: u, nombre: $('#nN').value, clave: await derivar(u, c)}, '')); }, ' dos')));
 }
@@ -995,7 +996,7 @@ function verUsuario(u) {
     dar.scrollIntoView({block: 'center'});
   };
   $('#pant').replaceChildren(...[
-    h('div', {class: 'caja'}, linea('nN', 'Nombre', {value: u ? u.nombre : '', autocapitalize: 'words'}), linea('nU', 'Usuario (sin espacios ni tildes)', {value: u ? u.usuario : '', disabled: !!u, autocomplete: 'off'}),
+    h('div', {class: 'caja'}, linea('nN', 'Nombre', {value: u ? u.nombre : '', autocapitalize: 'words'}), linea('nU', 'Usuario (para entrar)', {value: u ? u.usuario : '', disabled: !!u, autocomplete: 'off'}),
       h('div', {class: 'campo'}, h('label', {for: 'nT'}, 'Tipo'), sel), centro, h('datalist', {id: 'nZl'}, listas().centro.map(v => h('option', {value: v})))),
     h('p', {class: 'guia'}, 'Jefe de equipo: ve las de su centro y solo cambia las suyas. Responsable: ve y cambia las de su centro. Administrador: todo, y lleva los usuarios.'),
     dar,
