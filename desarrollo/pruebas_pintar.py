@@ -27,7 +27,7 @@ with sync_playwright() as pw:
         for q in pts[1:]: pg.mouse.move(*en(*q), steps=12)
         pg.mouse.up()
     def abre(i): pg.locator(f'.carta[data-id={i}]').click(); pg.wait_for_function('D !== null')
-    ok('hay 14 dibujos', pg.locator('.carta').count() == 14)
+    ok('hay 15 dibujos', pg.locator('.carta').count() == 15)
 
     print('Santa'); abre('santa')
     pg.click('#listo', force=True); ok('sin pintar nada no baila', pg.evaluate('donde') == 'pintar')
@@ -72,7 +72,7 @@ with sync_playwright() as pw:
     for i in pg.evaluate('DIBUJOS.filter(d => d.svg).map(d => d.id)'):
         abre(i); z = pg.evaluate('''() => { const t = {}; for (const q of zona) t[q] = (t[q] || 0) + 1; return [Object.keys(t).length, fuera.size, Math.min(...Object.values(t)), t[-1] || 0] }''')
         ok(f'{i}: {z[0]} zonas, la más pequeña de {z[2]} puntos', z[0] >= 12 and z[1] == 1 and z[3] == 0)
-        if FOTOS and i in ('dino', 'camion', 'ballena'): foto('linea-' + i)
+        if FOTOS and i in ('dino', 'camion', 'perro'): foto('linea-' + i)
         pg.click('#pCasa'); pg.wait_for_function("donde === 'inicio'")
     for w, h in [(320, 568), (844, 390), (820, 1180)]:
         pg.set_viewport_size({'width': w, 'height': h}); abre('gato'); pg.wait_for_timeout(150)
