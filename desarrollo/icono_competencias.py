@@ -4,7 +4,7 @@ Uso, desde la raíz del repositorio:  python3 desarrollo/icono_competencias.py""
 from PIL import Image, ImageDraw
 import os
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-F1, F2 = (27, 112, 131), (15, 76, 92)
+F1, F2 = (0, 119, 200), (0, 82, 150)
 
 def icono(S, redondo=True, k=1.0):
     s = S * 4; u = s / 100 * k; c = s / 2
@@ -20,7 +20,7 @@ def icono(S, redondo=True, k=1.0):
     d.pieslice((c - 21 * u, c - 7 * u, c + 21 * u, c + 35 * u), 180, 360, fill=B)      # hombros
     for i in range(5):                                                                 # cinco niveles
         x = c - 30 * u + i * 12.4 * u
-        d.rounded_rectangle((x, c + 21 * u, x + 10 * u, c + 29 * u), radius=2 * u, fill=(143, 224, 176))
+        d.rounded_rectangle((x, c + 21 * u, x + 10 * u, c + 29 * u), radius=2 * u, fill=(255, 209, 0))
     return im.resize((S, S), Image.LANCZOS)
 
 dst = os.path.join(RAIZ, 'competencias')

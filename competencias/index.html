@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Evaluación de competencia</title>
 <meta name="description" content="Evaluación de competencia en el puesto: conocimientos, nivel de autonomía, resultado y firmas, con PDF.">
-<meta name="theme-color" content="#0f4c5c">
+<meta name="theme-color" content="#005da6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--pri:#0f4c5c;--pri2:#1b7083;--fondo:#eef3f4;--papel:#fff;--tinta:#17262b;--suave:#566a71;--linea:#d6e0e3;--ok:#1a7f45;--med:#9a5b00;--mal:#c02f32;--claro:#e2eef0}
+:root{--pri:#005da6;--pri2:#0077c8;--sol:#ffd100;--fondo:#f1f6fb;--papel:#fff;--tinta:#14253a;--suave:#53657a;--linea:#dbe6f0;--ok:#1a7f45;--med:#9a5b00;--mal:#c02f32;--claro:#e4f0fa;--sombra:0 1px 2px rgba(0,50,95,.05),0 6px 18px rgba(0,50,95,.07)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -23,29 +23,51 @@ button{cursor:pointer;border:0;background:none}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid #f0a830;outline-offset:2px}
 [hidden]{display:none!important}
-header{background:linear-gradient(160deg,var(--pri2),var(--pri));color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px}
+header{border-bottom:4px solid var(--sol);background:linear-gradient(150deg,var(--pri2),var(--pri) 75%);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px}
 .cab{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:10px}
 .cab>div{flex:1;min-width:0}
 header h1{margin:0;font-size:21px;line-height:1.2;overflow-wrap:anywhere}
 header p{margin:2px 0 0;font-size:14px;opacity:.9}
 .redondo{flex:none;min-width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.16);font-size:22px;line-height:1}
+header.inicio{background:#fff;color:var(--tinta);border:0;padding-bottom:10px}
+.inicio .redondo{background:var(--claro);color:var(--pri)}
+.logo{display:block;width:140px;height:auto}
+.hero{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--pri2),var(--pri) 80%);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 10px 24px rgba(0,93,166,.25)}
+.hero::after{content:"";position:absolute;right:-30px;top:-42px;width:118px;height:118px;border-radius:50%;border:19px solid var(--sol);opacity:.95}
+.hero h1{margin:0;font-size:24px;line-height:1.15;max-width:72%}.hero p{margin:4px 0 0;font-size:15px;opacity:.92;max-width:70%}
+.hero .n{display:flex;gap:8px;margin-top:16px;position:relative;z-index:1}
+.hero .n div{flex:1;background:rgba(0,40,80,.28);border-radius:12px;padding:8px 10px}
+.hero .n b{display:block;font-size:22px;line-height:1.15}.hero .n span{font-size:13px}
+.tabs{display:flex;align-items:flex-end;max-width:656px;margin:0 auto}
+.tabs button{flex:1;min-width:0;min-height:50px;font-size:12px;font-weight:600;color:var(--suave);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
+.tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--pri)}.tabs button.on svg{fill:var(--claro)}
+.tabs .mas svg{box-sizing:content-box;width:28px;height:28px;padding:13px;margin-top:-34px;border-radius:50%;background:var(--sol);color:#06396b;stroke-width:2.6;box-shadow:0 5px 14px rgba(0,50,95,.28)}
+.tabs .mas{color:var(--pri)}
+.cara{flex:none;width:44px;height:44px;border-radius:50%;background:var(--claro);color:var(--pri);font-weight:700;display:flex;align-items:center;justify-content:center}
+.item.con{display:flex;gap:12px}.item.con>div{flex:1;min-width:0}
+.nivel{display:flex;gap:4px;align-items:center;margin-top:7px;font-size:13px;color:var(--suave)}
+.nivel i{width:22px;height:6px;border-radius:3px;background:#dbe6f0}.nivel i.si{background:var(--pri2)}.nivel span{margin-left:5px}
+.pdf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.pdf .boton{margin:0}.pdf .boton:first-child{grid-column:1/-1}
+.pdf p{grid-column:1/-1;margin:0 4px 4px;font-size:14px;color:var(--suave)}
+#papel{display:none}
 .pasos{max-width:680px;margin:12px auto 0;display:flex;gap:5px}
 .pasos button{flex:1;min-width:0;padding:8px 0 6px;border-top:4px solid rgba(255,255,255,.3);font-size:12px;opacity:.85}
-.pasos button.hecho{border-color:#8fe0b0}
+.pasos button.hecho{border-color:#ffd100}
 .pasos button.on{border-color:#fff!important;font-weight:700;opacity:1}
 main{max-width:680px;margin:0 auto;padding:14px 12px calc(110px + env(safe-area-inset-bottom))}
 h2{font-size:20px;margin:6px 4px 2px;color:var(--pri)}
 .guia{margin:0 4px 12px;color:var(--suave);font-size:15px}
-.caja{background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:14px;margin-bottom:10px}
+.caja{background:var(--papel);border:1px solid var(--linea);border-radius:18px;box-shadow:var(--sombra);padding:14px;margin-bottom:10px}
 .campo{margin-bottom:14px}.campo:last-child{margin-bottom:0}
 label,.et{display:block;font-size:14px;font-weight:600;color:var(--suave);margin-bottom:5px}
-input,textarea{width:100%;border:1px solid #b9c8cc;border-radius:10px;padding:11px;background:#fff;min-height:46px;-webkit-appearance:none;appearance:none}
+input,textarea{width:100%;border:1px solid #bccddd;border-radius:10px;padding:11px;background:#fff;min-height:46px;-webkit-appearance:none;appearance:none}
 input::-webkit-date-and-time-value{text-align:left}
 textarea{min-height:88px;resize:vertical}
-input:disabled,textarea:disabled{background:#f1f5f6;color:var(--tinta);opacity:1;-webkit-text-fill-color:var(--tinta)}
+input:disabled,textarea:disabled{background:#f2f6fa;color:var(--tinta);opacity:1;-webkit-text-fill-color:var(--tinta)}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:10px}.par>*{min-width:0}
 .op{display:flex;gap:8px}
-.op button{flex:1;min-height:46px;padding:8px 4px;border-radius:10px;border:1px solid #b9c8cc;background:#fff;font-weight:600;font-size:15px}
+.op button{flex:1;min-height:46px;padding:8px 4px;border-radius:10px;border:1px solid #bccddd;background:#fff;font-weight:600;font-size:15px}
 .op button.on{background:var(--pri);border-color:var(--pri);color:#fff;opacity:1}
 .op button.on.si{background:var(--ok);border-color:var(--ok)}
 .op button.on.no{background:var(--mal);border-color:var(--mal)}
@@ -69,8 +91,8 @@ input:disabled,textarea:disabled{background:#f1f5f6;color:var(--tinta);opacity:1
 .firma{display:flex;gap:12px;align-items:center}
 .firma .q{flex:1;min-width:0}.firma .q b{display:block;overflow-wrap:anywhere}.firma .q small{color:var(--suave);font-size:14px}
 .firma img{width:120px;height:56px;object-fit:contain;border-bottom:1px solid var(--linea);flex:none}
-.boton{display:block;width:100%;min-height:50px;padding:12px;border-radius:12px;background:var(--pri);color:#fff;font-weight:700;margin-bottom:8px}
-.boton.dos{background:#fff;color:var(--pri);border:1px solid #b9c8cc}
+.boton{display:block;width:100%;min-height:52px;padding:12px;border-radius:14px;background:var(--pri);color:#fff;font-weight:700;margin-bottom:8px}
+.boton.dos{background:#fff;color:var(--pri);border:1px solid #bccddd}
 .boton.rojo{background:#fff;color:var(--mal);border:1px solid #e3b4b5}
 .mini{flex:none;padding:11px 16px;border-radius:10px;background:var(--pri);color:#fff;font-weight:700}
 .dock{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--linea);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
@@ -80,34 +102,42 @@ input:disabled,textarea:disabled{background:#f1f5f6;color:var(--tinta);opacity:1
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;padding:9px 13px;border-radius:99px;background:#fff;border:1px solid var(--linea);font-size:14px;font-weight:600}
 .chips button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-.item{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--linea);border-radius:14px;padding:13px 14px;margin-bottom:8px}
+.item{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--linea);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--sombra)}
 .item .l1{display:flex;gap:8px;align-items:flex-start}.item .l1 b{flex:1;font-size:17px;overflow-wrap:anywhere}
 .item small{display:block;color:var(--suave);font-size:14px;overflow-wrap:anywhere}
 .eti{flex:none;font-size:13px;font-weight:700;border-radius:7px;padding:3px 8px;background:var(--claro);color:var(--pri)}
 .eti.apto{background:#dcf1e4;color:#126336}.eti.form{background:#ffedcc;color:#7d4a00}.eti.noap{background:#fbdcdc;color:#9c2023}
 .item .toca{color:var(--mal);font-weight:700}
 .vacio{text-align:center;color:var(--suave);padding:36px 20px}
-dl{margin:0}dl div{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #edf2f3}dl div:last-child{border:0}
+dl{margin:0}dl div{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #e8eff6}dl div:last-child{border:0}
 dt{flex:0 0 40%;color:var(--suave);font-size:15px}dd{margin:0;flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .pie{font-size:14px;color:var(--suave);text-align:center;margin:18px 8px}
 dialog{border:0;border-radius:18px;padding:18px;width:min(94vw,540px);color:var(--tinta)}
 dialog::backdrop{background:rgba(8,25,30,.6)}
 dialog h3{margin:0 0 6px;font-size:20px;overflow-wrap:anywhere}dialog p{margin:0 0 14px;color:var(--suave)}
-#lienzo{display:block;width:100%;height:min(46vh,250px);border:2px dashed #b9c8cc;border-radius:12px;touch-action:none;background:#fff;margin-bottom:12px}
+#lienzo{display:block;width:100%;height:min(46vh,250px);border:2px dashed #bccddd;border-radius:12px;touch-action:none;background:#fff;margin-bottom:12px}
 .fila{display:flex;gap:8px}.fila .boton{margin:0}
 .sel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
-select{width:100%;min-width:0;min-height:46px;border:1px solid #b9c8cc;border-radius:10px;padding:8px;background:#fff;font:inherit;font-size:15px;color:inherit}
+select{width:100%;min-width:0;min-height:46px;border:1px solid #bccddd;border-radius:10px;padding:8px;background:#fff;font:inherit;font-size:15px;color:inherit}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.kpi{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:12px 14px;text-align:left}
-.kpi span,.kpi small{display:block;font-size:14px;color:var(--suave)}.kpi b{display:block;font-size:30px;line-height:1.2}
+.kpi{background:#fff;border:1px solid var(--linea);border-radius:18px;box-shadow:var(--sombra);padding:12px 14px;text-align:left}
+.kpi span,.kpi small{display:block;font-size:14px;color:var(--suave)}.kpi b{display:block;font-size:30px;line-height:1.2;color:var(--pri)}
 .caja h3{margin:0 0 2px;font-size:17px}.caja h3+p{margin:0 0 10px;font-size:14px;color:var(--suave)}
 .bar{display:block;width:100%;text-align:left;padding:6px 0}
 .bar .t{display:flex;gap:10px;font-size:15px}.bar .t span{flex:1;min-width:0;overflow-wrap:anywhere}
 .bar .t b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar i{display:block;height:10px;margin-top:4px;background:#e6eef0;border-radius:0 4px 4px 0;overflow:hidden}
+.bar i{display:block;height:10px;margin-top:4px;background:#e3edf6;border-radius:0 4px 4px 0;overflow:hidden}
 .bar i u{display:block;height:100%;background:var(--pri2);border-radius:0 4px 4px 0}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 16px;border-radius:12px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 #toast.on{opacity:1}
+@media print{
+  @page{size:A4;margin:0}
+  body.imprime{background:#fff}
+  body.imprime>*:not(#papel){display:none!important}
+  body.imprime #papel{display:block}
+  #papel img{display:block;width:210mm;height:296.5mm;break-after:page}
+  #papel img:last-child{break-after:auto}
+}
 </style>
 </head>
 <body>
@@ -124,6 +154,7 @@ select{width:100%;min-width:0;min-height:46px;border:1px solid #b9c8cc;border-ra
   <div class="fila"><button class="boton dos" id="dpNo">Cancelar</button><button class="boton" id="dpSi"></button></div>
 </dialog>
 <input type="file" id="archivo" accept=".json,application/json" hidden>
+<div id="papel"></div>
 <div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -291,16 +322,33 @@ function pintar() {
 }
 addEventListener('hashchange', () => { guardaYa(); pintar(); });
 function cabecera(titulo, sub, izq, der, extra) {
+  $('#cab').className = '';
   $('#cab').replaceChildren(h('div', {class: 'cab'}, izq, h('div', {}, h('h1', {}, titulo), sub && h('p', {}, sub)), der), ...(extra ? [extra] : []));
 }
 const volver = (a = '') => h('button', {class: 'redondo', 'aria-label': a ? 'Volver' : 'Volver al registro', onclick: () => ir(a)}, '‹');
 const SECC = [['', 'Registro'], ['operarios', 'Operarios'], ['puestos', 'Puestos'], ['kpi', 'KPI']];
-function portada(sec) {
-  cabecera('Evaluación de competencia', 'Competencia en el puesto de trabajo', null,
-    h('button', {class: 'redondo', 'aria-label': 'Ajustes', onclick: () => ir('ajustes')}, '⚙︎'),
-    h('nav', {class: 'pasos', 'aria-label': 'Secciones'}, SECC.map(([k, t]) => h('button', {class: k === sec ? 'on' : '', 'aria-current': k === sec ? 'page' : null, style: 'font-size:14px', onclick: () => ir(k)}, t))));
-  dock(h('button', {class: 'boton', onclick: () => empezar()}, 'Nueva evaluación'));
+const ICO = {   // dibujos de la barra de abajo
+  '': 'M9 4h6v3H9zM9 5H5v16h14V5h-4M8.5 12h7M8.5 16h5', operarios: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z',
+  puestos: 'M3 21V10l6 3.5V10l6 3.5V5h6v16zM8 17.5h.01M12 17.5h.01M16 17.5h.01', kpi: 'M4 13h4v8H4zM10 8h4v13h-4zM16 3h4v18h-4z', mas: 'M12 4v16M4 12h16'};
+function dibujo(k) {
+  const n = 'http://www.w3.org/2000/svg', v = document.createElementNS(n, 'svg'), t = document.createElementNS(n, 'path');
+  v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('aria-hidden', 'true'); t.setAttribute('d', ICO[k]); v.append(t); return v;
 }
+const LOGO = () => h('img', {class: 'logo', src: 'logo-ilunion.png', width: 148, height: 45, alt: 'ILUNION Facility Services'});
+function portada(sec) {
+  $('#cab').className = 'inicio';
+  $('#cab').replaceChildren(h('div', {class: 'cab'}, h('div', {}, LOGO()), h('button', {class: 'redondo', 'aria-label': 'Ajustes', onclick: () => ir('ajustes')}, '⚙︎')));
+  const bs = SECC.map(([k, t]) => h('button', {class: k === sec ? 'on' : '', 'aria-current': k === sec ? 'page' : null, onclick: () => ir(k)}, dibujo(k), t));
+  bs.splice(2, 0, h('button', {class: 'mas', 'aria-label': 'Nueva evaluación', onclick: () => empezar()}, dibujo('mas'), 'Nueva'));
+  $('#dock').hidden = false; $('#dock').replaceChildren(h('nav', {class: 'tabs', 'aria-label': 'Secciones'}, bs));
+}
+function hero() {
+  const a = actuales(), dato = (v, t) => h('div', {}, h('b', {}, v), h('span', {}, t));
+  return h('section', {class: 'hero'}, h('h1', {}, 'Evaluación de competencia'), h('p', {}, 'en el puesto de trabajo'),
+    a.length > 0 && h('div', {class: 'n'}, dato(new Set(a.map(claveOp)).size, 'Operarios'), dato(Math.round(a.filter(r => r.res === 'apto').length / a.length * 100) + ' %', 'Aptos'), dato(a.filter(vencida).length, 'Toca evaluar')));
+}
+const cara = n => h('span', {class: 'cara', 'aria-hidden': 'true'}, n.trim().split(/\s+/).filter(x => !/^(de|del|la|las|los|y)$/i.test(x)).slice(0, 2).map(x => [...x][0] || '').join('').toUpperCase() || '?');
+const nivelBarra = r => h('div', {class: 'nivel'}, [1, 2, 3, 4, 5].map(i => h('i', {class: i <= nivelDe(r) ? 'si' : ''})), h('span', {}, 'Nivel ' + nivelDe(r) + ' de 5'));
 const etiqueta = r => r.estado === 'cerrada' ? h('span', {class: 'eti ' + r.res}, RES[r.res][0]) : h('span', {class: 'eti'}, 'Sin terminar');
 
 function verLista() {
@@ -314,20 +362,20 @@ function verLista() {
     const v = E.filter(FI[filtro][1]).filter(r => !q || plano([r.nombre, r.num, r.puesto, r.linea, r.centro, r.evaluador, refDe(r)].join(' ')).includes(q))
       .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || b.creada - a.creada);
     caja.replaceChildren(...(v.length ? v.map(r => ficha(r, r.nombre || 'Sin nombre', r.puesto || 'Sin puesto', toca)) :
-      [h('div', {class: 'vacio'}, E.length ? 'No hay ninguna evaluación aquí.' : 'Todavía no hay evaluaciones. Toca «Nueva evaluación» para hacer la primera.')]));
+      [h('div', {class: 'vacio'}, E.length ? 'No hay ninguna evaluación aquí.' : 'Todavía no hay evaluaciones. Toca el botón amarillo para hacer la primera.')]));
   };
   lista();
-  $('#pant').replaceChildren(...[
+  $('#pant').replaceChildren(...[hero(),
     E.length > 0 && h('input', {type: 'search', 'aria-label': 'Buscar', placeholder: 'Buscar operario, puesto, línea…', value: busca, oninput: e => { busca = e.target.value; lista(); }}),
     E.length > 0 && h('div', {class: 'chips'}, Object.keys(FI).map(k => h('button', {class: filtro === k ? 'on' : '', 'aria-pressed': String(filtro === k), onclick: () => { filtro = k; pintar(); }}, FI[k][0] + ' ' + n(FI[k][1])))),
     caja].filter(Boolean));
 }
-const ficha = (r, t1, t2, toca) => h('button', {class: 'item', onclick: () => ir('e/' + r.id)},
-  h('div', {class: 'l1'}, h('b', {}, t1), etiqueta(r)),
-  h('small', {}, [t2, r.linea, r.turno && 'Turno ' + r.turno].filter(Boolean).join(' · ')),
-  h('small', {}, [fechaES(r.fecha), r.tipo, 'Nivel ' + nivelDe(r) + ' de 5'].filter(Boolean).join(' · ')),
-  h('small', {}, refDe(r)),
-  toca.has(r.id) && h('small', {class: 'toca'}, 'Tocaba evaluar el ' + fechaES(r.prox)));
+const ficha = (r, t1, t2, toca) => h('button', {class: 'item con', onclick: () => ir('e/' + r.id)}, cara(t1),
+  h('div', {}, h('div', {class: 'l1'}, h('b', {}, t1), etiqueta(r)),
+    h('small', {}, [t2, r.linea, r.turno && 'Turno ' + r.turno].filter(Boolean).join(' · ')),
+    h('small', {}, [fechaES(r.fecha), r.tipo].filter(Boolean).join(' · ')), h('small', {}, refDe(r)),
+    nivelBarra(r),
+    toca.has(r.id) && h('small', {class: 'toca'}, 'Tocaba evaluar el ' + fechaES(r.prox))));
 
 // Buscador por operario (qué puestos domina) y por puesto (quién lo domina)
 const buscaG = {operarios: '', puestos: ''};
@@ -355,9 +403,9 @@ function verGrupos(que, abierto) {
     const v = [...g.values()].filter(x => !q || plano(x.n + ' ' + x.sub).includes(q)).sort((a, b) => a.n.localeCompare(b.n, 'es'));
     caja.replaceChildren(...(v.length ? v.map(x => {
       const a = x.rs.filter(r => r.res === 'apto').length, t = x.rs.filter(vencida).length;
-      return h('button', {class: 'item', onclick: () => ir(que + '/' + encodeURIComponent(x.k))}, h('div', {class: 'l1'}, h('b', {}, x.n), h('span', {class: 'eti'}, a + ' de ' + x.rs.length + (a === 1 && x.rs.length === 1 ? ' apto' : ' aptos'))),
+      return h('button', {class: 'item con', onclick: () => ir(que + '/' + encodeURIComponent(x.k))}, cara(x.n), h('div', {}, h('div', {class: 'l1'}, h('b', {}, x.n), h('span', {class: 'eti'}, a + ' de ' + x.rs.length + (a === 1 && x.rs.length === 1 ? ' apto' : ' aptos'))),
         x.sub && h('small', {}, x.sub), h('small', {}, x.rs.map(r => (op ? r.puesto : r.nombre) + ' (nivel ' + nivelDe(r) + ')').join(', ')),
-        t > 0 && h('small', {class: 'toca'}, 'Evaluaciones que ya tocan: ' + t));
+        t > 0 && h('small', {class: 'toca'}, 'Evaluaciones que ya tocan: ' + t)));
     }) : [h('div', {class: 'vacio'}, g.size ? 'No se ha encontrado nada con esa búsqueda.' : 'Aquí saldrán los ' + que + ' cuando cierres la primera evaluación.')]));
   };
   lista();
@@ -499,8 +547,8 @@ function paso4(r, fijo, f) {
   return [...titulo('6. Firmas', 'Cada uno firma con el dedo. El responsable es opcional y también puede firmar después de cerrar.'),
     f.length > 0 && h('div', {class: 'aviso'}, 'Antes de firmar falta:', h('ul', {}, f.map(([p, t]) => h('li', {}, h('button', {onclick: () => ir('e/' + r.id + '/' + p)}, t))))),
     ...['ev', 'op', 're'].map(k => bloqueFirma(r, k, !f.length)),
-    fijo && h('button', {class: 'boton dos', onclick: () => borrarFirmas(r)}, 'Borrar las firmas y corregir'),
     botonPdf(r, true),
+    fijo && h('button', {class: 'boton dos', onclick: () => borrarFirmas(r)}, 'Borrar las firmas y corregir'),
     h('button', {class: 'boton rojo', onclick: () => eliminar(r)}, 'Eliminar esta evaluación')];
 }
 function cerrar(r) {
@@ -573,10 +621,10 @@ function dibujaTrazos(x, e, dx, dy) {
 const AN = 827, AL = 1169, ESC = 2, MA = 56;
 const cargaImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 async function hojasDe(r, blanco) {
-  const img = {}; for (const k in r.firmas) if (r.firmas[k]) img[k] = await cargaImg(r.firmas[k].img);
+  const logo = await cargaImg('logo-ilunion.png'), img = {}; for (const k in r.firmas) if (r.firmas[k]) img[k] = await cargaImg(r.firmas[k].img);
   const hojas = [], F = '-apple-system, "Segoe UI", Roboto, Arial, sans-serif', W = AN - 2 * MA; let c, y;
   const fuente = (t, p) => { c.font = p + ' ' + t + 'px ' + F; };
-  const txt = (s, x, yy, t = 13.5, p = 400, col = '#17262b') => { fuente(t, p); c.fillStyle = col; c.fillText(s, x, yy); };
+  const txt = (s, x, yy, t = 13.5, p = 400, col = '#14253a') => { fuente(t, p); c.fillStyle = col; c.fillText(s, x, yy); };
   const nueva = () => {
     const cv = document.createElement('canvas'); cv.width = AN * ESC; cv.height = AL * ESC; c = cv.getContext('2d'); c.scale(ESC, ESC);
     c.fillStyle = '#fff'; c.fillRect(0, 0, AN, AL); hojas.push(cv); y = 56;
@@ -597,10 +645,10 @@ async function hojasDe(r, blanco) {
     return o;
   };
   const casilla = (x, yy, on) => {
-    c.strokeStyle = '#42565d'; c.lineWidth = 1.2; c.strokeRect(x, yy - 11, 13, 13);
-    if (on) { c.strokeStyle = '#0f4c5c'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x + 2.5, yy - 4.5); c.lineTo(x + 5.5, yy - 1); c.lineTo(x + 11, yy - 8.5); c.stroke(); }
+    c.strokeStyle = '#43576c'; c.lineWidth = 1.2; c.strokeRect(x, yy - 11, 13, 13);
+    if (on) { c.strokeStyle = '#005da6'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x + 2.5, yy - 4.5); c.lineTo(x + 5.5, yy - 1); c.lineTo(x + 11, yy - 8.5); c.stroke(); }
   };
-  const sec = (t, sub, min = 100) => { sitio(min); y += 14; txt(t, MA, y + 14, 18, 700, '#0f4c5c'); y += 24; if (sub) { for (const l of lineas(sub, W, 12.5)) { txt(l, MA, y + 12, 12.5, 400, '#566a71'); y += 16; } y += 4; } };
+  const sec = (t, sub, min = 100) => { sitio(min); y += 14; txt(t, MA, y + 14, 18, 700, '#005da6'); y += 24; if (sub) { for (const l of lineas(sub, W, 12.5)) { txt(l, MA, y + 12, 12.5, 400, '#53657a'); y += 16; } y += 4; } };
   // celda: texto, {c: true|false} (casilla) o {img}
   const fila = (cols, celdas, cab, min = 28) => {
     const ls = celdas.map((v, i) => typeof v === 'string' ? lineas(v, cols[i] - 16, 13, cab ? 600 : 400) : null);
@@ -612,10 +660,10 @@ async function hojasDe(r, blanco) {
     }
     sitio(alto); let x = MA;
     cols.forEach((w, i) => {
-      if (cab) { c.fillStyle = '#e2eef0'; c.fillRect(x, y, w, alto); }
-      c.strokeStyle = '#b9c8cc'; c.lineWidth = 1; c.strokeRect(x, y, w, alto);
+      if (cab) { c.fillStyle = '#e4f0fa'; c.fillRect(x, y, w, alto); }
+      c.strokeStyle = '#bccddd'; c.lineWidth = 1; c.strokeRect(x, y, w, alto);
       const v = celdas[i];
-      if (ls[i]) ls[i].forEach((l, j) => txt(l, x + 8, y + 19 + j * 17, 13, cab ? 600 : 400, cab ? '#0f4c5c' : undefined));
+      if (ls[i]) ls[i].forEach((l, j) => txt(l, x + 8, y + 19 + j * 17, 13, cab ? 600 : 400, cab ? '#005da6' : undefined));
       else if (v.img) { const k = Math.min((w - 12) / v.img.width, (alto - 8) / v.img.height, 1); c.drawImage(v.img, x + (w - v.img.width * k) / 2, y + (alto - v.img.height * k) / 2, v.img.width * k, v.img.height * k); }
       else casilla(x + w / 2 - 6.5, y + 20, v.c);
       x += w;
@@ -623,7 +671,9 @@ async function hojasDe(r, blanco) {
     y += alto;
   };
   nueva();
-  c.fillStyle = '#0f4c5c'; c.fillRect(0, 0, AN, 82); txt('Evaluación de competencia en el puesto', MA, 51, 25, 700, '#fff'); y = 92;
+  if (logo) c.drawImage(logo, MA, 24, 148, 148 * logo.height / logo.width);
+  c.textAlign = 'right'; txt('Evaluación de competencia', AN - MA, 44, 21, 700, '#005da6'); txt('en el puesto de trabajo', AN - MA, 64, 14, 400, '#53657a'); c.textAlign = 'left';
+  c.fillStyle = '#005da6'; c.fillRect(MA, 80, W * .7, 4); c.fillStyle = '#ffd100'; c.fillRect(MA + W * .7, 80, W * .3, 4); y = 92;
   sec('1. Datos generales');
   for (const [k, n] of DATOS) fila([230, W - 230], [n, k === 'fecha' ? fechaES(r[k]) : r[k]]);
   fila([230, W - 230], ['Tipo de evaluación', '']);
@@ -646,8 +696,8 @@ async function hojasDe(r, blanco) {
   for (const [k, n] of [['ev', r.evaluador], ['op', r.nombre], ['re', r.resp]]) fila(c6, [FIRMAS[k], n, img[k] ? {img: img[k]} : '', r.firmas[k] ? fechaES(r.firmas[k].fecha) : ''], false, 64);
   hojas.forEach((cv, i) => {
     c = cv.getContext('2d'); c.textAlign = 'left';
-    txt((blanco ? '' : 'Registro ' + refDe(r) + ' · ') + 'Formato v' + r.v + (blanco || r.estado === 'cerrada' ? '' : ' · Evaluación sin cerrar'), MA, AL - 32, 11, 400, '#566a71');
-    c.textAlign = 'right'; txt((i + 1) + ' / ' + hojas.length, AN - MA, AL - 32, 11, 400, '#566a71');
+    txt((blanco ? '' : 'Registro ' + refDe(r) + ' · ') + 'Formato v' + r.v + (blanco || r.estado === 'cerrada' ? '' : ' · Evaluación sin cerrar'), MA, AL - 32, 11, 400, '#53657a');
+    c.textAlign = 'right'; txt((i + 1) + ' / ' + hojas.length, AN - MA, AL - 32, 11, 400, '#53657a');
   });
   return hojas;
 }
@@ -672,21 +722,36 @@ function pdfDeHojas(hojas) {
   return new Blob(partes, {type: 'application/pdf'});
 }
 const limpio = s => plano(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-// En el iPhone solo se puede compartir justo al tocar: el PDF se prepara antes, al abrir la pantalla.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const comparte = f => !!(navigator.canShare && navigator.canShare({files: [f]}));
+// Botones de enviar, guardar e imprimir. En el iPhone solo se puede compartir justo al tocar (el PDF se prepara antes,
+// al abrir la pantalla) y las tres cosas están en su menú de compartir: por eso allí sale un solo botón.
 function botonPdf(r, borrador) {
-  const b = h('button', {class: 'boton' + (borrador ? ' dos' : ''), disabled: true}, 'Preparando PDF…'), marca = r.mod;
-  let f;
+  const marca = r.mod, caja = h('div', {class: 'pdf'}, h('button', {class: 'boton dos', disabled: true}, 'Preparando PDF…'));
+  let f, hojas;
+  const b = (t, g, c = '') => h('button', {class: 'boton' + c, onclick: () => r.mod === marca ? g() : pintar()}, t);
   const prepara = async () => {
-    f = new File([pdfDeHojas(await hojasDe(r))], 'evaluacion-' + [limpio(r.nombre), limpio(r.puesto), r.fecha].filter(Boolean).join('-') + '.pdf', {type: 'application/pdf'});
-    b.disabled = false; b.textContent = borrador ? 'PDF sin cerrar' : 'Enviar o guardar PDF';
+    hojas = await hojasDe(r);
+    f = new File([pdfDeHojas(hojas)], 'evaluacion-' + [limpio(r.nombre), limpio(r.puesto), r.fecha].filter(Boolean).join('-') + '.pdf', {type: 'application/pdf'});
+    const c = borrador ? ' dos' : '';
+    caja.replaceChildren(...(IOS && comparte(f) ? [b('Enviar, guardar o imprimir PDF', () => enviar(f, true), c), h('p', {}, 'Se abre el menú del iPhone: elige WhatsApp, «Guardar en Archivos» o «Imprimir».')]
+      : [comparte(f) ? b('Enviar por WhatsApp o correo', () => enviar(f, true), c)
+                     : b('Enviar por WhatsApp o correo', () => { bajar(f); toast('PDF descargado: adjúntalo en WhatsApp o en el correo'); }, c),
+         b('Guardar PDF', () => bajar(f), ' dos'), b('Imprimir', () => imprimir(hojas), ' dos')]),
+      ...(borrador ? [h('p', {}, 'Todavía sin cerrar: el PDF lo dice abajo.')] : []));
   };
-  const lanza = () => prepara().catch(() => { b.textContent = 'No se ha podido hacer el PDF'; });
-  setTimeout(lanza, 60);
-  b.onclick = () => r.mod === marca ? enviar(f) : pintar();
-  return b;
+  setTimeout(() => prepara().catch(() => { caja.textContent = 'No se ha podido hacer el PDF'; }), 60);
+  return caja;
 }
-function enviar(f) {
-  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({files: [f]}))
+async function imprimir(hojas) {
+  const is = hojas.map(c => h('img', {src: c.toDataURL('image/jpeg', .9), alt: ''}));
+  $('#papel').replaceChildren(...is); await Promise.all(is.map(i => i.decode()));
+  document.body.classList.add('imprime');
+  addEventListener('afterprint', () => { document.body.classList.remove('imprime'); $('#papel').replaceChildren(); }, {once: true});
+  print();
+}
+function enviar(f, siempre) {   // en un ordenador se descarga, salvo que se pida compartir
+  if ((siempre || matchMedia('(pointer: coarse)').matches) && comparte(f))
     return navigator.share({files: [f]}).catch(e => { if (e.name !== 'AbortError') bajar(f); });
   bajar(f);
 }
