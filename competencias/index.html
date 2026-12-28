@@ -23,7 +23,7 @@ button{cursor:pointer;border:0;background:none}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid #f0a830;outline-offset:2px}
 [hidden]{display:none!important}
-header{border-bottom:4px solid var(--sol);background:linear-gradient(150deg,var(--pri2),var(--pri) 75%);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px}
+header{border-bottom:4px solid var(--sol);background:linear-gradient(150deg,var(--pri2),var(--pri) 75%);color:#fff;padding:calc(var(--st,env(safe-area-inset-top)) + 14px) 16px 14px}
 .cab{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:10px}
 .cab>div{flex:1;min-width:0}
 header h1{margin:0;font-size:21px;line-height:1.2;overflow-wrap:anywhere}
@@ -56,7 +56,7 @@ header.inicio{background:#fff;color:var(--tinta);border:0;padding-bottom:10px}
 .pasos button{flex:1;min-width:0;padding:8px 0 6px;border-top:4px solid rgba(255,255,255,.3);font-size:12px;opacity:.85}
 .pasos button.hecho{border-color:#ffd100}
 .pasos button.on{border-color:#fff!important;font-weight:700;opacity:1}
-main{max-width:680px;margin:0 auto;padding:14px 12px calc(110px + env(safe-area-inset-bottom))}
+main{max-width:680px;margin:0 auto;padding:14px 12px calc(110px + var(--sb,env(safe-area-inset-bottom)))}
 h2{font-size:20px;margin:6px 4px 2px;color:var(--pri)}
 .guia{margin:0 4px 12px;color:var(--suave);font-size:15px}
 .caja{background:var(--papel);border:1px solid var(--linea);border-radius:18px;box-shadow:var(--sombra);padding:14px;margin-bottom:10px}
@@ -96,7 +96,7 @@ input:disabled,textarea:disabled{background:#f2f6fa;color:var(--tinta);opacity:1
 .boton.dos{background:#fff;color:var(--pri);border:1px solid #bccddd}
 .boton.rojo{background:#fff;color:var(--mal);border:1px solid #e3b4b5}
 .mini{flex:none;padding:11px 16px;border-radius:10px;background:var(--pri);color:#fff;font-weight:700}
-.dock{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--linea);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.dock{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--linea);padding:10px 12px calc(10px + var(--sb,env(safe-area-inset-bottom)));z-index:5}
 .dock>div{max-width:656px;margin:0 auto;display:flex;gap:8px}
 .dock .boton{margin:0}.dock .dos{flex:0 0 34%}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:10px -12px 12px;padding:2px 12px;scrollbar-width:none}
@@ -129,7 +129,7 @@ select{width:100%;min-width:0;min-height:46px;border:1px solid #bccddd;border-ra
 .bar .t b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar i{display:block;height:10px;margin-top:4px;background:#e3edf6;border-radius:0 4px 4px 0;overflow:hidden}
 .bar i u{display:block;height:100%;background:var(--pri2);border-radius:0 4px 4px 0}
-#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 16px;border-radius:12px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast{position:fixed;left:50%;bottom:calc(90px + var(--sb,env(safe-area-inset-bottom)));transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 16px;border-radius:12px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 #toast.on{opacity:1}
 @media print{
   @page{size:A4;margin:0}
@@ -138,6 +138,10 @@ select{width:100%;min-width:0;min-height:46px;border:1px solid #bccddd;border-ra
   body.imprime #papel{display:block}
   #papel img{display:block;width:210mm;height:296.5mm;break-after:page}
   #papel img:last-child{break-after:auto}
+}
+/* Fallo del iPhone: en una app de la pantalla de inicio el borde de abajo se queda corto (ver escritorio/index.html). */
+@supports (-webkit-touch-callout:none){
+  @media (display-mode:standalone){.dock{bottom:calc(100% - 100lvh)}}
 }
 </style>
 </head>
@@ -398,6 +402,14 @@ function actuales() {
 }
 const vencida = r => !!r.prox && r.prox <= hoy();
 const tocan = () => new Set(actuales().filter(vencida).map(r => r.id));
+
+// Dentro de «Mis apps» el iPhone puede no decir cuánto ocupan la hora y la raya de abajo: se le pregunta al escritorio.
+function margenes() {
+  if (parent === window) return;
+  const mide = (w, l) => { const e = w.document.createElement('div'); e.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-' + l + ')'; w.document.body.append(e); const a = e.offsetHeight; e.remove(); return a; };
+  try { for (const [l, v] of [['top', '--st'], ['bottom', '--sb']]) document.documentElement.style.setProperty(v, Math.max(mide(window, l), mide(parent, l)) + 'px'); } catch (e) {}
+}
+margenes(); addEventListener('resize', margenes);
 
 // ───────── Pantallas (la dirección #… dice cuál; así funciona el «atrás» del móvil)
 // Dentro de «Mis apps» (iframe) no se añaden pasos al historial: allí el «atrás» y el botón Inicio son del escritorio.

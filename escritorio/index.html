@@ -89,6 +89,14 @@ input[type=text]{width:100%;font:inherit;padding:14px;border-radius:14px;border:
 #aviso{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-20px);opacity:0;z-index:40;background:rgba(20,22,28,.9);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
 #aviso.ver{opacity:1;transform:translate(-50%,0)}
 @media (min-width:700px){#rejilla{grid-template-columns:repeat(5,1fr);max-width:600px}.ico{width:76px;height:76px;border-radius:19px}}
+/* Fallo del iPhone: en una app de la pantalla de inicio, el 100 % se queda corto por abajo lo que mide la barra de la hora
+   (franja oscura). 100lvh sí es la pantalla entera; donde no hay fallo, la resta da 0. */
+@supports (-webkit-touch-callout:none){
+  @media (display-mode:standalone){
+    html,body{height:100lvh}
+    #fondo,#inicio,#capa,.velo{bottom:calc(100% - 100lvh)}
+  }
+}
 </style>
 </head>
 <body>
@@ -145,7 +153,7 @@ input[type=text]{width:100%;font:inherit;padding:14px;border-radius:14px;border:
 
 <script>
 'use strict';
-const VERSION_ESCRITORIO = 'escritorio-v3';
+const VERSION_ESCRITORIO = 'escritorio-v5';
 
 // Las apps. "dentro": se abren aquí mismo. "fuera": claude.ai no deja meterla dentro, se abre aparte.
 const SVG_OPERARIOS = '<svg viewBox="0 0 64 64"><defs><linearGradient id="go" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a47a0"/><stop offset="1" stop-color="#1a2d68"/></linearGradient></defs><rect width="64" height="64" fill="url(#go)"/><rect x="13" y="16" width="38" height="34" rx="5" fill="#fff"/><rect x="13" y="16" width="38" height="9" rx="4" fill="#f0b72f"/><rect x="20" y="11" width="4" height="9" rx="2" fill="#fff"/><rect x="40" y="11" width="4" height="9" rx="2" fill="#fff"/><circle cx="25" cy="34" r="4" fill="#2a47a0"/><path d="M18 45c1-5 4-7 7-7s6 2 7 7z" fill="#2a47a0"/><circle cx="39" cy="34" r="4" fill="#5a7bd6"/><path d="M32 45c1-5 4-7 7-7s6 2 7 7z" fill="#5a7bd6"/></svg>';
