@@ -1,0 +1,17 @@
+{
+  "name": "Evaluación de competencia en el puesto",
+  "short_name": "Competencia",
+  "description": "Evaluación de competencia en el puesto: conocimientos, nivel de autonomía, resultado y firmas, con PDF.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef3f4",
+  "theme_color": "#0f4c5c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

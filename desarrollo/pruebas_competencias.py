@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Pruebas de «Evaluación de competencia». Uso: python3 desarrollo/pruebas_competencias.py
+Deja capturas y PDF en desarrollo/capturas_competencias/ (no se suben). Datos inventados."""
+import os, sys, json, threading, http.server, functools, datetime
+from playwright.sync_api import sync_playwright
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CAP = os.path.join(RAIZ, 'desarrollo', 'capturas_competencias'); os.makedirs(CAP, exist_ok=True)
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=RAIZ)); threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f'http://127.0.0.1:{srv.server_port}/competencias/'
+fallos = []
+def ok(c, m): print(('OK   ' if c else 'FALLO ') + m); c or fallos.append(m)
+
+with sync_playwright() as p:
+    b = p.chromium.launch(**({'executable_path': '/opt/pw-browsers/chromium'} if os.path.isfile('/opt/pw-browsers/chromium') else {}))
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, accept_downloads=True); pg = ctx.new_page(); pg.set_default_timeout(5000)
+    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    foto = lambda n: pg.screenshot(path=os.path.join(CAP, n + '.png'), full_page=True)
+    bt = lambda t, n=0: pg.get_by_role('button', name=t, exact=True).nth(n).click()
+    paso = lambda n: pg.locator('.pasos button').nth(n).click()
+    pon = lambda k, v: pg.fill(f'[data-k={k}]', v)
+    def firma(i):
+        pg.locator('.firma .mini').nth(i).click(); r = pg.locator('#lienzo').bounding_box()
+        pg.mouse.move(r['x'] + 40, r['y'] + 90); pg.mouse.down()
+        for j in range(1, 24): pg.mouse.move(r['x'] + 40 + j * 9, r['y'] + 90 + (40 if j % 2 else -35))
+        pg.mouse.up(); pg.click('#dfOk')
+    def descarga(accion, nombre):
+        with pg.expect_download() as d: accion()
+        f = os.path.join(CAP, nombre); d.value.save_as(f); return f
+    abre = lambda t: pg.locator('.item', has_text=t).first.click()
+
+    pg.goto(URL); pg.wait_for_selector('.vacio'); foto('0-vacio')
+    bt('Nueva evaluación'); paso(4)
+    ok(pg.locator('.aviso li').count() > 10 and pg.locator('.firma .mini').first.is_disabled(), 'sin rellenar no se puede firmar y dice lo que falta')
+    paso(0)
+    for k, v in dict(nombre='Operario de Prueba', num='0001', puesto='Puesto de ejemplo', linea='Línea 1', turno='A', centro='Centro de ejemplo', evaluador='Evaluador de Prueba').items(): pon(k, v)
+    bt('Inicial'); ok(pg.input_value('[data-k=nombre]') == 'Operario de Prueba', 'los datos siguen al elegir el tipo'); foto('1-datos')
+    bt('Siguiente')
+    for i in range(5): bt('Sí', i)
+    pg.locator('.caja input').first.fill('Repasar <b>parada</b> de emergencia'); foto('2-conocimientos')
+    bt('Siguiente')
+    ok(pg.get_by_role('button', name='Sí', exact=True).nth(1).is_disabled(), 'el nivel 2 no se abre sin el 1')
+    for i in range(3): bt('Sí', i)
+    bt('No', 3)
+    ok(pg.locator('.op button.no.on').count() == 2, 'No en el nivel 4 pone No en el 5'); foto('3-autonomia')
+    bt('Siguiente')
+    ok(pg.locator('.res.apto').is_disabled() and pg.locator('.res.form').is_enabled(), 'sin nivel 5 no se puede dar Apto')
+    pg.click('.res.form'); pon('acciones', 'Practicar una semana con un compañero'); bt('3 meses'); foto('4-resultado')
+    ok(pg.input_value('[data-k=acciones]').startswith('Practicar'), 'el texto no se pierde al elegir la fecha')
+    bt('Siguiente'); ok(pg.locator('.aviso').count() == 0, 'no falta nada ' + ' '.join(pg.locator('.aviso').all_inner_texts()))
+    firma(0); ok(pg.get_by_role('button', name='Cerrar evaluación').is_disabled(), 'con una sola firma no se cierra')
+    firma(0); foto('5-firmas')
+    paso(1); ok(pg.get_by_role('button', name='No', exact=True).first.is_disabled(), 'una vez firmada no se puede cambiar'); paso(4)
+    bt('Cerrar evaluación'); pg.wait_for_selector('text=Enviar o guardar PDF'); foto('6-cerrada')
+    f = descarga(lambda: bt('Enviar o guardar PDF'), 'evaluacion.pdf'); d = open(f, 'rb').read()
+    ok(d.startswith(b'%PDF') and d.count(b'/Type /Page ') >= 2, 'PDF')
+    pg.reload(); pg.wait_for_selector('text=Repasar <b>parada</b> de emergencia'); ok(True, 'sigue guardada al recargar y el texto sale como texto')
+
+    # seguimiento hasta apto
+    bt('Nueva evaluación de seguimiento'); pg.wait_for_selector('[data-k=nombre]')
+    ok(pg.input_value('[data-k=nombre]') == 'Operario de Prueba' and pg.locator('.op button.on').inner_text() == 'Seguimiento', 'el seguimiento copia los datos')
+    paso(1); ok(pg.locator('.op button.on').count() == 0, 'los conocimientos se vuelven a comprobar')
+    for i in range(5): bt('Sí', i)
+    paso(2); ok(pg.locator('.op button.si.on').count() == 3, 'conserva los niveles alcanzados'); bt('Sí', 3); bt('Sí', 4)
+    paso(3); ok('on' in pg.locator('.res.apto').get_attribute('class') and pg.locator('.res.noap').is_disabled(), 'con todo en Sí sale Apto solo')
+    paso(1); bt('No', 0); paso(3); ok('on' not in pg.locator('.res.apto').get_attribute('class'), 'si un conocimiento pasa a No deja de ser Apto')
+    paso(1); bt('Sí', 0); paso(2); pg.fill('#nf4', '2020-01-01'); paso(4)
+    ok('anterior a la del nivel 4' in pg.locator('.aviso').inner_text(), 'avisa de fechas desordenadas')
+    paso(2); pg.fill('#nf4', pg.input_value('#nf3')); paso(4); firma(0); firma(0); bt('Cerrar evaluación'); pg.wait_for_selector('text=Enviar o guardar PDF')
+    pon('resp', 'Responsable de Prueba'); firma(0); ok(pg.locator('.firma img').count() == 3, 'el responsable firma después de cerrar')
+    pg.wait_for_selector('text=Enviar o guardar PDF'); descarga(lambda: bt('Enviar o guardar PDF'), 'evaluacion-apto.pdf')
+    pg.locator('[aria-label="Volver al registro"]').click(); pg.wait_for_selector('.item'); foto('7-lista')
+    ok(pg.locator('.item').count() == 2, 'lista con dos'); pg.fill('[type=search]', 'puesto de EJEMPLO'); ok(pg.locator('.item').count() == 2, 'buscar'); pg.fill('[type=search]', '')
+    pg.locator('.chips button', has_text='Apto 1').first.click(); ok(pg.locator('.item').count() == 1, 'filtro'); pg.locator('.chips button').first.click()
+
+    # ajustes y copias
+    pg.click('[aria-label=Ajustes]'); foto('8-ajustes')
+    ok(pg.input_value('#lpuesto') == 'Puesto de ejemplo', 'el puesto queda en la lista de la empresa')
+    cop = descarga(lambda: bt('Guardar o enviar copia'), 'copia.json')
+    csv = open(descarga(lambda: bt('Lista para Excel'), 'lista.csv'), encoding='utf-8-sig', newline='').read(); ok(csv.count('\r\n') == 2 and '"Apto"' in csv, 'lista para Excel')
+    pg.wait_for_selector('button:has-text("Hoja en blanco"):enabled'); descarga(lambda: bt('Hoja en blanco para imprimir'), 'en-blanco.pdf')
+    # «toca evaluar» y archivo de otro móvil
+    j = json.load(open(cop)); hoy = datetime.date.today()
+    x = json.loads(json.dumps(j['evals'][0])); x.update(id='a' * 20, nombre='Otra <img src=x onerror=alert(1)>', num='0002', fecha='2026-01-10', prox='2026-02-10', obs='Observación muy larga. ' * 200)
+    for n in x['niv']: n['f'] = n['f'] and '2026-01-05'
+    malo = {'id': 'x', 'nombre': 'malo'}
+    m = os.path.join(CAP, 'otro.json'); json.dump({**j, 'evals': j['evals'] + [x, malo]}, open(m, 'w'))
+    pg.set_input_files('#archivo', m); pg.wait_for_selector('text=Evaluaciones añadidas: 1'); ok(True, 'juntar la copia de otro móvil sin duplicar')
+    pg.click('[aria-label="Volver al registro"]'); pg.locator('.chips button', has_text='Toca evaluar 1').click(); ok(pg.locator('.item .toca').count() == 1, 'toca evaluar')
+    sec = lambda n: pg.locator('.pasos button').nth(n).click()
+    sec(1); ok(pg.locator('.item').count() == 2, 'operarios: uno por persona'); foto('9-operarios')
+    pg.fill('[type=search]', '0001'); ok(pg.locator('.item').count() == 1, 'buscar operario por nº'); pg.locator('.item').click()
+    ok('Evaluaciones anteriores' in pg.locator('#pant').inner_text() and pg.locator('.item').count() == 2, 'historial del operario'); foto('10-operario'); pg.click('[aria-label=Volver]')
+    sec(2); pg.fill('[type=search]', 'ejemplo'); ok('1 de 2 aptos' in pg.locator('.item').inner_text(), 'puestos: 1 de 2 aptos'); foto('11-puestos')
+    sec(3); t = pg.locator('.kpis').inner_text(); ok('50 %' in t and '4,0' in t and 'en 1 puesto' in t, 'KPI: 50 % aptos y nivel medio 4,0'); foto('12-kpi')
+    pg.locator('button.bar').first.click(); ok(pg.locator('.item').count() == 3, 'del KPI al puesto, con su historial')
+    pg.goto(URL + '#'); pg.locator('.chips button', has_text='Toca evaluar 1').click()
+    pg.locator('.item').click(); pg.wait_for_selector('text=Enviar o guardar PDF'); descarga(lambda: bt('Enviar o guardar PDF'), 'evaluacion-larga.pdf')
+    bt('Corregir (borra las firmas)'); pg.click('#dpSi'); pg.wait_for_selector('.pasos'); paso(4); ok(pg.locator('.firma img').count() == 0, 'corregir borra las firmas')
+    bt('Eliminar esta evaluación'); pg.click('#dpSi'); pg.wait_for_selector('text=Evaluación eliminada')
+    # sin cobertura
+    pg.evaluate('navigator.serviceWorker.ready'); pg.wait_for_timeout(500); ctx.set_offline(True); pg.goto(URL); pg.wait_for_selector('.item'); ok(pg.locator('.item').count() == 2, 'funciona sin cobertura y lo eliminado no vuelve'); ctx.set_offline(False)
+    ancho = lambda: pg.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    pg.set_viewport_size({'width': 320, 'height': 600})
+    for i in range(3, -1, -1): pg.locator('.pasos button').nth(i).click(); ok(ancho(), f'sección {i + 1} cabe a 320')
+    abre('Operario'); ok(ancho(), 'cabe en un móvil pequeño')
+    bt('Nueva evaluación de seguimiento'); pg.wait_for_selector('.pasos')
+    for i in range(5): paso(i); ok(ancho(), f'paso {i + 1} cabe a 320')
+    ok(not errs, 'sin errores de JavaScript ' + str(errs)); b.close()
+print('\nFALLOS: ' + str(fallos) if fallos else '\nTodo bien'); sys.exit(bool(fallos))
