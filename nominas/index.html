@@ -22,8 +22,9 @@ html,body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.45 -ap
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;text-align:left}button:disabled{opacity:.5}
 :focus-visible{outline:3px solid var(--sol);outline-offset:2px}[hidden]{display:none!important}
 header{background:linear-gradient(135deg,#0b5d52,#128574);color:#fff;padding:calc(var(--st,env(safe-area-inset-top)) + 12px) 16px 12px}
-.cab{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:10px}.cab h1{flex:1;margin:0;font-size:21px}
-.cab button{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.cab{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:10px}.cab h1{flex:1;min-width:0;margin:0;font-size:20px;line-height:1.2}#bYo{display:flex;align-items:center;gap:11px;width:100%;font-weight:700}#bYo>span:last-child{min-width:0}#bYo small{display:block;font-size:14px;font-weight:500;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}#yoIco{flex:none;width:50px;height:50px;border-radius:50%;background:#fff;color:#0b5d52;display:grid;place-items:center}#yoIco svg{width:32px;height:32px}svg.maq{stroke-width:1.6}
+.maqs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.maqs button{min-height:112px;border:2px solid var(--linea);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:14px;text-align:center;padding:8px 2px}.maqs small{font-weight:500;color:var(--suave);font-size:14px}.maqs svg.i{width:48px;height:48px;color:var(--pri)}.maqs [aria-pressed=true]{border-color:var(--pri);background:var(--claro)}
+#bAj,#bVolver{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 main{max-width:680px;margin:0 auto;padding:16px 14px calc(100px + var(--sb,env(safe-area-inset-bottom)))}
 h2{font-size:19px;margin:22px 2px 8px}h2:first-child{margin-top:4px}
@@ -73,12 +74,12 @@ progress{width:100%;height:12px;accent-color:#128574}
 .vacio{text-align:center;padding:10px 0 4px}.vacio h2{font-size:25px;line-height:1.2;margin:6px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<link rel="modulepreload" href="./lector.js?v=3">
-<link rel="modulepreload" href="./saber.js?v=3">
-<link rel="modulepreload" href="./calendario.js?v=3">
+<link rel="modulepreload" href="./lector.js?v=4">
+<link rel="modulepreload" href="./saber.js?v=4">
+<link rel="modulepreload" href="./calendario.js?v=4">
 </head>
 <body>
-<header><div class="cab"><h1>Mi nómina fácil</h1><button id="bAj" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></header>
+<header><div class="cab"><button id="bVolver" aria-label="Volver a Mi Convenio" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1><button id="bYo"><span id="yoIco"></span><span>Mi nómina fácil<small id="yoTxt"></small></span></button></h1><button id="bAj" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></header>
 <main id="m"></main>
 <div id="pie" hidden><form><input id="q" placeholder="Escribe tu pregunta" aria-label="Escribe tu pregunta" autocomplete="off" enterkeyhint="send"><button aria-label="Enviar"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form></div>
 <nav><div>
@@ -90,16 +91,16 @@ progress{width:100%;height:12px;accent-color:#128574}
 <input type="file" id="f" accept="application/pdf,.pdf" multiple hidden>
 <div id="aviso" role="status" hidden></div>
 <script type="module">
-import * as L from './lector.js?v=3';
-import * as K from './saber.js?v=3';
-import * as C from './calendario.js?v=3';
+import * as L from './lector.js?v=4';
+import * as K from './saber.js?v=4';
+import * as C from './calendario.js?v=4';
 const { eur } = K, $ = s => document.querySelector(s), M = $('#m');
 const WEBLLM = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
 const MODELOS = { ligera: 'LFM2.5-1.2B-Instruct', buena: 'Qwen2.5-1.5B-Instruct' };   // el de 3B no cabe en la memoria de un iPhone
 let N = [], sel = null, pant = 'inicio', chat = [], ocupado = false;
 // Calendario de «Calcular»: lo que marca cada uno se queda en su móvil. A partir del día 20 se abre en el mes siguiente
 const hoy = new Date(), prox = new Date(hoy.getFullYear(), hoy.getMonth() + (hoy.getDate() > 20 ? 1 : 0), 1);
-const cal = { mes: [prox.getFullYear(), prox.getMonth() + 1], pin: 'T', h: 8, sec: 'v', marcas: {}, horas: {}, precio: {}, otros: {}, perfil: {}, abierto: false };
+const cal = { mes: [prox.getFullYear(), prox.getMonth() + 1], pin: 'T', h: 8, sec: 'v', marcas: {}, horas: {}, precio: {}, otros: {}, perfil: {} };
 try { const g = JSON.parse(localStorage.getItem('nom_cal')); if (g) Object.assign(cal, { sec: g.sec ?? 'v', marcas: g.marcas || {}, horas: g.horas || {}, perfil: g.perfil || {}, otros: g.otros || {} });
   if (cal.perfil.plus) { cal.perfil.otros = [{ n: 'Otros pluses', v: cal.perfil.plus }]; delete cal.perfil.plus; } } catch (e) {}
 const guardaCal = () => { try { localStorage.setItem('nom_cal', JSON.stringify({ sec: cal.sec, marcas: cal.marcas, horas: cal.horas, perfil: cal.perfil, otros: cal.otros })); } catch (e) {} };
@@ -111,8 +112,8 @@ const mayus = s => s[0].toUpperCase() + s.slice(1);
 const el = (t, c, ...h) => { const e = document.createElement(t); if (c) e.className = c; e.append(...h.filter(x => x != null)); return e; };
 const rico = t => t.replace(/ (?=[€%])/g, '\u00a0').split('**').map((x, i) => i % 2 ? el('b', '', x) : x);          // **negrita**, siempre como texto
 const bot = (txt, f, c = 'b') => { const b = el('button', c, txt); b.type = 'button'; b.onclick = f; return b; };
-const ICO = { va: 'M9 5l7 7-7 7', mas: 'M12 5v14M5 12h14', cal: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', chat: 'M4 5h16v11H10l-5 4v-4H4z', luz: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.900c.6.5.9 1.200.9 2.100h5.200c0-.9.3-1.600.9-2.100A6 6 0 0 0 12 3z', ok: 'M5 12l5 5 9-10', no: 'M12 5v9M12 18v1' };
-const ico = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('class', 'i'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICO[k]); s.append(p); return s; };
+const ICO = { o: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.500-4 4.500-6 8-6s6.500 2 8 6', e: 'M2 17v-6h4V5h5l3 7v5M8 18h2M17 2v16h5M6 11h7M5.500 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12.500 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', r: 'M1.500 15h7V8h-7zM8.500 15.500h3M13 17h-1.500v-6H15M15 12V5M13.500 5H20l1 7h1.500v5M15 12h6M3.500 19.500a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3zM15 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM20.500 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', va: 'M9 5l7 7-7 7', mas: 'M12 5v14M5 12h14', cal: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', chat: 'M4 5h16v11H10l-5 4v-4H4z', luz: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.900c.6.5.9 1.200.9 2.100h5.200c0-.9.3-1.600.9-2.100A6 6 0 0 0 12 3z', ok: 'M5 12l5 5 9-10', no: 'M12 5v9M12 18v1' };
+const ico = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('class', 'er'.includes(k) ? 'i maq' : 'i'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICO[k]); s.append(p); return s; };
 let ta; const aviso = t => { const a = $('#aviso'); a.textContent = t; a.hidden = false; clearTimeout(ta); ta = setTimeout(() => a.hidden = true, t.length > 40 ? 6000 : 2200); };
 
 // ───── Guardado en el móvil (solo cifras: ni nombre, ni DNI, ni el PDF)
@@ -189,20 +190,14 @@ const P = {
     const s = el('div', 'sug'); for (const x of S.filter(x => !chat.some(m => m.yo === x)).slice(0, chat.length ? 4 : 9)) s.append(bot(x, () => pregunta(x), '')); o.push(s);
     return o;
   },
+  perfil() { return [el('h2', '', 'Mis datos'), el('p', 's', 'Se guardan solo en este móvil y sirven para calcular lo que cobrarás.'), ...misDatos()]; },
   calc() {
     const [y, m] = cal.mes, r = calBase(y, m), o = [];
-    if (!r) return [el('h2', '', '¿Cuánto cobraré?'), el('p', '', 'Contesta a esto y te lo calculo. Si abres una nómina es más exacto, porque lleva tus pluses.'), maquina(), el('div', 'caja', ...puesto(null)), bot('Abrir mi nómina (PDF)', pide, 'b sec')];
-    const res = el('div'), rej = el('div', 'cal'), nota = el('div'), k = f8m(y, m), p = C.PARADAS[k], f = cal.perfil, cv = K.convenio(r);
+    if (!r) return [el('h2', '', '¿Cuánto cobraré?'), el('p', '', 'Contesta a esto y te lo calculo. Si abres una nómina es más exacto, porque lleva tus pluses.'), ...misDatos(), bot('Abrir mi nómina (PDF)', pide, 'b sec')];
+    const res = el('div'), rej = el('div', 'cal'), nota = el('div'), k = f8m(y, m), p = C.PARADAS[k];
     const mueve = d => () => { const x = new Date(Date.UTC(y, m - 1 + d, 1)); cal.mes = [x.getUTCFullYear(), x.getUTCMonth() + 1]; pinta(); };
     const ant = bot('‹', mueve(-1), ''), sig = bot('›', mueve(1), ''), tot = el('div', 'tot'); ant.setAttribute('aria-label', 'Mes anterior'); sig.setAttribute('aria-label', 'Mes siguiente'); tot.setAttribute('aria-live', 'polite');
     o.push(el('div', 'mm', ant, el('output', '', mayus(L.MESES[m - 1]) + ' ' + y), sig), tot);
-    if (!f.maq) o.push(maquina());                                   // la primera vez se pregunta arriba
-    // Mis datos, recogidos en una línea
-    const cat = f.cat || (cv && cv.ok ? cv.cat : 'Pon tu puesto'), tri = f.ent ? C.trienios(f.ent, y, m) : cv && cv.tri, d = el('details', 'caja fila pue');
-    d.append(el('summary', '', el('span', '', 'Mis datos', el('small', '', [cat, tri != null ? tri + (tri === 1 ? ' trienio' : ' trienios') : '', f.maq && f.maq !== 'o' ? C.MAQ[f.maq][0] : '', p ? { v: 'Montaje de vehículos', m: 'Motores' }[cal.sec] || 'ERTE a mano' : ''].filter(Boolean).join(' · '))), ico('va')));
-    if (f.maq) d.append(maquina('div'));
-    d.append(el('p', '', el('b', '', '¿Qué paradas de Ford te tocan?')), chips([['v', 'Montaje de vehículos'], ['m', 'Motores'], ['', 'Las marco yo']], cal.sec, v => { cal.sec = v; guardaCal(); pinta(true); }), ...puesto(r));
-    d.open = cal.abierto; d.ontoggle = () => cal.abierto = d.open; o.push(d);
     if (!p) o.push(el('p', 'caja', 'Aún no tengo las paradas de Ford de este mes. Marca tú los días de ERTE.'));
     // Qué marcar
     let desde = null; const pincel = el('div'), rango = () => 'VBA'.includes(cal.pin);
@@ -272,6 +267,7 @@ const P = {
 const sin = () => [el('div', 'vacio', el('h2', '', 'Primero abre una nómina')), bot('Abrir mi nómina (PDF)', pide), bot('Ver un ejemplo', () => { sel = 'ejemplo'; chat = []; pinta(); }, 'b sec')];
 const chips = (ops, val, f, c = '') => { const w = el('div', 'chips ' + c); w.setAttribute('role', 'group'); for (const [v, t] of ops) { const b = bot(t, () => f(v), 'chip ' + v); b.setAttribute('aria-pressed', String(v === val)); w.append(b); } return w; };
 // Puesto y antigüedad: salen de la nómina, y se pueden poner o cambiar a mano
+let guardaDatos = () => true;
 function puesto(r) {
   const f = cal.perfil, c = r && K.convenio(r), cat = c && c.ok, d = el('div');
   const s = el('select'); s.append(new Option(r && !f.cat && cat ? 'El de mi nómina' : 'Elige tu puesto', '')); for (const k in K.TABLA.f) s.append(new Option(k, k)); s.value = f.cat || '';
@@ -279,23 +275,39 @@ function puesto(r) {
   d.append(el('label', '', 'Tu puesto', s), el('label', '', 'Mes y año en que entraste en la empresa', e), el('p', 's', 'Cada 3 años sumas un trienio. Con la fecha, lo añado solo el mes que te toque.'));
   // Otros pluses: nombre y cantidad de un mes entero
   const filas = el('div'), nueva = (o = { n: '', v: '' }) => {
-    const n = el('input'), v = el('input'), w = el('div', 'otro'), x = bot('×', () => w.remove(), ''); n.placeholder = 'Nombre del plus'; n.value = o.n; n.setAttribute('aria-label', 'Nombre del plus'); v.placeholder = '€'; v.inputMode = 'decimal'; v.value = o.v ? o.v.toFixed(2).replace('.', ',') : ''; v.setAttribute('aria-label', 'Euros al mes'); x.setAttribute('aria-label', 'Quitar este plus');
+    const n = el('input'), v = el('input'), w = el('div', 'otro'), x = bot('×', () => { w.remove(); guardaDatos(); }, ''); n.placeholder = 'Nombre del plus'; n.value = o.n; n.setAttribute('aria-label', 'Nombre del plus'); v.placeholder = '€'; v.inputMode = 'decimal'; v.value = o.v ? o.v.toFixed(2).replace('.', ',') : ''; v.setAttribute('aria-label', 'Euros al mes'); x.setAttribute('aria-label', 'Quitar este plus');
     w.append(n, v, x); filas.append(w); return [n, v];
   };
   const antes = C.otrosDe(calNom(), f); antes.forEach(nueva);
   d.append(el('p', '', el('b', '', 'Otros pluses fijos al mes')), el('p', 's', `Pon lo de un mes entero (unidad 1). El transporte (${eur(C.TRANSPORTE)}) y la carretilla ya van solos.`), filas,
     chips([['p', '+ Plus de puesto'], ['o', '+ Otro plus']], '', k => { const [n, v] = nueva({ n: k === 'p' ? 'Plus de puesto' : '', v: '' }); (k === 'p' ? v : n).focus(); }));
-  d.append(bot('Guardar', () => {
+  // Se guarda solo al cambiar algo; «Listo» además avisa de lo que falte
+  guardaDatos = avisa => {
+    const no = t => { if (avisa) aviso(t); return false; };
     const ent = /^(19|20)\d\d-(0[1-9]|1[0-2])$/.test(e.value) ? e.value : '', otros = [];
-    if (!calNom() && !s.value) return aviso('Elige tu puesto.'); if (e.value && !ent) return aviso('Escribe la fecha así: 2015-03.');
-    for (const w of filas.children) { const [n, v] = w.querySelectorAll('input'), x = aNum(v.value); if (!v.value.trim() && !n.value.trim()) continue; if (!(x > 0 && x < 3000)) return aviso('Pon la cantidad de «' + (n.value || 'otro plus') + '» o quítalo.'); otros.push({ n: n.value.trim().slice(0, 40) || 'Otro plus', v: x }); }
+    if (!calNom() && !s.value) { if (avisa) return no('Elige tu puesto.'); }; if (e.value && !ent) return no('Escribe la fecha así: 2015-03.');
+    for (const w of filas.children) { const [n, v] = w.querySelectorAll('input'), x = aNum(v.value); if (!v.value.trim() && !n.value.trim()) continue; if (!(x > 0 && x < 3000)) return no('Pon la cantidad de «' + (n.value || 'otro plus') + '» o quítalo.'); otros.push({ n: n.value.trim().slice(0, 40) || 'Otro plus', v: x }); }
     cal.perfil = { ...cal.perfil, cat: s.value, ent }; if (!calNom() || cal.perfil.otros || JSON.stringify(otros) !== JSON.stringify(antes)) cal.perfil.otros = otros;
-    cal.precio = {}; cal.abierto = false; if (!cal.perfil.maq && !calNom()) cal.perfil.maq = 'o'; guardaCal(); pinta(); scrollTo(0, 0); aviso('Guardado.');
-  }));
+    cal.precio = {}; guardaCal(); cabecera(); return true;
+  };
+  for (const x of [s, e]) x.onchange = () => guardaDatos(); filas.onchange = () => guardaDatos();
   return [...d.childNodes];
 }
-const maquina = (c = 'caja') => el('div', c, el('p', '', el('b', '', '¿Llevas carretilla?')), chips(Object.entries(C.MAQ).map(([k, [n, v]]) => [k, k === 'o' ? 'No, operario' : n + ' +' + v + ' €']), C.maqDe(calNom(), cal.perfil), k => { cal.perfil.maq = k; guardaCal(); pinta(true); }),
-  el('p', 's', 'Es lo de un mes entero trabajado. Con ERTE baja en proporción.'));
+// Elegir uno de un grupo sin volver a dibujar la pantalla: así no se pierde lo que se esté escribiendo
+const marca = (w, b, f) => { for (const x of w.children) x.setAttribute('aria-pressed', String(x === b)); f(); guardaCal(); cabecera(); };
+function misDatos() {
+  const y = cal.mes[0], r = calBase(...cal.mes), w = el('div', 'maqs'), m = C.maqDe(calNom(), cal.perfil); w.setAttribute('role', 'group');
+  for (const [k, [n, v]] of Object.entries(C.MAQ)) { const b = bot('', () => marca(w, b, () => cal.perfil.maq = k), k); b.append(ico(k), n, el('small', '', v ? '+' + v + ' €' : 'sin plus')); b.setAttribute('aria-pressed', String(k === m)); w.append(b); }
+  const z = chips([['v', 'Montaje de vehículos'], ['m', 'Motores'], ['', 'Las marco yo']], cal.sec, () => {}); [...z.children].forEach((b, i) => b.onclick = () => marca(z, b, () => cal.sec = ['v', 'm', ''][i]));
+  return [el('div', 'caja', el('p', '', el('b', '', '¿Qué eres?')), w, el('p', 's', 'El plus es de un mes entero trabajado. Con ERTE baja en proporción.')),
+    el('div', 'caja', ...puesto(r)), el('div', 'caja', el('p', '', el('b', '', '¿Qué paradas de Ford te tocan?')), z), bot('Listo', () => { if (guardaDatos(true)) { ir('calc'); aviso('Guardado.'); } })];
+}
+// Arriba siempre: quién eres, con el dibujo de lo que llevas
+function cabecera() {
+  const f = cal.perfil, r = calBase(...cal.mes), cv = r && K.convenio(r), m = C.maqDe(calNom(), f), tri = f.ent ? C.trienios(f.ent, ...cal.mes) : cv && cv.tri;
+  $('#yoIco').replaceChildren(ico(m)); const t = r ? [m !== 'o' ? C.MAQ[m][0] : '', tri != null ? tri + (tri === 1 ? ' trienio' : ' trienios') : '', f.cat || (cv && cv.ok ? cv.cat : '')].filter(Boolean).join(' · ') : '';
+  $('#yoTxt').textContent = t || 'Toca aquí y pon tus datos'; $('#bYo').setAttribute('aria-label', 'Mis datos: ' + (t || 'sin poner'));
+}
 function fila(x, r) {
   const d = el('details', 'fila'), k = K.CON[x.c], s = el('summary', '', el('span', '', K.nombre(x)), el('b', '', (x.t === 'menos' ? '-' : '') + eur(x.i)), ico('va'));
   const e = L.dias(r, '5000'), t = [k ? k.q : 'No conozco este concepto. Pregunta en Recursos Humanos.'];
@@ -312,6 +324,7 @@ function burbuja(m) {
 }
 function pinta(quieto) {
   const alto = scrollY; if (!quieto) { M.classList.remove('entra'); void M.offsetWidth; }
+  cabecera();
   const pie = pant === 'chat' && actual(); $('#pie').hidden = !pie; M.className = (pie ? 'conpie' : '') + (quieto ? '' : ' entra');
   M.replaceChildren(...P[pant]()); document.querySelectorAll('nav button').forEach(b => { b.classList.toggle('on', b.dataset.p === pant); b.dataset.p === pant ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   if (quieto) scrollTo(0, alto);
@@ -319,7 +332,7 @@ function pinta(quieto) {
 // Dentro de «Mis apps» (iframe) no se añade historial: allí el «atrás» es del escritorio
 function ir(p) { $('#aviso').hidden = true; if (p !== pant) history[parent === window ? 'pushState' : 'replaceState'](null, '', '#' + p); pant = p; pinta(); scrollTo(0, 0); if (p === 'chat') abajo(); }
 addEventListener('popstate', () => { pant = P[location.hash.slice(1)] ? location.hash.slice(1) : 'inicio'; pinta(); });
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => ir(b.dataset.p)); $('#bAj').onclick = () => ir('ajustes');
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => ir(b.dataset.p)); $('#bAj').onclick = () => ir('ajustes'); $('#bYo').onclick = () => ir('perfil');
 const abajo = () => requestAnimationFrame(() => { const y = [...document.querySelectorAll('.m.yo')].at(-1); if (y) scrollTo(0, y.getBoundingClientRect().top + scrollY - 20); });
 
 // ───── Chat: primero la app (cuentas exactas) y, si no sabe, la IA del móvil
@@ -388,7 +401,18 @@ function errIA(e) {
 function margenes() {
   if (parent === window) return;
   const mide = (w, l) => { const e = w.document.createElement('div'); e.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-' + l + ')'; w.document.body.append(e); const a = e.offsetHeight; e.remove(); return a; };
-  try { for (const [l, v] of [['top', '--st'], ['bottom', '--sb']]) document.documentElement.style.setProperty(v, Math.max(mide(window, l), mide(parent, l)) + 'px'); } catch (e) {}
+  const v = [window]; while (v.at(-1) !== v.at(-1).parent) v.push(v.at(-1).parent);   // puede estar dentro de «Mi Convenio» y este, dentro de «Mis apps»
+  try { for (const [l, k] of [['top', '--st'], ['bottom', '--sb']]) document.documentElement.style.setProperty(k, Math.max(...v.map(w => mide(w, l))) + 'px'); } catch (e) {}
+}
+// Dentro de «Mi Convenio» (?de=convenio): flecha para volver y, si aquí no hay puesto, el que ya puso allí
+if (new URLSearchParams(location.search).get('de') === 'convenio' && parent !== window) {
+  $('#bVolver').hidden = false; $('#bVolver').onclick = () => parent.postMessage('cerrar-nomina', location.origin);
+  try {
+    const v = JSON.parse(localStorage.getItem('miconvenio')), f = cal.perfil;
+    if (v && !f.cat && !f.ent) { const q = { 'Titulado/a de grado superior o postgrado': 'Titulado/a superior', 'Titulado/a de grado medio o grado': 'Titulado/a medio', 'Auxiliar general': 'Auxiliar general o de servicios', 'Auxiliar de servicios / monitor/a de apoyo': 'Auxiliar general o de servicios', 'Oficial de 1ª': 'Oficial/a especialista u oficial de 1ª', 'Oficial/a especialista': 'Oficial/a especialista u oficial de 1ª', 'Operario/a de 1ª': 'Operario/a u operario/a de 1ª', 'Operario/a': 'Operario/a u operario/a de 1ª' }, n = q[v.pto] || Object.keys(K.TABLA.f).find(k => v.pto && v.pto.startsWith(k)); if (n) f.cat = n;
+      const t = (+v.anos || 0) * 12 + (+v.meses || 0); if (n && (t || v.ing)) { const x = new Date(Date.UTC(hoy.getFullYear(), hoy.getMonth() - t, 1)); f.ent = /^\d{4}-\d\d/.test(v.ing || '') ? v.ing.slice(0, 7) : f8m(x.getUTCFullYear(), x.getUTCMonth() + 1); }
+      if (n && !f.maq) { const e = (v.px || []).map(z => z.n).join(' '); if (/elevador|carretill/i.test(e)) f.maq = 'e'; else if (/remolcador/i.test(e)) f.maq = 'r'; } guardaCal(); }
+  } catch (e) {}
 }
 margenes(); addEventListener('resize', margenes);
 try { bd = await abreBd(); N = await tx('readonly', s => s.getAll()) || []; orden(); } catch (e) { aviso('Este navegador no deja guardar. Al cerrar se perderán las nóminas.'); }
