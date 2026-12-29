@@ -1,6 +1,6 @@
 // Calendario del mes para calcular lo que se cobrará: qué días son ERTE y cuánto sale.
-import { r2, TIPOS } from './lector.js?v=10';
-import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=10';
+import { r2, TIPOS } from './lector.js?v=11';
+import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=11';
 
 // Paradas publicadas. Un mes por entrada: total = para todo; veh = solo Vehículos y auxiliares; ind = jornada industrial, que en esta empresa es ERTE para todos (dicho por un trabajador).
 // Enero de 2027: UGT-Ford Informa del 16/12/2026 (acta del ERTE).
@@ -59,17 +59,27 @@ export const trienios = (ent, y, m) => { const [a, b] = ent.split('-').map(Numbe
 const valor = (r, c) => Math.max(0, ...r.conceptos.filter(x => x.c === c && x.v).map(x => x.v));
 export const maqDe = (r, p) => p.maq || (r && valor(r, '1311') ? (valor(r, '1311') === MAQ.r[1] ? 'r' : 'e') : 'o');
 export const otrosDe = (r, p) => p.otros || (r && valor(r, '1299') ? [{ n: 'Plus de puesto', v: valor(r, '1299') }] : []);
-// Nómina de un año anterior a la tabla: sus importes ya no valen, hace falta el puesto para usar los de la tabla
-export const vieja = r => !!r && !r.ejemplo && r.anyo < TABLA.anyo;
+// Todo se calcula con la tabla de 2026. «Vieja»: nómina con sueldos anteriores a la tabla (años anteriores, o 2026 antes de aplicarla: salió el 21 de agosto)
+const SMI = { 2020: 950, 2021: 965, 2022: 1000, 2023: 1080, 2024: 1134, 2025: 1184, 2026: 1221 }, SUBIDA_2026 = 1.028;   // de los sueldos de enero-agosto de 2026 a la tabla
+export const vieja = r => !!r && !r.ejemplo && (r.anyo < TABLA.anyo || (r.anyo === TABLA.anyo && !(convenio(r) || {}).ok));
+// Puesto que le toca a una nómina vieja: { cat, seguro }. En las de 2026 se sabe por el importe; en las demás se supone (y se avisa). Jornada reducida o sueldos fuera de tabla: null
+export function deduce(r) {
+  const b = valor(r, '1000'), a = valor(r, '1001'), F = Object.entries(TABLA.f); if (b && b < .9 * (SMI[r.anyo] || 900)) return null;
+  if (r.anyo === TABLA.anyo && b) { const c = F.filter(([, v]) => Math.abs(b * SUBIDA_2026 - v[0]) < .03); if (c.length) return { cat: (c.find(([, v]) => { const t = a * SUBIDA_2026 / v[1]; return Math.abs(t - Math.round(t)) < .01; }) || c[0])[0], seguro: true }; }
+  const op = 'Operario/a u operario/a de 1ª'; if (b <= TABLA.f[op][0]) return { cat: op, seguro: false };
+  const c = F.filter(([, v]) => v[0] >= b).sort((x, y) => x[1][0] - y[1][0])[0]; return c ? { cat: c[0], seguro: false } : null;
+}
+export const puestoDe = (r, p) => TABLA.f[p.cat] ? { cat: p.cat, seguro: true, suyo: true } : vieja(r) ? deduce(r) : null;
 export function conPuesto(r, p, y, m) {
-  const t = TABLA.f[p.cat], hay = r && !(r.ejemplo && t) ? r : null;
+  const t = TABLA.f[(puestoDe(r, p) || {}).cat], hay = r && !(r.ejemplo && t) ? r : null;
   if (!hay && !t) return null;
   if (!t && !p.ent && !p.maq && !p.otros) return r;
   const c = hay && convenio(hay), fila = t || (c && c.ok ? Object.entries(TABLA.f).find(([k]) => c.cat.startsWith(k))?.[1] : null), v = (c, n, v) => ({ c, n, t: 'mas', u: 1, v, i: v, fijo: 1 });
   let q = hay ? [...hay.conceptos] : []; const pon = (c, n, x) => { q = q.filter(y => y.c !== c); if (x) q.push(v(c, n, x)); };
   if (t) pon('1000', 'Sueldo base', t[0]);
   if (p.ent && fila) pon('1001', 'Antigüedad', r2(trienios(p.ent, y, m) * fila[1]));
-  else if (t && vieja(hay)) pon('1001', 'Antigüedad', r2(Math.round(valor(hay, '1001') / t[1]) * t[1]));   // los mismos trienios, a precio de la tabla
+  else if (t && vieja(hay)) pon('1001', 'Antigüedad', r2(Math.round(valor(hay, '1001') / (t[1] * (valor(hay, '1000') || t[0]) / t[0])) * t[1]));   // los mismos trienios, a precio de la tabla
+  if (t && vieja(hay)) { q = q.filter(x => x.c !== '1360'); if (!p.maq && valor(hay, '1311')) { const k = maqDe(hay, p); pon('1311', 'Plus de ' + cargo(k, p).toLowerCase(), plusCargo(k, p)); } }   // 1360: complemento hasta el salario mínimo de entonces
   if (!hay || (t && vieja(hay))) pon('1280', 'Transporte', TRANSPORTE);
   if (p.maq) pon('1311', 'Plus de ' + cargo(p.maq, p).toLowerCase(), plusCargo(p.maq, p));
   if (p.otros) { q = q.filter(x => x.c !== '1299'); p.otros.forEach((o, i) => q.push(v(/puesto/i.test(o.n) && !q.some(x => x.c === '1299') ? '1299' : 'OT' + i, o.n, o.v))); }

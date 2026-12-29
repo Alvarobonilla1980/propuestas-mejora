@@ -107,11 +107,21 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     Nv = lambda: float(v.inner_text('.tot b').replace('\xa0', '').replace('€', '').replace('.', '').replace(',', '.')); T = lambda: v.inner_text('main').replace('\xa0', ' ')
     def dic(): 
         while 'Diciembre 2026' not in v.inner_text('.mm output'): v.click('[aria-label="Mes anterior"]' if '2027' in v.inner_text('.mm output') else '[aria-label="Mes siguiente"]')
-    dic(); ok('sale baja' in T() and 'octubre de 2024' in T(), 'nómina de 2024 sin puesto: avisa'); CAP and v.screenshot(path=CAP + '/14-vieja.png', full_page=True); a4 = Nv()
-    v.click('text=Poner mi puesto'); v.select_option('main select', 'Operario/a u operario/a de 1ª'); v.click('text=Listo'); dic(); bueno = ((1257.68 + 49.74) * 7 / 6 + 91.77) * .935
-    ok(abs(Nv() - bueno) < .02 and Nv() > a4 and 'sale baja' not in T(), f'con el puesto, sueldo, trienios y transporte de 2026 ({Nv()})'); ok('de la tabla del convenio de 2026' in T() and 'importes de tu nómina' not in T(), 'y dice de dónde sale'); ok('2 trienios' in v.inner_text('#yoTxt'), 'mantiene los trienios'); CAP and v.screenshot(path=CAP + '/15-tabla.png', full_page=True)
+    bueno = ((1257.68 + 49.74) * 7 / 6 + 91.77) * .935
+    dic(); ok(abs(Nv() - bueno) < .02 and '¿Eres «Operario/a u operario/a de 1ª»?' in T() and 'octubre de 2024' in T(), f'nómina de 2024 sin puesto: tabla de 2026 y pregunta el puesto ({Nv()})'); CAP and v.screenshot(path=CAP + '/14-vieja.png', full_page=True)
+    ok('de la tabla del convenio de 2026' in T() and 'importes de tu nómina' not in T(), 'y dice de dónde sale'); ok('2 trienios' in v.inner_text('#yoTxt'), 'mantiene los trienios')
+    v.click('text=Cambiar mi puesto'); v.select_option('main select', 'Mando intermedio'); v.click('text=Listo'); dic(); ok(abs(Nv() - ((1632.42 + 85.78) * 7 / 6 + 91.77) * .935) < .02 and '¿Eres' not in T(), 'con otro puesto, el suyo de la tabla'); CAP and v.screenshot(path=CAP + '/15-tabla.png', full_page=True)
+    def dv(t): v.click('nav [data-p=chat]'); v.fill('#q', t); v.press('#q', 'Enter'); return v.locator('.m.el').last.inner_text().replace('\xa0', ' ')
+    t = dv('si tengo 5 días de ERTE, ¿cuánto cobro?'); ok('1.960,0' in t and 'tabla de 2026' in t, 'el chat también usa la tabla de 2026'); ok('1.632,42' in dv('¿cobro lo del convenio?'), 'y dice lo que toca en 2026')
+    # De enero a agosto de 2026 la nómina aún lleva el sueldo de antes: el puesto se sabe por el importe
+    pdf(g, tmp + '/mayo.pdf', erte=0, extra=0.0, B=1271.12, A=141.72)
+    c6 = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); v = c6.new_page(); v.set_default_timeout(5000); v.on('pageerror', lambda e: err.append(str(e))); v.goto(U); v.set_input_files('#f', tmp + '/mayo.pdf'); v.wait_for_selector('.neto'); v.click('nav [data-p=calc]'); dic()
+    ok(abs(Nv() - ((1306.71 + 145.68) * 7 / 6 + 91.77) * .935) < .02 and '¿Eres' not in T() and '4 trienios' in v.inner_text('#yoTxt'), f'nómina de 2026 anterior a la tabla: sueldo nuevo sin preguntar ({Nv()})')
+    # Jornada reducida: no se inventa el sueldo entero
+    pdf(g, tmp + '/media.pdf', anyo='2025', erte=0, extra=0.0, B=592.0, A=0.0)
+    c7 = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); v = c7.new_page(); v.set_default_timeout(5000); v.on('pageerror', lambda e: err.append(str(e))); v.goto(U); v.set_input_files('#f', tmp + '/media.pdf'); v.wait_for_selector('.neto'); v.click('nav [data-p=calc]'); dic(); ok(Nv() < 900 and 'jornada reducida' in T(), 'jornada reducida: avisa y no pone el sueldo entero')
     c5 = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); v = c5.new_page(); v.set_default_timeout(5000); v.on('pageerror', lambda e: err.append(str(e))); v.goto(U); v.evaluate("localStorage.setItem('miconvenio', JSON.stringify({pto:'Operario/a',ing:'2020-01-10',px:[]}))"); v.set_input_files('#f', tmp + '/vieja.pdf'); v.wait_for_selector('.neto'); v.click('nav [data-p=calc]'); dic()
-    ok(abs(Nv() - bueno) < .02 and 'sale baja' not in T(), 'el puesto lo coge solo de Mi Convenio')
+    ok(abs(Nv() - bueno) < .02 and '¿Eres' not in T(), 'el puesto lo coge solo de Mi Convenio')
     # Puesto y antigüedad: con nómina y sin ella
     q.click('nav [data-p=calc]'); ok('Operario/a u operario/a de 1ª' in q.inner_text('#yoTxt') and '2 trienios' in q.inner_text('#yoTxt'), 'puesto y trienios sacados de la nómina')
     q.click('#bYo'); ok('¿Qué eres?' in q.inner_text('main') and q.locator('.maqs button').count() == 6, 'pregunta si llevas elevadora o remolcadora'); q.select_option('main select', 'Mando intermedio'); q.fill('main input[type=month]', '2015-01'); q.click('text=Listo')

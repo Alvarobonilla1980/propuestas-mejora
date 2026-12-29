@@ -1,6 +1,6 @@
 // Lo que la app sabe de nóminas: explicación de cada concepto y respuestas con las cuentas hechas (sin IA).
 // Los textos usan **negrita** y saltos de línea; siempre se pintan como texto, nunca como HTML.
-import { MESES, TIPOS, PROPORCIONAL, r2, dias, diasMes, suma, hay, cotiza, conBaja, comprobar } from './lector.js?v=10';
+import { MESES, TIPOS, PROPORCIONAL, r2, dias, diasMes, suma, hay, cotiza, conBaja, comprobar } from './lector.js?v=11';
 
 export const eur = x => { const [a, b] = Math.abs(x).toFixed(2).split('.'); return (x < 0 ? '-' : '') + a.replace(/\B(?=(\d{3})+$)/g, '.') + ',' + b + ' €'; };
 export const pc = x => String(r2(x)).replace('.', ',') + ' %';
@@ -149,10 +149,10 @@ function irpf(r) {
   return (x ? `Te quitan **${eur(x.i)}** de IRPF, el **${pc(x.u)}** de ${eur(x.v)}. Es un adelanto para Hacienda.` : `En ${mesDe(r)} **no te quitan IRPF**. El IRPF es un adelanto para Hacienda. No te lo quitan cuando el sueldo del año es bajo o por tu situación personal.`)
     + '\n\nSi has estado en ERTE, para Hacienda tienes **dos pagadores**: la empresa y el SEPE. Puede que tengas que hacer la declaración aunque no te quiten nada. El límite cambia cada año: míralo en la Agencia Tributaria.';
 }
-function extra(r) {
-  const x = r.conceptos.filter(y => y.c === '1291'), t = suma(r, '1291'), pr = r.anyo >= 2027 ? extra2027(r) || PRECIO_HORA : PRECIO_HORA, h = t / pr;
-  let s = x.length ? `En ${mesDe(r)} cobraste **${eur(t)}** de horas extra (en la nómina pone «Plus Complementario»).` + (Math.abs(h - Math.round(h)) < .01 ? ` Salen **${plural(Math.round(h), 'hora', 'horas')}** a ${eur(pr)}.` : '') : `En ${mesDe(r)} **no salen horas extra**. Si hiciste, puede que te las paguen el mes siguiente.`;
-  return s + '\n\n**En 2027:** ' + textoExtra(r) + '\n\nRecuerda: según el artículo 37 del convenio, las personas con discapacidad que trabajan en un centro especial de empleo no pueden hacer horas extraordinarias. Si tienes dudas, pregunta a tu sindicato.';
+function extra(r, todas, h = r) {
+  const x = r.conceptos.filter(y => y.c === '1291'), t = suma(r, '1291'), pr = r.anyo >= 2027 ? extra2027(r) || PRECIO_HORA : PRECIO_HORA, n = t / pr;
+  let s = x.length ? `En ${mesDe(r)} cobraste **${eur(t)}** de horas extra (en la nómina pone «Plus Complementario»).` + (Math.abs(n - Math.round(n)) < .01 ? ` Salen **${plural(Math.round(n), 'hora', 'horas')}** a ${eur(pr)}.` : '') : `En ${mesDe(r)} **no salen horas extra**. Si hiciste, puede que te las paguen el mes siguiente.`;
+  return s + '\n\n**En 2027:** ' + textoExtra(h) + '\n\nRecuerda: según el artículo 37 del convenio, las personas con discapacidad que trabajan en un centro especial de empleo no pueden hacer horas extraordinarias. Si tienes dudas, pregunta a tu sindicato.';
 }
 function paga(r) {
   const x = r.conceptos.find(y => y.c === '1410' || y.c === '1411');
@@ -164,11 +164,11 @@ function atrasos(r) {
   return (t ? `En ${mesDe(r)} te pagaron **${eur(t)}** de atrasos.` : `En ${mesDe(r)} no hay atrasos.`) + '\n\nLos atrasos son dinero de meses anteriores. Lo normal es que salgan cuando se publica la subida del convenio y cuenta desde enero.' +
     (r.anyo === 2026 && r.mes === 9 && t ? '\n\nEn 2026 la tabla nueva se publicó el 21 de agosto y cuenta desde el 1 de enero. Por eso lo normal es que lleguen en septiembre.' : '');
 }
-function conv(r) {
-  const c = convenio(r);
+function conv(r, todas, h = r) {
+  const c = convenio(r), t = h !== r && convenio(h), toca = t && t.ok ? `\n\nEn la tabla de 2026, el sueldo base entero de «${t.cat}» es **${eur(t.base)}**` + (t.tri ? ` y ${plural(t.tri, 'trienio', 'trienios')} son ${eur(t.ant)}` : '') + '. Si ese no es tu puesto, cámbialo en «Mis datos».' : '';
   if (r.anyo === 2027 && c && !c.ok) return `Tu sueldo base entero es ${eur(c.base)}. Todavía no tengo la tabla del convenio de 2027 para compararlo. Pregunta a tu sindicato.`;
-  if (!c) return 'Solo tengo la tabla del convenio de **2026** (centros especiales de empleo de la Comunitat Valenciana). Abre una nómina de ese año y lo compruebo.';
-  if (!c.ok) return `Tu sueldo base entero es ${eur(c.base)} y **no coincide con ninguna categoría de la tabla de 2026**.` + (r.mes < 9 ? '\n\nHasta agosto es normal: la tabla nueva se publicó el 21 de agosto y la diferencia llega después como atrasos.' : '\n\nPuede ser otra categoría, otro convenio o una jornada más corta. Pregunta en Recursos Humanos o a tu sindicato.');
+  if (!c) return 'Solo tengo la tabla del convenio de **2026** (centros especiales de empleo de la Comunitat Valenciana). Abre una nómina de ese año y lo compruebo.' + toca;
+  if (!c.ok) return `Tu sueldo base entero es ${eur(c.base)} y **no coincide con ninguna categoría de la tabla de 2026**.` + (r.mes < 9 ? '\n\nHasta agosto es normal: la tabla nueva se publicó el 21 de agosto y la diferencia llega después como atrasos.' : '\n\nPuede ser otra categoría, otro convenio o una jornada más corta. Pregunta en Recursos Humanos o a tu sindicato.') + toca;
   return `**Sí, coincide con la tabla de 2026.** Tu sueldo base entero es ${eur(c.base)}, el de «${c.cat}».` + (c.tri ? `\n\nTu antigüedad (${eur(c.ant)}) son **${plural(c.tri, 'trienio', 'trienios')}** de ${eur(c.vt)}. Cada trienio son 3 años.` : '') + '\n\nEsto no comprueba los pluses, solo sueldo base y antigüedad.';
 }
 function cuadra(r) {
@@ -193,13 +193,15 @@ function resumen(r) {
   return `Fácil, en 3 pasos:\n\n**1. Lo que ganas: ${eur(r.devengado)}.** Es tu sueldo más los pluses.${e ? ` Este mes hay ${plural(e, 'día', 'días')} de ERTE, que la empresa no paga.` : ''}\n\n**2. Lo que te quitan: ${eur(r.deducciones)}.** ${r.conceptos.filter(x => x.t === 'menos').map(nombre).join(', ') || 'Nada'}.\n\n**3. Lo que te llega al banco: ${eur(r.neto)}.**`;
 }
 const cuanto = r => `En ${mesDe(r)} cobras **${eur(r.neto)}**.\n\nHas ganado ${eur(r.devengado)} y te quitan ${eur(r.deducciones)}.`;
-function siErte(r, d) {
+// h: la misma nómina con los sueldos de la tabla de 2026 (si es de antes de la tabla); r si ya los lleva
+const conTabla = (r, h) => h !== r && h.anyo === TABLA.anyo ? `\n\nHe usado los sueldos de la tabla de 2026, no los de tu nómina de ${mesDe(r)}.` : '';
+function siErte(o, d, r = o) {
   const N = diasMes(r); d = Math.min(d, N); const s = simula(r, { erte: d }), z = simula(r);
-  return `Con **${plural(d, 'día', 'días')} de ERTE** en un mes de ${N} días cobrarías de la empresa unos **${eur(s.neto)}**. Sin ERTE serían unos ${eur(z.neto)}.\n\nFalta sumar lo que te pague el SEPE. No cuento horas extra ni ayudas. En «Calcular» puedes marcar los días en un calendario.\n\nOjo con el fin de semana: si en una semana trabajas 2 días o menos, sábado y domingo también cuentan como ERTE.`;
+  return `Con **${plural(d, 'día', 'días')} de ERTE** en un mes de ${N} días cobrarías de la empresa unos **${eur(s.neto)}**. Sin ERTE serían unos ${eur(z.neto)}.\n\nFalta sumar lo que te pague el SEPE. No cuento horas extra ni ayudas. En «Calcular» puedes marcar los días en un calendario.\n\nOjo con el fin de semana: si en una semana trabajas 2 días o menos, sábado y domingo también cuentan como ERTE.` + conTabla(o, r);
 }
 
 function textoExtra(r) { const p = extra2027(r); return 'Se pagan a la hora normal × 1,4' + (p ? `, unos **${eur(p)}** con tu sueldo (cuenta aproximada)` : '') + '.'; }
-function subida(r) {
+function subida(v, todas, r = v) {
   const c = convenio(r); let t = ACUERDO.smi;
   if (c && c.ok && /^Operario/.test(c.cat)) t += /apoyo/.test(c.cat) ? '\n\nTu categoría es «' + c.cat + '». El convenio no la nombra en esta subida: pregunta si te toca.' : `\n\nA ti te toca. Tu sueldo base pasaría de ${eur(c.base)} a unos **${eur(c.base * (1 + SMI_2027 / 100))}**.`;
   else if (c && c.ok) t += `\n\nTu categoría es «${c.cat}», que no es de operario. **Esta subida no te toca**, salvo que cambie la tabla del convenio.`;
@@ -220,7 +222,7 @@ const TEMAS = [
   ['propios', /asuntos propios/, () => ACUERDO.propios + ' ' + ACUERDO.resto + FUENTE],
   ['smi', /(\bsmi\b|salario minimo|sueldo|operari).*(sub|2027|5,3)|(sub|5,3).*(\bsmi\b|salario minimo|sueldo|operari)/, subida],
   ['85', /\b(85|90|75) ?(%|por ciento)|complement.*(erte|2027)|erte.*(complement|2027|garantiz)/, r => ACUERDO.complemento + (suma(r, '1431') ? `\n\nEn ${mesDe(r)} el complemento que cobraste fue de ${eur(suma(r, '1431'))}.` : '') + '\n\nEl comunicado no explica cómo se hace la cuenta. Pregúntalo a tu delegado o en Recursos Humanos.' + FUENTE],
-  ['2027', /^(?!.*horas? extra).*2027|ano que viene|proximo ano|\bacuerdo\b|comunicado/, r => '**Lo que cambia en 2027**\n\n**ERTE.** ' + ACUERDO.complemento + '\n\n**Fines de semana.** ' + ACUERDO.finde + '\n\n**Sueldo.** ' + ACUERDO.smi + '\n\n**Asuntos propios.** ' + ACUERDO.propios + '\n\n**Antigüedad.** ' + ACUERDO.antig + '\n\n**Tranquilidad.** ' + ACUERDO.resto + '\n\n**Horas extra.** ' + textoExtra(r) + FUENTE + ' Lo de las horas extra no viene en él.'],
+  ['2027', /^(?!.*horas? extra).*2027|ano que viene|proximo ano|\bacuerdo\b|comunicado/, (r, todas, h = r) => '**Lo que cambia en 2027**\n\n**ERTE.** ' + ACUERDO.complemento + '\n\n**Fines de semana.** ' + ACUERDO.finde + '\n\n**Sueldo.** ' + ACUERDO.smi + '\n\n**Asuntos propios.** ' + ACUERDO.propios + '\n\n**Antigüedad.** ' + ACUERDO.antig + '\n\n**Tranquilidad.** ' + ACUERDO.resto + '\n\n**Horas extra.** ' + textoExtra(h) + FUENTE + ' Lo de las horas extra no viene en él.'],
   ['hola', /^(hola|buenas|buenos dias|hey|ey)\b.{0,12}$/, () => '¡Hola! Pregúntame lo que quieras de tu nómina. Por ejemplo: «¿por qué he cobrado menos?» o «¿qué es el IRPF?».'],
   ['gracias', /^(muchas )?gracias\b|^(ok|vale|perfecto|genial)\W*$/, () => '¡De nada! Si te queda alguna duda, aquí estoy.'],
   ['sepe', /\bsepe\b|\bparo\b/, () => 'Los días de ERTE los paga el **SEPE** en tu banco, aparte de la nómina. Suele llegar el mes siguiente.\n\nPor eso, para saber lo que has cobrado de verdad en un mes, suma la nómina y lo del SEPE.\n\nPara ver tus pagos entra en la web del SEPE o pregunta en tu oficina.'],
@@ -255,14 +257,14 @@ function concepto(c, r) {
 }
 
 // Devuelve {t, k} si la app sabe contestar sola; null si no.
-export function responde(preg, r, todas) {
+export function responde(preg, r, todas, h = r) {
   const q = norma(preg).replace(/[¿?¡!]/g, ' ').replace(/\s+/g, ' ').trim();
   const d = q.match(/(\d{1,2})\s*dias?.*\berte\b|\berte\b.*?(\d{1,2})\s*dias?/);
-  if (d && /\bsi\b|cobrari|cuanto|que pasa/.test(q)) return { k: 'simula', t: siErte(r, +(d[1] || d[2])) };
-  for (const [k, re, f] of TEMAS) if (!/horas? extra/.test(q) && ['companero', 'tarde', 'mal', 'mayor', 'nomina', 'negar', 'resumen', 'derecho', 'conserva', 'gva', 'finde', 'propios', 'smi', '85', '2027'].includes(k) && re.test(q)) return { k, t: f(r, todas) };
+  if (d && /\bsi\b|cobrari|cuanto|que pasa/.test(q)) return { k: 'simula', t: siErte(r, +(d[1] || d[2]), h) };
+  for (const [k, re, f] of TEMAS) if (!/horas? extra/.test(q) && ['companero', 'tarde', 'mal', 'mayor', 'nomina', 'negar', 'resumen', 'derecho', 'conserva', 'gva', 'finde', 'propios', 'smi', '85', '2027'].includes(k) && re.test(q)) return { k, t: f(r, todas, h) };
   const al = Object.entries(ALIAS).find(([, re]) => re.test(q)), pide = /que es|que son|que significa|explica|para que|porque sale|por que sale/.test(q);
   if (al && (pide || !/menos|convenio|trienio/.test(q)) && !/vacacion/.test(q)) return { k: al[0], t: concepto(al[0], r) };
-  for (const [k, re, f] of TEMAS) if (re.test(q)) return { k, t: f(r, todas) };
+  for (const [k, re, f] of TEMAS) if (re.test(q)) return { k, t: f(r, todas, h) };
   return null;
 }
 
