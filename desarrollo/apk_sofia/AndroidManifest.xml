@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.alvarobonilla1980.juegosofia" android:versionCode="1" android:versionName="1.0">
+  <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
+  <uses-permission android:name="android.permission.INTERNET" />
+  <!-- Para poder usar la voz del dispositivo en Android 11 o más -->
+  <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
+  <application android:label="Juego Sofía" android:icon="@mipmap/icono" android:theme="@style/Tema" android:hardwareAccelerated="true" android:allowBackup="true">
+    <activity android:name=".Principal" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale">
+      <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+    </activity>
+    <provider android:name=".Fotos" android:authorities="io.github.alvarobonilla1980.juegosofia.fotos" android:exported="false" android:grantUriPermissions="true" />
+  </application>
+</manifest>

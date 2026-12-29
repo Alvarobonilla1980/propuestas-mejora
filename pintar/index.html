@@ -246,6 +246,11 @@ const azar = (a, b) => a + Math.random() * (b - a);
 const CALMA = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Sonido y voz ---------- */
+// Dentro de la app de Android (desarrollo/apk_sofia) el navegador no tiene voz: habla el propio Android.
+if (window.AppSofia) {
+  Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { cancel() { AppSofia.calla(); }, speak(u) { AppSofia.di(u.text); }, getVoices: () => [] } });
+  window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+}
 let son = leer('pin_son', '1') === '1', ac = null, salida = null, musicaFin = 0, notas = [];
 function audio() {
   if (!son) return null;
@@ -692,6 +697,7 @@ $('#ops').onclick = ev => { const b = ev.target.closest('button'); if (!b) retur
 $('#pNo').onclick = () => $('#puerta').close(); $('#gNo').onclick = () => $('#dFoto').close();
 let fotoLista = null;
 async function manda(blob) {
+  if (window.AppSofia) { const l = new FileReader(); l.onload = () => { if (!AppSofia.envia(l.result.split(',')[1])) avisa('No se ha podido enviar'); }; l.readAsDataURL(blob); return; }
   const f = new File([blob], 'mi-dibujo.jpg', { type: 'image/jpeg' });
   if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); avisa('Foto guardada');

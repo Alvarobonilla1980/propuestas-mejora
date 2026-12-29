@@ -141,5 +141,11 @@ with sync_playwright() as pw:
             pg.click('#semana'); pg.wait_for_function('D !== null'); pg.click('[data-t=cubo]'); c = pg.locator('#hoja').bounding_box()
             for x, y in [(.5, .4), (.5, .7), (.3, .5)]: pg.touchscreen.tap(c['x'] + c['width'] * x, c['y'] + c['height'] * y); pg.wait_for_timeout(80)
             pg.click('#listo', force=True); pg.wait_for_timeout(2300); foto('b-' + f); ok(f'{f}: baila con su temporada', pg.evaluate('bailando')); pg.evaluate("ir('dibujos'); ir('inicio'); abreArbol()"); pg.wait_for_timeout(150); foto('a-' + f)
+    if PARTE != '1':
+        print('Dentro de la app de Android (puente simulado)')
+        q = n.new_context(viewport={'width': 800, 'height': 1280}, has_touch=True).new_page(); q.set_default_timeout(7000); q.on('pageerror', lambda e: errores.append('app: ' + str(e)))
+        q.add_init_script("window.app = []; window.AppSofia = { di: t => app.push('di ' + t), calla: () => app.push('calla'), envia: b => { app.push('envia ' + b.slice(0, 4)); return true; } }")
+        q.goto(f'http://127.0.0.1:{srv.server_port}/pintar/?fecha=2026-12-20'); q.wait_for_timeout(300); q.locator('.jue').first.click(); ok('habla con la voz de Android', q.evaluate("app.some(t => t.startsWith('di ¡Hola, Sofía!'))"))
+        q.click('.carta[data-id=gato]'); q.wait_for_function('D !== null'); q.evaluate("aBlob(compone(RES), 'image/jpeg', .9).then(manda)"); q.wait_for_function("app.some(t => t === 'envia /9j/')"); ok('manda el dibujo a Android', True)
     ok('sin errores ' + '; '.join(errores[:4]), not errores); n.close()
 print('TODO BIEN' if not fallos else f'{fallos} FALLOS'); sys.exit(bool(fallos))
