@@ -1,6 +1,6 @@
 // Lo que la app sabe de nóminas: explicación de cada concepto y respuestas con las cuentas hechas (sin IA).
 // Los textos usan **negrita** y saltos de línea; siempre se pintan como texto, nunca como HTML.
-import { MESES, TIPOS, PROPORCIONAL, r2, dias, diasMes, suma, hay, cotiza, conBaja, comprobar } from './lector.js?v=10';
+import { MESES, TIPOS, PROPORCIONAL, r2, dias, diasMes, suma, hay, cotiza, conBaja, comprobar } from './lector.js?v=11';
 
 export const eur = x => { const [a, b] = Math.abs(x).toFixed(2).split('.'); return (x < 0 ? '-' : '') + a.replace(/\B(?=(\d{3})+$)/g, '.') + ',' + b + ' €'; };
 export const pc = x => String(r2(x)).replace('.', ',') + ' %';
@@ -193,12 +193,13 @@ function resumen(r) {
   return `Fácil, en 3 pasos:\n\n**1. Lo que ganas: ${eur(r.devengado)}.** Es tu sueldo más los pluses.${e ? ` Este mes hay ${plural(e, 'día', 'días')} de ERTE, que la empresa no paga.` : ''}\n\n**2. Lo que te quitan: ${eur(r.deducciones)}.** ${r.conceptos.filter(x => x.t === 'menos').map(nombre).join(', ') || 'Nada'}.\n\n**3. Lo que te llega al banco: ${eur(r.neto)}.**`;
 }
 const cuanto = r => `En ${mesDe(r)} cobras **${eur(r.neto)}**.\n\nHas ganado ${eur(r.devengado)} y te quitan ${eur(r.deducciones)}.`;
+export const FALTA_PUESTO = 'Para calcularlo necesito **tu puesto**. Las nóminas que tengo son antiguas y sus importes ya no valen. Ponlo en «Mis datos» (arriba) y uso la tabla del convenio de 2026, o abre una nómina más nueva.';
 function siErte(r, d) {
   const N = diasMes(r); d = Math.min(d, N); const s = simula(r, { erte: d }), z = simula(r);
   return `Con **${plural(d, 'día', 'días')} de ERTE** en un mes de ${N} días cobrarías de la empresa unos **${eur(s.neto)}**. Sin ERTE serían unos ${eur(z.neto)}.\n\nFalta sumar lo que te pague el SEPE. No cuento horas extra ni ayudas. En «Calcular» puedes marcar los días en un calendario.\n\nOjo con el fin de semana: si en una semana trabajas 2 días o menos, sábado y domingo también cuentan como ERTE.`;
 }
 
-function textoExtra(r) { const p = extra2027(r); return 'Se pagan a la hora normal × 1,4' + (p ? `, unos **${eur(p)}** con tu sueldo (cuenta aproximada)` : '') + '.'; }
+function textoExtra(r) { const p = r.ejemplo || r.anyo >= TABLA.anyo ? extra2027(r) : null; return 'Se pagan a la hora normal × 1,4' + (p ? `, unos **${eur(p)}** con tu sueldo (cuenta aproximada)` : '') + '.'; }
 function subida(r) {
   const c = convenio(r); let t = ACUERDO.smi;
   if (c && c.ok && /^Operario/.test(c.cat)) t += /apoyo/.test(c.cat) ? '\n\nTu categoría es «' + c.cat + '». El convenio no la nombra en esta subida: pregunta si te toca.' : `\n\nA ti te toca. Tu sueldo base pasaría de ${eur(c.base)} a unos **${eur(c.base * (1 + SMI_2027 / 100))}**.`;
@@ -255,10 +256,11 @@ function concepto(c, r) {
 }
 
 // Devuelve {t, k} si la app sabe contestar sola; null si no.
-export function responde(preg, r, todas) {
+// calc: nómina con la que se hacen las cuentas de lo que se cobrará (la app pasa otra si «r» es antigua, o null si falta el puesto)
+export function responde(preg, r, todas, calc = r) {
   const q = norma(preg).replace(/[¿?¡!]/g, ' ').replace(/\s+/g, ' ').trim();
   const d = q.match(/(\d{1,2})\s*dias?.*\berte\b|\berte\b.*?(\d{1,2})\s*dias?/);
-  if (d && /\bsi\b|cobrari|cuanto|que pasa/.test(q)) return { k: 'simula', t: siErte(r, +(d[1] || d[2])) };
+  if (d && /\bsi\b|cobrari|cuanto|que pasa/.test(q)) return { k: 'simula', t: calc ? siErte(calc, +(d[1] || d[2])) : FALTA_PUESTO };
   for (const [k, re, f] of TEMAS) if (!/horas? extra/.test(q) && ['companero', 'tarde', 'mal', 'mayor', 'nomina', 'negar', 'resumen', 'derecho', 'conserva', 'gva', 'finde', 'propios', 'smi', '85', '2027'].includes(k) && re.test(q)) return { k, t: f(r, todas) };
   const al = Object.entries(ALIAS).find(([, re]) => re.test(q)), pide = /que es|que son|que significa|explica|para que|porque sale|por que sale/.test(q);
   if (al && (pide || !/menos|convenio|trienio/.test(q)) && !/vacacion/.test(q)) return { k: al[0], t: concepto(al[0], r) };

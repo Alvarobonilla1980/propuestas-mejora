@@ -1,6 +1,6 @@
 // Calendario del mes para calcular lo que se cobrará: qué días son ERTE y cuánto sale.
-import { r2, TIPOS } from './lector.js?v=10';
-import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=10';
+import { r2, TIPOS } from './lector.js?v=11';
+import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=11';
 
 // Paradas publicadas. Un mes por entrada: total = para todo; veh = solo Vehículos y auxiliares; ind = jornada industrial, que en esta empresa es ERTE para todos (dicho por un trabajador).
 // Enero de 2027: UGT-Ford Informa del 16/12/2026 (acta del ERTE).
@@ -56,12 +56,13 @@ function sube(r, y) { return leSube(r, y) ? { ...r, conceptos: r.conceptos.map(x
 export const TRANSPORTE = 91.77, MAQ = { o: ['Operario', 0], e: ['Elevadora', 100], r: ['Remolcadora', 80], c: ['Calidad'], j: ['Jefe de equipo'], x: ['Otro cargo'] };   // sin cantidad: el plus lo pone cada uno (perfil.pcargo)
 export const cargo = (k, p) => (k === 'x' && p.cargo) || MAQ[k][0], plusCargo = (k, p) => MAQ[k][1] ?? ((p.pcargo || {})[k] || 0);
 export const trienios = (ent, y, m) => { const [a, b] = ent.split('-').map(Number); return Math.max(0, Math.floor(((y - a) * 12 + m - b) / 36)); };
-const valor = (r, c) => Math.max(0, ...r.conceptos.filter(x => x.c === c && x.v).map(x => x.v));
+export const valor = (r, c) => Math.max(0, ...r.conceptos.filter(x => x.c === c && x.v).map(x => x.v));
 export const maqDe = (r, p) => p.maq || (r && valor(r, '1311') ? (valor(r, '1311') === MAQ.r[1] ? 'r' : 'e') : 'o');
 export const otrosDe = (r, p) => p.otros || (r && valor(r, '1299') ? [{ n: 'Plus de puesto', v: valor(r, '1299') }] : []);
-// Nómina de un año anterior a la tabla: sus importes ya no valen, hace falta el puesto para usar los de la tabla
+// Nómina de un año anterior a la tabla: sus importes no se usan nunca para calcular
 export const vieja = r => !!r && !r.ejemplo && r.anyo < TABLA.anyo;
-export function conPuesto(r, p, y, m) {
+// r: nómina reciente o null. antigua: si solo hay una antigua, de ella solo sale cuántos trienios había, nunca un importe
+export function conPuesto(r, p, y, m, antigua) {
   const t = TABLA.f[p.cat], hay = r && !(r.ejemplo && t) ? r : null;
   if (!hay && !t) return null;
   if (!t && !p.ent && !p.maq && !p.otros) return r;
@@ -69,8 +70,8 @@ export function conPuesto(r, p, y, m) {
   let q = hay ? [...hay.conceptos] : []; const pon = (c, n, x) => { q = q.filter(y => y.c !== c); if (x) q.push(v(c, n, x)); };
   if (t) pon('1000', 'Sueldo base', t[0]);
   if (p.ent && fila) pon('1001', 'Antigüedad', r2(trienios(p.ent, y, m) * fila[1]));
-  else if (t && vieja(hay)) pon('1001', 'Antigüedad', r2(Math.round(valor(hay, '1001') / t[1]) * t[1]));   // los mismos trienios, a precio de la tabla
-  if (!hay || (t && vieja(hay))) pon('1280', 'Transporte', TRANSPORTE);
+  else if (!hay && antigua) pon('1001', 'Antigüedad', r2(Math.round(valor(antigua, '1001') / t[1]) * t[1]));   // los mismos trienios, a precio de la tabla
+  if (!hay) pon('1280', 'Transporte', TRANSPORTE);
   if (p.maq) pon('1311', 'Plus de ' + cargo(p.maq, p).toLowerCase(), plusCargo(p.maq, p));
   if (p.otros) { q = q.filter(x => x.c !== '1299'); p.otros.forEach((o, i) => q.push(v(/puesto/i.test(o.n) && !q.some(x => x.c === '1299') ? '1299' : 'OT' + i, o.n, o.v))); }
   return { ...(hay || { id: 'puesto', desde: 1, hasta: 31, mes: 12, ausencias: [] }), anyo: t ? TABLA.anyo : hay.anyo, conceptos: q };

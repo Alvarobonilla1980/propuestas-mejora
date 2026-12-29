@@ -59,7 +59,7 @@ nav button.on{color:var(--pri);background:var(--claro)}
 .fila summary span{flex:1;min-width:0}.fila summary b{font-weight:500;color:var(--suave);font-variant-numeric:tabular-nums;white-space:nowrap}.fila summary svg,.mes svg{width:16px;height:16px;stroke-width:2.6;color:var(--suave);opacity:.55;transition:transform .25s}.fila[open] summary svg{transform:rotate(90deg)}
 .fila p{color:var(--suave);font-size:16px}.menos b{color:var(--menos)!important}
 .mes{display:flex;align-items:center;gap:10px;width:100%;min-height:62px}.mes span{flex:1}.mes small{display:block;font-size:15px;color:var(--suave)}.mes b{font-weight:500;font-variant-numeric:tabular-nums}
-.linea{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--linea)}.linea:first-child{border:0;padding-top:0}.linea:last-child{padding-bottom:0}.linea b{font-weight:500;color:var(--suave);font-variant-numeric:tabular-nums;white-space:nowrap}
+.linea{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--linea)}.linea:first-child{border:0;padding-top:0}.linea:last-child{padding-bottom:0}.linea small{display:block;color:var(--suave);font-size:.8em}.linea b{font-weight:500;color:var(--suave);font-variant-numeric:tabular-nums;white-space:nowrap}
 .chk{display:flex;gap:10px;padding:7px 0}.chk svg{color:var(--mas)}.chk.no svg{color:var(--menos)}
 /* Accesos con icono de color, como en Ajustes */
 .tarjs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.tarj{background:var(--papel);border-radius:22px;padding:14px;min-height:112px;font-weight:600;line-height:1.25;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
@@ -93,9 +93,9 @@ progress{width:100%;height:8px;accent-color:var(--pri)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (prefers-reduced-transparency:reduce){header,nav div,.tot,#pie form{background-color:var(--papel);-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
-<link rel="modulepreload" href="./lector.js?v=10">
-<link rel="modulepreload" href="./saber.js?v=10">
-<link rel="modulepreload" href="./calendario.js?v=10">
+<link rel="modulepreload" href="./lector.js?v=11">
+<link rel="modulepreload" href="./saber.js?v=11">
+<link rel="modulepreload" href="./calendario.js?v=11">
 </head>
 <body>
 <header><div class="cab"><button id="bVolver" aria-label="Volver a Mi Convenio" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1><button id="bYo"><span id="yoIco"></span><span>Mi nómina fácil<small id="yoTxt"></small></span></button></h1><button id="bAj" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></header>
@@ -110,9 +110,9 @@ progress{width:100%;height:8px;accent-color:var(--pri)}
 <input type="file" id="f" accept="application/pdf,.pdf" multiple hidden>
 <div id="aviso" role="status" hidden></div>
 <script type="module">
-import * as L from './lector.js?v=10';
-import * as K from './saber.js?v=10';
-import * as C from './calendario.js?v=10';
+import * as L from './lector.js?v=11';
+import * as K from './saber.js?v=11';
+import * as C from './calendario.js?v=11';
 const { eur } = K, $ = s => document.querySelector(s), M = $('#m');
 const WEBLLM = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
 const MODELOS = { ligera: 'LFM2.5-1.2B-Instruct', buena: 'Qwen2.5-1.5B-Instruct' };   // el de 3B no cabe en la memoria de un iPhone
@@ -124,8 +124,35 @@ try { const g = JSON.parse(localStorage.getItem('nom_cal')); if (g) Object.assig
   if (cal.perfil.plus) { cal.perfil.otros = [{ n: 'Otros pluses', v: cal.perfil.plus }]; delete cal.perfil.plus; } } catch (e) {}
 const guardaCal = () => { try { localStorage.setItem('nom_cal', JSON.stringify({ sec: cal.sec, marcas: cal.marcas, horas: cal.horas, perfil: cal.perfil, otros: cal.otros })); } catch (e) {} };
 const f8m = (y, m) => y + '-' + String(m).padStart(2, '0');
-const calNom = () => N.find(x => x.desde === 1 && !L.conBaja(x)) || N[0] || (sel === 'ejemplo' ? K.EJEMPLO : null);
-const calBase = (y, m) => C.conPuesto(calNom(), cal.perfil, y, m);   // la más nueva que sea de un mes normal
+// Para calcular: la nómina más nueva que sea de un mes normal, pero solo si es reciente (del año de la tabla o posterior)
+const normal = l => l.find(x => x.desde === 1 && !L.conBaja(x)) || l[0] || null;
+const calNom = () => N.length ? normal(N.filter(x => !C.vieja(x))) : sel === 'ejemplo' ? K.EJEMPLO : null;
+const antigua = () => N.length && !calNom() ? normal(N) : null;
+const calBase = (y, m) => C.conPuesto(calNom(), perfil(), y, m, antigua());
+// Puesto, antigüedad y pluses que tiene puestos en «Mi Convenio» (misma dirección web). Se leen cada vez: si los cambia allí, cambian aquí
+const PTOS = { 'Titulado/a de grado superior o postgrado': 'Titulado/a superior', 'Titulado/a de grado medio o grado': 'Titulado/a medio', 'Auxiliar general': 'Auxiliar general o de servicios', 'Auxiliar de servicios / monitor/a de apoyo': 'Auxiliar general o de servicios', 'Oficial de 1ª': 'Oficial/a especialista u oficial de 1ª', 'Oficial/a especialista': 'Oficial/a especialista u oficial de 1ª', 'Operario/a de 1ª': 'Operario/a u operario/a de 1ª', 'Operario/a': 'Operario/a u operario/a de 1ª' };
+function deConvenio() {
+  try {
+    const v = JSON.parse(localStorage.getItem('miconvenio')), o = {}; if (!v) return o;
+    const px = (Array.isArray(v.px) ? v.px : []).filter(x => x && x.v > 0 && x.v < 3000).map(x => ({ n: String(x.n || 'Otro plus').slice(0, 40), v: L.r2(+x.v) })), meses = (+v.anos || 0) * 12 + (+v.meses || 0), n = calNom(), ref = n && !n.ejemplo ? n : antigua();
+    const cat = PTOS[v.pto] || Object.keys(K.TABLA.f).find(k => v.pto && String(v.pto).startsWith(k));
+    // «Mi Convenio» viene de fábrica con «Operario/a» y 5 años: si nadie lo ha tocado, la antigüedad no vale, y el puesto solo si la nómina no dice otra cosa
+    if (v.pto === 'Operario/a' && !v.ing && meses === 60 && !px.length) { const c = ref && K.convenio(ref); if (!(c && c.ok) && !(ref && C.valor(ref, '1000') > K.TABLA.f[cat][0])) o.cat = cat; return o; }
+    if (!cat) return o; o.cat = cat;
+    if (/^\d{4}-\d\d/.test(v.ing || '')) o.ent = v.ing.slice(0, 7); else if (meses) { const x = new Date(Date.UTC(hoy.getFullYear(), hoy.getMonth() - meses, 1)); o.ent = f8m(x.getUTCFullYear(), x.getUTCMonth() + 1); }
+    // Lo que ya trae una nómina reciente no se suma otra vez. El transporte y la carretilla los pone la app con su importe de 2026
+    const E = /elevador|carretill/i, R = /remolcador/i, es = r => px.some(x => r.test(x.n)), hay = c => n && !n.ejemplo && C.valor(n, c);
+    if (!hay('1311')) { if (es(E)) o.maq = 'e'; else if (es(R)) o.maq = 'r'; }
+    const otros = px.filter(x => !E.test(x.n) && !R.test(x.n) && !/transporte/i.test(x.n)); if (otros.length && !hay('1299')) o.otros = otros;
+    return o;
+  } catch (e) { return {}; }
+}
+// Lo puesto a mano en «Mis datos» manda; lo que falte, de «Mi Convenio». En «de», de dónde sale cada cosa
+function perfil() {
+  const c = deConvenio(), o = { ...cal.perfil, de: {} };
+  for (const k of ['cat', 'ent', 'maq', 'otros']) { const x = cal.perfil[k]; if (x) o.de[k] = JSON.stringify(x) === JSON.stringify(c[k]) ? 'Mi Convenio' : 'Mis datos'; else if (c[k]) { o[k] = c[k]; o.de[k] = 'Mi Convenio'; } else delete o[k]; }
+  return o;
+}
 const aNum = t => { t = t.trim().replace(/[€\s]/g, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); return parseFloat(t); };
 const mayus = s => s[0].toUpperCase() + s.slice(1);
 const el = (t, c, ...h) => { const e = document.createElement(t); if (c) e.className = c; e.append(...h.filter(x => x != null)); return e; };
@@ -154,7 +181,7 @@ async function meter(files) {
       for (const r of recibos) { await tx('readwrite', s => s.put(r)); N = N.filter(x => x.id !== r.id); N.push(r); bien++; if (!ult || r.id > ult) ult = r.id; }
     } catch (e) { if (/import|fetch|module/i.test(e.message || '')) { aviso('No se ha podido cargar el lector. Mira la conexión y prueba otra vez.'); return; } mal++; }
   }
-  orden(); if (C.vieja(calNom())) traeConvenio(); if (ult) { sel = ult; chat = []; ir(bien > 1 ? 'inicio' : 'nomina'); }
+  orden(); if (ult) { sel = ult; chat = []; ir(bien > 1 ? 'inicio' : 'nomina'); }
   aviso((bien ? (bien === 1 ? 'Nómina leída.' : bien + ' nóminas leídas.') : '') + (mal ? ' ' + (foto ? 'Ese archivo es una foto. Necesito el PDF que te manda la empresa por correo.' : mal + (mal === 1 ? ' archivo no lo entiendo.' : ' archivos no los entiendo.') + ' Solo leo el «Recibo de salarios» en PDF de este formato.') : ''));
 }
 const pide = () => { $('#f').click(); L.prepara().catch(() => {}); };   // el lector se va cargando mientras elige
@@ -212,13 +239,12 @@ const P = {
   perfil() { return [el('h2', 'gran', 'Mis datos'), el('p', 's', 'Se guardan solo en este móvil y sirven para calcular lo que cobrarás.'), ...misDatos()]; },
   calc() {
     const [y, m] = cal.mes, r = calBase(y, m), o = [];
-    if (!r) return [el('h2', 'gran', '¿Cuánto cobraré?'), el('p', '', 'Contesta a esto y te lo calculo. Si abres una nómina es más exacto, porque lleva tus pluses.'), ...misDatos(), bot('Abrir mi nómina (PDF)', pide, 'b sec')];
+    if (!r) return [el('h2', 'gran', '¿Cuánto cobraré?'), antigua() ? el('div', 'ojo', el('p', '', el('b', '', 'Dime tu puesto. '), `Tu nómina de ${K.mesDe(antigua())} es antigua y sus importes ya no valen. Con tu puesto uso la tabla del convenio de 2026.`)) : null, el('p', '', 'Contesta a esto y te lo calculo. Si abres una nómina de 2026 o más nueva es más exacto, porque lleva tus pluses.'), ...misDatos(), bot('Abrir mi nómina (PDF)', pide, 'b sec')].filter(Boolean);
     const res = el('div'), rej = el('div', 'cal'), nota = el('div'), k = f8m(y, m), p = C.PARADAS[k];
     const mueve = d => () => { const x = new Date(Date.UTC(y, m - 1 + d, 1)); cal.mes = [x.getUTCFullYear(), x.getUTCMonth() + 1]; pinta(); };
     const ant = bot(ico('va'), mueve(-1), 'izq'), sig = bot(ico('va'), mueve(1), ''), tot = el('div', 'tot'); ant.setAttribute('aria-label', 'Mes anterior'); sig.setAttribute('aria-label', 'Mes siguiente'); tot.setAttribute('aria-live', 'polite');
     o.push(el('div', 'mm gran', ant, el('output', '', mayus(L.MESES[m - 1]) + ' ' + y), sig), tot);
     if (!p) o.push(el('p', 'caja', 'Aún no tengo las paradas de Ford de este mes. Marca tú los días de ERTE.'));
-    if (C.vieja(calNom()) && !K.TABLA.f[cal.perfil.cat]) o.push(el('div', 'ojo', el('p', '', el('b', '', 'Esta cuenta sale baja. '), `Tu nómina más nueva es de ${K.mesDe(calNom())} y usa el sueldo de entonces. Dime tu puesto y uso la tabla del convenio de 2026.`), bot('Poner mi puesto', () => { ir('perfil'); $('main select').scrollIntoView({ block: 'center' }); })));
     // Qué marcar
     let desde = null; const pincel = el('div'), rango = () => 'VBA'.includes(cal.pin);
     const dibPincel = () => { const h = el('p', 's', cal.pin === 'X' ? 'Elige las horas y toca el día. Tócalo otra vez para quitarlas.' : rango() ? (desde ? 'Ahora toca el último día. Si fue solo uno, ya está.' : 'Toca el primer día y luego el último.') : 'Toca los días que quieras cambiar.'); pincel.replaceChildren(...[el('h2', '', 'Marca tus días'), chips([['T', 'Trabajo'], ['E', 'ERTE'], ['X', 'Horas extra'], ['V', 'Vacaciones'], ['B', 'Baja médica'], ['A', 'Accidente laboral'], ['F', 'Festivo'], ['L', 'Descanso']], cal.pin, v => { cal.pin = v; desde = null; dibPincel(); }, 'pin tira'), h, cal.pin === 'X' ? horasDia() : null].filter(Boolean)); };
@@ -257,7 +283,7 @@ const P = {
     };
     const num = (v, g) => { const i = el('input'); i.inputMode = 'decimal'; i.value = v; i.oninput = () => { const n = aNum(i.value); g(n >= 0 && n < 5000 ? n : null); dib(); }; return i; }, co = v => v.toFixed(2).replace('.', ',');
     o.push(res, el('div', 'caja', el('label', '', 'Precio de la hora extra (€)', num(co(cal.precio[y] ?? C.precioHora(r, y)), v => { if (v == null) delete cal.precio[y]; else cal.precio[y] = v; })), y >= 2027 ? el('p', 's', 'En 2026 eran 10,75 €. En 2027 se paga la hora normal × 1,4. La cuenta es aproximada.') : null, el('label', '', 'Otros de este mes: noches, ayudas, atrasos… (€)', num(cal.otros[k] ? co(cal.otros[k]) : '', v => { cal.otros[k] = v || 0; guardaCal(); }))));
-    o.push(el('p', 's', `Es una cuenta aproximada, hecha con ${deDonde(r)}.`));
+    o.push(...origen(r, C.leSube(r, y)), el('p', 's', 'Es una cuenta aproximada.'));
     dib(); return o;
   },
   ajustes() {
@@ -296,19 +322,29 @@ async function comparte() {
   try { await navigator.clipboard.writeText(t + '\n' + WEB); aviso('Enlace copiado. Pégalo donde quieras.'); } catch (e) { prompt('Copia este enlace:', WEB); }
 }
 const autor = () => el('div', 'caja autor', el('p', '', el('small', '', 'App creada por'), el('b', '', 'Álvaro Bonilla')), bot('Compartir la app', comparte), enviar('Enviar sugerencia, duda o error', 'b sec'), el('p', 's', 'Se revisan todos los días. No hace falta registrarse. No pongas tu nombre, tu DNI ni datos de tu nómina.'));
-// De dónde sale cada importe de «Calcular»
-function deDonde(r) {
-  if (r.id === 'puesto') return 'los importes de la tabla del convenio de 2026'; if (r.ejemplo) return 'los importes del ejemplo inventado';
-  const n = calNom(), de = 'tu nómina de ' + K.mesDe(n); if (!K.TABLA.f[cal.perfil.cat]) return 'los importes de ' + de;
-  const mas = r.conceptos.some(x => !x.fijo && x.v && L.PROPORCIONAL.includes(x.c)), ir = r.conceptos.some(x => x.c === '/401' && x.u);
-  return (C.vieja(n) || cal.perfil.ent ? 'el sueldo base y la antigüedad' : 'el sueldo base') + ' de la tabla del convenio de 2026' + (mas || ir ? `. De ${de} solo salen ${mas && ir ? 'los demás pluses y el IRPF' : mas ? 'los demás pluses' : 'los datos del IRPF'}` : '');
+// De dónde sale cada dato de «Calcular»: [dato, importe de un mes entero, fuente]
+function origen(r, sube) {
+  const f = perfil(), n = calNom(), a = antigua(), nom = n && (n.ejemplo ? 'El ejemplo inventado' : 'Tu nómina de ' + K.mesDe(n)), T = 'tabla del convenio de 2026', EMP = 'importe de la empresa en 2026', o = [], v = {};
+  for (const x of r.conceptos) if ((x.fijo || L.PROPORCIONAL.includes(x.c)) && x.v && !(v[x.c] && v[x.c].v >= x.v)) v[x.c] = x;
+  const c = K.convenio(r), t = v['1001'], tri = f.ent ? C.trienios(f.ent, ...cal.mes) : null, tt = k => k + (k === 1 ? ' trienio' : ' trienios');
+  if (K.TABLA.f[f.cat]) o.push(['Puesto: ' + f.cat, null, f.de.cat]); else if (c && c.ok) o.push(['Puesto: ' + c.cat, null, nom]);
+  if (v['1000']) o.push(['Sueldo base', v['1000'].v, v['1000'].fijo ? mayus(T) + (sube ? ', antes de la subida del 5,3 %' : '') : nom]);
+  if (tri != null && (t ? t.fijo : !tri)) o.push([`Antigüedad: ${tt(tri)}`, t ? t.v : 0, `Fecha de entrada: ${f.de.ent}. Importe: ${T}`]);
+  else if (t) o.push(['Antigüedad', t.v, t.fijo ? `Los trienios que tenías en ${K.mesDe(a)}, al precio de la ${T}. Pon tu fecha de entrada en «Mis datos» para que sea exacta` : nom]);
+  else o.push(['Antigüedad', 0, n && !n.ejemplo ? nom + ': no sale' : 'Sin poner. Pon tu fecha de entrada en «Mis datos»']);
+  for (const [k, x] of Object.entries(v)) if (k !== '1000' && k !== '1001') o.push([x.fijo ? x.n : K.nombre(x), x.v, !x.fijo ? nom : k === '1280' ? mayus(EMP) : k === '1311' ? (C.MAQ[f.maq][1] ? `${f.de.maq}. Importe: el de la empresa en 2026` : 'Mis datos') : f.de.otros]);
+  const ir = r.conceptos.find(x => x.c === '/401' && x.u); o.push(['IRPF' + (ir ? ': ' + K.pc(ir.u) : ''), null, ir ? nom : n ? nom + ': no te lo quitan' : 'No lo cuento: solo lo sé con una nómina de 2026 o más nueva']);
+  const d = el('div', 'caja'); d.id = 'origen'; for (const [x, i, s] of o) d.append(el('div', 'linea', el('span', '', x, el('small', '', s)), i == null ? null : el('b', '', eur(i))));
+  return [el('h2', '', 'De dónde sale cada dato'), el('p', 's', 'Son los importes de un mes entero.'), d,
+    a ? el('div', 'ojo', el('p', '', `Tu nómina de ${K.mesDe(a)} no se usa para los importes, porque es antigua.` + (['1299', '1311'].some(k => C.valor(a, k)) && !f.otros && !f.maq ? ' Llevaba otros pluses: si los sigues cobrando, ponlos en «Mis datos».' : ''))) : null, bot('Cambiar mis datos', aPerfil, 'b sec')].filter(Boolean);
 }
 const sin = () => [el('div', 'vacio', el('h2', '', 'Primero abre una nómina')), bot('Abrir mi nómina (PDF)', pide), bot('Ver un ejemplo', () => { sel = 'ejemplo'; chat = []; pinta(); }, 'b sec')];
+const aPerfil = () => ir('perfil');
 const chips = (ops, val, f, c = '') => { const w = el('div', 'chips ' + c); w.setAttribute('role', 'group'); for (const [v, t] of ops) { const b = bot(t, () => f(v), 'chip ' + v); b.setAttribute('aria-pressed', String(v === val)); w.append(b); } return w; };
 // Puesto y antigüedad: salen de la nómina, y se pueden poner o cambiar a mano
 let guardaDatos = () => true;
 function puesto(r) {
-  const f = cal.perfil, c = r && K.convenio(r), cat = c && c.ok, d = el('div');
+  const f = perfil(), c = r && K.convenio(r), cat = c && c.ok, d = el('div');
   const s = el('select'); s.append(new Option(r && !f.cat && cat ? 'El de mi nómina' : 'Elige tu puesto', '')); for (const k in K.TABLA.f) s.append(new Option(k, k)); s.value = f.cat || '';
   const e = el('input'); e.type = 'month'; e.value = f.ent || ''; e.min = '1960-01'; e.max = f8m(hoy.getFullYear(), hoy.getMonth() + 1); e.placeholder = 'aaaa-mm';
   d.append(el('label', '', 'Tu puesto', s), el('label', '', 'Mes y año en que entraste en la empresa', e), el('p', 's', 'Cada 3 años sumas un trienio. Con la fecha, lo añado solo el mes que te toque.'));
@@ -326,7 +362,8 @@ function puesto(r) {
     const ent = /^(19|20)\d\d-(0[1-9]|1[0-2])$/.test(e.value) ? e.value : '', otros = [];
     if (!calNom() && !s.value) { if (avisa) return no('Elige tu puesto.'); }; if (e.value && !ent) return no('Escribe la fecha así: 2015-03.');
     for (const w of filas.children) { const [n, v] = w.querySelectorAll('input'), x = aNum(v.value); if (!v.value.trim() && !n.value.trim()) continue; if (!(x > 0 && x < 3000)) return no('Pon la cantidad de «' + (n.value || 'otro plus') + '» o quítalo.'); otros.push({ n: n.value.trim().slice(0, 40) || 'Otro plus', v: x }); }
-    cal.perfil = { ...cal.perfil, cat: s.value, ent }; if (!calNom() || cal.perfil.otros || JSON.stringify(otros) !== JSON.stringify(antes)) cal.perfil.otros = otros;
+    const mc = deConvenio(); cal.perfil = { ...cal.perfil, cat: s.value === mc.cat ? '' : s.value, ent: ent === mc.ent ? '' : ent };   // lo que es igual que en «Mi Convenio» se sigue leyendo de allí
+    if (cal.perfil.otros || JSON.stringify(otros) !== JSON.stringify(antes)) cal.perfil.otros = otros;
     cal.precio = {}; guardaCal(); cabecera(); return true;
   };
   for (const x of [s, e]) x.onchange = () => guardaDatos(); filas.onchange = () => guardaDatos();
@@ -335,10 +372,10 @@ function puesto(r) {
 // Elegir uno de un grupo sin volver a dibujar la pantalla: así no se pierde lo que se esté escribiendo
 const marca = (w, b, f) => { for (const x of w.children) x.setAttribute('aria-pressed', String(x === b)); f(); guardaCal(); cabecera(); };
 function misDatos() {
-  const y = cal.mes[0], r = calBase(...cal.mes), w = el('div', 'maqs'), m = C.maqDe(calNom(), cal.perfil); w.setAttribute('role', 'group');
+  const y = cal.mes[0], r = calBase(...cal.mes), w = el('div', 'maqs'), m = C.maqDe(calNom(), perfil()); w.setAttribute('role', 'group');
   // Calidad, jefe de equipo u otro escrito a mano: se pregunta el plus justo debajo
   const mas = el('div'), pregunta = k => {
-    const p = cal.perfil, a = []; if (!'cjx'.includes(k)) return mas.replaceChildren();
+    const p = perfil(), a = []; if (!'cjx'.includes(k)) return mas.replaceChildren();
     if (k === 'x') { const i = el('input'); i.id = 'cargo'; i.maxLength = 30; i.placeholder = 'Por ejemplo: almacenero'; i.value = p.cargo || ''; i.oninput = () => { cal.perfil.cargo = i.value.trim(); guardaCal(); cabecera(); }; a.push(el('label', '', '¿Cuál es tu cargo?', i)); }
     const i = el('input'), v = (p.pcargo || {})[k], ya = C.otrosDe(calNom(), p); i.id = 'pcargo'; i.inputMode = 'decimal'; i.placeholder = 'Si no tienes, déjalo vacío'; i.value = v ? v.toFixed(2).replace('.', ',') : '';
     i.oninput = () => { const x = aNum(i.value); cal.perfil.pcargo = { ...cal.perfil.pcargo, [k]: x > 0 && x < 3000 ? L.r2(x) : 0 }; cal.precio = {}; guardaCal(); };
@@ -353,7 +390,7 @@ function misDatos() {
 }
 // Arriba siempre: quién eres, con el dibujo de lo que llevas
 function cabecera() {
-  const f = cal.perfil, r = calBase(...cal.mes), cv = r && K.convenio(r), m = C.maqDe(calNom(), f), tri = f.ent ? C.trienios(f.ent, ...cal.mes) : cv && cv.tri;
+  const f = perfil(), r = calBase(...cal.mes), cv = r && K.convenio(r), m = C.maqDe(calNom(), f), tri = f.ent ? C.trienios(f.ent, ...cal.mes) : cv && cv.tri;
   $('#yoIco').replaceChildren(ico(m)); const t = r ? [m !== 'o' ? C.cargo(m, f) : '', tri != null ? tri + (tri === 1 ? ' trienio' : ' trienios') : '', f.cat || (cv && cv.ok ? cv.cat : '')].filter(Boolean).join(' · ') : '';
   $('#yoTxt').textContent = t || 'Toca aquí y pon tus datos'; $('#bYo').setAttribute('aria-label', 'Mis datos: ' + (t || 'sin poner'));
 }
@@ -392,12 +429,13 @@ function futuro(q) {
   const i = L.MESES.findIndex(x => s.includes(x)), hm = hoy.getMonth() + 1; if (dias && !paga && i < 0 && !/parada|calendario|mes que viene|proximo/.test(s)) return null;
   const [y, m] = i < 0 ? (/este mes/.test(s) ? [hoy.getFullYear(), hm] : /mes que viene|proximo mes|mes siguiente/.test(s) ? [hoy.getFullYear() + (hm === 12), hm % 12 + 1] : cal.mes) : [+(s.match(/20[23]\d/) || [hoy.getFullYear() + (i + 1 < hm ? 1 : 0)])[0], i + 1], de = L.MESES[m - 1] + ' de ' + y, p = C.PARADAS[f8m(y, m)];
   if (dias && !paga) { if (N.some(x => x.anyo === y && x.mes === m)) return null; if (!p) return { t: `Aún no tengo las paradas de ${de}.` }; const v = [...p.total, ...p.veh].sort((a, b) => a - b); return { t: `Paradas de **${de}** en Ford:\n• Montaje de vehículos: ${v.join(', ')} (${v.length} días)\n• Motores: ${p.total.join(', ')} (${p.total.length} días)\n${p.ind.length ? `• Jornada industrial, que también es ERTE: ${p.ind.join(' y ')}\n` : ''}\nSon las de la planta. Las tuyas pueden cambiar: pregunta a tu encargado.\n\nFuente: ${p.fuente}.`, cal: [y, m] }; }
-  const x = C.cobrare(calBase(y, m), y, m, { ...cal, otros: cal.otros[f8m(y, m)] || 0, precio: cal.precio[y] });
-  return { t: `En **${de}** la empresa te pagaría unos **${eur(x.neto)}**, con ${x.erte} días de ERTE` + (x.h ? ` y ${x.h} horas extra` : '') + '. Lo del SEPE va aparte.\n\n' + (!p ? 'Aún no tengo las paradas de ese mes. ' : cal.sec ? `He usado las paradas de **${cal.sec === 'v' ? 'Montaje de vehículos' : 'Motores'}**. ` : 'Solo cuento el ERTE que has marcado tú. ') + (C.vieja(calNom()) && !K.TABLA.f[cal.perfil.cat] ? `**Ojo: sale baja**, porque usa el sueldo de tu nómina de ${K.mesDe(calNom())}. Pon tu puesto en «Mis datos» (arriba) y uso la tabla de 2026. ` : '') + 'Repasa los días en el calendario para que salga más exacto.', cal: [y, m] };
+  const b = calBase(y, m); if (!b) return { t: K.FALTA_PUESTO, cal: [y, m] };
+  const x = C.cobrare(b, y, m, { ...cal, otros: cal.otros[f8m(y, m)] || 0, precio: cal.precio[y] });
+  return { t: `En **${de}** la empresa te pagaría unos **${eur(x.neto)}**, con ${x.erte} días de ERTE` + (x.h ? ` y ${x.h} horas extra` : '') + '. Lo del SEPE va aparte.\n\n' + (!p ? 'Aún no tengo las paradas de ese mes. ' : cal.sec ? `He usado las paradas de **${cal.sec === 'v' ? 'Montaje de vehículos' : 'Motores'}**. ` : 'Solo cuento el ERTE que has marcado tú. ') + 'Repasa los días en el calendario para que salga más exacto.', cal: [y, m] };
 }
 async function pregunta(q) {
   q = q.trim(); if (!q || ocupado) return; const r = actual(); if (!r) return;
-  const todas = r.ejemplo ? [r] : N; chat.push({ yo: q }); const a = futuro(q) || K.responde(q, r, todas);
+  const todas = r.ejemplo ? [r] : N; chat.push({ yo: q }); const a = futuro(q) || K.responde(q, r, todas, C.vieja(r) ? calBase(...cal.mes) : r);
   if (a) { chat.push(a); ir('chat'); return; }
   if (!cfg() || !navigator.gpu) { chat.push({ t: 'Eso no lo sé contestar yo solo. Prueba con otras palabras, o activa la IA del móvil en Ajustes.', aj: 1 }); ir('chat'); return; }
   const m = { t: '', ia: 1 }; chat.push(m); ir('chat'); ocupado = true;
@@ -453,23 +491,12 @@ function margenes() {
   const v = [window]; while (v.at(-1) !== v.at(-1).parent) v.push(v.at(-1).parent);   // puede estar dentro de «Mi Convenio» y este, dentro de «Mis apps»
   try { for (const [l, k] of [['top', '--st'], ['bottom', '--sb']]) document.documentElement.style.setProperty(k, Math.max(...v.map(w => mide(w, l))) + 'px'); } catch (e) {}
 }
-// Puesto, antigüedad y carretilla que ya puso en «Mi Convenio» (misma dirección web), si aquí no hay puesto
-function traeConvenio() {
-  try {
-    const v = JSON.parse(localStorage.getItem('miconvenio')), f = cal.perfil;
-    if (v && !f.cat) { const q = { 'Titulado/a de grado superior o postgrado': 'Titulado/a superior', 'Titulado/a de grado medio o grado': 'Titulado/a medio', 'Auxiliar general': 'Auxiliar general o de servicios', 'Auxiliar de servicios / monitor/a de apoyo': 'Auxiliar general o de servicios', 'Oficial de 1ª': 'Oficial/a especialista u oficial de 1ª', 'Oficial/a especialista': 'Oficial/a especialista u oficial de 1ª', 'Operario/a de 1ª': 'Operario/a u operario/a de 1ª', 'Operario/a': 'Operario/a u operario/a de 1ª' }, n = q[v.pto] || Object.keys(K.TABLA.f).find(k => v.pto && v.pto.startsWith(k)); if (n) f.cat = n;
-      const t = (+v.anos || 0) * 12 + (+v.meses || 0); if (n && !f.ent && (t || v.ing)) { const x = new Date(Date.UTC(hoy.getFullYear(), hoy.getMonth() - t, 1)); f.ent = /^\d{4}-\d\d/.test(v.ing || '') ? v.ing.slice(0, 7) : f8m(x.getUTCFullYear(), x.getUTCMonth() + 1); }
-      if (n && !f.maq) { const e = (v.px || []).map(z => z.n).join(' '); if (/elevador|carretill/i.test(e)) f.maq = 'e'; else if (/remolcador/i.test(e)) f.maq = 'r'; } guardaCal(); }
-  } catch (e) {}
-}
 // Dentro de «Mi Convenio» (?de=convenio): flecha para volver y sus datos
 if (new URLSearchParams(location.search).get('de') === 'convenio' && parent !== window) {
   $('#bVolver').hidden = false; $('#bVolver').onclick = () => parent.postMessage('cerrar-nomina', location.origin);
-  if (!cal.perfil.ent) traeConvenio();
 }
 margenes(); addEventListener('resize', margenes);
 try { bd = await abreBd(); N = await tx('readonly', s => s.getAll()) || []; orden(); } catch (e) { aviso('Este navegador no deja guardar. Al cerrar se perderán las nóminas.'); }
-if (!calNom() || C.vieja(calNom())) traeConvenio();   // sin nómina, o con una antigua, hace falta el puesto
 if (P[location.hash.slice(1)]) pant = location.hash.slice(1);
 pinta();
 navigator.storage?.persist?.().catch(() => {});
