@@ -1,5 +1,5 @@
 // Guarda la app para que funcione sin conexión. Cambia VERSION al publicar cambios.
-const VERSION = 'nominas-v12';
+const VERSION = 'nominas-v13';
 const FILES = ['./', './index.html', './manifest.webmanifest', './lector.js?v=10', './saber.js?v=10', './calendario.js?v=10', './pdf.js', './pdf.worker.js', './icon-192.png', './icon-512.png',
                './icon-maskable.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {

@@ -11,6 +11,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Mi nómina fácil">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mi nómina fácil">
+<meta property="og:description" content="Abre tu nómina y te la explica con palabras sencillas. Todo se queda en tu móvil.">
+<meta property="og:url" content="https://alvarobonilla1980.github.io/propuestas-mejora/nominas/">
+<meta property="og:image" content="https://alvarobonilla1980.github.io/propuestas-mejora/nominas/icon-512.png">
+<meta property="og:locale" content="es_ES">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -282,7 +288,14 @@ const P = {
 // Sugerencias: formulario propio de esta app. Se revisan cada día
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfY-PhdaRpaQoPGX9-v8yI7Iv-1AJQ82L5drj6lXmv_sQZzUg/viewform';
 const enviar = (t, c) => { const a = el('a', c, t); a.href = FORM; a.target = '_blank'; a.rel = 'noopener'; return a; };
-const autor = () => el('div', 'caja autor', el('p', '', el('small', '', 'App creada por'), el('b', '', 'Álvaro Bonilla')), enviar('Enviar sugerencia, duda o error', 'b sec'), el('p', 's', 'Se revisan todos los días. No hace falta registrarse. No pongas tu nombre, tu DNI ni datos de tu nómina.'));
+// Compartir: el menú del móvil y, si no hay, copia el enlace. Siempre la dirección limpia, sin datos de nadie
+const WEB = 'https://alvarobonilla1980.github.io/propuestas-mejora/nominas/';
+async function comparte() {
+  const t = 'Mi nómina fácil: abre tu nómina y te la explica con palabras sencillas. También calcula lo que cobrarás. Es gratis y todo se queda en tu móvil.';
+  if (navigator.share) try { await navigator.share({ title: 'Mi nómina fácil', text: t, url: WEB }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(t + '\n' + WEB); aviso('Enlace copiado. Pégalo donde quieras.'); } catch (e) { prompt('Copia este enlace:', WEB); }
+}
+const autor = () => el('div', 'caja autor', el('p', '', el('small', '', 'App creada por'), el('b', '', 'Álvaro Bonilla')), bot('Compartir la app', comparte), enviar('Enviar sugerencia, duda o error', 'b sec'), el('p', 's', 'Se revisan todos los días. No hace falta registrarse. No pongas tu nombre, tu DNI ni datos de tu nómina.'));
 // De dónde sale cada importe de «Calcular»
 function deDonde(r) {
   if (r.id === 'puesto') return 'los importes de la tabla del convenio de 2026'; if (r.ejemplo) return 'los importes del ejemplo inventado';
