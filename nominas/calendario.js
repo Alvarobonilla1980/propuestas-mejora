@@ -1,6 +1,6 @@
 // Calendario del mes para calcular lo que se cobrará: qué días son ERTE y cuánto sale.
-import { r2, TIPOS } from './lector.js?v=4';
-import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=4';
+import { r2, TIPOS } from './lector.js?v=5';
+import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=5';
 
 // Paradas publicadas. Un mes por entrada: total = para todo; veh = solo Vehículos y auxiliares; ind = jornada industrial, que en esta empresa es ERTE para todos (dicho por un trabajador).
 // Enero de 2027: UGT-Ford Informa del 16/12/2026 (acta del ERTE).
@@ -53,7 +53,8 @@ function sube(r, y) { return leSube(r, y) ? { ...r, conceptos: r.conceptos.map(x
 // Puesto y antigüedad, como en «Mi Convenio». El trienio se cobra desde el mes en que se cumple (artículo 28).
 // perfil: { cat: puesto de la tabla, ent: 'aaaa-mm' de entrada, maq: carretilla, otros: [{ n, v }] pluses fijos }. Lo que falta sale de la nómina
 // Pluses de un mes entero (unidad 1); con ERTE bajan en proporción. Comprobado en nóminas: transporte y elevadora. Remolcadora: dicho por la plantilla.
-export const TRANSPORTE = 91.77, MAQ = { o: ['Operario', 0], e: ['Elevadora', 100], r: ['Remolcadora', 80] };
+export const TRANSPORTE = 91.77, MAQ = { o: ['Operario', 0], e: ['Elevadora', 100], r: ['Remolcadora', 80], c: ['Calidad'], j: ['Jefe de equipo'], x: ['Otro cargo'] };   // sin cantidad: el plus lo pone cada uno (perfil.pcargo)
+export const cargo = (k, p) => (k === 'x' && p.cargo) || MAQ[k][0], plusCargo = (k, p) => MAQ[k][1] ?? ((p.pcargo || {})[k] || 0);
 export const trienios = (ent, y, m) => { const [a, b] = ent.split('-').map(Number); return Math.max(0, Math.floor(((y - a) * 12 + m - b) / 36)); };
 const valor = (r, c) => Math.max(0, ...r.conceptos.filter(x => x.c === c && x.v).map(x => x.v));
 export const maqDe = (r, p) => p.maq || (r && valor(r, '1311') ? (valor(r, '1311') === MAQ.r[1] ? 'r' : 'e') : 'o');
@@ -67,7 +68,7 @@ export function conPuesto(r, p, y, m) {
   if (t) pon('1000', 'Sueldo base', t[0]);
   if (p.ent && fila) pon('1001', 'Antigüedad', r2(trienios(p.ent, y, m) * fila[1]));
   if (!hay || (t && hay.anyo < TABLA.anyo)) pon('1280', 'Transporte', TRANSPORTE);
-  if (p.maq) pon('1311', 'Plus de ' + MAQ[p.maq][0].toLowerCase(), MAQ[p.maq][1]);
+  if (p.maq) pon('1311', 'Plus de ' + cargo(p.maq, p).toLowerCase(), plusCargo(p.maq, p));
   if (p.otros) { q = q.filter(x => x.c !== '1299'); p.otros.forEach((o, i) => q.push(v(/puesto/i.test(o.n) && !q.some(x => x.c === '1299') ? '1299' : 'OT' + i, o.n, o.v))); }
   return { ...(hay || { id: 'puesto', desde: 1, hasta: 31, mes: 12, ausencias: [] }), anyo: t ? TABLA.anyo : hay.anyo, conceptos: q };
 }
