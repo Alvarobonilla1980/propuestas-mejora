@@ -58,6 +58,11 @@ Seguridad Social del trabajador en 2027: **6,52 %** (el MEI pasa de 0,15 a 0,17 
 
 Fuera del comunicado, confirmado por un trabajador: las **horas extra** se pagan a la **hora ordinaria × 1,4**, y los días de «jornada industrial» del calendario de Ford cuentan como **ERTE**.
 
+## Antigüedad y ERTE
+- Hasta 2026, la antigüedad baja con los días de ERTE, igual que el sueldo base (comprobado en nóminas).
+- Desde 2027, según el acuerdo («se conserva la antigüedad»), se entiende que va entera (unidad 1). Pendiente de ver en una nómina de 2027.
+- Los días de ERTE cuentan para el siguiente trienio.
+
 ## Bajas
 - Baja médica en centros especiales de empleo: **75 %** de la retribución total desde el primer día (artículo 118). Sale como PC10. En las nóminas cuadra con (mes entero ÷ días del mes) × 75 %, con uno o dos euros de diferencia por día.
 - Accidente o equivalente: sale como PA20 y se paga desde el día siguiente; el primer día va con el sueldo normal.

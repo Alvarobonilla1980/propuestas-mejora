@@ -1,6 +1,6 @@
 // Calendario del mes para calcular lo que se cobrará: qué días son ERTE y cuánto sale.
-import { r2, TIPOS } from './lector.js?v=6';
-import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=6';
+import { r2, TIPOS } from './lector.js?v=7';
+import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=7';
 
 // Paradas publicadas. Un mes por entrada: total = para todo; veh = solo Vehículos y auxiliares; ind = jornada industrial, que en esta empresa es ERTE para todos (dicho por un trabajador).
 // Enero de 2027: UGT-Ford Informa del 16/12/2026 (acta del ERTE).
@@ -76,7 +76,7 @@ export function cobrare(r, y, m, { sec = '', marcas = {}, horas = {}, precio, ot
   const l = mes(y, m, sec, marcas, horas), q = sube(r, y), n = t => l.filter(x => x.t === t).length, erte = n('E'),
     // Accidente: el primer día lo paga entero la empresa
     antes = dia(mas(l[0].f, -1), sec, marcas).t, acc = l.filter((x, i) => x.t === 'A' && (i ? l[i - 1].t : antes) === 'A').length, baja = n('B') + acc, h = l.reduce((s, x) => s + x.h, 0);
-  const o = { horas: h, precio: precio ?? precioHora(r, y), otros, ss: TIPOS[y] || TIPOS[2027] }, N = nDias(y, m);
+  const o = { horas: h, precio: precio ?? precioHora(r, y), otros, ss: TIPOS[y] || TIPOS[2027], anyo: y }, N = nDias(y, m);
   const s = simula(q, { ...o, erte, baja }, N), z = simula(q, { ...o, baja }, N);
   return { ...s, l, erte, h, precioHora: o.precio, trab: n('T'), diasBaja: n('B') + n('A'), finPag: l.filter(x => sem(x.f) > 4 && x.t !== 'E' && x.t !== 'B' && x.t !== 'A').length, finTot: l.filter(x => sem(x.f) > 4).length, sinErte: z.neto, pierde: r2(z.bruto - s.bruto), pSS: o.ss, otros, sube: leSube(r, y) };
 }

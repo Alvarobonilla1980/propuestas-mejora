@@ -74,9 +74,9 @@ progress{width:100%;height:12px;accent-color:#128574}
 .vacio{text-align:center;padding:10px 0 4px}.vacio h2{font-size:25px;line-height:1.2;margin:6px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<link rel="modulepreload" href="./lector.js?v=6">
-<link rel="modulepreload" href="./saber.js?v=6">
-<link rel="modulepreload" href="./calendario.js?v=6">
+<link rel="modulepreload" href="./lector.js?v=7">
+<link rel="modulepreload" href="./saber.js?v=7">
+<link rel="modulepreload" href="./calendario.js?v=7">
 </head>
 <body>
 <header><div class="cab"><button id="bVolver" aria-label="Volver a Mi Convenio" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1><button id="bYo"><span id="yoIco"></span><span>Mi nómina fácil<small id="yoTxt"></small></span></button></h1><button id="bAj" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></header>
@@ -91,9 +91,9 @@ progress{width:100%;height:12px;accent-color:#128574}
 <input type="file" id="f" accept="application/pdf,.pdf" multiple hidden>
 <div id="aviso" role="status" hidden></div>
 <script type="module">
-import * as L from './lector.js?v=6';
-import * as K from './saber.js?v=6';
-import * as C from './calendario.js?v=6';
+import * as L from './lector.js?v=7';
+import * as K from './saber.js?v=7';
+import * as C from './calendario.js?v=7';
 const { eur } = K, $ = s => document.querySelector(s), M = $('#m');
 const WEBLLM = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
 const MODELOS = { ligera: 'LFM2.5-1.2B-Instruct', buena: 'Qwen2.5-1.5B-Instruct' };   // el de 3B no cabe en la memoria de un iPhone
@@ -229,6 +229,7 @@ const P = {
       c.append(l(`Seguridad Social (${K.pc(x.pSS)})`, '-' + eur(x.ss))); if (x.irpf) c.append(l('IRPF', '-' + eur(x.irpf)));
       if (x.erte) c.append(l('Sin ERTE serían', eur(x.sinErte)));
       const av = []; if (x.sube) av.push(el('p', 's', 'Ya lleva la subida del 5,3 % de operario en el sueldo base.'));
+      if (x.erte && y >= 2027 && x.partes.some(p => p[0] === 'Antigüedad' && p[1])) av.push(el('p', 's', 'La antigüedad va entera, aunque haya ERTE (acuerdo de 2027).'));
       if (x.diasBaja) av.push(el('p', 's', 'En la baja se cobra más o menos el 75 % de un día normal desde el primer día (artículo 118 del convenio). En un accidente laboral, el primer día se paga entero. Si la baja viene del mes anterior, márcalo también allí.'));
       if (x.erte) av.push(el('div', 'caja', el('p', '', el('b', '', 'Y aparte, el SEPE. '), `Por los días de ERTE dejas de ganar unos ${eur(x.pierde)} brutos. Una parte la paga el SEPE.`), y >= 2027 ? el('p', 's', `El acuerdo garantiza el 85 % del bruto. Si se cuenta sobre esos días, entre el SEPE y la empresa serían al menos unos ${eur(x.pierde * .85)} brutos. El comunicado no lo aclara: no lo he sumado.`) : null));
       tot.replaceChildren(el('span', '', 'De la empresa cobrarías unos'), el('b', '', eur(x.neto)));

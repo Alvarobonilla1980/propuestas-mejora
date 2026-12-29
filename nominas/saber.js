@@ -1,6 +1,6 @@
 // Lo que la app sabe de nóminas: explicación de cada concepto y respuestas con las cuentas hechas (sin IA).
 // Los textos usan **negrita** y saltos de línea; siempre se pintan como texto, nunca como HTML.
-import { MESES, TIPOS, PROPORCIONAL, r2, dias, diasMes, suma, hay, cotiza, conBaja, comprobar } from './lector.js?v=6';
+import { MESES, TIPOS, PROPORCIONAL, r2, dias, diasMes, suma, hay, cotiza, conBaja, comprobar } from './lector.js?v=7';
 
 export const eur = x => { const [a, b] = Math.abs(x).toFixed(2).split('.'); return (x < 0 ? '-' : '') + a.replace(/\B(?=(\d{3})+$)/g, '.') + ',' + b + ' €'; };
 export const pc = x => String(r2(x)).replace('.', ',') + ' %';
@@ -76,6 +76,7 @@ export const ACUERDO = {
   smi: 'Desde el **1 de enero de 2027** las categorías de **operario** suben un **5,3 %**, lo mismo que el salario mínimo.',
   propios: 'Los **3 días de asuntos propios** se pueden cambiar por días de ERTE. Se pide por escrito.',
   resto: 'El ERTE **no te quita** antigüedad, ni vacaciones, ni días de asuntos propios.',
+  antig: 'La **antigüedad** se cobra **entera** (unidad 1), aunque tengas días de ERTE. Hasta 2026 bajaba con el ERTE.',
 };
 // Hora normal = lo fijo de todo el año entre la jornada del convenio (sin antigüedad, igual que en «Mi Convenio»)
 export function extra2027(r) {
@@ -85,10 +86,11 @@ export function extra2027(r) {
 // Días que cuentan como ERTE en una semana de lunes a viernes
 export const erteSemana = d => d >= 3 ? d + 2 : d;
 export const PAGO_BAJA = .75;
-export function simula(r, { erte = 0, horas = 0, precio = PRECIO_HORA, otros = 0, ss: tipo, baja = 0 } = {}, N = diasMes(r)) {
-  const k = Math.max(0, N - erte - baja) / N, val = {}, nom = {};
+// Desde 2027 la antigüedad va entera aunque haya ERTE (comunicado de UGT, punto 6: «se conserva la antigüedad»; confirmado por Álvaro)
+export function simula(r, { erte = 0, horas = 0, precio = PRECIO_HORA, otros = 0, ss: tipo, baja = 0, anyo = r.anyo } = {}, N = diasMes(r)) {
+  const k = Math.max(0, N - erte - baja) / N, ka = anyo >= 2027 ? (N - baja) / N : k, val = {}, nom = {};
   for (const x of r.conceptos) if ((x.fijo || PROPORCIONAL.includes(x.c)) && x.v) { val[x.c] = Math.max(val[x.c] || 0, x.v); nom[x.c] = x.fijo ? x.n : nombre(x); }
-  const paga = r2(((val['1000'] || 0) + (val['1001'] || 0)) / 6 * k), partes = Object.keys(val).map(c => [nom[c], r2(val[c] * k)]);
+  const paga = r2(((val['1000'] || 0) + (val['1001'] || 0)) / 6 * k), partes = Object.keys(val).map(c => [nom[c], r2(val[c] * (c === '1001' ? ka : k))]);
   const base = partes.reduce((s, x) => s + x[1], 0); partes.push(['Paga extra repartida', paga]);
   // Baja: 75 % de lo de un día entero (artículo 118). La Seguridad Social se paga por el día entero
   const lleno = Object.values(val).reduce((s, v) => s + v, 0) + ((val['1000'] || 0) + (val['1001'] || 0)) / 6, dia = lleno / N, pagoBaja = r2(dia * PAGO_BAJA * baja);
@@ -212,12 +214,13 @@ const TEMAS = [
   ['nomina', /que es (una|la) nomina/, r => 'La nómina es el papel que explica cuánto te paga la empresa y por qué. Tiene tres partes: lo que **ganas**, lo que te **quitan** y lo que te **llega al banco**.\n\n' + resumen(r)],
   ['resumen', /explic\w* (la|mi|esta) nomina|resum|no entiendo (la|mi|esta|nada)|como a un nino/, resumen],
   ['derecho', /(cuant|dias).*vacaciones.*(corresponde|tengo|tocan|derecho|al ano)/, () => 'En los centros especiales de empleo, el convenio da **un mes** de vacaciones al año, mejor en verano, y **6 días laborables** más repartidos en el año (artículo 116). Además hay **3 días de asuntos propios** (artículo 117).'],
+  ['conserva', /(antiguedad|trienio|vacacion).*\berte\b|\berte\b.*(antiguedad|trienio|vacacion)/, () => ACUERDO.resto + '\n\n• **Años**: los días de ERTE cuentan para el siguiente trienio.\n• **Dinero, desde 2027**: ' + ACUERDO.antig + '\n• **Vacaciones y asuntos propios**: te tocan los mismos días.' + FUENTE + ' El comunicado dice «se conserva la antigüedad», sin dar más detalles: compruébalo en tu nómina de enero.'],
   ['gva', /\bgva\b|generalitat|ayuda.*(erte|conselleria)/, () => ACUERDO.gva + FUENTE],
   ['finde', /fin(es)? de semana|\bfinde|(sabado|domingo).*erte|erte.*(sabado|domingo)/, () => ACUERDO.finde + '\n\nEjemplo: con 2 días de ERTE en la semana cuentan 2. Con 3 días cuentan 5, porque se suman sábado y domingo.' + FUENTE],
   ['propios', /asuntos propios/, () => ACUERDO.propios + ' ' + ACUERDO.resto + FUENTE],
   ['smi', /(\bsmi\b|salario minimo|sueldo|operari).*(sub|2027|5,3)|(sub|5,3).*(\bsmi\b|salario minimo|sueldo|operari)/, subida],
   ['85', /\b(85|90|75) ?(%|por ciento)|complement.*(erte|2027)|erte.*(complement|2027|garantiz)/, r => ACUERDO.complemento + (suma(r, '1431') ? `\n\nEn ${mesDe(r)} el complemento que cobraste fue de ${eur(suma(r, '1431'))}.` : '') + '\n\nEl comunicado no explica cómo se hace la cuenta. Pregúntalo a tu delegado o en Recursos Humanos.' + FUENTE],
-  ['2027', /^(?!.*horas? extra).*2027|ano que viene|proximo ano|\bacuerdo\b|comunicado/, r => '**Lo que cambia en 2027**\n\n**ERTE.** ' + ACUERDO.complemento + '\n\n**Fines de semana.** ' + ACUERDO.finde + '\n\n**Sueldo.** ' + ACUERDO.smi + '\n\n**Asuntos propios.** ' + ACUERDO.propios + '\n\n**Tranquilidad.** ' + ACUERDO.resto + '\n\n**Horas extra.** ' + textoExtra(r) + FUENTE + ' Lo de las horas extra no viene en él.'],
+  ['2027', /^(?!.*horas? extra).*2027|ano que viene|proximo ano|\bacuerdo\b|comunicado/, r => '**Lo que cambia en 2027**\n\n**ERTE.** ' + ACUERDO.complemento + '\n\n**Fines de semana.** ' + ACUERDO.finde + '\n\n**Sueldo.** ' + ACUERDO.smi + '\n\n**Asuntos propios.** ' + ACUERDO.propios + '\n\n**Antigüedad.** ' + ACUERDO.antig + '\n\n**Tranquilidad.** ' + ACUERDO.resto + '\n\n**Horas extra.** ' + textoExtra(r) + FUENTE + ' Lo de las horas extra no viene en él.'],
   ['hola', /^(hola|buenas|buenos dias|hey|ey)\b.{0,12}$/, () => '¡Hola! Pregúntame lo que quieras de tu nómina. Por ejemplo: «¿por qué he cobrado menos?» o «¿qué es el IRPF?».'],
   ['gracias', /^(muchas )?gracias\b|^(ok|vale|perfecto|genial)\W*$/, () => '¡De nada! Si te queda alguna duda, aquí estoy.'],
   ['sepe', /\bsepe\b|\bparo\b/, () => 'Los días de ERTE los paga el **SEPE** en tu banco, aparte de la nómina. Suele llegar el mes siguiente.\n\nPor eso, para saber lo que has cobrado de verdad en un mes, suma la nómina y lo del SEPE.\n\nPara ver tus pagos entra en la web del SEPE o pregunta en tu oficina.'],
@@ -256,7 +259,7 @@ export function responde(preg, r, todas) {
   const q = norma(preg).replace(/[¿?¡!]/g, ' ').replace(/\s+/g, ' ').trim();
   const d = q.match(/(\d{1,2})\s*dias?.*\berte\b|\berte\b.*?(\d{1,2})\s*dias?/);
   if (d && /\bsi\b|cobrari|cuanto|que pasa/.test(q)) return { k: 'simula', t: siErte(r, +(d[1] || d[2])) };
-  for (const [k, re, f] of TEMAS) if (!/horas? extra/.test(q) && ['companero', 'tarde', 'mal', 'mayor', 'nomina', 'negar', 'resumen', 'derecho', 'gva', 'finde', 'propios', 'smi', '85', '2027'].includes(k) && re.test(q)) return { k, t: f(r, todas) };
+  for (const [k, re, f] of TEMAS) if (!/horas? extra/.test(q) && ['companero', 'tarde', 'mal', 'mayor', 'nomina', 'negar', 'resumen', 'derecho', 'conserva', 'gva', 'finde', 'propios', 'smi', '85', '2027'].includes(k) && re.test(q)) return { k, t: f(r, todas) };
   const al = Object.entries(ALIAS).find(([, re]) => re.test(q)), pide = /que es|que son|que significa|explica|para que|porque sale|por que sale/.test(q);
   if (al && (pide || !/menos|convenio|trienio/.test(q)) && !/vacacion/.test(q)) return { k: al[0], t: concepto(al[0], r) };
   for (const [k, re, f] of TEMAS) if (re.test(q)) return { k, t: f(r, todas) };
