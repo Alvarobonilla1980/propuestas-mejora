@@ -1,5 +1,5 @@
 // Guarda la app para que funcione sin conexión. Cambia VERSION al publicar cambios.
-const VERSION = 'escritorio-v5';
+const VERSION = 'escritorio-v6';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
                './icon-maskable.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {

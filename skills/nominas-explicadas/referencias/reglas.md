@@ -45,3 +45,13 @@ Atrasos, subida del salario base o de antigüedad, menos ERTE, plus sueltos.
 - Puede haber **dos recibos en un mismo PDF** si cambia el puesto a mitad de mes: se suman.
 - La empresa a veces reenvía el mismo mes dos veces: comprobar si es idéntico antes de sumarlo.
 - La nómina no dice si el salario es el que toca por convenio: para eso hacen falta las tablas del año y la categoría.
+
+## Cambios de 2027
+Según el comunicado del sindicato UGT a la plantilla (16/12/2026) sobre el acuerdo del ERTE. Solo vale para esa empresa:
+- La empresa garantiza el **85 % del salario bruto**; con ayuda de la Generalitat (GVA) y requisitos cumplidos, mínimo el **90 %**. No explica cómo se calcula: no inventar la cuenta.
+- Con ayuda de la GVA, la empresa **anticipa el 75 %**: voluntario, por escrito y se devuelve (transferencia en 5 días tras cobrarla, o descuento en nómina hasta en 3 veces). Si se deniega la ayuda, no hay anticipo.
+- **Fin de semana**: si se trabajan 3 días o más, no cuenta como ERTE; si se trabajan 2 o menos, sí.
+- Las categorías de **operario** suben un **5,3 %** (como el SMI) desde el 01/01/2027.
+- Los 3 días de asuntos propios se pueden cambiar por días de ERTE, por escrito. El ERTE no quita antigüedad, vacaciones ni asuntos propios.
+
+Fuera del comunicado: **horas extra a la hora ordinaria × 1,4**, dicho por un trabajador. **Falta confirmarlo**: el artículo 37 del convenio que hay en la app «Mi Convenio» habla de un 75 % más como mínimo.

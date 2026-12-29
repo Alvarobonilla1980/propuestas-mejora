@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Mi nómina fácil</title>
+<meta name="description" content="Abre tu nómina y te la explica con palabras sencillas. Todo se queda en tu móvil.">
+<meta name="theme-color" content="#0b5d52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi nómina fácil">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--pri:#0b5d52;--pri2:#128574;--fondo:#f2f6f4;--papel:#fff;--tinta:#13302b;--suave:#4f6963;--linea:#d6e3de;--claro:#dff0eb;--menos:#a8421d;--mclaro:#fbe9e1;--sol:#ffc94d}
+@media (prefers-color-scheme:dark){:root{--pri:#7fd6c5;--pri2:#128574;--fondo:#0d1816;--papel:#16241f;--tinta:#e8f2ef;--suave:#a5bdb6;--linea:#2a3d37;--claro:#1c3a33;--menos:#ffab8a;--mclaro:#3a231a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;text-align:left}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}[hidden]{display:none!important}
+header{background:#0b5d52;color:#fff;padding:calc(var(--st,env(safe-area-inset-top)) + 12px) 16px 12px}
+.cab{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:10px}.cab h1{flex:1;margin:0;font-size:21px}
+.cab button{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{max-width:680px;margin:0 auto;padding:16px 14px calc(100px + var(--sb,env(safe-area-inset-bottom)))}
+h2{font-size:19px;margin:22px 2px 8px}h2:first-child{margin-top:4px}
+p{margin:0 0 10px}.s{color:var(--suave);font-size:15px}
+.caja{background:var(--papel);border:1px solid var(--linea);border-radius:16px;padding:14px;margin-bottom:12px}
+.b{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;background:#0b5d52;color:#fff;font-weight:700;padding:10px 14px;margin:0 0 10px;text-align:center}
+.b.sec{background:var(--claro);color:var(--pri)}.b.mal{background:var(--mclaro);color:var(--menos)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--papel);border-top:1px solid var(--linea);padding:6px 6px calc(6px + var(--sb,env(safe-area-inset-bottom)));z-index:5}
+nav div{max-width:680px;margin:0 auto;display:flex}nav button{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--suave)}
+nav button.on{color:var(--pri)}
+.neto{background:#0b5d52;color:#fff;border-radius:20px;padding:18px;margin-bottom:12px}.neto small{display:block;font-size:16px;opacity:.9}.neto b{display:block;font-size:44px;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.res div{background:rgba(255,255,255,.13);border-radius:12px;padding:8px 10px;font-size:14px}.res b{font-size:20px;letter-spacing:0}
+.fila{border-top:1px solid var(--linea)}.fila:first-child{border:0}
+.fila summary{display:flex;align-items:center;gap:8px;min-height:50px;list-style:none;cursor:pointer;padding:6px 0}.fila summary::-webkit-details-marker{display:none}
+.fila summary span{flex:1;min-width:0;font-weight:600}.fila summary b{font-variant-numeric:tabular-nums;white-space:nowrap}.fila summary svg{width:18px;height:18px;color:var(--suave);transition:transform .2s}.fila[open] summary svg{transform:rotate(90deg)}
+.fila p{color:var(--suave);font-size:16px}.menos b{color:var(--menos)}
+.caja.lista{padding:4px 14px}
+.mes{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;border-top:1px solid var(--linea)}.mes:first-child{border:0}.mes span{flex:1}.mes small{display:block;color:var(--suave)}.mes b{font-variant-numeric:tabular-nums}
+.chk{display:flex;gap:10px;padding:7px 0}.chk svg{color:var(--pri)}.chk.no svg{color:var(--menos)}
+.chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.m{max-width:88%;border-radius:18px;padding:11px 14px;white-space:pre-wrap;overflow-wrap:anywhere}.m.yo{align-self:flex-end;background:#0b5d52;color:#fff;border-bottom-right-radius:5px}.m.el{align-self:flex-start;background:var(--papel);border:1px solid var(--linea);border-bottom-left-radius:5px}
+.m small{display:block;margin-top:8px;color:var(--suave);font-size:14px}.m .av{color:var(--menos);font-weight:600}.m button{display:block;margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--claro);color:var(--pri);font-weight:700}
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.sug button{border:1px solid var(--linea);background:var(--papel);border-radius:20px;padding:9px 14px;min-height:44px;font-size:15px}
+#pie{position:fixed;left:0;right:0;bottom:calc(65px + var(--sb,env(safe-area-inset-bottom)));background:var(--fondo);padding:8px 14px;z-index:4}#pie form{max-width:652px;margin:0 auto;display:flex;gap:8px}
+#pie input{flex:1;min-width:0}#pie button{width:50px;height:50px;border-radius:14px;background:#0b5d52;color:#fff;display:grid;place-items:center}
+main.conpie{padding-bottom:calc(150px + var(--sb,env(safe-area-inset-bottom)))}
+input,select{border:1px solid var(--linea);background:var(--papel);border-radius:12px;padding:10px 12px;min-height:50px;width:100%;-webkit-appearance:none;appearance:none}
+label{display:block;font-weight:600;margin-bottom:12px}label input,label select{margin-top:5px;font-weight:400}
+.mm{display:flex;align-items:center;gap:10px;margin:5px 0 14px}.mm button{width:52px;height:50px;border-radius:12px;background:var(--claro);color:var(--pri);font-size:26px;text-align:center}.mm output{flex:1;text-align:center;font-size:24px;font-weight:700}
+.linea{display:flex;justify-content:space-between;gap:10px;padding:6px 0}.linea b{font-variant-numeric:tabular-nums;white-space:nowrap}
+progress{width:100%;height:12px;accent-color:#128574}
+#aviso{position:fixed;left:14px;right:14px;top:calc(var(--st,env(safe-area-inset-top)) + 70px);margin:auto;max-width:440px;background:#13302b;color:#fff;border-radius:14px;padding:13px 16px;z-index:9;text-align:center}
+.vacio{text-align:center;padding:10px 0 4px}.vacio h2{font-size:25px;line-height:1.2;margin:6px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="cab"><h1>Mi nómina fácil</h1><button id="bAj" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></header>
+<main id="m" aria-live="polite"></main>
+<div id="pie" hidden><form><input id="q" placeholder="Escribe tu pregunta" aria-label="Escribe tu pregunta" autocomplete="off" enterkeyhint="send"><button aria-label="Enviar"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form></div>
+<nav><div>
+<button data-p="inicio"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Inicio</button>
+<button data-p="nomina"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg>Mi nómina</button>
+<button data-p="chat"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Preguntar</button>
+<button data-p="calc"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0"/></svg>Calcular</button>
+</div></nav>
+<input type="file" id="f" accept="application/pdf,.pdf" multiple hidden>
+<div id="aviso" role="status" hidden></div>
+<script type="module">
+import * as L from './lector.js?v=1';
+import * as K from './saber.js?v=1';
+const { eur } = K, $ = s => document.querySelector(s), M = $('#m');
+const WEBLLM = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
+const MODELOS = { ligera: 'Qwen2.5-1.5B-Instruct', buena: 'Qwen2.5-3B-Instruct' };   // los mismos que «Propuesta de mejora»: si ya está bajada, sirve
+let N = [], sel = null, pant = 'inicio', chat = [], ocupado = false, calc = { erte: 0, horas: 0, precio: K.PRECIO_HORA };
+const mayus = s => s[0].toUpperCase() + s.slice(1);
+const el = (t, c, ...h) => { const e = document.createElement(t); if (c) e.className = c; e.append(...h.filter(x => x != null)); return e; };
+const rico = t => t.replace(/ (?=[€%])/g, '\u00a0').split('**').map((x, i) => i % 2 ? el('b', '', x) : x);          // **negrita**, siempre como texto
+const bot = (txt, f, c = 'b') => { const b = el('button', c, txt); b.type = 'button'; b.onclick = f; return b; };
+const ICO = { va: 'M9 5l7 7-7 7', ok: 'M5 12l5 5 9-10', no: 'M12 5v9M12 18v1' };
+const ico = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('class', 'i'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICO[k]); s.append(p); return s; };
+let ta; const aviso = t => { const a = $('#aviso'); a.textContent = t; a.hidden = false; clearTimeout(ta); ta = setTimeout(() => a.hidden = true, t.length > 40 ? 6000 : 2200); };
+
+// ───── Guardado en el móvil (solo cifras: ni nombre, ni DNI, ni el PDF)
+let bd = null;
+const abreBd = () => new Promise((ok, no) => { const p = indexedDB.open('nominas', 1); p.onupgradeneeded = () => p.result.createObjectStore('n', { keyPath: 'id' }); p.onsuccess = () => ok(p.result); p.onerror = () => no(p.error); });
+const tx = (modo, f) => new Promise((ok, no) => { if (!bd) return ok(); const t = bd.transaction('n', modo), r = f(t.objectStore('n')); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); });
+const orden = () => N.sort((a, b) => b.id.localeCompare(a.id));
+const actual = () => sel === 'ejemplo' ? K.EJEMPLO : N.find(x => x.id === sel) || N[0] || null;
+const titulo = r => mayus(K.mesDe(r)) + (r.desde > 1 || r.hasta < L.diasMes(r) ? ` (del ${r.desde} al ${r.hasta})` : '');
+
+async function meter(files) {
+  if (!files.length) return; let bien = 0, mal = 0, foto = 0, ult = null; aviso('Leyendo…');
+  for (const f of files) {
+    try {
+      const { texto, recibos } = await L.leerPdf(new Uint8Array(await f.arrayBuffer()));
+      if (!recibos.length) { mal++; if (texto.trim().length < 40) foto++; continue; }
+      for (const r of recibos) { await tx('readwrite', s => s.put(r)); N = N.filter(x => x.id !== r.id); N.push(r); bien++; if (!ult || r.id > ult) ult = r.id; }
+    } catch (e) { mal++; }
+  }
+  orden(); if (ult) { sel = ult; chat = []; ir(bien > 1 ? 'inicio' : 'nomina'); }
+  aviso((bien ? (bien === 1 ? 'Nómina leída.' : bien + ' nóminas leídas.') : '') + (mal ? ' ' + (foto ? 'Ese archivo es una foto. Necesito el PDF que te manda la empresa por correo.' : mal + (mal === 1 ? ' archivo no lo entiendo.' : ' archivos no los entiendo.') + ' Solo leo el «Recibo de salarios» en PDF de este formato.') : ''));
+}
+const pide = () => $('#f').click();
+$('#f').onchange = e => { const f = [...e.target.files]; e.target.value = ''; meter(f); };
+
+// ───── Pantallas
+const P = {
+  inicio() {
+    if (!N.length) {
+      const v = el('div', 'vacio', el('h2', '', 'Entiende tu nómina en un minuto'), el('p', 's', 'Abre el PDF y te digo cuánto cobras, por qué, y qué es cada cosa.'));
+      const como = el('div', 'caja', el('p', '', el('b', '', 'Cómo abrirla')), el('p', '', '1. En el correo de la nómina, toca el PDF y guárdalo en Archivos.'), el('p', '', '2. Vuelve aquí y toca «Abrir mi nómina».'), el('p', '', '3. Elige el PDF. Puedes elegir varios a la vez.'));
+      return [v, bot('Abrir mi nómina (PDF)', pide), bot('Ver un ejemplo', () => { sel = 'ejemplo'; chat = []; ir('nomina'); }, 'b sec'), como, el('p', 's', 'Todo se queda en tu móvil. La nómina no se envía a ningún sitio.')];
+    }
+    const o = [bot('Añadir nóminas (PDF)', pide), bot('¿Qué cambia en 2027?', () => pregunta('¿Qué cambia en 2027?'), 'b sec')], anyos = [...new Set(N.map(x => x.anyo))];
+    for (const a of anyos) {
+      const l = el('div', 'caja lista'), t = N.filter(x => x.anyo === a);
+      for (const r of t) { const e = L.dias(r, '5000'), b = bot('', () => { if (sel !== r.id) chat = []; sel = r.id; ir('nomina'); }, 'mes'); b.append(el('span', '', titulo(r).replace(' de ' + a, ''), el('small', '', e ? `${e} ${e === 1 ? 'día' : 'días'} de ERTE` : 'Sin ERTE')), el('b', '', eur(r.neto)), ico('va')); l.append(b); }
+      o.push(el('h2', '', String(a)), el('p', 's', `Cobrado en ${t.length === 1 ? 'el recibo que tengo' : 'los ' + t.length + ' recibos que tengo'}: ${eur(t.reduce((s, x) => s + x.neto, 0))}`), l);
+    }
+    return o;
+  },
+  nomina() {
+    const r = actual(); if (!r) return sin();
+    const o = [], e = L.dias(r, '5000');
+    if (r.ejemplo) o.push(el('p', 'caja', el('b', '', 'Ejemplo inventado. '), 'No es la nómina de nadie.'));
+    o.push(el('div', 'neto', el('small', '', titulo(r) + ': cobras'), el('b', '', eur(r.neto)), el('div', 'res', el('div', '', 'Has ganado', el('b', '', eur(r.devengado))), el('div', '', 'Te quitan', el('b', '', eur(r.deducciones))))));
+    const a = !r.ejemplo && K.anterior(r, N);
+    if (a) { const d = L.r2(r.neto - a.neto); o.push(el('div', 'caja', el('p', '', el('b', '', d === 0 ? 'Lo mismo' : eur(Math.abs(d)) + (d > 0 ? ' más' : ' menos')), ' que en ' + K.mesDe(a) + '.'), Object.assign(bot('¿Por qué?', () => pregunta('¿Por qué ha cambiado respecto al mes anterior?'), 'b sec'), { style: 'margin:0' }))); }
+    if (e) o.push(el('div', 'caja', el('p', '', el('b', '', `${e} ${e === 1 ? 'día' : 'días'} de ERTE.`), ' La empresa no paga esos días. Los paga el SEPE aparte, no salen aquí.'), Object.assign(bot('Ver la cuenta', () => pregunta('¿Cómo me afecta el ERTE?'), 'b sec'), { style: 'margin:0' })));
+    const filas = (t, c) => { const l = el('div', 'caja lista ' + c); for (const x of r.conceptos.filter(y => y.t === t)) l.append(fila(x, r)); return l; };
+    o.push(el('h2', '', 'Lo que ganas'), el('p', 's', 'Toca cada línea para saber qué es.'), filas('mas', ''), el('h2', '', 'Lo que te quitan'));
+    o.push(r.conceptos.some(x => x.t === 'menos') ? filas('menos', 'menos') : el('p', 'caja', 'Nada.'));
+    if (r.conceptos.some(x => x.t === 'info')) o.push(el('h2', '', 'Solo información'), filas('info', ''));
+    if (r.ausencias.length) { const l = el('div', 'caja'); for (const x of r.ausencias) l.append(el('div', 'linea', el('span', '', K.AUS[x.c] || x.n), el('b', '', x.a === x.b ? K.fecha(x.a) : K.fecha(x.a) + ' al ' + K.fecha(x.b)))); o.push(el('h2', '', 'Días apuntados'), l); }
+    const c = L.comprobar(r), q = el('div', 'caja'), T = { mas: 'La suma de lo que ganas', menos: 'La suma de lo que te quitan', neto: 'Lo que cobras', ss: 'La Seguridad Social', dias: 'Los días pagados y el ERTE' };
+    for (const x of c) q.append(el('div', 'chk' + (x.ok ? '' : ' no'), ico(x.ok ? 'ok' : 'no'), el('span', '', T[x.k] + (x.ok ? ': bien' : `: no me cuadra. Me sale ${x.k === 'dias' ? x.calc + ' días y pone ' + x.sale : eur(x.calc) + ' y pone ' + eur(x.sale)}`))));
+    const cv = K.convenio(r); if (cv && cv.ok) q.append(el('div', 'chk', ico('ok'), el('span', '', 'Sueldo base del convenio 2026: bien, «' + cv.cat + '»')));
+    q.append(el('p', 's', 'No puedo saber si están todas tus horas y pluses. Compáralo con lo que tengas apuntado.'));
+    o.push(el('h2', '', '¿Está bien hecha?'), q, bot('Preguntar sobre esta nómina', () => ir('chat')));
+    if (!r.ejemplo) o.push(bot('Borrar esta nómina', async () => { if (!confirm('¿Borrar la nómina de ' + K.mesDe(r) + ' de este móvil?')) return; await tx('readwrite', s => s.delete(r.id)); N = N.filter(x => x !== r); sel = null; chat = []; ir('inicio'); }, 'b mal'));
+    else o.push(bot('Abrir la mía (PDF)', pide, 'b sec'));
+    return o;
+  },
+  chat() {
+    const r = actual(); if (!r) return sin();
+    const o = [el('p', 's', (r.ejemplo ? 'Hablamos del ejemplo inventado: ' : 'Hablamos de la nómina de ') + K.mesDe(r) + '.')];
+    const c = el('div', 'chat'); for (const m of chat) c.append(burbuja(m)); o.push(c);
+    const S = ['¿Por qué cobro menos?', '¿Qué me quitan?', '¿Cómo me afecta el ERTE?', '¿Está bien hecha?', '¿Cobro lo del convenio?', '¿Qué cambia en 2027?', 'Horas extra', 'Paga extra', '¿Cuánto llevo este año?', 'Si tengo 5 días de ERTE, ¿cuánto cobro?'];
+    const s = el('div', 'sug'); for (const x of S.filter(x => !chat.some(m => m.yo === x)).slice(0, chat.length ? 4 : 9)) s.append(bot(x, () => pregunta(x), '')); o.push(s);
+    return o;
+  },
+  calc() {
+    const r = actual(); if (!r) return sin();
+    const res = el('div'), mm = (k, max, txt) => { const o = el('output', '', String(calc[k])), w = el('div', 'mm'), f = d => () => { calc[k] = Math.max(0, Math.min(max, calc[k] + d)); o.textContent = calc[k]; pinta(); }; const a = bot('−', f(-1), ''), b = bot('+', f(1), ''); a.setAttribute('aria-label', 'Menos ' + txt); b.setAttribute('aria-label', 'Más ' + txt); w.append(a, o, b); return el('div', '', el('b', '', mayus(txt)), w); };
+    const pr = el('input'); pr.inputMode = 'decimal'; pr.value = String(calc.precio.toFixed(2)).replace('.', ',');
+    pr.oninput = () => { const v = parseFloat(pr.value.replace(',', '.')); if (v >= 0 && v < 200) { calc.precio = v; pinta(); } };
+    const p27 = K.extra2027(r), pinta = () => { const s = K.simula(r, calc), z = K.simula(r), l = (a, b) => el('div', 'linea', el('span', '', a), el('b', '', b));
+      res.replaceChildren(el('div', 'neto', el('small', '', 'Cobrarías de la empresa unos'), el('b', '', eur(s.neto))), el('div', 'caja', l('Sueldo, pluses fijos y paga repartida', eur(s.fijo)), l('Horas extra', eur(s.horas)), l('Seguridad Social', '-' + eur(s.ss)), s.irpf ? l('IRPF', '-' + eur(s.irpf)) : null, calc.erte ? l('Sin ERTE serían', eur(K.simula(r, { ...calc, erte: 0 }).neto)) : null)); };
+    pinta();
+    return [el('h2', '', '¿Cuánto cobraré?'), el('p', 's', `Uso los importes de ${r.ejemplo ? 'el ejemplo' : 'tu nómina de ' + K.mesDe(r)} y un mes de ${L.diasMes(r)} días.`), el('div', 'caja', mm('erte', L.diasMes(r), 'días de ERTE'), el('p', 's', 'Si en una semana trabajas 2 días o menos, suma también sábado y domingo.'), mm('horas', 80, 'horas extra'), el('label', '', 'Precio de la hora extra (€)', pr), el('p', 's', 'En las nóminas de 2026 sale a 10,75 €.'), p27 ? bot('Usar el precio previsto en 2027: ' + eur(p27), () => { calc.precio = p27; pr.value = p27.toFixed(2).replace('.', ','); pinta(); }, 'b sec') : null), res, el('p', 's', 'Es una cuenta aproximada. No incluye lo que paga el SEPE por el ERTE, ni ayudas, atrasos o noches.')];
+  },
+  ajustes() {
+    const o = [el('h2', '', 'Inteligencia artificial en el móvil')], c = cfg(), g = !!navigator.gpu;
+    o.push(el('p', '', 'El chat ya responde a lo más normal sin IA. Si la activas, también intentará contestar a otras preguntas. Funciona dentro de tu móvil: tu nómina no sale de él.'));
+    if (!g) o.push(el('p', 'caja', 'Este navegador no puede usar la IA. En iPhone hace falta iOS 26 o más nuevo. El resto de la app funciona igual.'));
+    else {
+      const s = el('select'); for (const [k, t] of [['ligera', 'Ligera (recomendada, cerca de 1 GB)'], ['buena', 'Mejor (cerca de 2 GB, necesita un móvil potente)']]) { const x = el('option', '', t); x.value = k; s.append(x); } s.value = (c && c.modelo) || 'ligera';
+      const est = el('div', 'caja', c ? 'La IA está activada.' : 'La IA está apagada.'); est.id = 'estIA';
+      const b = bot(c ? 'Cambiar o volver a cargar' : 'Descargar y activar', async () => {
+        if (ocupado) return; ocupado = true; b.disabled = true;
+        try { await getLLM(s.value, estadoIA); localStorage.setItem('nom_ia', JSON.stringify({ modelo: s.value })); ocupado = false; aviso('IA activada.'); if (pant === 'ajustes') pinta(); }
+        catch (e) { ocupado = false; b.disabled = false; const x = $('#estIA'); if (x) x.textContent = errIA(e); }
+      });
+      o.push(el('label', '', 'Tamaño', s), est, b);
+      if (c) o.push(bot('Quitar la IA y liberar espacio', async () => {
+        if (!confirm('Se borrará la IA descargada. Si usas la IA del móvil en «Propuesta de mejora», también tendrás que volver a bajarla allí. ¿Seguir?')) return;
+        localStorage.removeItem('nom_ia'); await sueltaIA(); try { const w = await import(WEBLLM); for (const m of Object.values(MODELOS)) for (const q of ['q4f16_1', 'q4f32_1']) try { await w.deleteModelAllInfoInCache(m + '-' + q + '-MLC'); } catch (e) {} } catch (e) {} pinta(); aviso('IA quitada.');
+      }, 'b mal'));
+      o.push(el('p', 's', 'Descárgala con wifi. La IA puede equivocarse: las cuentas las hace siempre la app.'));
+    }
+    o.push(el('h2', '', 'Tus datos'), el('p', '', 'Se guardan solo las cifras de la nómina, en este móvil. No se guarda tu nombre, tu DNI ni el PDF.'));
+    if (N.length) o.push(bot('Borrar todas las nóminas', async () => { if (!confirm('¿Borrar todas las nóminas de este móvil? No se puede deshacer.')) return; await tx('readwrite', s => s.clear()); N = []; sel = null; chat = []; ir('inicio'); aviso('Borradas.'); }, 'b mal'));
+    o.push(el('h2', '', 'Sobre la app'), el('p', 's', 'Es una ayuda para entender la nómina, no un documento oficial. Si algo no te cuadra, pregunta en Recursos Humanos o a tu sindicato. La tabla del convenio es la de centros especiales de empleo de la Comunitat Valenciana de 2026.'));
+    return o;
+  },
+};
+const sin = () => [el('div', 'vacio', el('h2', '', 'Primero abre una nómina')), bot('Abrir mi nómina (PDF)', pide), bot('Ver un ejemplo', () => { sel = 'ejemplo'; chat = []; pinta(); }, 'b sec')];
+function fila(x, r) {
+  const d = el('details', 'fila'), k = K.CON[x.c], s = el('summary', '', el('span', '', K.nombre(x)), el('b', '', (x.t === 'menos' ? '-' : '') + eur(x.i)), ico('va'));
+  const e = L.dias(r, '5000'), t = [k ? k.q : 'No conozco este concepto. Pregunta en Recursos Humanos.'];
+  if (x.t === 'mas' && k && k.e === 1 && e && x.v && Math.abs(x.v - x.i) > .01) t.push(`Entero serían ${eur(x.v)}. Baja por los ${e === 1 ? '1 día' : e + ' días'} de ERTE.`);
+  if (x.c === '/401') t.push(`Es el ${K.pc(x.u)} de ${eur(x.v)}.`);
+  d.append(s, el('p', '', t.join(' ')), el('p', 's', `En la nómina pone: ${x.n} (${x.c})`)); return d;
+}
+function burbuja(m) {
+  if (m.yo) return el('div', 'm yo', m.yo);
+  const d = el('div', 'm el', ...rico(m.t || '…')); if (m.ia) d.append(el('small', '', 'Respuesta de la IA. Puede equivocarse.'));
+  if (m.raras && m.raras.length) d.append(el('small', 'av', 'Ojo: ' + m.raras.map(eur).join(', ') + ' no sale en tu nómina. No te fíes de esa cifra.'));
+  if (m.aj) d.append(bot('Ver cómo activar la IA', () => ir('ajustes'), '')); return d;
+}
+function pinta() {
+  const pie = pant === 'chat' && actual(); $('#pie').hidden = !pie; M.className = pie ? 'conpie' : '';
+  M.replaceChildren(...P[pant]()); document.querySelectorAll('nav button').forEach(b => { b.classList.toggle('on', b.dataset.p === pant); b.dataset.p === pant ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+}
+// Dentro de «Mis apps» (iframe) no se añade historial: allí el «atrás» es del escritorio
+function ir(p) { $('#aviso').hidden = true; if (p !== pant) history[parent === window ? 'pushState' : 'replaceState'](null, '', '#' + p); pant = p; pinta(); scrollTo(0, 0); if (p === 'chat') abajo(); }
+addEventListener('popstate', () => { pant = P[location.hash.slice(1)] ? location.hash.slice(1) : 'inicio'; pinta(); });
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => ir(b.dataset.p)); $('#bAj').onclick = () => ir('ajustes');
+const abajo = () => requestAnimationFrame(() => { const y = [...document.querySelectorAll('.m.yo')].at(-1); if (y) scrollTo(0, y.getBoundingClientRect().top + scrollY - 20); });
+
+// ───── Chat: primero la app (cuentas exactas) y, si no sabe, la IA del móvil
+async function pregunta(q) {
+  q = q.trim(); if (!q || ocupado) return; const r = actual(); if (!r) return;
+  const todas = r.ejemplo ? [r] : N; chat.push({ yo: q }); const a = K.responde(q, r, todas);
+  if (a) { chat.push({ t: a.t }); ir('chat'); return; }
+  if (!cfg() || !navigator.gpu) { chat.push({ t: 'Eso no lo sé contestar yo solo. Prueba con otras palabras, o activa la IA del móvil en Ajustes.', aj: 1 }); ir('chat'); return; }
+  const m = { t: '', ia: 1 }; chat.push(m); ir('chat'); ocupado = true;
+  const cuadro = () => { const x = [...document.querySelectorAll('.m.el')].at(-1); if (pant === 'chat' && x && chat.at(-1) === m) x.replaceWith(burbuja(m)); };
+  try {
+    const e = await getLLM(cfg().modelo, (t) => { m.t = t; cuadro(); }), ctx = K.contexto(r, todas); m.t = 'Pensando…'; cuadro(); let s = '';
+    const st = await e.chat.completions.create({ stream: true, temperature: .2, max_tokens: 260, messages: [{ role: 'system', content: K.REGLAS_IA + '\n\nDATOS:\n' + ctx }, { role: 'user', content: q }] });
+    for await (const c of st) { s += c.choices[0]?.delta?.content || ''; if (s) { m.t = s; cuadro(); } }
+    m.t = s.trim() || 'No me ha salido la respuesta. Prueba otra vez.'; m.raras = K.cifrasRaras(m.t, ctx + ' ' + q);
+  } catch (e) { m.ia = 0; m.t = errIA(e); }
+  ocupado = false; cuadro();
+}
+$('#pie form').onsubmit = e => { e.preventDefault(); if (ocupado) return aviso('Espera a que termine de contestar.'); const v = $('#q').value; $('#q').value = ''; $('#q').blur(); pregunta(v); };
+
+// ───── IA del móvil (WebLLM). El navegador guarda el modelo; nada de la nómina sale del móvil
+const cfg = () => { try { const c = JSON.parse(localStorage.getItem('nom_ia')); return c && MODELOS[c.modelo] ? c : null; } catch (e) { return null; } };
+let llm = null, llmP = null, llmId = '';
+async function sueltaIA() { if (llm) try { await llm.unload(); } catch (e) {} llm = llmP = null; llmId = ''; }
+const estadoIA = (t, p) => { const x = $('#estIA'); if (!x) return; const b = el('progress'); b.max = 1; b.value = p || 0; x.replaceChildren(el('p', '', t), b); };
+async function getLLM(mod, dice) {
+  const ad = await navigator.gpu.requestAdapter(); if (!ad) throw new Error('nogpu');
+  const id = MODELOS[mod] + '-' + (ad.features.has('shader-f16') ? 'q4f16_1' : 'q4f32_1') + '-MLC';
+  if (llmP && llmId === id) return llmP;
+  await sueltaIA(); llmId = id; dice('Preparando la IA…', 0);
+  llmP = (async () => { const w = await import(WEBLLM); llm = await w.CreateMLCEngine(id, { initProgressCallback: p => { const baja = /^Fetching/i.test(p.text || ''); dice((baja ? 'Descargando la IA (solo la primera vez)… ' : 'Cargando la IA… ') + Math.round((p.progress || 0) * 100) + ' %', p.progress); } }); return llm; })();
+  try { return await llmP; } catch (e) { await sueltaIA(); throw e; }
+}
+function errIA(e) {
+  const m = String(e && e.message || e);
+  if (/nogpu/.test(m)) return 'Este móvil no puede usar la IA. El resto de la app funciona igual.';
+  if (/memory|OOM|lost|alloc/i.test(m)) return 'El móvil se ha quedado sin memoria para la IA. Cierra otras apps o usa la versión ligera.';
+  if (/quota|storage|space/i.test(m)) return 'No hay espacio libre para guardar la IA.';
+  if (/fetch|network|import|load/i.test(m)) return 'No se ha podido descargar la IA. Mira la conexión y prueba otra vez.';
+  return 'La IA ha fallado. Prueba otra vez.';
+}
+
+// Dentro de «Mis apps» el iPhone puede no decir cuánto ocupan la hora y la raya de abajo: se le pregunta al escritorio
+function margenes() {
+  if (parent === window) return;
+  const mide = (w, l) => { const e = w.document.createElement('div'); e.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-' + l + ')'; w.document.body.append(e); const a = e.offsetHeight; e.remove(); return a; };
+  try { for (const [l, v] of [['top', '--st'], ['bottom', '--sb']]) document.documentElement.style.setProperty(v, Math.max(mide(window, l), mide(parent, l)) + 'px'); } catch (e) {}
+}
+margenes(); addEventListener('resize', margenes);
+try { bd = await abreBd(); N = await tx('readonly', s => s.getAll()) || []; orden(); } catch (e) { aviso('Este navegador no deja guardar. Al cerrar se perderán las nóminas.'); }
+if (P[location.hash.slice(1)]) pant = location.hash.slice(1);
+pinta();
+navigator.storage?.persist?.().catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+</script>
+</body>
+</html>

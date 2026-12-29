@@ -14,16 +14,16 @@
 | 1244 | Plus Categoría Superior | Días haciendo un puesto de más categoría: días × precio/día | Por días |
 | 1256 / 1257 / 1258 | Plus Nocturnidad (Horas / Días / Mensual) | Trabajo de noche: unidades × precio | Entero |
 | 1224 / 1228 | Festivo (Días / Horas) | Trabajo en festivo | Entero |
-| 1291 | Plus Complementario | Siempre múltiplo exacto de 10,75 €: parece un pago por horas. **Sin confirmar** | Entero |
-| 1365 | Plus Desplazamiento | Parece pago por desplazarse días sueltos. **Sin confirmar** | Entero |
-| 1292 / 1294 | Ayuda para la Familia / Asistencial y Sanitaria | Ayudas sociales de la empresa. **Sin confirmar** qué se presenta | Entero |
+| 1291 | Plus Complementario | **Horas extra** (confirmado). En 2026, 10,75 € por hora. Cambio previsto para 2027: ver reglas.md | Entero |
+| 1365 | Plus Desplazamiento | Quizá por venir a hacer horas extra en días sueltos. **Sin confirmar** | Entero |
+| 1292 / 1294 | Ayuda para la Familia / Asistencial y Sanitaria | Ayudas sociales de la empresa. Se piden presentando la **factura** (p. ej. comedor o libros de los hijos) | Entero |
 | 1353 | Premio empleado | Premio puntual | Entero |
 | 1360 | Compl. SMI | Lo que falta para llegar al salario mínimo | Proporcional |
 | 9AT1 | Atrasos | Diferencias de meses anteriores (subida pagada tarde o corrección). Su cotización va aparte en 9CO1 | Entero |
 | 1204 | Atrasos | Otra línea de atrasos, que cotiza con el mes | Entero |
 | 9AT2 | Compensación Meses Anter. | Sale en negativo: devuelve lo adelantado con /561 | — |
 | /561 | A descontar per siguiente | Adelanto para no dejar el mes en negativo; se quita otro mes con 9AT2 | — |
-| 1431 | Complemento Prestacion | Suma al neto, no cotiza, sí cuenta para IRPF. Parece complementar la prestación. **Sin confirmar** | — |
+| 1431 | Complemento Prestacion | Suma al neto, no cotiza, sí cuenta para IRPF. Lo que añade la empresa por el ERTE (confirmado) | — |
 | PC10 | Complemento IT | Lo que añade la empresa en una baja médica. No cotiza | — |
 | PA20 | Prestaciones AT y EP | Prestación de baja asimilada a accidente (p. ej. covid) que adelanta la empresa | — |
 | 1804 | Ausencia no remunerada H | Horas no pagadas: resta | — |
