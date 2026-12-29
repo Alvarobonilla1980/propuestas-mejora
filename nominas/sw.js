@@ -1,6 +1,6 @@
 // Guarda la app para que funcione sin conexión. Cambia VERSION al publicar cambios.
-const VERSION = 'nominas-v5';
-const FILES = ['./', './index.html', './manifest.webmanifest', './lector.js?v=5', './saber.js?v=5', './calendario.js?v=5', './pdf.js', './pdf.worker.js', './icon-192.png', './icon-512.png',
+const VERSION = 'nominas-v6';
+const FILES = ['./', './index.html', './manifest.webmanifest', './lector.js?v=6', './saber.js?v=6', './calendario.js?v=6', './pdf.js', './pdf.worker.js', './icon-192.png', './icon-512.png',
                './icon-maskable.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

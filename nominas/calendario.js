@@ -1,6 +1,6 @@
 // Calendario del mes para calcular lo que se cobrará: qué días son ERTE y cuánto sale.
-import { r2, TIPOS } from './lector.js?v=5';
-import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=5';
+import { r2, TIPOS } from './lector.js?v=6';
+import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=6';
 
 // Paradas publicadas. Un mes por entrada: total = para todo; veh = solo Vehículos y auxiliares; ind = jornada industrial, que en esta empresa es ERTE para todos (dicho por un trabajador).
 // Enero de 2027: UGT-Ford Informa del 16/12/2026 (acta del ERTE).

@@ -74,9 +74,9 @@ progress{width:100%;height:12px;accent-color:#128574}
 .vacio{text-align:center;padding:10px 0 4px}.vacio h2{font-size:25px;line-height:1.2;margin:6px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<link rel="modulepreload" href="./lector.js?v=5">
-<link rel="modulepreload" href="./saber.js?v=5">
-<link rel="modulepreload" href="./calendario.js?v=5">
+<link rel="modulepreload" href="./lector.js?v=6">
+<link rel="modulepreload" href="./saber.js?v=6">
+<link rel="modulepreload" href="./calendario.js?v=6">
 </head>
 <body>
 <header><div class="cab"><button id="bVolver" aria-label="Volver a Mi Convenio" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1><button id="bYo"><span id="yoIco"></span><span>Mi nómina fácil<small id="yoTxt"></small></span></button></h1><button id="bAj" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></header>
@@ -91,9 +91,9 @@ progress{width:100%;height:12px;accent-color:#128574}
 <input type="file" id="f" accept="application/pdf,.pdf" multiple hidden>
 <div id="aviso" role="status" hidden></div>
 <script type="module">
-import * as L from './lector.js?v=5';
-import * as K from './saber.js?v=5';
-import * as C from './calendario.js?v=5';
+import * as L from './lector.js?v=6';
+import * as K from './saber.js?v=6';
+import * as C from './calendario.js?v=6';
 const { eur } = K, $ = s => document.querySelector(s), M = $('#m');
 const WEBLLM = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
 const MODELOS = { ligera: 'LFM2.5-1.2B-Instruct', buena: 'Qwen2.5-1.5B-Instruct' };   // el de 3B no cabe en la memoria de un iPhone
@@ -236,7 +236,7 @@ const P = {
     };
     const num = (v, g) => { const i = el('input'); i.inputMode = 'decimal'; i.value = v; i.oninput = () => { const n = aNum(i.value); g(n >= 0 && n < 5000 ? n : null); dib(); }; return i; }, co = v => v.toFixed(2).replace('.', ',');
     o.push(res, el('div', 'caja', el('label', '', 'Precio de la hora extra (€)', num(co(cal.precio[y] ?? C.precioHora(r, y)), v => { if (v == null) delete cal.precio[y]; else cal.precio[y] = v; })), y >= 2027 ? el('p', 's', 'En 2026 eran 10,75 €. En 2027 se paga la hora normal × 1,4. La cuenta es aproximada.') : null, el('label', '', 'Otros de este mes: noches, ayudas, atrasos… (€)', num(cal.otros[k] ? co(cal.otros[k]) : '', v => { cal.otros[k] = v || 0; guardaCal(); }))));
-    o.push(el('p', 's', `Es una cuenta aproximada, hecha con los importes de ${r.id === 'puesto' ? 'la tabla del convenio de 2026' : r.ejemplo ? 'el ejemplo inventado' : 'tu nómina de ' + K.mesDe(calNom())}. Los festivos de tu pueblo márcalos tú.`));
+    o.push(el('p', 's', `Es una cuenta aproximada, hecha con los importes de ${r.id === 'puesto' ? 'la tabla del convenio de 2026' : r.ejemplo ? 'el ejemplo inventado' : 'tu nómina de ' + K.mesDe(calNom())}.`));
     dib(); return o;
   },
   ajustes() {
