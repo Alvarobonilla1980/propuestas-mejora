@@ -1,9 +1,9 @@
 // Guarda la app para que funcione sin conexión. Cambia VERSION al publicar cambios.
-const VERSION = 'nominas-v2';
-const FILES = ['./', './index.html', './manifest.webmanifest', './lector.js?v=2', './saber.js?v=2', './calendario.js?v=2', './pdf.js', './pdf.worker.js', './icon-192.png', './icon-512.png',
+const VERSION = 'nominas-v3';
+const FILES = ['./', './index.html', './manifest.webmanifest', './lector.js?v=3', './saber.js?v=3', './calendario.js?v=3', './pdf.js', './pdf.worker.js', './icon-192.png', './icon-512.png',
                './icon-maskable.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('nominas-') && k !== VERSION).map(k => caches.delete(k))))
@@ -12,9 +12,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }))
-      .then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put('./index.html', c)); return r; })
-      .catch(() => caches.match('./index.html')));
+    // Primero lo guardado: abre al momento. Las versiones nuevas llegan con el propio sw.js
+    e.respondWith(caches.match('./index.html').then(m => m || fetch(e.request)));
     return;
   }
   e.respondWith(caches.match(e.request).then(m => m || fetch(e.request)));

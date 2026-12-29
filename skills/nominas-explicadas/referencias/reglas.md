@@ -57,3 +57,8 @@ Según el comunicado del sindicato UGT a la plantilla (16/12/2026) sobre el acue
 Seguridad Social del trabajador en 2027: **6,52 %** (el MEI pasa de 0,15 a 0,17 %).
 
 Fuera del comunicado, confirmado por un trabajador: las **horas extra** se pagan a la **hora ordinaria × 1,4**, y los días de «jornada industrial» del calendario de Ford cuentan como **ERTE**.
+
+## Bajas
+- Baja médica en centros especiales de empleo: **75 %** de la retribución total desde el primer día (artículo 118). Sale como PC10. En las nóminas cuadra con (mes entero ÷ días del mes) × 75 %, con uno o dos euros de diferencia por día.
+- Accidente o equivalente: sale como PA20 y se paga desde el día siguiente; el primer día va con el sueldo normal.
+- La Seguridad Social se descuenta por el día entero, no por el 75 %.

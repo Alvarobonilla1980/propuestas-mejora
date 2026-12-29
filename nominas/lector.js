@@ -86,11 +86,12 @@ export function comprobar(r) {
 }
 
 let pdfjs = null;
+export async function prepara() { if (!pdfjs) { const p = await import('./pdf.js'); p.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.js', import.meta.url).href; pdfjs = p; } }
 export async function leerPdf(datos) {
-  if (!pdfjs) { pdfjs = await import('./pdf.js'); pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.js', import.meta.url).href; }
+  await prepara();
   const doc = await pdfjs.getDocument({ data: datos, isEvalSupported: false }).promise;
   let t = '';
-  for (let p = 1; p <= doc.numPages; p++) t += lineas((await (await doc.getPage(p)).getTextContent()).items) + '\n';
+  t = (await Promise.all(Array.from({ length: doc.numPages }, async (_, i) => lineas((await (await doc.getPage(i + 1)).getTextContent()).items)))).join('\n') + '\n';
   doc.destroy?.();
   return { texto: t, recibos: recibos(t) };
 }

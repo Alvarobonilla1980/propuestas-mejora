@@ -21,20 +21,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;text-align:left}button:disabled{opacity:.5}
 :focus-visible{outline:3px solid var(--sol);outline-offset:2px}[hidden]{display:none!important}
-header{background:#0b5d52;color:#fff;padding:calc(var(--st,env(safe-area-inset-top)) + 12px) 16px 12px}
+header{background:linear-gradient(135deg,#0b5d52,#128574);color:#fff;padding:calc(var(--st,env(safe-area-inset-top)) + 12px) 16px 12px}
 .cab{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:10px}.cab h1{flex:1;margin:0;font-size:21px}
 .cab button{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 main{max-width:680px;margin:0 auto;padding:16px 14px calc(100px + var(--sb,env(safe-area-inset-bottom)))}
 h2{font-size:19px;margin:22px 2px 8px}h2:first-child{margin-top:4px}
 p{margin:0 0 10px}.s{color:var(--suave);font-size:15px}
-.caja{background:var(--papel);border:1px solid var(--linea);border-radius:16px;padding:14px;margin-bottom:12px}
+.caja{background:var(--papel);border:1px solid var(--linea);border-radius:18px;box-shadow:0 1px 2px rgba(11,60,52,.05),0 6px 16px rgba(11,60,52,.05);padding:14px;margin-bottom:12px}
 .b{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;background:#0b5d52;color:#fff;font-weight:700;padding:10px 14px;margin:0 0 10px;text-align:center}
 .b.sec{background:var(--claro);color:var(--pri)}.b.mal{background:var(--mclaro);color:var(--menos)}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--papel);border-top:1px solid var(--linea);padding:6px 6px calc(6px + var(--sb,env(safe-area-inset-bottom)));z-index:5}
 nav div{max-width:680px;margin:0 auto;display:flex}nav button{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--suave)}
-nav button.on{color:var(--pri)}
-.neto{background:#0b5d52;color:#fff;border-radius:20px;padding:18px;margin-bottom:12px}.neto small{display:block;font-size:16px;opacity:.9}.neto b{display:block;font-size:44px;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+nav button svg.i{width:48px;padding:2px 12px;height:28px;border-radius:14px}nav button.on{color:var(--pri)}nav button.on svg{background:var(--claro)}
+.neto{background:linear-gradient(135deg,#0b5d52,#128574);color:#fff;border-radius:20px;padding:18px;margin-bottom:12px}.neto small{display:block;font-size:16px;opacity:.9}.neto b{display:block;font-size:44px;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.res div{background:rgba(255,255,255,.13);border-radius:12px;padding:8px 10px;font-size:14px}.res b{font-size:20px;letter-spacing:0}
 .fila{border-top:1px solid var(--linea)}.fila:first-child{border:0}
 .fila summary{display:flex;align-items:center;gap:8px;min-height:50px;list-style:none;cursor:pointer;padding:6px 0}.fila summary::-webkit-details-marker{display:none}
@@ -56,21 +56,30 @@ label{display:block;font-weight:600;margin-bottom:12px}label input,label select{
 .linea{display:flex;justify-content:space-between;gap:10px;padding:6px 0}.linea b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.chip{min-height:44px;padding:8px 13px;border-radius:12px;border:2px solid var(--linea);font-weight:600;font-size:16px}.chip[aria-pressed=true]{border-color:var(--pri);background:var(--claro)}
 .pin .chip::before{content:"";display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:7px;vertical-align:-1px;background:var(--c,var(--linea));border:1px solid rgba(0,0,0,.15)}
-.T{--c:#cfeadd}.E{--c:#ffc94d}.F{--c:#f3a6a0}.V{--c:#a9cdf5}.L{--c:#dfe5e3}.X{--c:#7a4fb5}
+.T{--c:#cfeadd}.E{--c:#ffc94d}.F{--c:#f3a6a0}.V{--c:#a9cdf5}.L{--c:#e6f3ec}.B{--c:#d5bdf0}.A{--c:#ffb98a}.X{--c:#7a4fb5}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}.cal i{font-style:normal;text-align:center;font-weight:700;color:var(--suave);font-size:14px}
-.dia{min-height:54px;border-radius:10px;background:var(--c);color:#13302b;text-align:center;padding:3px 0;border:2px solid transparent;overflow:hidden}.dia b{display:block;font-size:18px;line-height:1.2}.dia small{display:block;font-size:12px;font-weight:600;min-height:16px;white-space:nowrap}.dia.auto{border:2px dashed #8a5a00}
-.tot{position:sticky;top:calc(var(--st,env(safe-area-inset-top)) + 6px);z-index:3;background:#0b5d52;color:#fff;border-radius:16px;padding:10px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.25}.tot b{font-size:28px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dia{min-height:54px;border-radius:10px;background:var(--c);color:#13302b;text-align:center;padding:3px 0;border:2px solid transparent;overflow:hidden}.dia b{display:block;font-size:18px;line-height:1.2}.dia small{display:block;font-size:11.5px;font-weight:600;min-height:16px;white-space:nowrap}.dia.auto{border:2px dashed #8a5a00}
+.b:active,.chip:active,.dia:active,.tarj:active,.mes:active{transform:scale(.98)}
+#m.entra{animation:entra .18s ease-out}@keyframes entra{from{opacity:0;transform:translateY(6px)}}
+.tot{position:sticky;top:calc(var(--st,env(safe-area-inset-top)) + 6px);z-index:3;background:linear-gradient(135deg,#0b5d52,#128574);box-shadow:0 6px 18px rgba(11,60,52,.22);color:#fff;border-radius:18px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.25}.tot b{font-size:28px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pue{padding:4px 14px}.fila.pue{border:1px solid var(--linea)}.pue summary small{display:block;color:var(--suave);font-weight:400}
 .otro{display:flex;gap:6px;margin-bottom:8px}.otro input:first-child{flex:1;min-width:0}.otro input+input{width:96px}.otro button{width:44px;text-align:center;font-size:24px;color:var(--menos)}
+.tarjs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.tarj{background:var(--papel);border:1px solid var(--linea);border-radius:18px;padding:14px;min-height:96px;font-weight:700;line-height:1.25;box-shadow:0 1px 2px rgba(11,60,52,.05),0 6px 16px rgba(11,60,52,.05);display:flex;flex-direction:column;justify-content:space-between;gap:10px}.tarj svg{width:40px;height:40px;padding:8px;border-radius:12px;background:var(--claro);color:var(--pri)}
+button.neto{display:block;width:100%}.neto em{font-style:normal;font-size:16px;display:block;margin-top:6px}
+.tira{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.pin.tira .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;padding:6px 2px;font-size:13.5px;line-height:1.15;background:var(--papel);text-align:center}.pin.tira .chip::before{width:22px;height:12px;margin:0;border-radius:6px}.pin.tira .chip[aria-pressed=true]{background:var(--claro)}
+.cuad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.cuad.dos{grid-template-columns:1fr 1fr}.cuad div{background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:8px 10px;font-size:14px;color:var(--suave);line-height:1.25}.cuad b{display:block;font-size:22px;color:var(--tinta)}
 progress{width:100%;height:12px;accent-color:#128574}
 #aviso{position:fixed;left:14px;right:14px;top:calc(var(--st,env(safe-area-inset-top)) + 70px);margin:auto;max-width:440px;background:#13302b;color:#fff;border-radius:14px;padding:13px 16px;z-index:9;text-align:center}
 .vacio{text-align:center;padding:10px 0 4px}.vacio h2{font-size:25px;line-height:1.2;margin:6px 0}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="modulepreload" href="./lector.js?v=3">
+<link rel="modulepreload" href="./saber.js?v=3">
+<link rel="modulepreload" href="./calendario.js?v=3">
 </head>
 <body>
 <header><div class="cab"><h1>Mi nómina fácil</h1><button id="bAj" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></header>
-<main id="m" aria-live="polite"></main>
+<main id="m"></main>
 <div id="pie" hidden><form><input id="q" placeholder="Escribe tu pregunta" aria-label="Escribe tu pregunta" autocomplete="off" enterkeyhint="send"><button aria-label="Enviar"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form></div>
 <nav><div>
 <button data-p="inicio"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Inicio</button>
@@ -81,27 +90,28 @@ progress{width:100%;height:12px;accent-color:#128574}
 <input type="file" id="f" accept="application/pdf,.pdf" multiple hidden>
 <div id="aviso" role="status" hidden></div>
 <script type="module">
-import * as L from './lector.js?v=2';
-import * as K from './saber.js?v=2';
-import * as C from './calendario.js?v=2';
+import * as L from './lector.js?v=3';
+import * as K from './saber.js?v=3';
+import * as C from './calendario.js?v=3';
 const { eur } = K, $ = s => document.querySelector(s), M = $('#m');
 const WEBLLM = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
-const MODELOS = { ligera: 'Qwen2.5-1.5B-Instruct', buena: 'Qwen2.5-3B-Instruct' };   // los mismos que «Propuesta de mejora»: si ya está bajada, sirve
+const MODELOS = { ligera: 'LFM2.5-1.2B-Instruct', buena: 'Qwen2.5-1.5B-Instruct' };   // el de 3B no cabe en la memoria de un iPhone
 let N = [], sel = null, pant = 'inicio', chat = [], ocupado = false;
 // Calendario de «Calcular»: lo que marca cada uno se queda en su móvil. A partir del día 20 se abre en el mes siguiente
 const hoy = new Date(), prox = new Date(hoy.getFullYear(), hoy.getMonth() + (hoy.getDate() > 20 ? 1 : 0), 1);
-const cal = { mes: [prox.getFullYear(), prox.getMonth() + 1], pin: 'T', h: 8, sec: 'v', marcas: {}, horas: {}, precio: {}, otros: 0, perfil: {} };
-try { const g = JSON.parse(localStorage.getItem('nom_cal')); if (g) Object.assign(cal, { sec: g.sec ?? 'v', marcas: g.marcas || {}, horas: g.horas || {}, perfil: g.perfil || {} });
+const cal = { mes: [prox.getFullYear(), prox.getMonth() + 1], pin: 'T', h: 8, sec: 'v', marcas: {}, horas: {}, precio: {}, otros: {}, perfil: {}, abierto: false };
+try { const g = JSON.parse(localStorage.getItem('nom_cal')); if (g) Object.assign(cal, { sec: g.sec ?? 'v', marcas: g.marcas || {}, horas: g.horas || {}, perfil: g.perfil || {}, otros: g.otros || {} });
   if (cal.perfil.plus) { cal.perfil.otros = [{ n: 'Otros pluses', v: cal.perfil.plus }]; delete cal.perfil.plus; } } catch (e) {}
-const guardaCal = () => { try { localStorage.setItem('nom_cal', JSON.stringify({ sec: cal.sec, marcas: cal.marcas, horas: cal.horas, perfil: cal.perfil })); } catch (e) {} };
+const guardaCal = () => { try { localStorage.setItem('nom_cal', JSON.stringify({ sec: cal.sec, marcas: cal.marcas, horas: cal.horas, perfil: cal.perfil, otros: cal.otros })); } catch (e) {} };
 const f8m = (y, m) => y + '-' + String(m).padStart(2, '0');
 const calNom = () => N.find(x => x.desde === 1 && !L.conBaja(x)) || N[0] || (sel === 'ejemplo' ? K.EJEMPLO : null);
 const calBase = (y, m) => C.conPuesto(calNom(), cal.perfil, y, m);   // la más nueva que sea de un mes normal
+const aNum = t => { t = t.trim().replace(/[€\s]/g, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); return parseFloat(t); };
 const mayus = s => s[0].toUpperCase() + s.slice(1);
 const el = (t, c, ...h) => { const e = document.createElement(t); if (c) e.className = c; e.append(...h.filter(x => x != null)); return e; };
 const rico = t => t.replace(/ (?=[€%])/g, '\u00a0').split('**').map((x, i) => i % 2 ? el('b', '', x) : x);          // **negrita**, siempre como texto
 const bot = (txt, f, c = 'b') => { const b = el('button', c, txt); b.type = 'button'; b.onclick = f; return b; };
-const ICO = { va: 'M9 5l7 7-7 7', ok: 'M5 12l5 5 9-10', no: 'M12 5v9M12 18v1' };
+const ICO = { va: 'M9 5l7 7-7 7', mas: 'M12 5v14M5 12h14', cal: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', chat: 'M4 5h16v11H10l-5 4v-4H4z', luz: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.900c.6.5.9 1.200.9 2.100h5.200c0-.9.3-1.600.9-2.100A6 6 0 0 0 12 3z', ok: 'M5 12l5 5 9-10', no: 'M12 5v9M12 18v1' };
 const ico = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('class', 'i'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICO[k]); s.append(p); return s; };
 let ta; const aviso = t => { const a = $('#aviso'); a.textContent = t; a.hidden = false; clearTimeout(ta); ta = setTimeout(() => a.hidden = true, t.length > 40 ? 6000 : 2200); };
 
@@ -115,17 +125,19 @@ const titulo = r => mayus(K.mesDe(r)) + (r.desde > 1 || r.hasta < L.diasMes(r) ?
 
 async function meter(files) {
   if (!files.length) return; let bien = 0, mal = 0, foto = 0, ult = null; aviso('Leyendo…');
+  let i = 0; const una = files.length === 1;
   for (const f of files) {
+    if (!una) aviso(`Leyendo ${++i} de ${files.length}…`);
     try {
       const { texto, recibos } = await L.leerPdf(new Uint8Array(await f.arrayBuffer()));
       if (!recibos.length) { mal++; if (texto.trim().length < 40) foto++; continue; }
       for (const r of recibos) { await tx('readwrite', s => s.put(r)); N = N.filter(x => x.id !== r.id); N.push(r); bien++; if (!ult || r.id > ult) ult = r.id; }
-    } catch (e) { mal++; }
+    } catch (e) { if (/import|fetch|module/i.test(e.message || '')) { aviso('No se ha podido cargar el lector. Mira la conexión y prueba otra vez.'); return; } mal++; }
   }
   orden(); if (ult) { sel = ult; chat = []; ir(bien > 1 ? 'inicio' : 'nomina'); }
   aviso((bien ? (bien === 1 ? 'Nómina leída.' : bien + ' nóminas leídas.') : '') + (mal ? ' ' + (foto ? 'Ese archivo es una foto. Necesito el PDF que te manda la empresa por correo.' : mal + (mal === 1 ? ' archivo no lo entiendo.' : ' archivos no los entiendo.') + ' Solo leo el «Recibo de salarios» en PDF de este formato.') : ''));
 }
-const pide = () => $('#f').click();
+const pide = () => { $('#f').click(); L.prepara().catch(() => {}); };   // el lector se va cargando mientras elige
 $('#f').onchange = e => { const f = [...e.target.files]; e.target.value = ''; meter(f); };
 
 // ───── Pantallas
@@ -134,9 +146,12 @@ const P = {
     if (!N.length) {
       const v = el('div', 'vacio', el('h2', '', 'Entiende tu nómina en un minuto'), el('p', 's', 'Abre el PDF y te digo cuánto cobras, por qué, y qué es cada cosa.'));
       const como = el('div', 'caja', el('p', '', el('b', '', 'Cómo abrirla')), el('p', '', '1. En el correo de la nómina, toca el PDF y guárdalo en Archivos.'), el('p', '', '2. Vuelve aquí y toca «Abrir mi nómina».'), el('p', '', '3. Elige el PDF. Puedes elegir varios a la vez.'));
-      return [v, bot('Abrir mi nómina (PDF)', pide), bot('Ver un ejemplo', () => { sel = 'ejemplo'; chat = []; ir('nomina'); }, 'b sec'), como, el('p', 's', 'Todo se queda en tu móvil. La nómina no se envía a ningún sitio.')];
+      return [v, bot('Abrir mi nómina (PDF)', pide), bot('Ver un ejemplo', () => { sel = 'ejemplo'; chat = []; ir('nomina'); }, 'b sec'), bot('Calcular sin nómina', () => ir('calc'), 'b sec'), como, el('p', 's', 'Todo se queda en tu móvil. La nómina no se envía a ningún sitio.')];
     }
-    const o = [bot('Añadir nóminas (PDF)', pide), bot('¿Qué cambia en 2027?', () => pregunta('¿Qué cambia en 2027?'), 'b sec')], anyos = [...new Set(N.map(x => x.anyo))];
+    const u = N[0], a0 = K.anterior(u, N), d0 = a0 && L.r2(u.neto - a0.neto), hero = bot('', () => { if (sel !== u.id) chat = []; sel = u.id; ir('nomina'); }, 'neto');
+    hero.append(el('small', '', 'Tu última nómina: ' + K.mesDe(u)), el('b', '', eur(u.neto)), a0 ? el('em', '', d0 === 0 ? 'Lo mismo que el mes anterior' : `${eur(Math.abs(d0))} ${d0 > 0 ? 'más' : 'menos'} que en ${L.MESES[a0.mes - 1]}`) : null);
+    const tarj = (i, t, f) => { const b = bot('', f, 'tarj'); b.append(ico(i), t); return b; };
+    const o = [hero, el('div', 'tarjs', tarj('mas', 'Añadir nóminas (PDF)', pide), tarj('cal', '¿Cuánto cobraré en ' + L.MESES[prox.getMonth()] + '?', () => { cal.mes = [prox.getFullYear(), prox.getMonth() + 1]; ir('calc'); }), tarj('chat', 'Preguntar una duda', () => ir('chat')), tarj('luz', '¿Qué cambia en 2027?', () => pregunta('¿Qué cambia en 2027?')))], anyos = [...new Set(N.map(x => x.anyo))];
     for (const a of anyos) {
       const l = el('div', 'caja lista'), t = N.filter(x => x.anyo === a);
       for (const r of t) { const e = L.dias(r, '5000'), b = bot('', () => { if (sel !== r.id) chat = []; sel = r.id; ir('nomina'); }, 'mes'); b.append(el('span', '', titulo(r).replace(' de ' + a, ''), el('small', '', e ? `${e} ${e === 1 ? 'día' : 'días'} de ERTE` : 'Sin ERTE')), el('b', '', eur(r.neto)), ico('va')); l.append(b); }
@@ -169,44 +184,63 @@ const P = {
   chat() {
     const r = actual(); if (!r) return sin();
     const o = [el('p', 's', (r.ejemplo ? 'Hablamos del ejemplo inventado: ' : 'Hablamos de la nómina de ') + K.mesDe(r) + '.')];
-    const c = el('div', 'chat'); for (const m of chat) c.append(burbuja(m)); o.push(c);
+    const c = el('div', 'chat'); c.setAttribute('aria-live', 'polite'); for (const m of chat) c.append(burbuja(m)); o.push(c);
     const S = ['¿Por qué cobro menos?', '¿Qué me quitan?', '¿Cómo me afecta el ERTE?', '¿Está bien hecha?', '¿Cobro lo del convenio?', '¿Cuánto cobraré el mes que viene?', '¿Qué cambia en 2027?', 'Horas extra', 'Paga extra', '¿Cuánto llevo este año?', 'Si tengo 5 días de ERTE, ¿cuánto cobro?'];
     const s = el('div', 'sug'); for (const x of S.filter(x => !chat.some(m => m.yo === x)).slice(0, chat.length ? 4 : 9)) s.append(bot(x, () => pregunta(x), '')); o.push(s);
     return o;
   },
   calc() {
     const [y, m] = cal.mes, r = calBase(y, m), o = [];
-    if (!r) return [el('h2', '', '¿Cuánto cobraré?'), el('p', '', 'Dime tu puesto y desde cuándo trabajas. O abre una nómina, que es más exacto porque lleva tus pluses.'), maquina(), puesto(null, y, m, true), bot('Abrir mi nómina (PDF)', pide, 'b sec')];
-    const res = el('div'), rej = el('div', 'cal'), nota = el('div'), k = f8m(y, m), p = C.PARADAS[k];
-    const guarda = guardaCal;
+    if (!r) return [el('h2', '', '¿Cuánto cobraré?'), el('p', '', 'Contesta a esto y te lo calculo. Si abres una nómina es más exacto, porque lleva tus pluses.'), maquina(), el('div', 'caja', ...puesto(null)), bot('Abrir mi nómina (PDF)', pide, 'b sec')];
+    const res = el('div'), rej = el('div', 'cal'), nota = el('div'), k = f8m(y, m), p = C.PARADAS[k], f = cal.perfil, cv = K.convenio(r);
     const mueve = d => () => { const x = new Date(Date.UTC(y, m - 1 + d, 1)); cal.mes = [x.getUTCFullYear(), x.getUTCMonth() + 1]; pinta(); };
-    const ant = bot('‹', mueve(-1), ''), sig = bot('›', mueve(1), ''), tot = el('div', 'tot'); ant.setAttribute('aria-label', 'Mes anterior'); sig.setAttribute('aria-label', 'Mes siguiente');
-    o.push(el('h2', '', '¿Cuánto cobraré?'), el('div', 'mm', ant, el('output', '', mayus(L.MESES[m - 1]) + ' ' + y), sig), tot, maquina(), puesto(r, y, m));
-    if (p) o.push(el('div', 'caja', el('p', '', el('b', '', '¿Qué paradas de Ford te tocan?')), chips([['v', 'Montaje de vehículos'], ['m', 'Motores'], ['', 'Las marco yo']], cal.sec, v => { cal.sec = v; guarda(); pinta(); }), el('p', 's', 'Son las publicadas para la planta. Las tuyas pueden cambiar porque hay turnos: corrige lo que haga falta.')));
-    else o.push(el('p', 'caja', 'Aún no tengo las paradas de este mes. Marca tú los días de ERTE.'));
-    const pincel = el('div', 'caja'), dibPincel = () => pincel.replaceChildren(...[el('p', '', el('b', '', 'Elige qué quieres marcar y toca los días')), chips([...Object.entries(C.TIPO).map(([v, t]) => [v, t[0]]), ['X', 'Horas extra']], cal.pin, v => { cal.pin = v; dibPincel(); }, 'pin'), cal.pin === 'X' ? horasDia() : null].filter(Boolean));
-    const horasDia = () => { const out = el('output', '', cal.h + ' h'), f = d => () => { cal.h = Math.max(1, Math.min(12, cal.h + d)); out.textContent = cal.h + ' h'; }, a = bot('−', f(-1), ''), b = bot('+', f(1), ''); a.setAttribute('aria-label', 'Menos horas'); b.setAttribute('aria-label', 'Más horas'); return el('div', '', el('p', 's', 'Horas por día. Toca el día otra vez para quitarlas.'), el('div', 'mm', a, out, b)); };
+    const ant = bot('‹', mueve(-1), ''), sig = bot('›', mueve(1), ''), tot = el('div', 'tot'); ant.setAttribute('aria-label', 'Mes anterior'); sig.setAttribute('aria-label', 'Mes siguiente'); tot.setAttribute('aria-live', 'polite');
+    o.push(el('div', 'mm', ant, el('output', '', mayus(L.MESES[m - 1]) + ' ' + y), sig), tot);
+    if (!f.maq) o.push(maquina());                                   // la primera vez se pregunta arriba
+    // Mis datos, recogidos en una línea
+    const cat = f.cat || (cv && cv.ok ? cv.cat : 'Pon tu puesto'), tri = f.ent ? C.trienios(f.ent, y, m) : cv && cv.tri, d = el('details', 'caja fila pue');
+    d.append(el('summary', '', el('span', '', 'Mis datos', el('small', '', [cat, tri != null ? tri + (tri === 1 ? ' trienio' : ' trienios') : '', f.maq && f.maq !== 'o' ? C.MAQ[f.maq][0] : '', p ? { v: 'Montaje de vehículos', m: 'Motores' }[cal.sec] || 'ERTE a mano' : ''].filter(Boolean).join(' · '))), ico('va')));
+    if (f.maq) d.append(maquina('div'));
+    d.append(el('p', '', el('b', '', '¿Qué paradas de Ford te tocan?')), chips([['v', 'Montaje de vehículos'], ['m', 'Motores'], ['', 'Las marco yo']], cal.sec, v => { cal.sec = v; guardaCal(); pinta(true); }), ...puesto(r));
+    d.open = cal.abierto; d.ontoggle = () => cal.abierto = d.open; o.push(d);
+    if (!p) o.push(el('p', 'caja', 'Aún no tengo las paradas de Ford de este mes. Marca tú los días de ERTE.'));
+    // Qué marcar
+    let desde = null; const pincel = el('div'), rango = () => 'VBA'.includes(cal.pin);
+    const dibPincel = () => { const h = el('p', 's', cal.pin === 'X' ? 'Elige las horas y toca el día. Tócalo otra vez para quitarlas.' : rango() ? (desde ? 'Ahora toca el último día. Si fue solo uno, ya está.' : 'Toca el primer día y luego el último.') : 'Toca los días que quieras cambiar.'); pincel.replaceChildren(...[el('h2', '', 'Marca tus días'), chips([['T', 'Trabajo'], ['E', 'ERTE'], ['X', 'Horas extra'], ['V', 'Vacaciones'], ['B', 'Baja médica'], ['A', 'Accidente laboral'], ['F', 'Festivo'], ['L', 'Descanso']], cal.pin, v => { cal.pin = v; desde = null; dibPincel(); }, 'pin tira'), h, cal.pin === 'X' ? horasDia() : null].filter(Boolean)); };
+    const horasDia = () => { const out = el('output', '', cal.h + ' h'), g = d => () => { cal.h = Math.max(1, Math.min(12, cal.h + d)); out.textContent = cal.h + ' h'; }, a = bot('−', g(-1), ''), b = bot('+', g(1), ''); a.setAttribute('aria-label', 'Menos horas'); b.setAttribute('aria-label', 'Más horas'); return el('div', 'mm', a, out, b); };
     dibPincel(); o.push(pincel, rej, nota);
-    const toca = f => { if (cal.pin === 'X') { if (cal.horas[f] === cal.h) delete cal.horas[f]; else cal.horas[f] = cal.h; } else if (cal.marcas[f] === cal.pin) delete cal.marcas[f]; else cal.marcas[f] = cal.pin; guarda(); dib(); };
+    const toca = g => {
+      const M = cal.marcas;
+      if (cal.pin === 'X') { if (cal.horas[g] === cal.h) delete cal.horas[g]; else cal.horas[g] = cal.h; }
+      else if (rango()) { if (desde && g > desde) { for (let q = +desde.slice(8); q <= +g.slice(8); q++) M[k + '-' + String(q).padStart(2, '0')] = cal.pin; desde = null; } else if (M[g] === cal.pin) { delete M[g]; desde = null; } else { M[g] = cal.pin; desde = g; } dibPincelTexto(); }
+      else if (cal.pin === 'T' && C.sem(g) > 4) { M[g] = 'L'; aviso('Si trabajas ese día, márcalo con «Horas extra».'); }
+      else if (M[g] === cal.pin) delete M[g]; else M[g] = cal.pin;
+      guardaCal(); dib();
+    };
+    const dibPincelTexto = () => { const h = pincel.querySelector('p.s'); if (h) h.textContent = desde ? 'Ahora toca el último día. Si fue solo uno, ya está.' : 'Toca el primer día y luego el último.'; };
     const dib = () => {
-      const x = C.cobrare(r, y, m, { ...cal, precio: cal.precio[y] }), foco = document.activeElement?.dataset?.f; rej.replaceChildren(...['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(t => el('i', '', t)));
-      for (let q = C.sem(x.l[0].f); q--;) rej.append(el('span'));
-      for (const d of x.l) { const b = bot('', () => toca(d.f), 'dia ' + d.t + (d.auto ? ' auto' : '')); b.dataset.f = d.f; b.append(el('b', '', String(d.d)), el('small', '', d.h ? '+' + d.h + ' h' : d.t === 'T' || (d.t === 'L' && C.sem(d.f) > 4) ? '' : C.TIPO[d.t][1])); b.setAttribute('aria-label', d.d + ', ' + C.TIPO[d.t][0] + (d.h ? ', ' + d.h + ' horas extra' : '')); rej.append(b); }
-      if (foco) rej.querySelector(`[data-f="${foco}"]`)?.focus({ preventScroll: true });
-      nota.replaceChildren(...[x.l.some(d => d.auto) ? el('p', 's', 'Con raya discontinua: días que la app suma como ERTE. Si trabajas 2 días o menos en la semana, cuenta también el fin de semana. Un festivo no lo cuento como trabajado, y si cae en medio del ERTE también lo sumo.') : null,
-        Object.keys({ ...cal.marcas, ...cal.horas }).some(f => f.startsWith(k)) ? bot('Quitar lo que he marcado este mes', () => { for (const g of [cal.marcas, cal.horas]) for (const f in g) if (f.startsWith(k)) delete g[f]; guarda(); dib(); }, 'b sec') : null].filter(Boolean));
+      const x = C.cobrare(r, y, m, { ...cal, otros: cal.otros[k] || 0, precio: cal.precio[y] }), foco = document.activeElement?.dataset?.f, nn = [...['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(t => el('i', '', t))];
+      for (let q = C.sem(x.l[0].f); q--;) nn.push(el('span'));
+      for (const d of x.l) { const b = bot('', () => toca(d.f), 'dia ' + d.t + (d.auto ? ' auto' : '')); b.dataset.f = d.f; b.append(el('b', '', String(d.d)), el('small', '', d.h ? '+' + d.h + ' h' : d.t === 'T' ? '' : C.TIPO[d.t][1])); b.setAttribute('aria-label', d.d + ', ' + C.TIPO[d.t][0] + (d.h ? ', ' + d.h + ' horas extra' : '')); nn.push(b); }
+      rej.replaceChildren(...nn); if (foco) rej.querySelector(`[data-f="${foco}"]`)?.focus({ preventScroll: true });
+      const cu = (a, b) => el('div', '', el('b', '', a), b);
+      nota.replaceChildren(...[el('div', 'cuad' + (x.diasBaja ? ' dos' : ''), ...[cu(String(x.trab), 'días de trabajo'), cu(String(x.erte), 'días de ERTE'), x.diasBaja ? cu(String(x.diasBaja), 'días de baja') : null, cu(x.finPag + ' de ' + x.finTot, 'días de finde pagados')].filter(Boolean)),
+        el('p', 's', 'Los fines de semana son descanso pagado. ' + (y >= 2027 ? 'En una semana con ERTE se cobran si trabajas más de 2 días. Si trabajas 2 o menos, cuentan como ERTE y no los paga la empresa.' : 'Si el ERTE coge el fin de semana entero, márcalo tú.')),
+        x.l.some(d => d.auto) ? el('p', 's', 'Con raya discontinua, los días que la app añade sola.') : null,
+        Object.keys({ ...cal.marcas, ...cal.horas }).some(g => g.startsWith(k)) ? bot('Quitar lo que he marcado este mes', () => { for (const g of [cal.marcas, cal.horas]) for (const f in g) if (f.startsWith(k)) delete g[f]; desde = null; guardaCal(); dib(); }, 'b sec') : null].filter(Boolean));
       const l = (a, b) => el('div', 'linea', el('span', '', a), el('b', '', b)), c = el('div', 'caja');
-      c.append(l('Días de trabajo', String(x.trab)), l('Días de ERTE (con fines de semana)', String(x.erte)), l('Unidad (parte del mes que te pagan)', x.k.toFixed(2).replace('.', ',')), ...x.partes.map(([a, b]) => l(a, eur(b))));
-      if (x.h) c.append(l(`${x.h} horas extra × ${eur(x.precioHora)}`, eur(x.horas))); if (x.otros) c.append(l('Otros', eur(x.otros)));
+      c.append(l('Unidad (parte del mes que te pagan)', x.k.toFixed(2).replace('.', ',')), ...x.partes.map(([a, b]) => l(a, eur(b))));
+      if (x.baja) c.append(l('Baja (75 %)', eur(x.baja))); if (x.h) c.append(l(`${x.h} horas extra × ${eur(x.precioHora)}`, eur(x.horas))); if (x.otros) c.append(l('Otros', eur(x.otros)));
       c.append(l(`Seguridad Social (${K.pc(x.pSS)})`, '-' + eur(x.ss))); if (x.irpf) c.append(l('IRPF', '-' + eur(x.irpf)));
       if (x.erte) c.append(l('Sin ERTE serían', eur(x.sinErte)));
       const av = []; if (x.sube) av.push(el('p', 's', 'Ya lleva la subida del 5,3 % de operario en el sueldo base.'));
+      if (x.diasBaja) av.push(el('p', 's', 'En la baja se cobra más o menos el 75 % de un día normal desde el primer día (artículo 118 del convenio). En un accidente laboral, el primer día se paga entero. Si la baja viene del mes anterior, márcalo también allí.'));
       if (x.erte) av.push(el('div', 'caja', el('p', '', el('b', '', 'Y aparte, el SEPE. '), `Por los días de ERTE dejas de ganar unos ${eur(x.pierde)} brutos. Una parte la paga el SEPE.`), y >= 2027 ? el('p', 's', `El acuerdo garantiza el 85 % del bruto. Si se cuenta sobre esos días, entre el SEPE y la empresa serían al menos unos ${eur(x.pierde * .85)} brutos. El comunicado no lo aclara: no lo he sumado.`) : null));
       tot.replaceChildren(el('span', '', 'De la empresa cobrarías unos'), el('b', '', eur(x.neto)));
       res.replaceChildren(el('h2', '', 'La cuenta'), c, ...av);
     };
-    const num = (v, f) => { const i = el('input'); i.inputMode = 'decimal'; i.value = v; i.oninput = () => { const n = parseFloat(i.value.replace(',', '.')); f(n >= 0 && n < 5000 ? n : null); dib(); }; return i; }, co = v => v.toFixed(2).replace('.', ',');
-    o.push(res, el('div', 'caja', el('label', '', 'Precio de la hora extra (€)', num(co(cal.precio[y] ?? C.precioHora(r, y)), v => { if (v == null) delete cal.precio[y]; else cal.precio[y] = v; })), y >= 2027 ? el('p', 's', 'En 2026 eran 10,75 €. En 2027 se paga la hora normal × 1,4. La cuenta es aproximada.') : null, el('label', '', 'Otros: noches, ayudas, atrasos… (€)', num(cal.otros ? co(cal.otros) : '', v => cal.otros = v || 0))));
+    const num = (v, g) => { const i = el('input'); i.inputMode = 'decimal'; i.value = v; i.oninput = () => { const n = aNum(i.value); g(n >= 0 && n < 5000 ? n : null); dib(); }; return i; }, co = v => v.toFixed(2).replace('.', ',');
+    o.push(res, el('div', 'caja', el('label', '', 'Precio de la hora extra (€)', num(co(cal.precio[y] ?? C.precioHora(r, y)), v => { if (v == null) delete cal.precio[y]; else cal.precio[y] = v; })), y >= 2027 ? el('p', 's', 'En 2026 eran 10,75 €. En 2027 se paga la hora normal × 1,4. La cuenta es aproximada.') : null, el('label', '', 'Otros de este mes: noches, ayudas, atrasos… (€)', num(cal.otros[k] ? co(cal.otros[k]) : '', v => { cal.otros[k] = v || 0; guardaCal(); }))));
     o.push(el('p', 's', `Es una cuenta aproximada, hecha con los importes de ${r.id === 'puesto' ? 'la tabla del convenio de 2026' : r.ejemplo ? 'el ejemplo inventado' : 'tu nómina de ' + K.mesDe(calNom())}. Los festivos de tu pueblo márcalos tú.`));
     dib(); return o;
   },
@@ -215,22 +249,22 @@ const P = {
     o.push(el('p', '', 'El chat ya responde a lo más normal sin IA. Si la activas, también intentará contestar a otras preguntas. Funciona dentro de tu móvil: tu nómina no sale de él.'));
     if (!g) o.push(el('p', 'caja', 'Este navegador no puede usar la IA. En iPhone hace falta iOS 26 o más nuevo. El resto de la app funciona igual.'));
     else {
-      const s = el('select'); for (const [k, t] of [['ligera', 'Ligera (recomendada, cerca de 1 GB)'], ['buena', 'Mejor (cerca de 2 GB, necesita un móvil potente)']]) { const x = el('option', '', t); x.value = k; s.append(x); } s.value = (c && c.modelo) || 'ligera';
+      const s = el('select'); for (const [k, t] of [['ligera', 'Ligera (recomendada, baja 0,7 GB)'], ['buena', 'Grande (baja 0,9 GB y gasta más memoria)']]) { const x = el('option', '', t); x.value = k; s.append(x); } s.value = (c && c.modelo) || 'ligera';
       const est = el('div', 'caja', c ? 'La IA está activada.' : 'La IA está apagada.'); est.id = 'estIA';
       const b = bot(c ? 'Cambiar o volver a cargar' : 'Descargar y activar', async () => {
         if (ocupado) return; ocupado = true; b.disabled = true;
-        try { await getLLM(s.value, estadoIA); localStorage.setItem('nom_ia', JSON.stringify({ modelo: s.value })); ocupado = false; aviso('IA activada.'); if (pant === 'ajustes') pinta(); }
-        catch (e) { ocupado = false; b.disabled = false; const x = $('#estIA'); if (x) x.textContent = errIA(e); }
+        try { await getLLM(s.value, estadoIA); localStorage.setItem('nom_ia2', JSON.stringify({ modelo: s.value, cache: modoCache })); ocupado = false; aviso('IA activada.'); if (pant === 'ajustes') pinta(); }
+        catch (e) { ocupado = false; b.disabled = false; const x = $('#estIA'); if (x) x.replaceChildren(el('p', '', errIA(e)), el('p', 's', 'Detalle del fallo (hazle una captura si sigue igual): ' + String(e && e.message || e).slice(0, 220))); }
       });
       o.push(el('label', '', 'Tamaño', s), est, b);
       if (c) o.push(bot('Quitar la IA y liberar espacio', async () => {
         if (!confirm('Se borrará la IA descargada. Si usas la IA del móvil en «Propuesta de mejora», también tendrás que volver a bajarla allí. ¿Seguir?')) return;
-        localStorage.removeItem('nom_ia'); await sueltaIA(); try { const w = await import(WEBLLM); for (const m of Object.values(MODELOS)) for (const q of ['q4f16_1', 'q4f32_1']) try { await w.deleteModelAllInfoInCache(m + '-' + q + '-MLC'); } catch (e) {} } catch (e) {} pinta(); aviso('IA quitada.');
+        localStorage.removeItem('nom_ia2'); await sueltaIA(); try { const w = await import(WEBLLM); for (const m of [...Object.values(MODELOS), 'Qwen2.5-3B-Instruct']) for (const cb of ['cache', 'indexeddb']) for (const q of ['q4f16_1', 'q4f32_1']) try { await w.deleteModelAllInfoInCache(m + '-' + q + '-MLC', { ...w.prebuiltAppConfig, cacheBackend: cb }); } catch (e) {} } catch (e) {} pinta(); aviso('IA quitada.');
       }, 'b mal'));
-      o.push(el('p', 's', 'Descárgala con wifi. La IA puede equivocarse: las cuentas las hace siempre la app.'));
+      o.push(el('p', 's', 'Descárgala con wifi, sin salir de la app ni apagar la pantalla. La IA puede equivocarse: las cuentas las hace siempre la app.'));
     }
     o.push(el('h2', '', 'Tus datos'), el('p', '', 'Se guardan solo las cifras de la nómina, en este móvil. No se guarda tu nombre, tu DNI ni el PDF.'));
-    if (N.length) o.push(bot('Borrar todas las nóminas', async () => { if (!confirm('¿Borrar todas las nóminas de este móvil? No se puede deshacer.')) return; await tx('readwrite', s => s.clear()); localStorage.removeItem('nom_cal'); Object.assign(cal, { sec: 'v', marcas: {}, horas: {}, otros: 0, precio: {}, perfil: {} }); N = []; sel = null; chat = []; ir('inicio'); aviso('Borradas.'); }, 'b mal'));
+    if (N.length) o.push(bot('Borrar todas las nóminas', async () => { if (!confirm('¿Borrar todas las nóminas de este móvil? No se puede deshacer.')) return; await tx('readwrite', s => s.clear()); localStorage.removeItem('nom_cal'); Object.assign(cal, { sec: 'v', marcas: {}, horas: {}, otros: {}, precio: {}, perfil: {} }); N = []; sel = null; chat = []; ir('inicio'); aviso('Borradas.'); }, 'b mal'));
     o.push(el('h2', '', 'Sobre la app'), el('p', 's', 'Es una ayuda para entender la nómina, no un documento oficial. Si algo no te cuadra, pregunta en Recursos Humanos o a tu sindicato. La tabla del convenio es la de centros especiales de empleo de la Comunitat Valenciana de 2026.'));
     return o;
   },
@@ -238,9 +272,8 @@ const P = {
 const sin = () => [el('div', 'vacio', el('h2', '', 'Primero abre una nómina')), bot('Abrir mi nómina (PDF)', pide), bot('Ver un ejemplo', () => { sel = 'ejemplo'; chat = []; pinta(); }, 'b sec')];
 const chips = (ops, val, f, c = '') => { const w = el('div', 'chips ' + c); w.setAttribute('role', 'group'); for (const [v, t] of ops) { const b = bot(t, () => f(v), 'chip ' + v); b.setAttribute('aria-pressed', String(v === val)); w.append(b); } return w; };
 // Puesto y antigüedad: salen de la nómina, y se pueden poner o cambiar a mano
-function puesto(r, y, m, abierto) {
-  const f = cal.perfil, c = r && K.convenio(r), cat = f.cat || (c && c.ok ? c.cat : ''), tri = f.ent ? C.trienios(f.ent, y, m) : c && c.tri, d = el('details', 'caja fila pue');
-  d.append(el('summary', '', el('span', '', cat || (r ? 'Tu puesto y antigüedad' : 'Pon tu puesto'), tri != null ? el('small', '', tri + (tri === 1 ? ' trienio' : ' trienios') + (f.cat || f.ent ? '' : ', según tu nómina')) : null), ico('va')));
+function puesto(r) {
+  const f = cal.perfil, c = r && K.convenio(r), cat = c && c.ok, d = el('div');
   const s = el('select'); s.append(new Option(r && !f.cat && cat ? 'El de mi nómina' : 'Elige tu puesto', '')); for (const k in K.TABLA.f) s.append(new Option(k, k)); s.value = f.cat || '';
   const e = el('input'); e.type = 'month'; e.value = f.ent || ''; e.min = '1960-01'; e.max = f8m(hoy.getFullYear(), hoy.getMonth() + 1); e.placeholder = 'aaaa-mm';
   d.append(el('label', '', 'Tu puesto', s), el('label', '', 'Mes y año en que entraste en la empresa', e), el('p', 's', 'Cada 3 años sumas un trienio. Con la fecha, lo añado solo el mes que te toque.'));
@@ -255,13 +288,13 @@ function puesto(r, y, m, abierto) {
   d.append(bot('Guardar', () => {
     const ent = /^(19|20)\d\d-(0[1-9]|1[0-2])$/.test(e.value) ? e.value : '', otros = [];
     if (!calNom() && !s.value) return aviso('Elige tu puesto.'); if (e.value && !ent) return aviso('Escribe la fecha así: 2015-03.');
-    for (const w of filas.children) { const [n, v] = w.querySelectorAll('input'), x = parseFloat(v.value.replace(',', '.')); if (!v.value.trim() && !n.value.trim()) continue; if (!(x > 0 && x < 3000)) return aviso('Pon la cantidad de «' + (n.value || 'otro plus') + '» o quítalo.'); otros.push({ n: n.value.trim().slice(0, 40) || 'Otro plus', v: x }); }
+    for (const w of filas.children) { const [n, v] = w.querySelectorAll('input'), x = aNum(v.value); if (!v.value.trim() && !n.value.trim()) continue; if (!(x > 0 && x < 3000)) return aviso('Pon la cantidad de «' + (n.value || 'otro plus') + '» o quítalo.'); otros.push({ n: n.value.trim().slice(0, 40) || 'Otro plus', v: x }); }
     cal.perfil = { ...cal.perfil, cat: s.value, ent }; if (!calNom() || cal.perfil.otros || JSON.stringify(otros) !== JSON.stringify(antes)) cal.perfil.otros = otros;
-    cal.precio = {}; guardaCal(); pinta(); scrollTo(0, 0);
+    cal.precio = {}; cal.abierto = false; if (!cal.perfil.maq && !calNom()) cal.perfil.maq = 'o'; guardaCal(); pinta(); scrollTo(0, 0); aviso('Guardado.');
   }));
-  d.open = !!abierto; return d;
+  return [...d.childNodes];
 }
-const maquina = () => el('div', 'caja', el('p', '', el('b', '', '¿Llevas carretilla?')), chips(Object.entries(C.MAQ).map(([k, [n, v]]) => [k, k === 'o' ? 'No, operario' : n + ' +' + v + ' €']), C.maqDe(calNom(), cal.perfil), k => { cal.perfil.maq = k; guardaCal(); pinta(); }),
+const maquina = (c = 'caja') => el('div', c, el('p', '', el('b', '', '¿Llevas carretilla?')), chips(Object.entries(C.MAQ).map(([k, [n, v]]) => [k, k === 'o' ? 'No, operario' : n + ' +' + v + ' €']), C.maqDe(calNom(), cal.perfil), k => { cal.perfil.maq = k; guardaCal(); pinta(true); }),
   el('p', 's', 'Es lo de un mes entero trabajado. Con ERTE baja en proporción.'));
 function fila(x, r) {
   const d = el('details', 'fila'), k = K.CON[x.c], s = el('summary', '', el('span', '', K.nombre(x)), el('b', '', (x.t === 'menos' ? '-' : '') + eur(x.i)), ico('va'));
@@ -277,9 +310,11 @@ function burbuja(m) {
   if (m.cal) d.append(bot('Abrir el calendario', () => { cal.mes = m.cal; ir('calc'); }, ''));
   if (m.aj) d.append(bot('Ver cómo activar la IA', () => ir('ajustes'), '')); return d;
 }
-function pinta() {
-  const pie = pant === 'chat' && actual(); $('#pie').hidden = !pie; M.className = pie ? 'conpie' : '';
+function pinta(quieto) {
+  const alto = scrollY; if (!quieto) { M.classList.remove('entra'); void M.offsetWidth; }
+  const pie = pant === 'chat' && actual(); $('#pie').hidden = !pie; M.className = (pie ? 'conpie' : '') + (quieto ? '' : ' entra');
   M.replaceChildren(...P[pant]()); document.querySelectorAll('nav button').forEach(b => { b.classList.toggle('on', b.dataset.p === pant); b.dataset.p === pant ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  if (quieto) scrollTo(0, alto);
 }
 // Dentro de «Mis apps» (iframe) no se añade historial: allí el «atrás» es del escritorio
 function ir(p) { $('#aviso').hidden = true; if (p !== pant) history[parent === window ? 'pushState' : 'replaceState'](null, '', '#' + p); pant = p; pinta(); scrollTo(0, 0); if (p === 'chat') abajo(); }
@@ -293,9 +328,9 @@ function futuro(q) {
   const s = K.norma(q), paga = /cobrare|voy a cobrar|me pagaran|me van a pagar|cobraria/.test(s) && !/\d+ dias?|dias? .*\d/.test(s), dias = /(que|cuales|cuando|calendario|cuant).*(erte|parada)|(parada|calendario).*(erte|ford|enero|mes)/.test(s) && !/fin(es)? de semana|cuenta/.test(s);
   if (!paga && !dias) return null;
   const i = L.MESES.findIndex(x => s.includes(x)), hm = hoy.getMonth() + 1; if (dias && !paga && i < 0 && !/parada|calendario|mes que viene|proximo/.test(s)) return null;
-  const [y, m] = i < 0 ? cal.mes : [+(s.match(/20[23]\d/) || [hoy.getFullYear() + (i + 1 < hm ? 1 : 0)])[0], i + 1], de = L.MESES[m - 1] + ' de ' + y, p = C.PARADAS[f8m(y, m)];
+  const [y, m] = i < 0 ? (/este mes/.test(s) ? [hoy.getFullYear(), hm] : /mes que viene|proximo mes|mes siguiente/.test(s) ? [hoy.getFullYear() + (hm === 12), hm % 12 + 1] : cal.mes) : [+(s.match(/20[23]\d/) || [hoy.getFullYear() + (i + 1 < hm ? 1 : 0)])[0], i + 1], de = L.MESES[m - 1] + ' de ' + y, p = C.PARADAS[f8m(y, m)];
   if (dias && !paga) { if (N.some(x => x.anyo === y && x.mes === m)) return null; if (!p) return { t: `Aún no tengo las paradas de ${de}.` }; const v = [...p.total, ...p.veh].sort((a, b) => a - b); return { t: `Paradas de **${de}** en Ford:\n• Montaje de vehículos: ${v.join(', ')} (${v.length} días)\n• Motores: ${p.total.join(', ')} (${p.total.length} días)\n${p.ind.length ? `• Jornada industrial, que también es ERTE: ${p.ind.join(' y ')}\n` : ''}\nSon las de la planta. Las tuyas pueden cambiar: pregunta a tu encargado.\n\nFuente: ${p.fuente}.`, cal: [y, m] }; }
-  const x = C.cobrare(calBase(y, m), y, m, { ...cal, precio: cal.precio[y] });
+  const x = C.cobrare(calBase(y, m), y, m, { ...cal, otros: cal.otros[f8m(y, m)] || 0, precio: cal.precio[y] });
   return { t: `En **${de}** la empresa te pagaría unos **${eur(x.neto)}**, con ${x.erte} días de ERTE` + (x.h ? ` y ${x.h} horas extra` : '') + '. Lo del SEPE va aparte.\n\n' + (!p ? 'Aún no tengo las paradas de ese mes. ' : cal.sec ? `He usado las paradas de **${cal.sec === 'v' ? 'Montaje de vehículos' : 'Motores'}**. ` : 'Solo cuento el ERTE que has marcado tú. ') + 'Repasa los días en el calendario para que salga más exacto.', cal: [y, m] };
 }
 async function pregunta(q) {
@@ -305,35 +340,47 @@ async function pregunta(q) {
   if (!cfg() || !navigator.gpu) { chat.push({ t: 'Eso no lo sé contestar yo solo. Prueba con otras palabras, o activa la IA del móvil en Ajustes.', aj: 1 }); ir('chat'); return; }
   const m = { t: '', ia: 1 }; chat.push(m); ir('chat'); ocupado = true;
   const cuadro = () => { const x = [...document.querySelectorAll('.m.el')].at(-1); if (pant === 'chat' && x && chat.at(-1) === m) x.replaceWith(burbuja(m)); };
-  try {
-    const e = await getLLM(cfg().modelo, (t) => { m.t = t; cuadro(); }), ctx = K.contexto(r, todas); m.t = 'Pensando…'; cuadro(); let s = '';
+  // Al salir de la app, el iPhone puede quitarle la memoria a la IA: si falla, se carga otra vez y se repite
+  for (let vez = 0; vez < 2; vez++) try {
+    const e = await getLLM(cfg().modelo, t => { m.t = t; cuadro(); }, true), ctx = K.contexto(r, todas); m.t = 'Pensando…'; cuadro(); let s = '', ult = 0;
     const st = await e.chat.completions.create({ stream: true, temperature: .2, max_tokens: 160, messages: [{ role: 'system', content: K.REGLAS_IA + '\n\nDATOS:\n' + ctx }, { role: 'user', content: q }] });
-    for await (const c of st) { s += c.choices[0]?.delta?.content || ''; if (s) { m.t = s; cuadro(); } }
-    m.t = s.trim() || 'No me ha salido la respuesta. Prueba otra vez.'; m.raras = K.cifrasRaras(m.t, ctx + ' ' + q);
-  } catch (e) { m.ia = 0; m.t = errIA(e); }
+    for await (const c of st) { s += c.choices[0]?.delta?.content || ''; if (s && Date.now() - ult > 120) { ult = Date.now(); m.t = s; cuadro(); } }
+    m.t = s.trim() || 'No me ha salido la respuesta. Prueba otra vez.'; m.raras = K.cifrasRaras(m.t, ctx + ' ' + q); break;
+  } catch (e) { await sueltaIA(); if (vez || /noesta|nogpu/.test(e.message)) { m.ia = 0; m.t = errIA(e); if (/noesta/.test(e.message)) m.aj = 1; } }
   ocupado = false; cuadro();
 }
 $('#pie form').onsubmit = e => { e.preventDefault(); if (ocupado) return aviso('Espera a que termine de contestar.'); const v = $('#q').value; $('#q').value = ''; $('#q').blur(); pregunta(v); };
 
 // ───── IA del móvil (WebLLM). El navegador guarda el modelo; nada de la nómina sale del móvil
-const cfg = () => { try { const c = JSON.parse(localStorage.getItem('nom_ia')); return c && MODELOS[c.modelo] ? c : null; } catch (e) { return null; } };
+const cfg = () => { try { const c = JSON.parse(localStorage.getItem('nom_ia2')); return c && MODELOS[c.modelo] ? c : null; } catch (e) { return null; } };
 let llm = null, llmP = null, llmId = '';
 async function sueltaIA() { if (llm) try { await llm.unload(); } catch (e) {} llm = llmP = null; llmId = ''; }
 const estadoIA = (t, p) => { const x = $('#estIA'); if (!x) return; const b = el('progress'); b.max = 1; b.value = p || 0; x.replaceChildren(el('p', '', t), b); };
-async function getLLM(mod, dice) {
+let modoCache = (cfg() || {}).cache || 'cache';
+async function getLLM(mod, dice, soloSiEsta) {
   const ad = await navigator.gpu.requestAdapter(); if (!ad) throw new Error('nogpu');
   const id = MODELOS[mod] + '-' + (ad.features.has('shader-f16') ? 'q4f16_1' : 'q4f32_1') + '-MLC';
   if (llmP && llmId === id) return llmP;
   await sueltaIA(); llmId = id; dice('Preparando la IA…', 0);
-  llmP = (async () => { const w = await import(WEBLLM); llm = await w.CreateMLCEngine(id, { initProgressCallback: p => { const baja = /^Fetching/i.test(p.text || ''); dice((baja ? 'Descargando la IA (solo la primera vez)… ' : 'Cargando la IA… ') + Math.round((p.progress || 0) * 100) + ' %', p.progress); } }); return llm; })();
+  llmP = (async () => {
+    const w = await import(WEBLLM), conf = () => ({ ...w.prebuiltAppConfig, cacheBackend: modoCache });
+    if (soloSiEsta && !await w.hasModelInCache(id, conf())) throw new Error('noesta');
+    let luz = null; try { luz = await navigator.wakeLock?.request('screen'); } catch (e) {}      // si se apaga la pantalla, se corta la descarga
+    const carga = async () => llm = await w.CreateMLCEngine(id, { appConfig: conf(), initProgressCallback: p => { const baja = /^Fetching/i.test(p.text || ''); dice((baja ? 'Descargando la IA (solo la primera vez)… ' : 'Cargando la IA… ') + Math.round((p.progress || 0) * 100) + ' %', p.progress); } }, { context_window_size: 2048 });
+    try { return await carga(); }
+    catch (e) { if (soloSiEsta || /memory|OOM|lost|alloc|limit|quota|GPU|Instance|Device/i.test(String(e && e.message || e))) throw e; modoCache = modoCache === 'cache' ? 'indexeddb' : 'cache'; dice('Reintentando de otra forma…', 0); return await carga(); }   // otro sitio donde guardarla
+    finally { luz?.release?.().catch(() => {}); }
+  })();
   try { return await llmP; } catch (e) { await sueltaIA(); throw e; }
 }
 function errIA(e) {
   const m = String(e && e.message || e);
   if (/nogpu/.test(m)) return 'Este móvil no puede usar la IA. El resto de la app funciona igual.';
-  if (/memory|OOM|lost|alloc/i.test(m)) return 'El móvil se ha quedado sin memoria para la IA. Cierra otras apps o usa la versión ligera.';
+  if (/noesta/.test(m)) return 'La IA ya no está en el móvil: el iPhone a veces la borra para hacer sitio. Puedes bajarla otra vez en Ajustes.';
+  if (/limit|feature/i.test(m)) return 'Este móvil o esta versión del sistema no llega para la IA. Actualiza el iPhone y prueba otra vez. El resto de la app funciona igual.';
+  if (/memory|OOM|lost|alloc|Instance ref/i.test(m)) return 'El móvil se ha quedado sin memoria para la IA. Cierra otras apps o usa la versión ligera.';
   if (/quota|storage|space/i.test(m)) return 'No hay espacio libre para guardar la IA.';
-  if (/fetch|network|import|load/i.test(m)) return 'No se ha podido descargar la IA. Mira la conexión y prueba otra vez.';
+  if (/fetch|network|import|load failed/i.test(m)) return 'No se ha podido descargar la IA. Mira la conexión y prueba otra vez.';
   return 'La IA ha fallado. Prueba otra vez.';
 }
 
@@ -348,7 +395,12 @@ try { bd = await abreBd(); N = await tx('readonly', s => s.getAll()) || []; orde
 if (P[location.hash.slice(1)]) pant = location.hash.slice(1);
 pinta();
 navigator.storage?.persist?.().catch(() => {});
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  // La app se abre con lo guardado (rápido y sin cobertura). Si hay versión nueva, se recarga sola solo si acabas de abrirla
+  const habia = !!navigator.serviceWorker.controller, t0 = Date.now(); let tocado = false; addEventListener('pointerdown', () => tocado = true, { once: true });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!habia) return; if (!tocado && Date.now() - t0 < 15000) location.reload(); else aviso('Hay una versión nueva. Cierra la app y ábrela otra vez.'); });
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+}
 </script>
 </body>
 </html>

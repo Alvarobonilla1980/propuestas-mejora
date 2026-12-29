@@ -1,6 +1,6 @@
 // Lo que la app sabe de nóminas: explicación de cada concepto y respuestas con las cuentas hechas (sin IA).
 // Los textos usan **negrita** y saltos de línea; siempre se pintan como texto, nunca como HTML.
-import { MESES, TIPOS, PROPORCIONAL, r2, dias, diasMes, suma, hay, cotiza, conBaja, comprobar } from './lector.js?v=2';
+import { MESES, TIPOS, PROPORCIONAL, r2, dias, diasMes, suma, hay, cotiza, conBaja, comprobar } from './lector.js?v=3';
 
 export const eur = x => { const [a, b] = Math.abs(x).toFixed(2).split('.'); return (x < 0 ? '-' : '') + a.replace(/\B(?=(\d{3})+$)/g, '.') + ',' + b + ' €'; };
 export const pc = x => String(r2(x)).replace('.', ',') + ' %';
@@ -34,8 +34,8 @@ export const CON = {
   '9AT2': { n: 'Ajuste de meses anteriores', q: 'Te quitan algo que te habían adelantado otro mes.' },
   '/561': { n: 'Adelanto para otro mes', q: 'La empresa te lo adelanta este mes y te lo descontará más adelante.' },
   '1431': { n: 'Complemento de la empresa por el ERTE', q: 'Un dinero que añade la empresa para compensar parte de lo que pierdes con el ERTE. No paga Seguridad Social.' },
-  'PC10': { n: 'Complemento por baja', q: 'Lo que añade la empresa cuando estás de baja médica.' },
-  'PA20': { n: 'Pago por baja (accidente o enfermedad profesional)', q: 'Lo que cobras por estar de baja. Lo adelanta la empresa.' },
+  'PC10': { n: 'Complemento por baja', q: 'Lo que cobras por los días de baja médica: más o menos el 75 % de un día normal, desde el primer día (artículo 118 del convenio).' },
+  'PA20': { n: 'Pago por baja (accidente o enfermedad profesional)', q: 'Lo que cobras por los días de baja: más o menos el 75 % de un día normal, desde el día siguiente al accidente. Lo adelanta la empresa.' },
   '/3P3': { n: 'Lo que te paga la Seguridad Social', q: 'Solo es información: ese dinero te llega aparte, por ejemplo en el permiso por nacimiento.' },
   '1804': { n: 'Horas no pagadas', q: 'Horas que faltaste y no se pagan. Por eso sale restando.' },
   '/398': { n: 'Seguridad Social', q: 'Tu parte para la sanidad, la jubilación, el paro y la formación.' },
@@ -55,10 +55,10 @@ export const TABLA = { anyo: 2026, f: { 'Jefe/a de administración': [1785.72, 4
   'Oficial administrativo/a de 1ª': [1306.71, 36.58], 'Oficial administrativo/a de 2ª': [1276.06, 32.65], 'Auxiliar administrativo/a': [1273.01, 30.13],
   'Técnico/a ayudante': [1453.36, 38.18], 'Oficial de 2ª': [1278.14, 32.64], 'Conductor/a': [1275.04, 32.75] } };
 export function convenio(r) {
-  if (r.anyo !== TABLA.anyo) return null;
+  if (r.anyo !== TABLA.anyo && r.anyo !== 2027) return null;
   const b = (r.conceptos.find(x => x.c === '1000') || {}).v, a = (r.conceptos.find(x => x.c === '1001') || {}).v;
   if (!b) return null;
-  const c = Object.entries(TABLA.f).filter(([, v]) => Math.abs(v[0] - b) < .01);
+  const c = Object.entries(TABLA.f).filter(([k, v]) => Math.abs(v[0] - b) < .01 || (r.anyo === 2027 && /^Operario/.test(k) && Math.abs(v[0] * (1 + SMI_2027 / 100) - b) < .02));
   if (!c.length) return { ok: false, base: b };
   for (const [k, v] of c) { const t = a ? a / v[1] : 0; if (Math.abs(t - Math.round(t)) < .002) return { ok: true, cat: k, base: b, tri: Math.round(t), ant: a || 0, vt: v[1] }; }
   return { ok: true, cat: c.map(x => x[0]).join(' / '), base: b, tri: null, ant: a };
@@ -84,14 +84,17 @@ export function extra2027(r) {
 }
 // Días que cuentan como ERTE en una semana de lunes a viernes
 export const erteSemana = d => d >= 3 ? d + 2 : d;
-export function simula(r, { erte = 0, horas = 0, precio = PRECIO_HORA, otros = 0, ss: tipo } = {}, N = diasMes(r)) {
-  const k = Math.max(0, N - erte) / N, val = {}, nom = {};
+export const PAGO_BAJA = .75;
+export function simula(r, { erte = 0, horas = 0, precio = PRECIO_HORA, otros = 0, ss: tipo, baja = 0 } = {}, N = diasMes(r)) {
+  const k = Math.max(0, N - erte - baja) / N, val = {}, nom = {};
   for (const x of r.conceptos) if ((x.fijo || PROPORCIONAL.includes(x.c)) && x.v) { val[x.c] = Math.max(val[x.c] || 0, x.v); nom[x.c] = x.fijo ? x.n : nombre(x); }
   const paga = r2(((val['1000'] || 0) + (val['1001'] || 0)) / 6 * k), partes = Object.keys(val).map(c => [nom[c], r2(val[c] * k)]);
   const base = partes.reduce((s, x) => s + x[1], 0); partes.push(['Paga extra repartida', paga]);
-  const bruto = base + paga + horas * precio + otros, ir = r.conceptos.find(x => x.c === '/401'), ss = tipo || TIPOS[r.anyo] || 6.5;
-  const quitaSS = bruto * ss / 100, quitaIR = ir && ir.u ? bruto * ir.u / 100 : 0;
-  return { partes, fijo: r2(base + paga), horas: r2(horas * precio), bruto: r2(bruto), ss: r2(quitaSS), irpf: r2(quitaIR), neto: r2(bruto - quitaSS - quitaIR), k, N };
+  // Baja: 75 % de lo de un día entero (artículo 118). La Seguridad Social se paga por el día entero
+  const lleno = Object.values(val).reduce((s, v) => s + v, 0) + ((val['1000'] || 0) + (val['1001'] || 0)) / 6, dia = lleno / N, pagoBaja = r2(dia * PAGO_BAJA * baja);
+  const bruto = base + paga + horas * precio + otros + pagoBaja, ir = r.conceptos.find(x => x.c === '/401'), ss = tipo || TIPOS[r.anyo] || 6.5;
+  const quitaSS = (bruto - pagoBaja + dia * baja) * ss / 100, quitaIR = ir && ir.u ? bruto * ir.u / 100 : 0;
+  return { partes, baja: pagoBaja, fijo: r2(base + paga), horas: r2(horas * precio), bruto: r2(bruto), ss: r2(quitaSS), irpf: r2(quitaIR), neto: r2(bruto - quitaSS - quitaIR), k, N };
 }
 
 // ───── Comparar dos meses. Devuelve los cambios de más a menos importantes
@@ -145,8 +148,8 @@ function irpf(r) {
     + '\n\nSi has estado en ERTE, para Hacienda tienes **dos pagadores**: la empresa y el SEPE. Puede que tengas que hacer la declaración aunque no te quiten nada. El límite cambia cada año: míralo en la Agencia Tributaria.';
 }
 function extra(r) {
-  const x = r.conceptos.filter(y => y.c === '1291'), t = suma(r, '1291'), h = t / PRECIO_HORA;
-  let s = x.length ? `En ${mesDe(r)} cobraste **${eur(t)}** de horas extra (en la nómina pone «Plus Complementario»).` + (Math.abs(h - Math.round(h)) < .01 ? ` Salen **${plural(Math.round(h), 'hora', 'horas')}** a ${eur(PRECIO_HORA)}.` : '') : `En ${mesDe(r)} **no salen horas extra**. Si hiciste, puede que te las paguen el mes siguiente.`;
+  const x = r.conceptos.filter(y => y.c === '1291'), t = suma(r, '1291'), pr = r.anyo >= 2027 ? extra2027(r) || PRECIO_HORA : PRECIO_HORA, h = t / pr;
+  let s = x.length ? `En ${mesDe(r)} cobraste **${eur(t)}** de horas extra (en la nómina pone «Plus Complementario»).` + (Math.abs(h - Math.round(h)) < .01 ? ` Salen **${plural(Math.round(h), 'hora', 'horas')}** a ${eur(pr)}.` : '') : `En ${mesDe(r)} **no salen horas extra**. Si hiciste, puede que te las paguen el mes siguiente.`;
   return s + '\n\n**En 2027:** ' + textoExtra(r) + '\n\nRecuerda: según el artículo 37 del convenio, las personas con discapacidad que trabajan en un centro especial de empleo no pueden hacer horas extraordinarias. Si tienes dudas, pregunta a tu sindicato.';
 }
 function paga(r) {
@@ -161,6 +164,7 @@ function atrasos(r) {
 }
 function conv(r) {
   const c = convenio(r);
+  if (r.anyo === 2027 && c && !c.ok) return `Tu sueldo base entero es ${eur(c.base)}. Todavía no tengo la tabla del convenio de 2027 para compararlo. Pregunta a tu sindicato.`;
   if (!c) return 'Solo tengo la tabla del convenio de **2026** (centros especiales de empleo de la Comunitat Valenciana). Abre una nómina de ese año y lo compruebo.';
   if (!c.ok) return `Tu sueldo base entero es ${eur(c.base)} y **no coincide con ninguna categoría de la tabla de 2026**.` + (r.mes < 9 ? '\n\nHasta agosto es normal: la tabla nueva se publicó el 21 de agosto y la diferencia llega después como atrasos.' : '\n\nPuede ser otra categoría, otro convenio o una jornada más corta. Pregunta en Recursos Humanos o a tu sindicato.');
   return `**Sí, coincide con la tabla de 2026.** Tu sueldo base entero es ${eur(c.base)}, el de «${c.cat}».` + (c.tri ? `\n\nTu antigüedad (${eur(c.ant)}) son **${plural(c.tri, 'trienio', 'trienios')}** de ${eur(c.vt)}. Cada trienio son 3 años.` : '') + '\n\nEsto no comprueba los pluses, solo sueldo base y antigüedad.';
@@ -201,6 +205,11 @@ function subida(r) {
 }
 const TEMAS = [
   ['negar', /negar|obliga|despid|despedir|baja voluntaria|denunci/, () => 'Eso es un tema legal y no te lo puedo decir seguro. Pregunta a tu sindicato o a tu delegado antes de decidir nada.'],
+  ['companero', /companer|\botros? cobran?|mas que yo/, () => 'Dos personas del mismo puesto pueden cobrar distinto por:\n• La **antigüedad** (los trienios).\n• Los **pluses**: carretilla, puesto, noches…\n• Los **días de ERTE** o de baja.\n• Las **horas extra**.\n• El **IRPF**, que depende de la familia y del sueldo.\n\nComparad línea por línea en «Mi nómina».'],
+  ['tarde', /(pag|cobr).*(tarde|retras)|retras.*(pag|nomina)|no me han pagado/, () => 'La ley dice que la nómina se paga puntualmente, en la fecha acordada o la de costumbre. Si se retrasa, pregunta en Recursos Humanos y, si no lo arreglan, a tu sindicato.'],
+  ['mal', /pagado mal|esta mal|me falta|faltan? (horas|dinero|un plus)|reclam/, r => cuadra(r) + '\n\n**Si crees que falta algo:**\n1. Apunta qué días y horas son.\n2. Díselo a Recursos Humanos por escrito.\n3. Si no te contestan, ve a tu sindicato. No lo dejes: para reclamar dinero suele haber un año.'],
+  ['mayor', /(que|cual|cosa).*(mas dinero|mas me (da|suma)|mas gano)/, r => { const x = r.conceptos.filter(y => y.t === 'mas').sort((a, b) => b.i - a.i)[0]; return `Lo que más dinero te da es **${nombre(x).toLowerCase()}**: ${eur(x.i)}.`; }],
+  ['nomina', /que es (una|la) nomina/, r => 'La nómina es el papel que explica cuánto te paga la empresa y por qué. Tiene tres partes: lo que **ganas**, lo que te **quitan** y lo que te **llega al banco**.\n\n' + resumen(r)],
   ['resumen', /explic\w* (la|mi|esta) nomina|resum|no entiendo (la|mi|esta|nada)|como a un nino/, resumen],
   ['derecho', /(cuant|dias).*vacaciones.*(corresponde|tengo|tocan|derecho|al ano)/, () => 'En los centros especiales de empleo, el convenio da **un mes** de vacaciones al año, mejor en verano, y **6 días laborables** más repartidos en el año (artículo 116). Además hay **3 días de asuntos propios** (artículo 117).'],
   ['gva', /\bgva\b|generalitat|ayuda.*(erte|conselleria)/, () => ACUERDO.gva + FUENTE],
@@ -247,7 +256,7 @@ export function responde(preg, r, todas) {
   const q = norma(preg).replace(/[¿?¡!]/g, ' ').replace(/\s+/g, ' ').trim();
   const d = q.match(/(\d{1,2})\s*dias?.*\berte\b|\berte\b.*?(\d{1,2})\s*dias?/);
   if (d && /\bsi\b|cobrari|cuanto|que pasa/.test(q)) return { k: 'simula', t: siErte(r, +(d[1] || d[2])) };
-  for (const [k, re, f] of TEMAS) if (!/horas? extra/.test(q) && ['negar', 'resumen', 'derecho', 'gva', 'finde', 'propios', 'smi', '85', '2027'].includes(k) && re.test(q)) return { k, t: f(r, todas) };
+  for (const [k, re, f] of TEMAS) if (!/horas? extra/.test(q) && ['companero', 'tarde', 'mal', 'mayor', 'nomina', 'negar', 'resumen', 'derecho', 'gva', 'finde', 'propios', 'smi', '85', '2027'].includes(k) && re.test(q)) return { k, t: f(r, todas) };
   const al = Object.entries(ALIAS).find(([, re]) => re.test(q)), pide = /que es|que son|que significa|explica|para que|porque sale|por que sale/.test(q);
   if (al && (pide || !/menos|convenio|trienio/.test(q)) && !/vacacion/.test(q)) return { k: al[0], t: concepto(al[0], r) };
   for (const [k, re, f] of TEMAS) if (re.test(q)) return { k, t: f(r, todas) };
@@ -260,7 +269,7 @@ export function contexto(r, todas) {
   p.push(`Nómina de ${mesDe(r)}. Cobra (neto): ${eur(r.neto)}. Ganado antes de descuentos: ${eur(r.devengado)}. Descuentos: ${eur(r.deducciones)}.`);
   p.push('Conceptos:\n' + r.conceptos.map(x => `- ${x.t === 'menos' ? 'Quitan' : x.t === 'info' ? 'Informativo' : 'Ganas'} ${nombre(x)}: ${eur(x.i)}. ${(CON[x.c] || {}).q || ''}`).join('\n'));
   p.push([erte(r), paga(r), irpf(r), a ? porque(r, todas) : '', 'Acuerdo del ERTE para 2027: ' + Object.values(ACUERDO).join(' ')].join('\n').replace(/\*\*/g, ''));
-  return p.join('\n').slice(0, 5200);
+  return p.join('\n').slice(0, 3400);
 }
 export const REGLAS_IA = 'Eres el ayudante de la app «Mi nómina fácil». Explicas nóminas de España a un trabajador que no sabe de números. Responde en español, en 2 o 3 frases cortas y sencillas, sin tecnicismos. Usa SOLO los datos de abajo. No hagas cuentas ni inventes cifras, leyes o plazos. Si la respuesta no está en los datos, di: «Eso no lo sé seguro. Pregúntalo en Recursos Humanos o a tu sindicato».';
 // Cifras en euros que dice la IA y no están en los datos
