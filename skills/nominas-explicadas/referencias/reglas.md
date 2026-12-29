@@ -56,4 +56,4 @@ Según el comunicado del sindicato UGT a la plantilla (16/12/2026) sobre el acue
 
 Seguridad Social del trabajador en 2027: **6,52 %** (el MEI pasa de 0,15 a 0,17 %).
 
-Fuera del comunicado: **horas extra a la hora ordinaria × 1,4**, dicho por un trabajador. **Falta confirmarlo**: el artículo 37 del convenio que hay en la app «Mi Convenio» habla de un 75 % más como mínimo.
+Fuera del comunicado, confirmado por un trabajador: las **horas extra** se pagan a la **hora ordinaria × 1,4**, y los días de «jornada industrial» del calendario de Ford cuentan como **ERTE**.

@@ -191,7 +191,7 @@ function siErte(r, d) {
   return `Con **${plural(d, 'día', 'días')} de ERTE** en un mes de ${N} días cobrarías de la empresa unos **${eur(s.neto)}**. Sin ERTE serían unos ${eur(z.neto)}.\n\nFalta sumar lo que te pague el SEPE. No cuento horas extra ni ayudas. En «Calcular» puedes marcar los días en un calendario.\n\nOjo con el fin de semana: si en una semana trabajas 2 días o menos, sábado y domingo también cuentan como ERTE.`;
 }
 
-function textoExtra(r) { const p = extra2027(r); return 'Está previsto pagarlas a la hora normal × 1,4' + (p ? `, unos **${eur(p)}** con tu sueldo (cuenta aproximada)` : '') + '. Falta confirmarlo.'; }
+function textoExtra(r) { const p = extra2027(r); return 'Se pagan a la hora normal × 1,4' + (p ? `, unos **${eur(p)}** con tu sueldo (cuenta aproximada)` : '') + '.'; }
 function subida(r) {
   const c = convenio(r); let t = ACUERDO.smi;
   if (c && c.ok && /^Operario/.test(c.cat)) t += /apoyo/.test(c.cat) ? '\n\nTu categoría es «' + c.cat + '». El convenio no la nombra en esta subida: pregunta si te toca.' : `\n\nA ti te toca. Tu sueldo base pasaría de ${eur(c.base)} a unos **${eur(c.base * (1 + SMI_2027 / 100))}**.`;

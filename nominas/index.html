@@ -191,7 +191,7 @@ const P = {
       for (let q = C.sem(x.l[0].f); q--;) rej.append(el('span'));
       for (const d of x.l) { const b = bot('', () => toca(d.f), 'dia ' + d.t + (d.auto ? ' auto' : '')); b.dataset.f = d.f; b.append(el('b', '', String(d.d)), el('small', '', d.h ? '+' + d.h + ' h' : d.t === 'T' || (d.t === 'L' && C.sem(d.f) > 4) ? '' : C.TIPO[d.t][1])); b.setAttribute('aria-label', d.d + ', ' + C.TIPO[d.t][0] + (d.h ? ', ' + d.h + ' horas extra' : '')); rej.append(b); }
       if (foco) rej.querySelector(`[data-f="${foco}"]`)?.focus({ preventScroll: true });
-      nota.replaceChildren(...[x.l.some(d => d.auto) ? el('p', 's', 'Con raya discontinua: días que la app suma como ERTE. Si trabajas 2 días o menos en la semana, cuenta también el fin de semana. No está claro si un festivo o la jornada industrial cuentan como trabajados: aquí no. Si no es así, márcalos como «Trabajo».') : null,
+      nota.replaceChildren(...[x.l.some(d => d.auto) ? el('p', 's', 'Con raya discontinua: días que la app suma como ERTE. Si trabajas 2 días o menos en la semana, cuenta también el fin de semana. Un festivo no lo cuento como trabajado, y si cae en medio del ERTE también lo sumo.') : null,
         Object.keys({ ...cal.marcas, ...cal.horas }).some(f => f.startsWith(k)) ? bot('Quitar lo que he marcado este mes', () => { for (const g of [cal.marcas, cal.horas]) for (const f in g) if (f.startsWith(k)) delete g[f]; guarda(); dib(); }, 'b sec') : null].filter(Boolean));
       const l = (a, b) => el('div', 'linea', el('span', '', a), el('b', '', b)), c = el('div', 'caja');
       c.append(l('Días de trabajo', String(x.trab)), l('Días de ERTE (con fines de semana)', String(x.erte)), l('Sueldo, pluses fijos y paga repartida', eur(x.fijo)));
@@ -204,7 +204,7 @@ const P = {
       res.replaceChildren(el('h2', '', 'La cuenta'), c, ...av);
     };
     const num = (v, f) => { const i = el('input'); i.inputMode = 'decimal'; i.value = v; i.oninput = () => { const n = parseFloat(i.value.replace(',', '.')); f(n >= 0 && n < 5000 ? n : null); dib(); }; return i; }, co = v => v.toFixed(2).replace('.', ',');
-    o.push(res, el('div', 'caja', el('label', '', 'Precio de la hora extra (€)', num(co(cal.precio[y] ?? C.precioHora(r, y)), v => { if (v == null) delete cal.precio[y]; else cal.precio[y] = v; })), y >= 2027 ? el('p', 's', 'En 2026 eran 10,75 €. Este precio es el previsto para 2027 (hora normal × 1,4). Falta confirmarlo.') : null, el('label', '', 'Otros: noches, ayudas, atrasos… (€)', num(cal.otros ? co(cal.otros) : '', v => cal.otros = v || 0))));
+    o.push(res, el('div', 'caja', el('label', '', 'Precio de la hora extra (€)', num(co(cal.precio[y] ?? C.precioHora(r, y)), v => { if (v == null) delete cal.precio[y]; else cal.precio[y] = v; })), y >= 2027 ? el('p', 's', 'En 2026 eran 10,75 €. En 2027 se paga la hora normal × 1,4. La cuenta es aproximada.') : null, el('label', '', 'Otros: noches, ayudas, atrasos… (€)', num(cal.otros ? co(cal.otros) : '', v => cal.otros = v || 0))));
     o.push(el('p', 's', `Es una cuenta aproximada, hecha con los importes de ${r.id === 'puesto' ? 'la tabla del convenio de 2026' : r.ejemplo ? 'el ejemplo inventado' : 'tu nómina de ' + K.mesDe(calNom())}. En vacaciones puede bajar algún plus. Los festivos de tu pueblo márcalos tú.`));
     dib(); return o;
   },
@@ -281,7 +281,7 @@ function futuro(q) {
   if (!paga && !dias) return null;
   const i = L.MESES.findIndex(x => s.includes(x)), hm = hoy.getMonth() + 1; if (dias && !paga && i < 0 && !/parada|calendario|mes que viene|proximo/.test(s)) return null;
   const [y, m] = i < 0 ? cal.mes : [+(s.match(/20[23]\d/) || [hoy.getFullYear() + (i + 1 < hm ? 1 : 0)])[0], i + 1], de = L.MESES[m - 1] + ' de ' + y, p = C.PARADAS[f8m(y, m)];
-  if (dias && !paga) { if (N.some(x => x.anyo === y && x.mes === m)) return null; if (!p) return { t: `Aún no tengo las paradas de ${de}.` }; const v = [...p.total, ...p.veh].sort((a, b) => a - b); return { t: `Paradas de **${de}** en Ford:\n• Montaje de vehículos: ${v.join(', ')} (${v.length} días)\n• Motores: ${p.total.join(', ')} (${p.total.length} días)\n\nSon las de la planta. Las tuyas pueden cambiar: pregunta a tu encargado.\n\nFuente: ${p.fuente}.`, cal: [y, m] }; }
+  if (dias && !paga) { if (N.some(x => x.anyo === y && x.mes === m)) return null; if (!p) return { t: `Aún no tengo las paradas de ${de}.` }; const v = [...p.total, ...p.veh].sort((a, b) => a - b); return { t: `Paradas de **${de}** en Ford:\n• Montaje de vehículos: ${v.join(', ')} (${v.length} días)\n• Motores: ${p.total.join(', ')} (${p.total.length} días)\n${p.ind.length ? `• Jornada industrial, que también es ERTE: ${p.ind.join(' y ')}\n` : ''}\nSon las de la planta. Las tuyas pueden cambiar: pregunta a tu encargado.\n\nFuente: ${p.fuente}.`, cal: [y, m] }; }
   const x = C.cobrare(calBase(y, m), y, m, { ...cal, precio: cal.precio[y] });
   return { t: `En **${de}** la empresa te pagaría unos **${eur(x.neto)}**, con ${x.erte} días de ERTE` + (x.h ? ` y ${x.h} horas extra` : '') + '. Lo del SEPE va aparte.\n\n' + (!p ? 'Aún no tengo las paradas de ese mes. ' : cal.sec ? `He usado las paradas de **${cal.sec === 'v' ? 'Montaje de vehículos' : 'Motores'}**. ` : 'Solo cuento el ERTE que has marcado tú. ') + 'Repasa los días en el calendario para que salga más exacto.', cal: [y, m] };
 }

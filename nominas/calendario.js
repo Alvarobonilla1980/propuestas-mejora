@@ -2,7 +2,7 @@
 import { r2, TIPOS } from './lector.js?v=1';
 import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=1';
 
-// Paradas publicadas. Un mes por entrada: total = para todo; veh = solo Vehículos y auxiliares; ind = jornada industrial.
+// Paradas publicadas. Un mes por entrada: total = para todo; veh = solo Vehículos y auxiliares; ind = jornada industrial, que en esta empresa es ERTE para todos (dicho por un trabajador).
 // Enero de 2027: UGT-Ford Informa del 16/12/2026 (acta del ERTE).
 export const PARADAS = {
   '2027-01': { total: [7, 8, 18], veh: [11, 12, 13, 14, 15, 19, 25], ind: [4, 5], fuente: 'UGT-Ford Informa, 16/12/2026' },
@@ -23,7 +23,7 @@ export function base(f, sec) {
   if ((FESTIVOS[f.slice(0, 4)] || FIJOS).includes(f.slice(5))) return 'F';
   if (sem(f) > 4) return 'L';
   if (p && sec && (p.total.includes(d) || (sec === 'v' && p.veh.includes(d)))) return 'E';
-  if (p && sec && p.ind.includes(d)) return 'L';
+  if (p && sec && p.ind.includes(d)) return 'E';
   return 'T';
 }
 // Cómo queda un día. auto = la app lo cuenta como ERTE por las reglas, no porque esté marcado
