@@ -54,6 +54,13 @@ input,select{border:1px solid var(--linea);background:var(--papel);border-radius
 label{display:block;font-weight:600;margin-bottom:12px}label input,label select{margin-top:5px;font-weight:400}
 .mm{display:flex;align-items:center;gap:10px;margin:5px 0 14px}.mm button{width:52px;height:50px;border-radius:12px;background:var(--claro);color:var(--pri);font-size:26px;text-align:center}.mm output{flex:1;text-align:center;font-size:24px;font-weight:700}
 .linea{display:flex;justify-content:space-between;gap:10px;padding:6px 0}.linea b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.chip{min-height:44px;padding:8px 13px;border-radius:12px;border:2px solid var(--linea);font-weight:600;font-size:16px}.chip[aria-pressed=true]{border-color:var(--pri);background:var(--claro)}
+.pin .chip::before{content:"";display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:7px;vertical-align:-1px;background:var(--c,var(--linea));border:1px solid rgba(0,0,0,.15)}
+.T{--c:#cfeadd}.E{--c:#ffc94d}.F{--c:#f3a6a0}.V{--c:#a9cdf5}.L{--c:#dfe5e3}.X{--c:#7a4fb5}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}.cal i{font-style:normal;text-align:center;font-weight:700;color:var(--suave);font-size:14px}
+.dia{min-height:54px;border-radius:10px;background:var(--c);color:#13302b;text-align:center;padding:3px 0;border:2px solid transparent;overflow:hidden}.dia b{display:block;font-size:18px;line-height:1.2}.dia small{display:block;font-size:12px;font-weight:600;min-height:16px;white-space:nowrap}.dia.auto{border:2px dashed #8a5a00}
+.tot{position:sticky;top:calc(var(--st,env(safe-area-inset-top)) + 6px);z-index:3;background:#0b5d52;color:#fff;border-radius:16px;padding:10px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.25}.tot b{font-size:28px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pue{padding:4px 14px}.fila.pue{border:1px solid var(--linea)}.pue summary small{display:block;color:var(--suave);font-weight:400}
 progress{width:100%;height:12px;accent-color:#128574}
 #aviso{position:fixed;left:14px;right:14px;top:calc(var(--st,env(safe-area-inset-top)) + 70px);margin:auto;max-width:440px;background:#13302b;color:#fff;border-radius:14px;padding:13px 16px;z-index:9;text-align:center}
 .vacio{text-align:center;padding:10px 0 4px}.vacio h2{font-size:25px;line-height:1.2;margin:6px 0}
@@ -75,10 +82,18 @@ progress{width:100%;height:12px;accent-color:#128574}
 <script type="module">
 import * as L from './lector.js?v=1';
 import * as K from './saber.js?v=1';
+import * as C from './calendario.js?v=1';
 const { eur } = K, $ = s => document.querySelector(s), M = $('#m');
 const WEBLLM = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
 const MODELOS = { ligera: 'Qwen2.5-1.5B-Instruct', buena: 'Qwen2.5-3B-Instruct' };   // los mismos que «Propuesta de mejora»: si ya está bajada, sirve
-let N = [], sel = null, pant = 'inicio', chat = [], ocupado = false, calc = { erte: 0, horas: 0, precio: K.PRECIO_HORA };
+let N = [], sel = null, pant = 'inicio', chat = [], ocupado = false;
+// Calendario de «Calcular»: lo que marca cada uno se queda en su móvil. A partir del día 20 se abre en el mes siguiente
+const hoy = new Date(), prox = new Date(hoy.getFullYear(), hoy.getMonth() + (hoy.getDate() > 20 ? 1 : 0), 1);
+const cal = { mes: [prox.getFullYear(), prox.getMonth() + 1], pin: 'T', h: 8, sec: '', marcas: {}, horas: {}, precio: {}, otros: 0, perfil: {} };
+try { const g = JSON.parse(localStorage.getItem('nom_cal')); if (g) Object.assign(cal, { sec: g.sec || '', marcas: g.marcas || {}, horas: g.horas || {}, perfil: g.perfil || {} }); } catch (e) {}
+const f8m = (y, m) => y + '-' + String(m).padStart(2, '0');
+const calNom = () => N.find(x => x.desde === 1 && !L.conBaja(x)) || N[0] || (sel === 'ejemplo' ? K.EJEMPLO : null);
+const calBase = (y, m) => C.conPuesto(calNom(), cal.perfil, y, m);   // la más nueva que sea de un mes normal
 const mayus = s => s[0].toUpperCase() + s.slice(1);
 const el = (t, c, ...h) => { const e = document.createElement(t); if (c) e.className = c; e.append(...h.filter(x => x != null)); return e; };
 const rico = t => t.replace(/ (?=[€%])/g, '\u00a0').split('**').map((x, i) => i % 2 ? el('b', '', x) : x);          // **negrita**, siempre como texto
@@ -152,19 +167,46 @@ const P = {
     const r = actual(); if (!r) return sin();
     const o = [el('p', 's', (r.ejemplo ? 'Hablamos del ejemplo inventado: ' : 'Hablamos de la nómina de ') + K.mesDe(r) + '.')];
     const c = el('div', 'chat'); for (const m of chat) c.append(burbuja(m)); o.push(c);
-    const S = ['¿Por qué cobro menos?', '¿Qué me quitan?', '¿Cómo me afecta el ERTE?', '¿Está bien hecha?', '¿Cobro lo del convenio?', '¿Qué cambia en 2027?', 'Horas extra', 'Paga extra', '¿Cuánto llevo este año?', 'Si tengo 5 días de ERTE, ¿cuánto cobro?'];
+    const S = ['¿Por qué cobro menos?', '¿Qué me quitan?', '¿Cómo me afecta el ERTE?', '¿Está bien hecha?', '¿Cobro lo del convenio?', '¿Cuánto cobraré el mes que viene?', '¿Qué cambia en 2027?', 'Horas extra', 'Paga extra', '¿Cuánto llevo este año?', 'Si tengo 5 días de ERTE, ¿cuánto cobro?'];
     const s = el('div', 'sug'); for (const x of S.filter(x => !chat.some(m => m.yo === x)).slice(0, chat.length ? 4 : 9)) s.append(bot(x, () => pregunta(x), '')); o.push(s);
     return o;
   },
   calc() {
-    const r = actual(); if (!r) return sin();
-    const res = el('div'), mm = (k, max, txt) => { const o = el('output', '', String(calc[k])), w = el('div', 'mm'), f = d => () => { calc[k] = Math.max(0, Math.min(max, calc[k] + d)); o.textContent = calc[k]; pinta(); }; const a = bot('−', f(-1), ''), b = bot('+', f(1), ''); a.setAttribute('aria-label', 'Menos ' + txt); b.setAttribute('aria-label', 'Más ' + txt); w.append(a, o, b); return el('div', '', el('b', '', mayus(txt)), w); };
-    const pr = el('input'); pr.inputMode = 'decimal'; pr.value = String(calc.precio.toFixed(2)).replace('.', ',');
-    pr.oninput = () => { const v = parseFloat(pr.value.replace(',', '.')); if (v >= 0 && v < 200) { calc.precio = v; pinta(); } };
-    const p27 = K.extra2027(r), pinta = () => { const s = K.simula(r, calc), z = K.simula(r), l = (a, b) => el('div', 'linea', el('span', '', a), el('b', '', b));
-      res.replaceChildren(el('div', 'neto', el('small', '', 'Cobrarías de la empresa unos'), el('b', '', eur(s.neto))), el('div', 'caja', l('Sueldo, pluses fijos y paga repartida', eur(s.fijo)), l('Horas extra', eur(s.horas)), l('Seguridad Social', '-' + eur(s.ss)), s.irpf ? l('IRPF', '-' + eur(s.irpf)) : null, calc.erte ? l('Sin ERTE serían', eur(K.simula(r, { ...calc, erte: 0 }).neto)) : null)); };
-    pinta();
-    return [el('h2', '', '¿Cuánto cobraré?'), el('p', 's', `Uso los importes de ${r.ejemplo ? 'el ejemplo' : 'tu nómina de ' + K.mesDe(r)} y un mes de ${L.diasMes(r)} días.`), el('div', 'caja', mm('erte', L.diasMes(r), 'días de ERTE'), el('p', 's', 'Si en una semana trabajas 2 días o menos, suma también sábado y domingo.'), mm('horas', 80, 'horas extra'), el('label', '', 'Precio de la hora extra (€)', pr), el('p', 's', 'En las nóminas de 2026 sale a 10,75 €.'), p27 ? bot('Usar el precio previsto en 2027: ' + eur(p27), () => { calc.precio = p27; pr.value = p27.toFixed(2).replace('.', ','); pinta(); }, 'b sec') : null), res, el('p', 's', 'Es una cuenta aproximada. No incluye lo que paga el SEPE por el ERTE, ni ayudas, atrasos o noches.')];
+    const [y, m] = cal.mes, r = calBase(y, m), o = [];
+    if (!r) return [el('h2', '', '¿Cuánto cobraré?'), el('p', '', 'Dime tu puesto y desde cuándo trabajas. O abre una nómina, que es más exacto porque lleva tus pluses.'), puesto(null, y, m, true), bot('Abrir mi nómina (PDF)', pide, 'b sec')];
+    const res = el('div'), rej = el('div', 'cal'), nota = el('div'), k = f8m(y, m), p = C.PARADAS[k];
+    const guarda = () => { try { localStorage.setItem('nom_cal', JSON.stringify({ sec: cal.sec, marcas: cal.marcas, horas: cal.horas, perfil: cal.perfil })); } catch (e) {} };
+    const chips = (ops, val, f, c = '') => { const w = el('div', 'chips ' + c); w.setAttribute('role', 'group'); for (const [v, t] of ops) { const b = bot(t, () => f(v), 'chip ' + v); b.setAttribute('aria-pressed', String(v === val)); w.append(b); } return w; };
+    const mueve = d => () => { const x = new Date(Date.UTC(y, m - 1 + d, 1)); cal.mes = [x.getUTCFullYear(), x.getUTCMonth() + 1]; pinta(); };
+    const ant = bot('‹', mueve(-1), ''), sig = bot('›', mueve(1), ''), tot = el('div', 'tot'); ant.setAttribute('aria-label', 'Mes anterior'); sig.setAttribute('aria-label', 'Mes siguiente');
+    o.push(el('h2', '', '¿Cuánto cobraré?'), el('div', 'mm', ant, el('output', '', mayus(L.MESES[m - 1]) + ' ' + y), sig), tot, puesto(r, y, m));
+    if (p) o.push(el('div', 'caja', el('p', '', el('b', '', '¿Qué paradas de Ford te tocan?')), chips([['v', 'Vehículos'], ['m', 'Motores'], ['', 'Las marco yo']], cal.sec, v => { cal.sec = v; guarda(); pinta(); }), el('p', 's', 'Son las publicadas para la planta. Las tuyas pueden cambiar porque hay turnos: corrige lo que haga falta.')));
+    else o.push(el('p', 'caja', 'Aún no tengo las paradas de este mes. Marca tú los días de ERTE.'));
+    const pincel = el('div', 'caja'), dibPincel = () => pincel.replaceChildren(...[el('p', '', el('b', '', 'Elige qué quieres marcar y toca los días')), chips([...Object.entries(C.TIPO).map(([v, t]) => [v, t[0]]), ['X', 'Horas extra']], cal.pin, v => { cal.pin = v; dibPincel(); }, 'pin'), cal.pin === 'X' ? horasDia() : null].filter(Boolean));
+    const horasDia = () => { const out = el('output', '', cal.h + ' h'), f = d => () => { cal.h = Math.max(1, Math.min(12, cal.h + d)); out.textContent = cal.h + ' h'; }, a = bot('−', f(-1), ''), b = bot('+', f(1), ''); a.setAttribute('aria-label', 'Menos horas'); b.setAttribute('aria-label', 'Más horas'); return el('div', '', el('p', 's', 'Horas por día. Toca el día otra vez para quitarlas.'), el('div', 'mm', a, out, b)); };
+    dibPincel(); o.push(pincel, rej, nota);
+    const toca = f => { if (cal.pin === 'X') { if (cal.horas[f] === cal.h) delete cal.horas[f]; else cal.horas[f] = cal.h; } else if (cal.marcas[f] === cal.pin) delete cal.marcas[f]; else cal.marcas[f] = cal.pin; guarda(); dib(); };
+    const dib = () => {
+      const x = C.cobrare(r, y, m, { ...cal, precio: cal.precio[y] }), foco = document.activeElement?.dataset?.f; rej.replaceChildren(...['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(t => el('i', '', t)));
+      for (let q = C.sem(x.l[0].f); q--;) rej.append(el('span'));
+      for (const d of x.l) { const b = bot('', () => toca(d.f), 'dia ' + d.t + (d.auto ? ' auto' : '')); b.dataset.f = d.f; b.append(el('b', '', String(d.d)), el('small', '', d.h ? '+' + d.h + ' h' : d.t === 'T' || (d.t === 'L' && C.sem(d.f) > 4) ? '' : C.TIPO[d.t][1])); b.setAttribute('aria-label', d.d + ', ' + C.TIPO[d.t][0] + (d.h ? ', ' + d.h + ' horas extra' : '')); rej.append(b); }
+      if (foco) rej.querySelector(`[data-f="${foco}"]`)?.focus({ preventScroll: true });
+      nota.replaceChildren(...[x.l.some(d => d.auto) ? el('p', 's', 'Con raya discontinua: días que la app suma como ERTE. Si trabajas 2 días o menos en la semana, cuenta también el fin de semana. No está claro si un festivo o la jornada industrial cuentan como trabajados: aquí no. Si no es así, márcalos como «Trabajo».') : null,
+        Object.keys({ ...cal.marcas, ...cal.horas }).some(f => f.startsWith(k)) ? bot('Quitar lo que he marcado este mes', () => { for (const g of [cal.marcas, cal.horas]) for (const f in g) if (f.startsWith(k)) delete g[f]; guarda(); dib(); }, 'b sec') : null].filter(Boolean));
+      const l = (a, b) => el('div', 'linea', el('span', '', a), el('b', '', b)), c = el('div', 'caja');
+      c.append(l('Días de trabajo', String(x.trab)), l('Días de ERTE (con fines de semana)', String(x.erte)), l('Sueldo, pluses fijos y paga repartida', eur(x.fijo)));
+      if (x.h) c.append(l(`${x.h} horas extra × ${eur(x.precioHora)}`, eur(x.horas))); if (x.otros) c.append(l('Otros', eur(x.otros)));
+      c.append(l(`Seguridad Social (${K.pc(x.pSS)})`, '-' + eur(x.ss))); if (x.irpf) c.append(l('IRPF', '-' + eur(x.irpf)));
+      if (x.erte) c.append(l('Sin ERTE serían', eur(x.sinErte)));
+      const av = []; if (x.sube) av.push(el('p', 's', 'Ya lleva la subida del 5,3 % de operario en el sueldo base.'));
+      if (x.erte) av.push(el('div', 'caja', el('p', '', el('b', '', 'Y aparte, el SEPE. '), `Por los días de ERTE dejas de ganar unos ${eur(x.pierde)} brutos. Una parte la paga el SEPE.`), y >= 2027 ? el('p', 's', `El acuerdo garantiza el 85 % del bruto. Si se cuenta sobre esos días, entre el SEPE y la empresa serían al menos unos ${eur(x.pierde * .85)} brutos. El comunicado no lo aclara: no lo he sumado.`) : null));
+      tot.replaceChildren(el('span', '', 'De la empresa cobrarías unos'), el('b', '', eur(x.neto)));
+      res.replaceChildren(el('h2', '', 'La cuenta'), c, ...av);
+    };
+    const num = (v, f) => { const i = el('input'); i.inputMode = 'decimal'; i.value = v; i.oninput = () => { const n = parseFloat(i.value.replace(',', '.')); f(n >= 0 && n < 5000 ? n : null); dib(); }; return i; }, co = v => v.toFixed(2).replace('.', ',');
+    o.push(res, el('div', 'caja', el('label', '', 'Precio de la hora extra (€)', num(co(cal.precio[y] ?? C.precioHora(r, y)), v => { if (v == null) delete cal.precio[y]; else cal.precio[y] = v; })), y >= 2027 ? el('p', 's', 'En 2026 eran 10,75 €. Este precio es el previsto para 2027 (hora normal × 1,4). Falta confirmarlo.') : null, el('label', '', 'Otros: noches, ayudas, atrasos… (€)', num(cal.otros ? co(cal.otros) : '', v => cal.otros = v || 0))));
+    o.push(el('p', 's', `Es una cuenta aproximada, hecha con los importes de ${r.id === 'puesto' ? 'la tabla del convenio de 2026' : r.ejemplo ? 'el ejemplo inventado' : 'tu nómina de ' + K.mesDe(calNom())}. En vacaciones puede bajar algún plus. Los festivos de tu pueblo márcalos tú.`));
+    dib(); return o;
   },
   ajustes() {
     const o = [el('h2', '', 'Inteligencia artificial en el móvil')], c = cfg(), g = !!navigator.gpu;
@@ -186,12 +228,28 @@ const P = {
       o.push(el('p', 's', 'Descárgala con wifi. La IA puede equivocarse: las cuentas las hace siempre la app.'));
     }
     o.push(el('h2', '', 'Tus datos'), el('p', '', 'Se guardan solo las cifras de la nómina, en este móvil. No se guarda tu nombre, tu DNI ni el PDF.'));
-    if (N.length) o.push(bot('Borrar todas las nóminas', async () => { if (!confirm('¿Borrar todas las nóminas de este móvil? No se puede deshacer.')) return; await tx('readwrite', s => s.clear()); N = []; sel = null; chat = []; ir('inicio'); aviso('Borradas.'); }, 'b mal'));
+    if (N.length) o.push(bot('Borrar todas las nóminas', async () => { if (!confirm('¿Borrar todas las nóminas de este móvil? No se puede deshacer.')) return; await tx('readwrite', s => s.clear()); localStorage.removeItem('nom_cal'); Object.assign(cal, { sec: '', marcas: {}, horas: {}, otros: 0, precio: {}, perfil: {} }); N = []; sel = null; chat = []; ir('inicio'); aviso('Borradas.'); }, 'b mal'));
     o.push(el('h2', '', 'Sobre la app'), el('p', 's', 'Es una ayuda para entender la nómina, no un documento oficial. Si algo no te cuadra, pregunta en Recursos Humanos o a tu sindicato. La tabla del convenio es la de centros especiales de empleo de la Comunitat Valenciana de 2026.'));
     return o;
   },
 };
 const sin = () => [el('div', 'vacio', el('h2', '', 'Primero abre una nómina')), bot('Abrir mi nómina (PDF)', pide), bot('Ver un ejemplo', () => { sel = 'ejemplo'; chat = []; pinta(); }, 'b sec')];
+// Puesto y antigüedad: salen de la nómina, y se pueden poner o cambiar a mano
+function puesto(r, y, m, abierto) {
+  const f = cal.perfil, c = r && K.convenio(r), cat = f.cat || (c && c.ok ? c.cat : ''), tri = f.ent ? C.trienios(f.ent, y, m) : c && c.tri, d = el('details', 'caja fila pue');
+  d.append(el('summary', '', el('span', '', cat || (r ? 'Tu puesto y antigüedad' : 'Pon tu puesto'), tri != null ? el('small', '', tri + (tri === 1 ? ' trienio' : ' trienios') + (f.cat || f.ent ? '' : ', según tu nómina')) : null), ico('va')));
+  const s = el('select'); s.append(new Option(r && !f.cat && cat ? 'El de mi nómina' : 'Elige tu puesto', '')); for (const k in K.TABLA.f) s.append(new Option(k, k)); s.value = f.cat || '';
+  const e = el('input'); e.type = 'month'; e.value = f.ent || ''; e.min = '1960-01'; e.max = f8m(hoy.getFullYear(), hoy.getMonth() + 1); e.placeholder = 'aaaa-mm';
+  const p = el('input'); p.inputMode = 'decimal'; p.value = f.plus ? String(f.plus).replace('.', ',') : '';
+  d.append(el('label', '', 'Tu puesto', s), el('label', '', 'Mes y año en que entraste en la empresa', e), el('p', 's', 'Cada 3 años sumas un trienio. Con la fecha, lo añado solo el mes que te toque.'));
+  if (!calNom() || calNom().ejemplo) d.append(el('label', '', 'Pluses fijos al mes: transporte, carretilla… (€)', p));
+  d.append(bot('Guardar', () => {
+    const v = parseFloat(p.value.replace(',', '.')), ent = /^(19|20)\d\d-(0[1-9]|1[0-2])$/.test(e.value) ? e.value : '';
+    if (!calNom() && !s.value) return aviso('Elige tu puesto.'); if (e.value && !ent) return aviso('Escribe la fecha así: 2015-03.');
+    cal.perfil = { cat: s.value, ent, plus: v > 0 && v < 3000 ? v : 0 }; cal.precio = {}; try { localStorage.setItem('nom_cal', JSON.stringify({ sec: cal.sec, marcas: cal.marcas, horas: cal.horas, perfil: cal.perfil })); } catch (x) {} pinta();
+  }));
+  d.open = !!abierto; return d;
+}
 function fila(x, r) {
   const d = el('details', 'fila'), k = K.CON[x.c], s = el('summary', '', el('span', '', K.nombre(x)), el('b', '', (x.t === 'menos' ? '-' : '') + eur(x.i)), ico('va'));
   const e = L.dias(r, '5000'), t = [k ? k.q : 'No conozco este concepto. Pregunta en Recursos Humanos.'];
@@ -203,6 +261,7 @@ function burbuja(m) {
   if (m.yo) return el('div', 'm yo', m.yo);
   const d = el('div', 'm el', ...rico(m.t || '…')); if (m.ia) d.append(el('small', '', 'Respuesta de la IA. Puede equivocarse.'));
   if (m.raras && m.raras.length) d.append(el('small', 'av', 'Ojo: ' + m.raras.map(eur).join(', ') + ' no sale en tu nómina. No te fíes de esa cifra.'));
+  if (m.cal) d.append(bot('Abrir el calendario', () => { cal.mes = m.cal; ir('calc'); }, ''));
   if (m.aj) d.append(bot('Ver cómo activar la IA', () => ir('ajustes'), '')); return d;
 }
 function pinta() {
@@ -216,16 +275,26 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => ir(b.data
 const abajo = () => requestAnimationFrame(() => { const y = [...document.querySelectorAll('.m.yo')].at(-1); if (y) scrollTo(0, y.getBoundingClientRect().top + scrollY - 20); });
 
 // ───── Chat: primero la app (cuentas exactas) y, si no sabe, la IA del móvil
+// «¿Cuánto cobraré en enero?» y «¿qué días hay ERTE en enero?»: salen del calendario
+function futuro(q) {
+  const s = K.norma(q), paga = /cobrare|voy a cobrar|me pagaran|me van a pagar|cobraria/.test(s) && !/\d+ dias?|dias? .*\d/.test(s), dias = /(que|cuales|cuando|calendario|cuant).*(erte|parada)|(parada|calendario).*(erte|ford|enero|mes)/.test(s) && !/fin(es)? de semana|cuenta/.test(s);
+  if (!paga && !dias) return null;
+  const i = L.MESES.findIndex(x => s.includes(x)), hm = hoy.getMonth() + 1; if (dias && !paga && i < 0 && !/parada|calendario|mes que viene|proximo/.test(s)) return null;
+  const [y, m] = i < 0 ? cal.mes : [+(s.match(/20[23]\d/) || [hoy.getFullYear() + (i + 1 < hm ? 1 : 0)])[0], i + 1], de = L.MESES[m - 1] + ' de ' + y, p = C.PARADAS[f8m(y, m)];
+  if (dias && !paga) { if (N.some(x => x.anyo === y && x.mes === m)) return null; if (!p) return { t: `Aún no tengo las paradas de ${de}.` }; const v = [...p.total, ...p.veh].sort((a, b) => a - b); return { t: `Paradas de **${de}** en Ford:\n• Vehículos: ${v.join(', ')} (${v.length} días)\n• Motores: ${p.total.join(', ')} (${p.total.length} días)\n\nSon las de la planta. Las tuyas pueden cambiar: pregunta a tu encargado.\n\nFuente: ${p.fuente}.`, cal: [y, m] }; }
+  const x = C.cobrare(calBase(y, m), y, m, { ...cal, precio: cal.precio[y] });
+  return { t: `En **${de}** la empresa te pagaría unos **${eur(x.neto)}**, con ${x.erte} días de ERTE` + (x.h ? ` y ${x.h} horas extra` : '') + '. Lo del SEPE va aparte.\n\n' + (p && !cal.sec ? 'Aún no me has dicho qué paradas te tocan, así que **no he contado el ERTE de la planta**. ' : '') + 'Repasa los días en el calendario para que salga más exacto.', cal: [y, m] };
+}
 async function pregunta(q) {
   q = q.trim(); if (!q || ocupado) return; const r = actual(); if (!r) return;
-  const todas = r.ejemplo ? [r] : N; chat.push({ yo: q }); const a = K.responde(q, r, todas);
-  if (a) { chat.push({ t: a.t }); ir('chat'); return; }
+  const todas = r.ejemplo ? [r] : N; chat.push({ yo: q }); const a = futuro(q) || K.responde(q, r, todas);
+  if (a) { chat.push(a); ir('chat'); return; }
   if (!cfg() || !navigator.gpu) { chat.push({ t: 'Eso no lo sé contestar yo solo. Prueba con otras palabras, o activa la IA del móvil en Ajustes.', aj: 1 }); ir('chat'); return; }
   const m = { t: '', ia: 1 }; chat.push(m); ir('chat'); ocupado = true;
   const cuadro = () => { const x = [...document.querySelectorAll('.m.el')].at(-1); if (pant === 'chat' && x && chat.at(-1) === m) x.replaceWith(burbuja(m)); };
   try {
     const e = await getLLM(cfg().modelo, (t) => { m.t = t; cuadro(); }), ctx = K.contexto(r, todas); m.t = 'Pensando…'; cuadro(); let s = '';
-    const st = await e.chat.completions.create({ stream: true, temperature: .2, max_tokens: 260, messages: [{ role: 'system', content: K.REGLAS_IA + '\n\nDATOS:\n' + ctx }, { role: 'user', content: q }] });
+    const st = await e.chat.completions.create({ stream: true, temperature: .2, max_tokens: 160, messages: [{ role: 'system', content: K.REGLAS_IA + '\n\nDATOS:\n' + ctx }, { role: 'user', content: q }] });
     for await (const c of st) { s += c.choices[0]?.delta?.content || ''; if (s) { m.t = s; cuadro(); } }
     m.t = s.trim() || 'No me ha salido la respuesta. Prueba otra vez.'; m.raras = K.cifrasRaras(m.t, ctx + ' ' + q);
   } catch (e) { m.ia = 0; m.t = errIA(e); }

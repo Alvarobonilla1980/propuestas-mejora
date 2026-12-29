@@ -84,11 +84,11 @@ export function extra2027(r) {
 }
 // Días que cuentan como ERTE en una semana de lunes a viernes
 export const erteSemana = d => d >= 3 ? d + 2 : d;
-export function simula(r, { erte = 0, horas = 0, precio = PRECIO_HORA, otros = 0 } = {}, N = diasMes(r)) {
+export function simula(r, { erte = 0, horas = 0, precio = PRECIO_HORA, otros = 0, ss: tipo } = {}, N = diasMes(r)) {
   const k = Math.max(0, N - erte) / N, val = {};
   for (const x of r.conceptos) if (PROPORCIONAL.includes(x.c) && x.v) val[x.c] = Math.max(val[x.c] || 0, x.v);
   const base = Object.entries(val).reduce((s, [, v]) => s + v * k, 0), paga = ((val['1000'] || 0) + (val['1001'] || 0)) / 6 * k;
-  const bruto = base + paga + horas * precio + otros, ir = r.conceptos.find(x => x.c === '/401'), ss = TIPOS[r.anyo] || 6.5;
+  const bruto = base + paga + horas * precio + otros, ir = r.conceptos.find(x => x.c === '/401'), ss = tipo || TIPOS[r.anyo] || 6.5;
   const quitaSS = bruto * ss / 100, quitaIR = ir && ir.u ? bruto * ir.u / 100 : 0;
   return { fijo: r2(base + paga), horas: r2(horas * precio), bruto: r2(bruto), ss: r2(quitaSS), irpf: r2(quitaIR), neto: r2(bruto - quitaSS - quitaIR), k, N };
 }
@@ -181,10 +181,14 @@ function quitan(r) {
   const x = r.conceptos.filter(y => y.t === 'menos');
   return `Te quitan **${eur(r.deducciones)}** en total:\n` + x.map(y => `• ${nombre(y)}: ${eur(y.i)}`).join('\n') + (hay(r, '1815') ? '\n\nLo de Payflow no lo pierdes: ya lo cobraste por adelantado.' : '');
 }
+function resumen(r) {
+  const e = dias(r, '5000');
+  return `Fácil, en 3 pasos:\n\n**1. Lo que ganas: ${eur(r.devengado)}.** Es tu sueldo más los pluses.${e ? ` Este mes hay ${plural(e, 'día', 'días')} de ERTE, que la empresa no paga.` : ''}\n\n**2. Lo que te quitan: ${eur(r.deducciones)}.** ${r.conceptos.filter(x => x.t === 'menos').map(nombre).join(', ') || 'Nada'}.\n\n**3. Lo que te llega al banco: ${eur(r.neto)}.**`;
+}
 const cuanto = r => `En ${mesDe(r)} cobras **${eur(r.neto)}**.\n\nHas ganado ${eur(r.devengado)} y te quitan ${eur(r.deducciones)}.`;
 function siErte(r, d) {
   const N = diasMes(r); d = Math.min(d, N); const s = simula(r, { erte: d }), z = simula(r);
-  return `Con **${plural(d, 'día', 'días')} de ERTE** en un mes de ${N} días cobrarías de la empresa unos **${eur(s.neto)}**. Sin ERTE serían unos ${eur(z.neto)}.\n\nFalta sumar lo que te pague el SEPE. No cuento horas extra ni ayudas. En «Calcular» puedes añadirlas.\n\nOjo con el fin de semana: si en una semana trabajas 2 días o menos, sábado y domingo también cuentan como ERTE.`;
+  return `Con **${plural(d, 'día', 'días')} de ERTE** en un mes de ${N} días cobrarías de la empresa unos **${eur(s.neto)}**. Sin ERTE serían unos ${eur(z.neto)}.\n\nFalta sumar lo que te pague el SEPE. No cuento horas extra ni ayudas. En «Calcular» puedes marcar los días en un calendario.\n\nOjo con el fin de semana: si en una semana trabajas 2 días o menos, sábado y domingo también cuentan como ERTE.`;
 }
 
 function textoExtra(r) { const p = extra2027(r); return 'Está previsto pagarlas a la hora normal × 1,4' + (p ? `, unos **${eur(p)}** con tu sueldo (cuenta aproximada)` : '') + '. Falta confirmarlo.'; }
@@ -195,6 +199,9 @@ function subida(r) {
   return t + FUENTE;
 }
 const TEMAS = [
+  ['negar', /negar|obliga|despid|despedir|baja voluntaria|denunci/, () => 'Eso es un tema legal y no te lo puedo decir seguro. Pregunta a tu sindicato o a tu delegado antes de decidir nada.'],
+  ['resumen', /explic\w* (la|mi|esta) nomina|resum|no entiendo (la|mi|esta|nada)|como a un nino/, resumen],
+  ['derecho', /(cuant|dias).*vacaciones.*(corresponde|tengo|tocan|derecho|al ano)/, () => 'En los centros especiales de empleo, el convenio da **un mes** de vacaciones al año, mejor en verano, y **6 días laborables** más repartidos en el año (artículo 116). Además hay **3 días de asuntos propios** (artículo 117).'],
   ['gva', /\bgva\b|generalitat|ayuda.*(erte|conselleria)/, () => ACUERDO.gva + FUENTE],
   ['finde', /fin(es)? de semana|\bfinde|(sabado|domingo).*erte|erte.*(sabado|domingo)/, () => ACUERDO.finde + '\n\nEjemplo: con 2 días de ERTE en la semana cuentan 2. Con 3 días cuentan 5, porque se suman sábado y domingo.' + FUENTE],
   ['propios', /asuntos propios/, () => ACUERDO.propios + ' ' + ACUERDO.resto + FUENTE],
@@ -239,7 +246,7 @@ export function responde(preg, r, todas) {
   const q = norma(preg).replace(/[¿?¡!]/g, ' ').replace(/\s+/g, ' ').trim();
   const d = q.match(/(\d{1,2})\s*dias?.*\berte\b|\berte\b.*?(\d{1,2})\s*dias?/);
   if (d && /\bsi\b|cobrari|cuanto|que pasa/.test(q)) return { k: 'simula', t: siErte(r, +(d[1] || d[2])) };
-  for (const [k, re, f] of TEMAS) if (!/horas? extra/.test(q) && ['gva', 'finde', 'propios', 'smi', '85', '2027'].includes(k) && re.test(q)) return { k, t: f(r, todas) };
+  for (const [k, re, f] of TEMAS) if (!/horas? extra/.test(q) && ['negar', 'resumen', 'derecho', 'gva', 'finde', 'propios', 'smi', '85', '2027'].includes(k) && re.test(q)) return { k, t: f(r, todas) };
   const al = Object.entries(ALIAS).find(([, re]) => re.test(q)), pide = /que es|que son|que significa|explica|para que|porque sale|por que sale/.test(q);
   if (al && (pide || !/menos|convenio|trienio/.test(q)) && !/vacacion/.test(q)) return { k: al[0], t: concepto(al[0], r) };
   for (const [k, re, f] of TEMAS) if (re.test(q)) return { k, t: f(r, todas) };
@@ -254,7 +261,7 @@ export function contexto(r, todas) {
   p.push([erte(r), paga(r), irpf(r), a ? porque(r, todas) : '', 'Acuerdo del ERTE para 2027: ' + Object.values(ACUERDO).join(' ')].join('\n').replace(/\*\*/g, ''));
   return p.join('\n').slice(0, 5200);
 }
-export const REGLAS_IA = 'Eres el ayudante de la app «Mi nómina fácil». Explicas nóminas de España a un trabajador que no sabe de números. Responde en español, en 2 a 5 frases cortas y sencillas, sin tecnicismos. Usa SOLO los datos de abajo. No hagas cuentas ni inventes cifras, leyes o plazos. Si la respuesta no está en los datos, di: «Eso no lo sé seguro. Pregúntalo en Recursos Humanos o a tu sindicato».';
+export const REGLAS_IA = 'Eres el ayudante de la app «Mi nómina fácil». Explicas nóminas de España a un trabajador que no sabe de números. Responde en español, en 2 o 3 frases cortas y sencillas, sin tecnicismos. Usa SOLO los datos de abajo. No hagas cuentas ni inventes cifras, leyes o plazos. Si la respuesta no está en los datos, di: «Eso no lo sé seguro. Pregúntalo en Recursos Humanos o a tu sindicato».';
 // Cifras en euros que dice la IA y no están en los datos
 export function cifrasRaras(txt, ctx) {
   const f = s => (s.match(/\d[\d.]*(?:,\d+)?(?=\s*(?:€|euros?))/g) || []).map(x => parseFloat(x.replace(/\./g, '').replace(',', '.')));

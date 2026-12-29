@@ -15,7 +15,7 @@ DEDUCCION = {'/398', '/401', '9CO1', '1815', '/GMB', '1705'}
 INFORMATIVO = {'/3P3', '1316'}          # no suman en el devengado
 PROPORCIONAL = {'1000', '1001'}         # sirven para sacar los días pagados
 # % del trabajador: comunes + MEI, y desempleo + formación
-TIPOS = {2020: 6.35, 2021: 6.35, 2022: 6.35, 2023: 6.45, 2024: 6.47, 2025: 6.48, 2026: 6.50}
+TIPOS = {2020: 6.35, 2021: 6.35, 2022: 6.35, 2023: 6.45, 2024: 6.47, 2025: 6.48, 2026: 6.50, 2027: 6.52}
 NUM = r'-?\d{1,3}(?:\.\d{3})*(?:,\d+)?|-?\d+(?:,\d+)?'
 
 

@@ -5,7 +5,7 @@ const DEDUCCION = ['/398', '/401', '9CO1', '1815', '/GMB', '1705'];
 const INFORMATIVO = ['/3P3', '1316'];                                  // no suman en lo ganado
 const NO_COTIZA = ['9AT1', '9AT2', '1431', 'PC10', 'PA20', '/3P3', '/561'];
 export const PROPORCIONAL = ['1000', '1001', '1299', '1280', '1311', '1360'];   // bajan con los días de ERTE
-export const TIPOS = { 2020: 6.35, 2021: 6.35, 2022: 6.35, 2023: 6.45, 2024: 6.47, 2025: 6.48, 2026: 6.50 };
+export const TIPOS = { 2020: 6.35, 2021: 6.35, 2022: 6.35, 2023: 6.45, 2024: 6.47, 2025: 6.48, 2026: 6.50, 2027: 6.52 };
 export const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
 const NUM = '-?(?:\\d{1,3}(?:\\.\\d{3})+|\\d+)(?:,\\d+)?';
 const n = s => parseFloat(s.replace(/\./g, '').replace(',', '.'));

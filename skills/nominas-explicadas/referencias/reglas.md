@@ -54,4 +54,6 @@ Según el comunicado del sindicato UGT a la plantilla (16/12/2026) sobre el acue
 - Las categorías de **operario** suben un **5,3 %** (como el SMI) desde el 01/01/2027.
 - Los 3 días de asuntos propios se pueden cambiar por días de ERTE, por escrito. El ERTE no quita antigüedad, vacaciones ni asuntos propios.
 
+Seguridad Social del trabajador en 2027: **6,52 %** (el MEI pasa de 0,15 a 0,17 %).
+
 Fuera del comunicado: **horas extra a la hora ordinaria × 1,4**, dicho por un trabajador. **Falta confirmarlo**: el artículo 37 del convenio que hay en la app «Mi Convenio» habla de un 75 % más como mínimo.
