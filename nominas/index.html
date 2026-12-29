@@ -60,7 +60,7 @@ nav button.on{color:var(--pri);background:var(--claro)}
 .tarj svg.i{width:38px;height:38px;padding:7px;border-radius:11px;color:#fff;background:#34c759}.t-cal svg.i{background:#ff3b30}.t-chat svg.i{background:#007aff}.t-luz svg.i{background:#ff9500}
 /* Mensajes */
 .chat{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}.m{max-width:86%;border-radius:21px;padding:10px 15px;white-space:pre-wrap;overflow-wrap:anywhere}.m.yo{align-self:flex-end;background:var(--boton);color:#fff;border-bottom-right-radius:6px}.m.el{align-self:flex-start;background:var(--burbuja);border-bottom-left-radius:6px}
-.m small{display:block;margin-top:8px;color:var(--suave);font-size:14px}.m .av{color:var(--menos);font-weight:600}.m button{display:block;margin-top:10px;padding:10px 16px;border-radius:22px;background:var(--papel);color:var(--pri);font-weight:600}
+.m small{display:block;margin-top:8px;color:var(--suave);font-size:14px}.m .av{color:var(--menos);font-weight:600}.m button,.m .env{display:block;margin-top:10px;padding:10px 16px;border-radius:22px;background:var(--papel);color:var(--pri);font-weight:600}.m .env{text-align:center}
 .sug{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.sug button{background:var(--papel);color:var(--pri);border-radius:22px;padding:10px 16px;min-height:44px;font-size:16px}
 #pie{position:fixed;left:0;right:0;bottom:calc(max(12px,calc(var(--sb,env(safe-area-inset-bottom)) - 8px)) + 74px);padding:0 16px;z-index:4}#pie form{max-width:430px;margin:0 auto;display:flex;gap:6px;padding:5px;border-radius:28px;background:var(--cristal);-webkit-backdrop-filter:saturate(190%) blur(24px);backdrop-filter:saturate(190%) blur(24px);border:1px solid var(--borde);box-shadow:var(--sombra)}
 #pie input{flex:1;min-width:0;min-height:44px;background:none;padding:6px 14px;outline:0}#pie button{width:44px;height:44px;border-radius:50%;background:var(--boton);color:#fff;display:grid;place-items:center}
@@ -81,14 +81,15 @@ label{display:block;font-weight:600;font-size:16px;margin-bottom:14px}label inpu
 .otro{display:flex;gap:6px;margin-bottom:8px}.otro input:first-child{flex:1;min-width:0}.otro input+input{width:96px}.otro button{width:40px;text-align:center;font-size:24px;color:var(--menos)}
 progress{width:100%;height:8px;accent-color:var(--pri)}
 #aviso{position:fixed;left:0;right:0;width:fit-content;max-width:min(440px,calc(100% - 32px));top:calc(var(--st,env(safe-area-inset-top)) + 72px);margin:auto;background:rgba(28,28,30,.94);color:#fff;border-radius:26px;padding:13px 22px;z-index:9;text-align:center;font-weight:500;box-shadow:var(--sombra);animation:cae .35s cubic-bezier(.2,.9,.3,1.2)}@keyframes cae{from{opacity:0;transform:translateY(-14px) scale(.94)}}
+.autor{text-align:center;margin-top:24px}.autor small{display:block;color:var(--suave);font-size:15px}.autor b{font-size:20px;letter-spacing:-.02em}a.b,a.env{text-decoration:none}
 .vacio{text-align:center;padding:26px 8px 12px}.vacio h2{font-size:32px;line-height:1.12;letter-spacing:-.03em;margin:6px 0 10px}.vacio .s{font-size:17px}
 #m.entra{animation:entra .28s cubic-bezier(.2,.8,.2,1)}@keyframes entra{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (prefers-reduced-transparency:reduce){header,nav div,.tot,#pie form{background-color:var(--papel);-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
-<link rel="modulepreload" href="./lector.js?v=8">
-<link rel="modulepreload" href="./saber.js?v=8">
-<link rel="modulepreload" href="./calendario.js?v=8">
+<link rel="modulepreload" href="./lector.js?v=9">
+<link rel="modulepreload" href="./saber.js?v=9">
+<link rel="modulepreload" href="./calendario.js?v=9">
 </head>
 <body>
 <header><div class="cab"><button id="bVolver" aria-label="Volver a Mi Convenio" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1><button id="bYo"><span id="yoIco"></span><span>Mi nómina fácil<small id="yoTxt"></small></span></button></h1><button id="bAj" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></header>
@@ -103,9 +104,9 @@ progress{width:100%;height:8px;accent-color:var(--pri)}
 <input type="file" id="f" accept="application/pdf,.pdf" multiple hidden>
 <div id="aviso" role="status" hidden></div>
 <script type="module">
-import * as L from './lector.js?v=8';
-import * as K from './saber.js?v=8';
-import * as C from './calendario.js?v=8';
+import * as L from './lector.js?v=9';
+import * as K from './saber.js?v=9';
+import * as C from './calendario.js?v=9';
 const { eur } = K, $ = s => document.querySelector(s), M = $('#m');
 const WEBLLM = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
 const MODELOS = { ligera: 'LFM2.5-1.2B-Instruct', buena: 'Qwen2.5-1.5B-Instruct' };   // el de 3B no cabe en la memoria de un iPhone
@@ -159,7 +160,7 @@ const P = {
     if (!N.length) {
       const v = el('div', 'vacio', el('h2', '', 'Entiende tu nómina en un minuto'), el('p', 's', 'Abre el PDF y te digo cuánto cobras, por qué, y qué es cada cosa.'));
       const como = el('div', 'caja', el('p', '', el('b', '', 'Cómo abrirla')), el('p', '', '1. En el correo de la nómina, toca el PDF y guárdalo en Archivos.'), el('p', '', '2. Vuelve aquí y toca «Abrir mi nómina».'), el('p', '', '3. Elige el PDF. Puedes elegir varios a la vez.'));
-      return [v, bot('Abrir mi nómina (PDF)', pide), bot('Ver un ejemplo', () => { sel = 'ejemplo'; chat = []; ir('nomina'); }, 'b sec'), bot('Calcular sin nómina', () => ir('calc'), 'b sec'), como, el('p', 's', 'Todo se queda en tu móvil. La nómina no se envía a ningún sitio.')];
+      return [v, bot('Abrir mi nómina (PDF)', pide), bot('Ver un ejemplo', () => { sel = 'ejemplo'; chat = []; ir('nomina'); }, 'b sec'), bot('Calcular sin nómina', () => ir('calc'), 'b sec'), como, el('p', 's', 'Todo se queda en tu móvil. La nómina no se envía a ningún sitio.'), autor()];
     }
     const u = N[0], a0 = K.anterior(u, N), d0 = a0 && L.r2(u.neto - a0.neto), hero = bot('', () => { if (sel !== u.id) chat = []; sel = u.id; ir('nomina'); }, 'neto');
     hero.append(el('small', '', 'Tu última nómina: ' + K.mesDe(u)), el('b', '', eur(u.neto)), a0 ? el('em', '', d0 === 0 ? 'Lo mismo que el mes anterior' : `${eur(Math.abs(d0))} ${d0 > 0 ? 'más' : 'menos'} que en ${L.MESES[a0.mes - 1]}`) : null);
@@ -170,7 +171,7 @@ const P = {
       for (const r of t) { const e = L.dias(r, '5000'), b = bot('', () => { if (sel !== r.id) chat = []; sel = r.id; ir('nomina'); }, 'mes'); b.append(el('span', '', titulo(r).replace(' de ' + a, ''), el('small', '', e ? `${e} ${e === 1 ? 'día' : 'días'} de ERTE` : 'Sin ERTE')), el('b', '', eur(r.neto)), ico('va')); l.append(b); }
       o.push(el('h2', '', String(a)), el('p', 's', `Cobrado en ${t.length === 1 ? 'el recibo que tengo' : 'los ' + t.length + ' recibos que tengo'}: ${eur(t.reduce((s, x) => s + x.neto, 0))}`), l);
     }
-    return o;
+    o.push(autor()); return o;
   },
   nomina() {
     const r = actual(); if (!r) return sin();
@@ -273,10 +274,14 @@ const P = {
     }
     o.push(el('h2', '', 'Tus datos'), el('p', '', 'Se guardan solo las cifras de la nómina, en este móvil. No se guarda tu nombre, tu DNI ni el PDF.'));
     if (N.length) o.push(bot('Borrar todas las nóminas', async () => { if (!confirm('¿Borrar todas las nóminas de este móvil? No se puede deshacer.')) return; await tx('readwrite', s => s.clear()); localStorage.removeItem('nom_cal'); Object.assign(cal, { sec: 'v', marcas: {}, horas: {}, otros: {}, precio: {}, perfil: {} }); N = []; sel = null; chat = []; ir('inicio'); aviso('Borradas.'); }, 'b mal'));
-    o.push(el('h2', '', 'Sobre la app'), el('p', 's', 'Es una ayuda para entender la nómina, no un documento oficial. Si algo no te cuadra, pregunta en Recursos Humanos o a tu sindicato. La tabla del convenio es la de centros especiales de empleo de la Comunitat Valenciana de 2026.'));
+    o.push(el('h2', '', 'Sobre la app'), el('p', 's', 'Es una ayuda para entender la nómina, no un documento oficial. Si algo no te cuadra, pregunta en Recursos Humanos o a tu sindicato. La tabla del convenio es la de centros especiales de empleo de la Comunitat Valenciana de 2026.'), autor());
     return o;
   },
 };
+// Sugerencias: el mismo formulario de «Mi Convenio», con el nombre de la app ya escrito. Se revisan cada día
+const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdzrgH6P_ASsYLhb321BFFVxLqbc-tEVnMYbh1Jr23Nzevp1A/viewform?usp=pp_url&entry.685245971=' + encodeURIComponent('Mi nómina fácil: ');
+const enviar = (t, c) => { const a = el('a', c, t); a.href = FORM; a.target = '_blank'; a.rel = 'noopener'; return a; };
+const autor = () => el('div', 'caja autor', el('p', '', el('small', '', 'App creada por'), el('b', '', 'Álvaro Bonilla')), enviar('Enviar sugerencia, duda o error', 'b sec'), el('p', 's', 'Se revisan todos los días. No hace falta registrarse. No pongas tu nombre, tu DNI ni datos de tu nómina.'));
 const sin = () => [el('div', 'vacio', el('h2', '', 'Primero abre una nómina')), bot('Abrir mi nómina (PDF)', pide), bot('Ver un ejemplo', () => { sel = 'ejemplo'; chat = []; pinta(); }, 'b sec')];
 const chips = (ops, val, f, c = '') => { const w = el('div', 'chips ' + c); w.setAttribute('role', 'group'); for (const [v, t] of ops) { const b = bot(t, () => f(v), 'chip ' + v); b.setAttribute('aria-pressed', String(v === val)); w.append(b); } return w; };
 // Puesto y antigüedad: salen de la nómina, y se pueden poner o cambiar a mano
@@ -343,7 +348,7 @@ function burbuja(m) {
   const d = el('div', 'm el', ...rico(m.t || '…')); if (m.ia) d.append(el('small', '', 'Respuesta de la IA. Puede equivocarse.'));
   if (m.raras && m.raras.length) d.append(el('small', 'av', 'Ojo: ' + m.raras.map(eur).join(', ') + ' no sale en tu nómina. No te fíes de esa cifra.'));
   if (m.cal) d.append(bot('Abrir el calendario', () => { cal.mes = m.cal; ir('calc'); }, ''));
-  if (m.aj) d.append(bot('Ver cómo activar la IA', () => ir('ajustes'), '')); return d;
+  if (m.aj) d.append(bot('Ver cómo activar la IA', () => ir('ajustes'), ''), enviar('Enviar esta duda', 'env')); return d;
 }
 function pinta(quieto) {
   const alto = scrollY; if (!quieto) { M.classList.remove('entra'); void M.offsetWidth; }
