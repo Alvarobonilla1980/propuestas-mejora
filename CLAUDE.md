@@ -34,6 +34,7 @@
 | `claude/` | Página de acceso con el icono de la bombilla que abre la versión de claude.ai (para la pantalla de inicio del móvil). |
 | `worker/openai-proxy.js` | Servidor intermedio (Cloudflare Worker) para usar ChatGPT desde la app de GitHub. Guía: `GUIA_CHATGPT.md`. |
 | `skills/propuesta-de-mejora/` | Skill para Claude: rellenar la ficha Excel original con LibreOffice (`scripts/rellenar_ficha.py`), marcar fotos (`scripts/anotar_foto.py`), plantilla `.xls` y ejemplo de fotomontaje. `skills/propuesta-de-mejora.zip` es la misma skill empaquetada; **regenérala** si cambias la carpeta. |
+| `skills/nominas-explicadas/` | Skill para explicar nóminas (lector `scripts/leer_nomina.py` que comprueba las cuentas, conceptos y reglas), hecha con las nóminas de Álvaro pero **sin sus datos ni importes** (el repositorio es público: nunca subir nóminas). Base de la futura app de nóminas. **Regenera** `skills/nominas-explicadas.zip` si cambias la carpeta. |
 | `ejemplos/` | PDFs de las dos propuestas reales ya hechas. |
 | `desarrollo/pruebas.py` | Pruebas automáticas con Playwright. |
 | `desarrollo/iconos.py` | Dibuja los iconos. |
