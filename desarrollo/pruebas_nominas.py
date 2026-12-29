@@ -63,7 +63,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     ok('85' not in di('por qué me quitan 75 euros'), '75 euros no es 75 %')
     ok('coincide con la tabla' in di('cobro lo que toca por convenio?'), 'tabla del convenio')
     ok('activa la IA' in di('¿qué tiempo hace mañana?'), 'lo que no sabe, lo dice')
-    ok('entry.685245971=Mi%20n%C3%B3mina' in q.get_attribute('.m.el:last-child .env', 'href'), 'y deja enviar la duda')
+    ok('1FAIpQLSfY-PhdaRpaQoPGX9' in q.get_attribute('.m.el:last-child .env', 'href'), 'y deja enviar la duda')
     ok('cuentan para el siguiente trienio' in di('¿pierdo antigüedad con el erte?') and 'mismos días' in di('¿el erte afecta a las vacaciones?'), 'antigüedad y vacaciones con ERTE')
     t = di('cuantas vacaciones me corresponden'); ok('6 días laborables' in t, 'vacaciones que tocan')
     ok('3 pasos' in di('explicame la nomina'), 'resumen fácil'); ok('sindicato' in di('puedo negarme al erte'), 'lo legal, al sindicato')

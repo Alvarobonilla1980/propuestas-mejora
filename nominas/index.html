@@ -278,8 +278,8 @@ const P = {
     return o;
   },
 };
-// Sugerencias: el mismo formulario de «Mi Convenio», con el nombre de la app ya escrito. Se revisan cada día
-const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdzrgH6P_ASsYLhb321BFFVxLqbc-tEVnMYbh1Jr23Nzevp1A/viewform?usp=pp_url&entry.685245971=' + encodeURIComponent('Mi nómina fácil: ');
+// Sugerencias: formulario propio de esta app. Se revisan cada día
+const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfY-PhdaRpaQoPGX9-v8yI7Iv-1AJQ82L5drj6lXmv_sQZzUg/viewform';
 const enviar = (t, c) => { const a = el('a', c, t); a.href = FORM; a.target = '_blank'; a.rel = 'noopener'; return a; };
 const autor = () => el('div', 'caja autor', el('p', '', el('small', '', 'App creada por'), el('b', '', 'Álvaro Bonilla')), enviar('Enviar sugerencia, duda o error', 'b sec'), el('p', 's', 'Se revisan todos los días. No hace falta registrarse. No pongas tu nombre, tu DNI ni datos de tu nómina.'));
 const sin = () => [el('div', 'vacio', el('h2', '', 'Primero abre una nómina')), bot('Abrir mi nómina (PDF)', pide), bot('Ver un ejemplo', () => { sel = 'ejemplo'; chat = []; pinta(); }, 'b sec')];
