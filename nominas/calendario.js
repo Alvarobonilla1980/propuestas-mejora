@@ -1,6 +1,6 @@
 // Calendario del mes para calcular lo que se cobrará: qué días son ERTE y cuánto sale.
-import { r2, TIPOS } from './lector.js?v=9';
-import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=9';
+import { r2, TIPOS } from './lector.js?v=10';
+import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=10';
 
 // Paradas publicadas. Un mes por entrada: total = para todo; veh = solo Vehículos y auxiliares; ind = jornada industrial, que en esta empresa es ERTE para todos (dicho por un trabajador).
 // Enero de 2027: UGT-Ford Informa del 16/12/2026 (acta del ERTE).
@@ -59,6 +59,8 @@ export const trienios = (ent, y, m) => { const [a, b] = ent.split('-').map(Numbe
 const valor = (r, c) => Math.max(0, ...r.conceptos.filter(x => x.c === c && x.v).map(x => x.v));
 export const maqDe = (r, p) => p.maq || (r && valor(r, '1311') ? (valor(r, '1311') === MAQ.r[1] ? 'r' : 'e') : 'o');
 export const otrosDe = (r, p) => p.otros || (r && valor(r, '1299') ? [{ n: 'Plus de puesto', v: valor(r, '1299') }] : []);
+// Nómina de un año anterior a la tabla: sus importes ya no valen, hace falta el puesto para usar los de la tabla
+export const vieja = r => !!r && !r.ejemplo && r.anyo < TABLA.anyo;
 export function conPuesto(r, p, y, m) {
   const t = TABLA.f[p.cat], hay = r && !(r.ejemplo && t) ? r : null;
   if (!hay && !t) return null;
@@ -67,7 +69,8 @@ export function conPuesto(r, p, y, m) {
   let q = hay ? [...hay.conceptos] : []; const pon = (c, n, x) => { q = q.filter(y => y.c !== c); if (x) q.push(v(c, n, x)); };
   if (t) pon('1000', 'Sueldo base', t[0]);
   if (p.ent && fila) pon('1001', 'Antigüedad', r2(trienios(p.ent, y, m) * fila[1]));
-  if (!hay || (t && hay.anyo < TABLA.anyo)) pon('1280', 'Transporte', TRANSPORTE);
+  else if (t && vieja(hay)) pon('1001', 'Antigüedad', r2(Math.round(valor(hay, '1001') / t[1]) * t[1]));   // los mismos trienios, a precio de la tabla
+  if (!hay || (t && vieja(hay))) pon('1280', 'Transporte', TRANSPORTE);
   if (p.maq) pon('1311', 'Plus de ' + cargo(p.maq, p).toLowerCase(), plusCargo(p.maq, p));
   if (p.otros) { q = q.filter(x => x.c !== '1299'); p.otros.forEach((o, i) => q.push(v(/puesto/i.test(o.n) && !q.some(x => x.c === '1299') ? '1299' : 'OT' + i, o.n, o.v))); }
   return { ...(hay || { id: 'puesto', desde: 1, hasta: 31, mes: 12, ausencias: [] }), anyo: t ? TABLA.anyo : hay.anyo, conceptos: q };

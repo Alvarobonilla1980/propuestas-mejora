@@ -10,10 +10,10 @@ def ok(c, t):
     if not c: fallos.append(t)
 
 es = lambda x: f'{x:,.2f}'.replace(',', '_').replace('.', ',').replace('_', '.')
-def pdf(pg, ruta, mes='OCTUBRE', anyo='2026', N=31, erte=7, extra=43.0, mal=0):
+def pdf(pg, ruta, mes='OCTUBRE', anyo='2026', N=31, erte=7, extra=43.0, mal=0, B=1257.68, A=49.74):
     """Hoja con la misma forma que el recibo: código, nombre, unidades, precio e importe en columnas"""
     k = (N - erte) / N; r = lambda x: round(x * k + 1e-9, 2); u = f'{k:.2f}'.replace('.', ',')
-    mas = [('1000', 'Salario Base', u, 1257.68, r(1257.68)), ('1001', 'Antigüedad', u, 49.74, r(49.74)), ('1411', 'P.E. Diciembre Prorrat.', None, None, r((1257.68 + 49.74) / 6)),
+    mas = [('1000', 'Salario Base', u, B, r(B)), ('1001', 'Antigüedad', u, A, r(A)), ('1411', 'P.E. Diciembre Prorrat.', None, None, r((B + A) / 6)),
            ('1291', 'Plus Complementario', u, extra, extra), ('1280', 'Plus de Transporte', u, 90, r(90))]
     dev = round(sum(x[4] for x in mas), 2); ss = round(dev * .065, 2); ded = ss
     f, y = [], 150
@@ -99,6 +99,17 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     q.set_input_files('#f', oct_); q.wait_for_selector('.neto'); q.click('nav [data-p=inicio]'); ok(q.locator('.mes').count() == 2, 'repetir un mes no lo duplica')
     q.set_input_files('#f', tmp + '/otro.pdf'); q.wait_for_function("document.querySelector('#aviso').textContent.includes('no lo entiendo')"); ok(True, 'avisa si el PDF no es una nómina')
     q.set_input_files('#f', tmp + '/mal.pdf'); q.wait_for_selector('.chk.no'); ok('no me cuadra' in q.inner_text('main'), 'avisa si las cuentas no cuadran')
+    # Nómina de otro año: el sueldo sale de la tabla de 2026 (sugerencia del 29/12/2026)
+    pdf(g, tmp + '/vieja.pdf', anyo='2024', erte=0, extra=0.0, B=1140.0, A=46.0)
+    c4 = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); v = c4.new_page(); v.set_default_timeout(5000); v.on('pageerror', lambda e: err.append(str(e))); v.goto(U); v.set_input_files('#f', tmp + '/vieja.pdf'); v.wait_for_selector('.neto'); v.click('nav [data-p=calc]')
+    Nv = lambda: float(v.inner_text('.tot b').replace('\xa0', '').replace('€', '').replace('.', '').replace(',', '.')); T = lambda: v.inner_text('main').replace('\xa0', ' ')
+    def dic(): 
+        while 'Diciembre 2026' not in v.inner_text('.mm output'): v.click('[aria-label="Mes anterior"]' if '2027' in v.inner_text('.mm output') else '[aria-label="Mes siguiente"]')
+    dic(); ok('sale baja' in T() and 'octubre de 2024' in T(), 'nómina de 2024 sin puesto: avisa'); CAP and v.screenshot(path=CAP + '/14-vieja.png', full_page=True); a4 = Nv()
+    v.click('text=Poner mi puesto'); v.select_option('main select', 'Operario/a u operario/a de 1ª'); v.click('text=Listo'); dic(); bueno = ((1257.68 + 49.74) * 7 / 6 + 91.77) * .935
+    ok(abs(Nv() - bueno) < .02 and Nv() > a4 and 'sale baja' not in T(), f'con el puesto, sueldo, trienios y transporte de 2026 ({Nv()})'); ok('de la tabla del convenio de 2026' in T() and 'importes de tu nómina' not in T(), 'y dice de dónde sale'); ok('2 trienios' in v.inner_text('#yoTxt'), 'mantiene los trienios'); CAP and v.screenshot(path=CAP + '/15-tabla.png', full_page=True)
+    c5 = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); v = c5.new_page(); v.set_default_timeout(5000); v.on('pageerror', lambda e: err.append(str(e))); v.goto(U); v.evaluate("localStorage.setItem('miconvenio', JSON.stringify({pto:'Operario/a',ing:'2020-01-10',px:[]}))"); v.set_input_files('#f', tmp + '/vieja.pdf'); v.wait_for_selector('.neto'); v.click('nav [data-p=calc]'); dic()
+    ok(abs(Nv() - bueno) < .02 and 'sale baja' not in T(), 'el puesto lo coge solo de Mi Convenio')
     # Puesto y antigüedad: con nómina y sin ella
     q.click('nav [data-p=calc]'); ok('Operario/a u operario/a de 1ª' in q.inner_text('#yoTxt') and '2 trienios' in q.inner_text('#yoTxt'), 'puesto y trienios sacados de la nómina')
     q.click('#bYo'); ok('¿Qué eres?' in q.inner_text('main') and q.locator('.maqs button').count() == 6, 'pregunta si llevas elevadora o remolcadora'); q.select_option('main select', 'Mando intermedio'); q.fill('main input[type=month]', '2015-01'); q.click('text=Listo')
