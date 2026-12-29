@@ -8,8 +8,8 @@
 | 1000 | Salario Base | Sueldo de la categoría | Proporcional |
 | 1001 | Antigüedad | Por los años en la empresa; sube a saltos | Proporcional |
 | 1299 | Compl. Puesto Trabajo | Extra por el puesto | Proporcional |
-| 1311 | Plus Carretillero | Por llevar carretilla. Puede salir en dos líneas y baja también en vacaciones | Proporcional |
-| 1280 | Plus de Transporte | Ayuda para ir al trabajo. En estas nóminas cotiza | Proporcional |
+| 1311 | Plus Carretillero | Por llevar carretilla. Mes entero (unidad 1): elevadora 100 €, remolcadora 80 € (esto último, dicho por un trabajador). Puede salir en dos líneas. Hasta marzo de 2025 bajaba también en vacaciones; después no | Proporcional |
+| 1280 | Plus de Transporte | Ayuda para ir al trabajo, igual para todos: 91,77 € el mes entero en 2026. En estas nóminas cotiza | Proporcional |
 | 1410 / 1411 | P.E. Junio / Diciembre Prorrat. | Paga extra repartida mes a mes: la de junio de enero a junio, la de diciembre de julio a diciembre | Proporcional |
 | 1244 | Plus Categoría Superior | Días haciendo un puesto de más categoría: días × precio/día | Por días |
 | 1256 / 1257 / 1258 | Plus Nocturnidad (Horas / Días / Mensual) | Trabajo de noche: unidades × precio | Entero |

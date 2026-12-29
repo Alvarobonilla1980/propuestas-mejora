@@ -42,7 +42,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     nO, nN = pdf(g, oct_), pdf(g, nov, 'NOVIEMBRE', N=30, erte=0, extra=0.0 + 21.5)
     pdf(g, tmp + '/mal.pdf', mal=50); g.set_content('<p>Factura de la luz, otra cosa distinta que no es una nómina</p>'); g.pdf(path=tmp + '/otro.pdf')
     cx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2 if CAP else 1, service_workers='block', locale='es-ES')
-    q = cx.new_page(); err = []; fuera = []
+    cx.set_default_timeout(5000); q = cx.new_page(); err = []; fuera = []
     q.on('pageerror', lambda e: err.append(str(e))); q.on('dialog', lambda d: d.accept())
     q.on('request', lambda r: fuera.append(r.url) if not r.url.startswith(('http://127.0.0.1', 'blob:', 'data:')) else None)
     def cap(n, todo=False):
@@ -93,11 +93,17 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     ok('Mando intermedio' in q.inner_text('.pue') and '4 trienios' in q.inner_text('.pue'), 'se puede cambiar: 4 trienios en enero de 2027'); ok('5,3 %' not in q.inner_text('main').split('La cuenta')[1], 'la subida de operario no se aplica a otros puestos')
     c2 = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); w = c2.new_page(); w.on('pageerror', lambda e: err.append(str(e))); w.goto(U + '#calc'); w.wait_for_selector('.pue')
     if CAP: w.screenshot(path=CAP + '/9-puesto.png')
-    w.select_option('.pue select', 'Mando intermedio'); w.fill('.pue input[type=month]', '2024-01'); w.fill('.pue label:last-of-type input', '100'); w.click('text=Guardar')
+    w.select_option('.pue select', 'Mando intermedio'); w.fill('.pue input[type=month]', '2024-01'); w.click('text=+ Plus de puesto'); w.fill('.otro input >> nth=1', '125'); w.click('text=Guardar')
     while 'Diciembre 2026' not in w.inner_text('.mm output'): w.click('[aria-label="Mes anterior"]' if '2027' in w.inner_text('.mm output') else '[aria-label="Mes siguiente"]')
     N0 = lambda: float(w.inner_text('.tot b').replace('\xa0', '').replace('€', '').replace('.', '').replace(',', '.'))
-    ok('0 trienios' in w.inner_text('.pue') and abs(N0() - (1632.42 * 7 / 6 + 100) * .935) < .02, 'sin nómina: puesto de la tabla más pluses')
-    w.click('[aria-label="Mes siguiente"]'); w.click('text=Las marco yo'); ok('1 trienio' in w.inner_text('.pue') and abs(N0() - ((1632.42 + 42.89) * 7 / 6 + 100) * (1 - .0652)) < .02, 'el trienio entra solo el mes que se cumple')
+    ok('0 trienios' in w.inner_text('.pue') and abs(N0() - (1632.42 * 7 / 6 + 91.77 + 125) * .935) < .02, 'sin nómina: puesto de la tabla más pluses')
+    w.click('[aria-label="Mes siguiente"]'); w.click('text=Las marco yo'); ok('1 trienio' in w.inner_text('.pue') and abs(N0() - ((1632.42 + 42.89) * 7 / 6 + 91.77 + 125) * (1 - .0652)) < .02, 'el trienio entra solo el mes que se cumple')
+    ok(w.get_attribute('.chip.o', 'aria-pressed') == 'true', 'sin tocar nada, operario: 0 € de carretilla'); z = N0()
+    w.click('.chip:has-text("Elevadora")'); ok(abs(N0() - z - 100 * .9348) < .02 and '100,00' in w.inner_text('main').split('La cuenta')[1], 'elevadora: 100 €')
+    w.click('.chip:has-text("Remolcadora")'); ok(abs(N0() - z - 80 * .9348) < .02, 'remolcadora: 80 €')
+    w.click('.chip:has-text("Montaje")'); t = w.inner_text('main').replace('\xa0', ' ').split('La cuenta')[1]; ok('0,45' in t and es(round(80 * 14 / 31, 2)) in t and es(round(91.77 * 14 / 31, 2)) in t, 'con ERTE bajan en proporción (14 de 31 días)')
+    if CAP: w.screenshot(path=CAP + '/10-carretilla.png', full_page=True); w.click('.pue summary'); w.locator('.pue').screenshot(path=CAP + '/11-pluses.png')
+    w.reload(); ok('Remolcadora' in w.inner_text('.chip[aria-pressed=true]'), 'recuerda la carretilla')
     # IA de mentira: comprueba que se usa, que se rotula y que avisa de cifras inventadas
     q.route('**/web-llm**', lambda r: r.fulfill(content_type='text/javascript', headers={'access-control-allow-origin': '*'}, body="export const CreateMLCEngine=async()=>({unload(){},chat:{completions:{create:async function(o){window.__p=JSON.stringify(o);return (async function*(){yield {choices:[{delta:{content:'<b>Te deben '}}]};yield {choices:[{delta:{content:'999,00 €'}}]}})()}}}});export const deleteModelAllInfoInCache=async()=>{}"))
     q.evaluate("Object.defineProperty(navigator,'gpu',{value:{requestAdapter:async()=>({features:new Set(['shader-f16'])})},configurable:true})")

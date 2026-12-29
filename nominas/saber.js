@@ -1,6 +1,6 @@
 // Lo que la app sabe de nóminas: explicación de cada concepto y respuestas con las cuentas hechas (sin IA).
 // Los textos usan **negrita** y saltos de línea; siempre se pintan como texto, nunca como HTML.
-import { MESES, TIPOS, PROPORCIONAL, r2, dias, diasMes, suma, hay, cotiza, conBaja, comprobar } from './lector.js?v=1';
+import { MESES, TIPOS, PROPORCIONAL, r2, dias, diasMes, suma, hay, cotiza, conBaja, comprobar } from './lector.js?v=2';
 
 export const eur = x => { const [a, b] = Math.abs(x).toFixed(2).split('.'); return (x < 0 ? '-' : '') + a.replace(/\B(?=(\d{3})+$)/g, '.') + ',' + b + ' €'; };
 export const pc = x => String(r2(x)).replace('.', ',') + ' %';
@@ -13,8 +13,8 @@ export const CON = {
   '1000': { n: 'Sueldo base', q: 'Lo que marca el convenio para tu categoría, sin extras.', e: 1 },
   '1001': { n: 'Antigüedad', q: 'Un extra por los años que llevas en la empresa. Según el convenio, sube cada 3 años (un trienio).', e: 1 },
   '1299': { n: 'Complemento del puesto', q: 'Un extra por el puesto que haces. Si cambias de puesto, puede cambiar.', e: 1 },
-  '1311': { n: 'Plus de carretillero', q: 'Un extra por llevar carretilla. En vacaciones suele bajar. A veces sale en dos líneas.', e: 1 },
-  '1280': { n: 'Transporte', q: 'Una ayuda para ir al trabajo.', e: 1 },
+  '1311': { n: 'Plus de carretillero', q: 'Un extra por llevar carretilla. Por un mes entero (unidad 1) son 100 € con elevadora y 80 € con remolcadora. Con ERTE baja en proporción. A veces sale en dos líneas.', e: 1 },
+  '1280': { n: 'Transporte', q: 'Una ayuda para ir al trabajo, igual para todos. En 2026 son 91,77 € por un mes entero (unidad 1).', e: 1 },
   '1410': { n: 'Paga extra de junio, repartida', q: 'La paga de junio no te llega de golpe: te la van pagando de enero a junio, un trozo cada mes.', e: 1 },
   '1411': { n: 'Paga extra de diciembre, repartida', q: 'La paga de diciembre no te llega de golpe: te la van pagando de julio a diciembre, un trozo cada mes.', e: 1 },
   '1244': { n: 'Categoría superior', q: 'Te lo pagan por cada día que haces un trabajo de más categoría que la tuya.' },
@@ -85,12 +85,13 @@ export function extra2027(r) {
 // Días que cuentan como ERTE en una semana de lunes a viernes
 export const erteSemana = d => d >= 3 ? d + 2 : d;
 export function simula(r, { erte = 0, horas = 0, precio = PRECIO_HORA, otros = 0, ss: tipo } = {}, N = diasMes(r)) {
-  const k = Math.max(0, N - erte) / N, val = {};
-  for (const x of r.conceptos) if (PROPORCIONAL.includes(x.c) && x.v) val[x.c] = Math.max(val[x.c] || 0, x.v);
-  const base = Object.entries(val).reduce((s, [, v]) => s + v * k, 0), paga = ((val['1000'] || 0) + (val['1001'] || 0)) / 6 * k;
+  const k = Math.max(0, N - erte) / N, val = {}, nom = {};
+  for (const x of r.conceptos) if ((x.fijo || PROPORCIONAL.includes(x.c)) && x.v) { val[x.c] = Math.max(val[x.c] || 0, x.v); nom[x.c] = x.fijo ? x.n : nombre(x); }
+  const paga = r2(((val['1000'] || 0) + (val['1001'] || 0)) / 6 * k), partes = Object.keys(val).map(c => [nom[c], r2(val[c] * k)]);
+  const base = partes.reduce((s, x) => s + x[1], 0); partes.push(['Paga extra repartida', paga]);
   const bruto = base + paga + horas * precio + otros, ir = r.conceptos.find(x => x.c === '/401'), ss = tipo || TIPOS[r.anyo] || 6.5;
   const quitaSS = bruto * ss / 100, quitaIR = ir && ir.u ? bruto * ir.u / 100 : 0;
-  return { fijo: r2(base + paga), horas: r2(horas * precio), bruto: r2(bruto), ss: r2(quitaSS), irpf: r2(quitaIR), neto: r2(bruto - quitaSS - quitaIR), k, N };
+  return { partes, fijo: r2(base + paga), horas: r2(horas * precio), bruto: r2(bruto), ss: r2(quitaSS), irpf: r2(quitaIR), neto: r2(bruto - quitaSS - quitaIR), k, N };
 }
 
 // ───── Comparar dos meses. Devuelve los cambios de más a menos importantes
@@ -174,7 +175,7 @@ function anual(r, todas) {
 }
 function vacas(r) {
   const v = r.ausencias.filter(x => x.c === '0099');
-  return (v.length ? 'En esta nómina salen estas vacaciones:\n' + v.map(x => '• ' + (x.a === x.b ? 'El ' + fecha(x.a) : 'Del ' + fecha(x.a) + ' al ' + fecha(x.b))).join('\n') : `En ${mesDe(r)} no salen vacaciones.`) + '\n\nEn vacaciones cobras el sueldo base entero. Algunos pluses, como el de carretillero, pueden bajar.';
+  return (v.length ? 'En esta nómina salen estas vacaciones:\n' + v.map(x => '• ' + (x.a === x.b ? 'El ' + fecha(x.a) : 'Del ' + fecha(x.a) + ' al ' + fecha(x.b))).join('\n') : `En ${mesDe(r)} no salen vacaciones.`) + '\n\nEn vacaciones cobras el sueldo base entero. Hasta principios de 2025 el plus de carretillero bajaba en vacaciones; desde entonces no.';
 }
 export const fecha = s => { const [, m, d] = s.split('-'); return +d + ' de ' + MESES[m - 1]; };
 function quitan(r) {
@@ -272,7 +273,7 @@ export function cifrasRaras(txt, ctx) {
 export const EJEMPLO = (() => {
   const N = 31, e = 5, k = (N - e) / N, c = (c, n, v, u = .84) => ({ c, n, t: 'mas', u, v, i: r2(v * k) });
   const con = [c('1000', 'Salario Base', 1257.68), c('1001', 'Antigüedad', 49.74), { c: '1411', n: 'P.E. Diciembre Prorrat.', t: 'mas', u: null, v: null, i: r2((1257.68 + 49.74) / 6 * k) },
-    c('1280', 'Plus de Transporte', 90), c('1311', 'Plus Carretillero', 100), { c: '1291', n: 'Plus Complementario', t: 'mas', u: .84, v: 43, i: 43 }];
+    c('1280', 'Plus de Transporte', 91.77), c('1311', 'Plus Carretillero', 100), { c: '1291', n: 'Plus Complementario', t: 'mas', u: .84, v: 43, i: 43 }];
   const dev = r2(con.reduce((s, x) => s + x.i, 0)), q = r2(dev * .065);
   con.push({ c: '/398', n: 'Acum.TR.cotiz.Seg.Soc.', t: 'menos', u: null, v: 6.5, i: q });
   return { id: 'ejemplo', ejemplo: true, desde: 1, hasta: 31, mes: 10, anyo: 2026, conceptos: con, ausencias: [{ c: '5000', n: 'ERE/ERTE (DÍAS)', a: '2026-10-05', b: '2026-10-09' }],

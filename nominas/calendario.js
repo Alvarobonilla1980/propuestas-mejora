@@ -1,6 +1,6 @@
 // Calendario del mes para calcular lo que se cobrará: qué días son ERTE y cuánto sale.
-import { r2, TIPOS } from './lector.js?v=1';
-import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=1';
+import { r2, TIPOS } from './lector.js?v=2';
+import { simula, extra2027, convenio, SMI_2027, PRECIO_HORA, TABLA } from './saber.js?v=2';
 
 // Paradas publicadas. Un mes por entrada: total = para todo; veh = solo Vehículos y auxiliares; ind = jornada industrial, que en esta empresa es ERTE para todos (dicho por un trabajador).
 // Enero de 2027: UGT-Ford Informa del 16/12/2026 (acta del ERTE).
@@ -48,15 +48,25 @@ export const leSube = (r, y) => { const c = convenio(r); return y >= 2027 && r.a
 function sube(r, y) { return leSube(r, y) ? { ...r, conceptos: r.conceptos.map(x => x.c === '1000' ? { ...x, v: r2(x.v * (1 + SMI_2027 / 100)) } : x) } : r; }
 
 // Puesto y antigüedad, como en «Mi Convenio». El trienio se cobra desde el mes en que se cumple (artículo 28).
-// perfil: { cat: puesto de la tabla, ent: 'aaaa-mm' de entrada en la empresa, plus: pluses fijos al mes si no hay nómina }
+// perfil: { cat: puesto de la tabla, ent: 'aaaa-mm' de entrada, maq: carretilla, otros: [{ n, v }] pluses fijos }. Lo que falta sale de la nómina
+// Pluses de un mes entero (unidad 1); con ERTE bajan en proporción. Comprobado en nóminas: transporte y elevadora. Remolcadora: dicho por la plantilla.
+export const TRANSPORTE = 91.77, MAQ = { o: ['Operario', 0], e: ['Elevadora', 100], r: ['Remolcadora', 80] };
 export const trienios = (ent, y, m) => { const [a, b] = ent.split('-').map(Number); return Math.max(0, Math.floor(((y - a) * 12 + m - b) / 36)); };
-export function conPuesto(r, perfil, y, m) {
-  const hay = r && !r.ejemplo ? r : null, p = perfil || {}, t = TABLA.f[p.cat], c = hay && convenio(hay);
-  if (!t && !p.ent) return r;
-  const fila = t || (c && c.ok && Object.entries(TABLA.f).find(([k]) => c.cat.startsWith(k))?.[1]); if (!fila) return r;
-  const q = (hay ? hay.conceptos : []).filter(x => x.c !== '1000' && !(x.c === '1001' && p.ent)), v = (c, v) => ({ c, n: '', t: 'mas', u: 1, v, i: v });
-  q.push(v('1000', fila[0])); if (p.ent) q.push(v('1001', r2(trienios(p.ent, y, m) * fila[1]))); if (!hay && p.plus) q.push(v('1280', p.plus));
-  return { ...(hay || { id: 'puesto', desde: 1, hasta: 31, mes: 12, ausencias: [] }), anyo: TABLA.anyo, conceptos: q };
+const valor = (r, c) => Math.max(0, ...r.conceptos.filter(x => x.c === c && x.v).map(x => x.v));
+export const maqDe = (r, p) => p.maq || (r && valor(r, '1311') ? (valor(r, '1311') === MAQ.r[1] ? 'r' : 'e') : 'o');
+export const otrosDe = (r, p) => p.otros || (r && valor(r, '1299') ? [{ n: 'Plus de puesto', v: valor(r, '1299') }] : []);
+export function conPuesto(r, p, y, m) {
+  const t = TABLA.f[p.cat], hay = r && !(r.ejemplo && t) ? r : null;
+  if (!hay && !t) return null;
+  if (!t && !p.ent && !p.maq && !p.otros) return r;
+  const c = hay && convenio(hay), fila = t || (c && c.ok ? Object.entries(TABLA.f).find(([k]) => c.cat.startsWith(k))?.[1] : null), v = (c, n, v) => ({ c, n, t: 'mas', u: 1, v, i: v, fijo: 1 });
+  let q = hay ? [...hay.conceptos] : []; const pon = (c, n, x) => { q = q.filter(y => y.c !== c); if (x) q.push(v(c, n, x)); };
+  if (t) pon('1000', 'Sueldo base', t[0]);
+  if (p.ent && fila) pon('1001', 'Antigüedad', r2(trienios(p.ent, y, m) * fila[1]));
+  if (!hay || (t && hay.anyo < TABLA.anyo)) pon('1280', 'Transporte', TRANSPORTE);
+  if (p.maq) pon('1311', 'Plus de ' + MAQ[p.maq][0].toLowerCase(), MAQ[p.maq][1]);
+  if (p.otros) { q = q.filter(x => x.c !== '1299'); p.otros.forEach((o, i) => q.push(v(/puesto/i.test(o.n) && !q.some(x => x.c === '1299') ? '1299' : 'OT' + i, o.n, o.v))); }
+  return { ...(hay || { id: 'puesto', desde: 1, hasta: 31, mes: 12, ausencias: [] }), anyo: t ? TABLA.anyo : hay.anyo, conceptos: q };
 }
 export function cobrare(r, y, m, { sec = '', marcas = {}, horas = {}, precio, otros = 0 }) {
   const l = mes(y, m, sec, marcas, horas), q = sube(r, y), n = t => l.filter(x => x.t === t).length, erte = n('E'), h = l.reduce((s, x) => s + x.h, 0);
