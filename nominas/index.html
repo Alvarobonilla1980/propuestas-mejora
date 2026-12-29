@@ -89,8 +89,8 @@ const MODELOS = { ligera: 'Qwen2.5-1.5B-Instruct', buena: 'Qwen2.5-3B-Instruct' 
 let N = [], sel = null, pant = 'inicio', chat = [], ocupado = false;
 // Calendario de «Calcular»: lo que marca cada uno se queda en su móvil. A partir del día 20 se abre en el mes siguiente
 const hoy = new Date(), prox = new Date(hoy.getFullYear(), hoy.getMonth() + (hoy.getDate() > 20 ? 1 : 0), 1);
-const cal = { mes: [prox.getFullYear(), prox.getMonth() + 1], pin: 'T', h: 8, sec: '', marcas: {}, horas: {}, precio: {}, otros: 0, perfil: {} };
-try { const g = JSON.parse(localStorage.getItem('nom_cal')); if (g) Object.assign(cal, { sec: g.sec || '', marcas: g.marcas || {}, horas: g.horas || {}, perfil: g.perfil || {} }); } catch (e) {}
+const cal = { mes: [prox.getFullYear(), prox.getMonth() + 1], pin: 'T', h: 8, sec: 'v', marcas: {}, horas: {}, precio: {}, otros: 0, perfil: {} };
+try { const g = JSON.parse(localStorage.getItem('nom_cal')); if (g) Object.assign(cal, { sec: g.sec ?? 'v', marcas: g.marcas || {}, horas: g.horas || {}, perfil: g.perfil || {} }); } catch (e) {}
 const f8m = (y, m) => y + '-' + String(m).padStart(2, '0');
 const calNom = () => N.find(x => x.desde === 1 && !L.conBaja(x)) || N[0] || (sel === 'ejemplo' ? K.EJEMPLO : null);
 const calBase = (y, m) => C.conPuesto(calNom(), cal.perfil, y, m);   // la más nueva que sea de un mes normal
@@ -180,7 +180,7 @@ const P = {
     const mueve = d => () => { const x = new Date(Date.UTC(y, m - 1 + d, 1)); cal.mes = [x.getUTCFullYear(), x.getUTCMonth() + 1]; pinta(); };
     const ant = bot('‹', mueve(-1), ''), sig = bot('›', mueve(1), ''), tot = el('div', 'tot'); ant.setAttribute('aria-label', 'Mes anterior'); sig.setAttribute('aria-label', 'Mes siguiente');
     o.push(el('h2', '', '¿Cuánto cobraré?'), el('div', 'mm', ant, el('output', '', mayus(L.MESES[m - 1]) + ' ' + y), sig), tot, puesto(r, y, m));
-    if (p) o.push(el('div', 'caja', el('p', '', el('b', '', '¿Qué paradas de Ford te tocan?')), chips([['v', 'Vehículos'], ['m', 'Motores'], ['', 'Las marco yo']], cal.sec, v => { cal.sec = v; guarda(); pinta(); }), el('p', 's', 'Son las publicadas para la planta. Las tuyas pueden cambiar porque hay turnos: corrige lo que haga falta.')));
+    if (p) o.push(el('div', 'caja', el('p', '', el('b', '', '¿Qué paradas de Ford te tocan?')), chips([['v', 'Montaje de vehículos'], ['m', 'Motores'], ['', 'Las marco yo']], cal.sec, v => { cal.sec = v; guarda(); pinta(); }), el('p', 's', 'Son las publicadas para la planta. Las tuyas pueden cambiar porque hay turnos: corrige lo que haga falta.')));
     else o.push(el('p', 'caja', 'Aún no tengo las paradas de este mes. Marca tú los días de ERTE.'));
     const pincel = el('div', 'caja'), dibPincel = () => pincel.replaceChildren(...[el('p', '', el('b', '', 'Elige qué quieres marcar y toca los días')), chips([...Object.entries(C.TIPO).map(([v, t]) => [v, t[0]]), ['X', 'Horas extra']], cal.pin, v => { cal.pin = v; dibPincel(); }, 'pin'), cal.pin === 'X' ? horasDia() : null].filter(Boolean));
     const horasDia = () => { const out = el('output', '', cal.h + ' h'), f = d => () => { cal.h = Math.max(1, Math.min(12, cal.h + d)); out.textContent = cal.h + ' h'; }, a = bot('−', f(-1), ''), b = bot('+', f(1), ''); a.setAttribute('aria-label', 'Menos horas'); b.setAttribute('aria-label', 'Más horas'); return el('div', '', el('p', 's', 'Horas por día. Toca el día otra vez para quitarlas.'), el('div', 'mm', a, out, b)); };
@@ -228,7 +228,7 @@ const P = {
       o.push(el('p', 's', 'Descárgala con wifi. La IA puede equivocarse: las cuentas las hace siempre la app.'));
     }
     o.push(el('h2', '', 'Tus datos'), el('p', '', 'Se guardan solo las cifras de la nómina, en este móvil. No se guarda tu nombre, tu DNI ni el PDF.'));
-    if (N.length) o.push(bot('Borrar todas las nóminas', async () => { if (!confirm('¿Borrar todas las nóminas de este móvil? No se puede deshacer.')) return; await tx('readwrite', s => s.clear()); localStorage.removeItem('nom_cal'); Object.assign(cal, { sec: '', marcas: {}, horas: {}, otros: 0, precio: {}, perfil: {} }); N = []; sel = null; chat = []; ir('inicio'); aviso('Borradas.'); }, 'b mal'));
+    if (N.length) o.push(bot('Borrar todas las nóminas', async () => { if (!confirm('¿Borrar todas las nóminas de este móvil? No se puede deshacer.')) return; await tx('readwrite', s => s.clear()); localStorage.removeItem('nom_cal'); Object.assign(cal, { sec: 'v', marcas: {}, horas: {}, otros: 0, precio: {}, perfil: {} }); N = []; sel = null; chat = []; ir('inicio'); aviso('Borradas.'); }, 'b mal'));
     o.push(el('h2', '', 'Sobre la app'), el('p', 's', 'Es una ayuda para entender la nómina, no un documento oficial. Si algo no te cuadra, pregunta en Recursos Humanos o a tu sindicato. La tabla del convenio es la de centros especiales de empleo de la Comunitat Valenciana de 2026.'));
     return o;
   },
@@ -281,9 +281,9 @@ function futuro(q) {
   if (!paga && !dias) return null;
   const i = L.MESES.findIndex(x => s.includes(x)), hm = hoy.getMonth() + 1; if (dias && !paga && i < 0 && !/parada|calendario|mes que viene|proximo/.test(s)) return null;
   const [y, m] = i < 0 ? cal.mes : [+(s.match(/20[23]\d/) || [hoy.getFullYear() + (i + 1 < hm ? 1 : 0)])[0], i + 1], de = L.MESES[m - 1] + ' de ' + y, p = C.PARADAS[f8m(y, m)];
-  if (dias && !paga) { if (N.some(x => x.anyo === y && x.mes === m)) return null; if (!p) return { t: `Aún no tengo las paradas de ${de}.` }; const v = [...p.total, ...p.veh].sort((a, b) => a - b); return { t: `Paradas de **${de}** en Ford:\n• Vehículos: ${v.join(', ')} (${v.length} días)\n• Motores: ${p.total.join(', ')} (${p.total.length} días)\n\nSon las de la planta. Las tuyas pueden cambiar: pregunta a tu encargado.\n\nFuente: ${p.fuente}.`, cal: [y, m] }; }
+  if (dias && !paga) { if (N.some(x => x.anyo === y && x.mes === m)) return null; if (!p) return { t: `Aún no tengo las paradas de ${de}.` }; const v = [...p.total, ...p.veh].sort((a, b) => a - b); return { t: `Paradas de **${de}** en Ford:\n• Montaje de vehículos: ${v.join(', ')} (${v.length} días)\n• Motores: ${p.total.join(', ')} (${p.total.length} días)\n\nSon las de la planta. Las tuyas pueden cambiar: pregunta a tu encargado.\n\nFuente: ${p.fuente}.`, cal: [y, m] }; }
   const x = C.cobrare(calBase(y, m), y, m, { ...cal, precio: cal.precio[y] });
-  return { t: `En **${de}** la empresa te pagaría unos **${eur(x.neto)}**, con ${x.erte} días de ERTE` + (x.h ? ` y ${x.h} horas extra` : '') + '. Lo del SEPE va aparte.\n\n' + (p && !cal.sec ? 'Aún no me has dicho qué paradas te tocan, así que **no he contado el ERTE de la planta**. ' : '') + 'Repasa los días en el calendario para que salga más exacto.', cal: [y, m] };
+  return { t: `En **${de}** la empresa te pagaría unos **${eur(x.neto)}**, con ${x.erte} días de ERTE` + (x.h ? ` y ${x.h} horas extra` : '') + '. Lo del SEPE va aparte.\n\n' + (!p ? 'Aún no tengo las paradas de ese mes. ' : cal.sec ? `He usado las paradas de **${cal.sec === 'v' ? 'Montaje de vehículos' : 'Motores'}**. ` : 'Solo cuento el ERTE que has marcado tú. ') + 'Repasa los días en el calendario para que salga más exacto.', cal: [y, m] };
 }
 async function pregunta(q) {
   q = q.trim(); if (!q || ocupado) return; const r = actual(); if (!r) return;
