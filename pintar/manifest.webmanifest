@@ -3,6 +3,7 @@
   "short_name": "Juego Sofía",
   "description": "Pintar, puzles, parejas, letras, contar, buscar y piano para niños de 4 a 6 años.",
   "lang": "es",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
