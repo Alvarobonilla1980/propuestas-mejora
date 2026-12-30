@@ -144,8 +144,14 @@ with sync_playwright() as pw:
             for f in range(9): y = b['y'] + b['height'] * (f + .5) / 26; pg.mouse.move(b['x'] + 2, y); pg.mouse.down(); pg.mouse.move(b['x'] + b['width'] * .8, y, steps=6); pg.mouse.up()
             foto(f'li-pared-{w}-2'); pg.go_back(); pg.wait_for_function("donde === 'limpias'"); pg.go_back(); pg.wait_for_function("donde === 'inicio'")
         pg.set_viewport_size({'width': 390, 'height': 844})
+        pg.set_viewport_size({'width': 800, 'height': 1280}); ok('todas tienen pared, y va la segunda', pg.evaluate("SUCIAS.every(d => PANTALLAS[d.mas[0]].con && d.mas.at(-1) === 'manos')"))
+        for id in ['mel', 'nevera', 'ventilador', 'coche', 'zapatilla']:
+            juego('Limpia'); pg.click(f'#liLista [data-id={id}]')
+            for et in (0, 1, 2): pg.evaluate(f'if (LI.et !== {et}) {{ LI.et = {et}; abrePantalla(); }}'); pg.wait_for_function(f"LI.cosa.id === '{id}' && LI.d.id === LI.todas[{et}].id && !LI.ocupado"); pg.wait_for_timeout(500 if et > 1 else 100); foto(f'li-w-{id}-{et}')
+            pg.go_back(); pg.wait_for_function("donde === 'limpias'"); pg.go_back(); pg.wait_for_function("donde === 'inicio'")
+        pg.set_viewport_size({'width': 390, 'height': 844})
         # todas las pantallas nuevas, limpias y sucias, en una hoja
-        pg.evaluate('''async () => { const c = lienzo(2240, 1440), x = c.getContext('2d'); x.fillStyle = '#bfeaf5'; x.fillRect(0, 0, 2240, 1440); let i = 0; for (const k in PANTALLAS) { const d = { ...PANTALLAS[k], svg: PANTALLAS[k].svg() }, im = await cargaImg(aUrl(svgSucia(d))), q = ensucia(d, im, .3), X = i % 8 * 280, Y = (i / 8 | 0) * 720; for (const [s, y] of [[[im], 0], [[im, q.B, q.A], 345]]) for (const z of s) x.drawImage(z, X + 5, Y + y, 270, 330); i++; } window.hojaP = c.toDataURL(); }''')
+        pg.evaluate('''async () => { const c = lienzo(2240, 2160), x = c.getContext('2d'); x.fillStyle = '#bfeaf5'; x.fillRect(0, 0, 2240, 2160); let i = 0; for (const k in PANTALLAS) { const d = { ...PANTALLAS[k], svg: PANTALLAS[k].svg() }, im = await cargaImg(aUrl(svgSucia(d))), q = ensucia(d, im, .3), X = i % 8 * 280, Y = (i / 8 | 0) * 720; for (const [s, y] of [[[im], 0], [[im, q.B, q.A], 345]]) for (const z of s) x.drawImage(z, X + 5, Y + y, 270, 330); i++; } window.hojaP = c.toDataURL(); }''')
         if FOTOS: import base64; open(f'{FOTOS}/j-pantallas.png', 'wb').write(base64.b64decode(pg.evaluate('hojaP').split(',')[1]))
         for w, h in [(320, 568), (844, 390), (800, 1280)]:
             pg.set_viewport_size({'width': w, 'height': h}); juego('Limpia'); pg.click('#liLista [data-id=coche]'); pg.wait_for_function("LI.d.id === 'coche' && !LI.ocupado"); pg.wait_for_timeout(150); foto(f'li-{w}')

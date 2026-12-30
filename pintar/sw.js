@@ -1,7 +1,7 @@
 // Guarda la app para que funcione sin conexión. Al publicar cambios sube VERSION y el ?v= de los .js (aquí y en index.html).
-const VERSION = 'pintar-v13';
+const VERSION = 'pintar-v14';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
-               './dibujos.js?v=11', './temporadas.js?v=11', './juegos.js?v=11', './limpia.js?v=11', './saltos.js?v=11', './voces.js?v=11', './voces.mp3?v=0', './baloo.woff2', './icon-maskable.png', './apple-touch-icon.png'];
+               './dibujos.js?v=12', './temporadas.js?v=12', './juegos.js?v=12', './limpia.js?v=12', './saltos.js?v=12', './voces.js?v=12', './voces.mp3?v=0', './baloo.woff2', './icon-maskable.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
