@@ -1,7 +1,7 @@
 // Guarda la app para que funcione sin conexión. Al publicar cambios sube VERSION y el ?v= de los .js (aquí y en index.html).
-const VERSION = 'pintar-v15';
+const VERSION = 'pintar-v16';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
-               './dibujos.js?v=13', './temporadas.js?v=13', './juegos.js?v=13', './limpia.js?v=13', './saltos.js?v=13', './voces.js?v=13', './voces.mp3?v=c0fe282a', './baloo.woff2', './icon-maskable.png', './apple-touch-icon.png'];
+               './dibujos.js?v=14', './temporadas.js?v=14', './juegos.js?v=14', './limpia.js?v=14', './saltos.js?v=14', './voces.js?v=14', './voces.mp3?v=784b2d46', './baloo.woff2', './icon-maskable.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(async c => {
     // la voz pesa 6 MB: si no ha cambiado, se aprovecha la que ya estaba guardada

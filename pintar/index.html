@@ -247,9 +247,9 @@ dialog .g{display:block;width:100%;min-height:56px;border-radius:18px;background
 <dialog id="dFoto"><h3>Foto del dibujo</h3><p>Envíala o guárdala en tus fotos.</p><button class="g" id="gFoto">Enviar o guardar</button><button class="x" id="gNo">Volver</button></dialog>
 <div id="aviso" role="status"></div>
 
-<script src="dibujos.js?v=13"></script>
-<script src="temporadas.js?v=13"></script>
-<script src="voces.js?v=13"></script>
+<script src="dibujos.js?v=14"></script>
+<script src="temporadas.js?v=14"></script>
+<script src="voces.js?v=14"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -786,8 +786,8 @@ addEventListener('appinstalled', () => { instala = null; $('#bInst').hidden = tr
 $('#bInst').onclick = async () => { const q = instala; if (!q) return; instala = null; $('#bInst').hidden = true; try { await q.prompt(); } catch (e) {} };
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<script src="juegos.js?v=13"></script>
-<script src="limpia.js?v=13"></script>
-<script src="saltos.js?v=13"></script>
+<script src="juegos.js?v=14"></script>
+<script src="limpia.js?v=14"></script>
+<script src="saltos.js?v=14"></script>
 </body>
 </html>
