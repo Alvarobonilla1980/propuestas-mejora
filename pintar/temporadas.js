@@ -163,7 +163,7 @@ function calendario(f) {
   const nuevo = !todos && nSem > 0 && visibles.length === 2 + nSem, ayer = !todos && nSem > 1 && suyos.length === 1 + nSem ? suyos[suyos.length - 1] : null;
   const par = semana % 2 === 0, lista = par ? visibles.filter(d => d !== ayer) : fijos.filter(d => d.svg), k = Math.floor(semana / 2);
   t.dibujo = nuevo ? visibles[visibles.length - 1] : lista[((k % lista.length) + lista.length) % lista.length];
-  t.estrena = nuevo; t.juego = ['Puzles', 'Parejas', 'Letras', 'Contar', 'Busca', 'Piano'][((semana % 6) + 6) % 6];
+  t.estrena = nuevo; t.juego = ['Puzles', 'Parejas', 'Letras', 'Contar', 'Busca', 'Piano', 'Limpia'][((semana % 7) + 7) % 7];
   if (id === 'navidad' && md >= 102 && md <= 106) { t.heroe = 'rey'; t.saluda = '¡Ya vienen los Reyes Magos!'; t.corto = '¡Vienen los Reyes!'; }
   if (md === 101) t.saluda = '¡Feliz año nuevo!';
   const faltan = Math.round((new Date(y, CUMPLE[0] - 1, CUMPLE[1]) - new Date(y, f.getMonth(), f.getDate())) / 864e5); t.esCumple = faltan === 0;

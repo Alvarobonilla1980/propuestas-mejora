@@ -10,6 +10,7 @@ class M(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(M, directory=RAIZ))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
+# '3': el juego de limpiar
 PARTE = sys.argv[2] if len(sys.argv) > 2 else ''   # '1' juegos, '2' tamaños y temporadas; se pueden lanzar a la vez
 fallos = 0
 def ok(t, c):
@@ -21,7 +22,7 @@ with sync_playwright() as pw:
     pg.add_init_script('window.dicho = []; SpeechSynthesis.prototype.speak = u => dicho.push(u.text)')
     foto = lambda x: FOTOS and pg.screenshot(path=f'{FOTOS}/j-{x}.png')
     pg.goto(f'http://127.0.0.1:{srv.server_port}/pintar/?fecha=2026-12-20'); pg.wait_for_timeout(300); foto('portada')
-    ok('8 juegos en la portada', pg.locator('.jue').count() == 8)
+    ok('9 juegos en la portada', pg.locator('.jue').count() == 9)
     juego = lambda t: pg.locator('.jue', has_text=t).click()
     premios = 0
     def premio(boton='#prCasa'):
@@ -36,7 +37,7 @@ with sync_playwright() as pw:
     def arrastra(a, b):
         pg.mouse.move(*a); pg.mouse.down(); pg.mouse.move(*b, steps=5); pg.mouse.up()
 
-    if PARTE != '2':
+    if PARTE in ('', '1'):
         print('Puzles')
         for niv, tot in [(0, 4), (2, 12)]:
             juego('Puzles'); pg.locator('#pzNiv button').nth(niv).click()
@@ -116,7 +117,32 @@ with sync_playwright() as pw:
         pg.click('#pCasa'); pg.click('#dCasa'); pg.wait_for_function("donde === 'inicio'"); juego('Puzles'); pg.click('.carta.mia'); pg.wait_for_function("donde === 'puzle'"); pg.wait_for_timeout(200); foto('puzle-mio')
         pg.go_back(); pg.wait_for_function("donde === 'puzles'"); pg.wait_for_timeout(100); pg.go_back(); pg.wait_for_function("donde === 'inicio'"); ok('«atrás» sube de nivel en nivel', True)
     
-    if PARTE != '1':
+    if PARTE in ('', '3'):
+        print('Limpia'); juego('Limpia'); pg.wait_for_function("[...document.querySelectorAll('#liLista img')].every(i => i.src.startsWith('data:image/png'))"); foto('limpias')
+        ok('8 cosas para limpiar', pg.locator('#liLista .carta').count() == 8)
+        def limpia(id, fotos):
+            pg.wait_for_function(f"donde === 'limpia' && LI.d.id === '{id}' && !LI.ocupado"); ok(f'{id}: empieza sucia', pg.evaluate('queda()') > 1200)
+            b = pg.locator('#liHoja').bounding_box()
+            for paso in range(3):
+                if fotos and paso == 0: foto(f'li-{id}-0')
+                if fotos and paso == 1:
+                    antes = pg.evaluate('queda()'); arrastra((b['x'] + b['width'] / 2, b['y'] + b['height'] * .7), (b['x'] + b['width'] * .7, b['y'] + b['height'] * .7)); ok('con otra herramienta no limpia', pg.evaluate('queda()') == antes)
+                pg.locator('#liUtil button').nth(paso).click(force=True); ini = pg.evaluate('LI.paso'); n = 0
+                for f in range(26):
+                    y = b['y'] + b['height'] * (f + .5) / 26; pg.mouse.move(b['x'] + 2, y); pg.mouse.down(); pg.mouse.move(b['x'] + b['width'] - 2, y, steps=8)
+                    if f == 12 and fotos: foto(f'li-{id}-{paso + 1}')
+                    pg.mouse.up()
+                    if pg.evaluate('LI.paso') != ini: break
+                ok(f'{id}: {UT[paso]} acaba en {f + 1} pasadas', pg.evaluate('LI.paso') == paso + 1)
+            ok(f'{id}: sale la sorpresa y queda limpia', pg.evaluate("LI.visto && [...document.querySelectorAll('#liHoja canvas')].every(c => !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v))"))
+            if fotos: pg.wait_for_timeout(300); foto(f'li-{id}-4')
+        UT = ['cepillo', 'esponja', 'ducha']; pg.click('#liLista [data-id=vater]'); limpia('vater', True); premio('#prOtra'); limpia('banera', False); premio()
+        juego('Limpia'); pg.click('#liLista [data-id=mel]'); limpia('mel', True); premio()
+        for w, h in [(320, 568), (844, 390), (800, 1280)]:
+            pg.set_viewport_size({'width': w, 'height': h}); juego('Limpia'); pg.click('#liLista [data-id=coche]'); pg.wait_for_function("LI.d.id === 'coche' && !LI.ocupado"); pg.wait_for_timeout(150); foto(f'li-{w}')
+            ok(f'cabe en {w}×{h}', pg.evaluate('''() => { const q = s => $(s).getBoundingClientRect(), a = q('#liHoja'), l = [...$('#liUtil').children].map(b => b.getBoundingClientRect()); return a.width > 150 && l.concat([a, q('#liMel')]).every(r => r.left >= -1 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1) && l.every(r => r.right <= a.left + 1 || r.left >= a.right - 1 || r.top >= a.bottom - 1); }'''))
+            pg.go_back(); pg.wait_for_function("donde === 'limpias'"); pg.go_back(); pg.wait_for_function("donde === 'inicio'")
+    if PARTE in ('', '2'):
         print('Tamaños')
         for w, h in [(320, 568), (844, 390), (820, 1180)]:
             pg.set_viewport_size({'width': w, 'height': h})
@@ -141,7 +167,7 @@ with sync_playwright() as pw:
             pg.click('#semana'); pg.wait_for_function('D !== null'); pg.click('[data-t=cubo]'); c = pg.locator('#hoja').bounding_box()
             for x, y in [(.5, .4), (.5, .7), (.3, .5)]: pg.touchscreen.tap(c['x'] + c['width'] * x, c['y'] + c['height'] * y); pg.wait_for_timeout(80)
             pg.click('#listo', force=True); pg.wait_for_timeout(2300); foto('b-' + f); ok(f'{f}: baila con su temporada', pg.evaluate('bailando')); pg.evaluate("ir('dibujos'); ir('inicio'); abreArbol()"); pg.wait_for_timeout(150); foto('a-' + f)
-    if PARTE != '1':
+    if PARTE in ('', '2'):
         print('Dentro de la app de Android (puente simulado)')
         q = n.new_context(viewport={'width': 800, 'height': 1280}, has_touch=True).new_page(); q.set_default_timeout(7000); q.on('pageerror', lambda e: errores.append('app: ' + str(e)))
         q.add_init_script("window.app = []; window.AppSofia = { di: t => app.push('di ' + t), calla: () => app.push('calla'), envia: b => { app.push('envia ' + b.slice(0, 4)); return true; } }")

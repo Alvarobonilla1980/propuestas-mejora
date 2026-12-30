@@ -121,6 +121,15 @@ svg.i{fill:none;stroke:var(--tinta);stroke-width:2.4;stroke-linecap:round;stroke
 .tablero{overflow:hidden}.huecos{position:absolute;inset:0;width:100%;height:100%;opacity:1!important}
 .pieza{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;transition:transform .18s;z-index:2}.pieza.coge{z-index:9;transition:none}.pieza.puesta{z-index:1}
 .pista{position:absolute;z-index:1;border-radius:14px;background:rgba(255,210,31,.55);border:4px solid #ff8a2b;animation:late 1s infinite;pointer-events:none}
+#limpia h2{display:none}#liBar{flex:1;height:26px;border-radius:13px;background:#fff;box-shadow:0 0 0 4px var(--tinta);overflow:hidden;margin:0 10px 0 6px}#liBar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fc6ff,#8ddb3c);transition:width .25s}
+#liZona{background:repeating-linear-gradient(0deg,rgba(255,255,255,.55) 0 4px,transparent 4px 90px),repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 4px,transparent 4px 90px)}
+#liHoja{position:absolute}#liHoja>img:first-child,#liHoja canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#liHoja.brilla{animation:late .5s 3}
+#liSor{position:absolute;width:19%;transform:translate(-50%,-50%);pointer-events:none}#liSor.sale{z-index:3;animation:sale 2.200s forwards}@keyframes sale{15%{transform:translate(-50%,-90%) scale(1.500)}30%{transform:translate(-50%,-50%) scale(1.400)}45%{transform:translate(-50%,-90%) scale(1.500)}65%{transform:translate(-50%,-50%) scale(1.400);opacity:1}100%{transform:translate(160%,-320%) rotate(200deg) scale(.7);opacity:0}}
+#liPie{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:center;gap:12px;padding:6px 10px 14px}#liMel{height:clamp(84px,28vw,128px);pointer-events:none}#liUtil{display:flex;gap:10px}#liUtil button{position:relative;flex:none;width:clamp(62px,20vw,104px);aspect-ratio:1;border-radius:26px;background:#fff;box-shadow:0 5px 0 rgba(43,33,64,.18);opacity:.75;padding:10px}#liUtil img{width:100%;height:100%;pointer-events:none}
+#liUtil .si{opacity:1;box-shadow:0 0 0 5px var(--tinta)}#liUtil .toca{opacity:1;box-shadow:0 0 0 6px #ff8a2b;animation:late .8s infinite}#liUtil .hecho::after{content:"✓";position:absolute;right:-6px;top:-8px;width:30px;height:30px;border-radius:50%;background:var(--verde);color:#fff;font-size:20px;line-height:30px;text-align:center}
+.ancho #liPie{left:auto;top:0;flex-direction:column;align-items:center;justify-content:center;padding:6px 14px}.ancho #liUtil{flex-direction:column}.ancho #liUtil button{width:min(104px,18vh);padding:min(10px,2vh)}.ancho #liUtil{gap:min(10px,2vh)}.ancho #liPie{gap:min(12px,1.500vh)}.ancho #liMel{height:min(130px,14vh)}
+#liDedo{position:absolute;left:0;top:0;width:96px;display:none;pointer-events:none;z-index:6}#liChis{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}#liChis i{position:absolute;width:16px;height:16px;border-radius:50%;animation:cae .85s ease-in forwards}#liChis .burb{background:rgba(255,255,255,.7);border:2px solid #7cc6ee;animation:sube .9s ease-out forwards}#liChis .gota{background:#4fb4ff;border-radius:50% 50% 50% 50%/70% 70% 40% 40%;height:22px;width:12px}#liChis .brillo{width:44px;height:44px;border-radius:0;background:#ffd21f;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:destella .8s both}
+@keyframes cae{to{transform:translate(var(--x),170px);opacity:0}}@keyframes sube{to{transform:translate(var(--x),-150px) scale(1.700);opacity:0}}@keyframes destella{0%,100%{transform:scale(0)}50%{transform:scale(1.300) rotate(40deg)}}
 #piSon[hidden]{display:none}
 .hecho .tablero{box-shadow:0 0 0 8px #ffd21f}
 .cartas{display:grid;gap:8px;justify-content:center;align-content:center;height:100%}
@@ -232,8 +241,8 @@ dialog .g{display:block;width:100%;min-height:56px;border-radius:18px;background
 <dialog id="dFoto"><h3>Foto del dibujo</h3><p>Envíala o guárdala en tus fotos.</p><button class="g" id="gFoto">Enviar o guardar</button><button class="x" id="gNo">Volver</button></dialog>
 <div id="aviso" role="status"></div>
 
-<script src="dibujos.js?v=7"></script>
-<script src="temporadas.js?v=7"></script>
+<script src="dibujos.js?v=8"></script>
+<script src="temporadas.js?v=8"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -337,7 +346,7 @@ const aBlob = (c, t = 'image/png', q) => new Promise(ok => c.toBlob(ok, t, q));
 
 /* ---------- Pantallas ---------- */
 let donde = 'inicio', vez = 0;   // vez: cambia en cada pantalla, para anular lo que estuviera esperando (ver luego())
-const PADRE = { pintar: 'dibujos', baile: 'dibujos', album: 'dibujos', puzle: 'puzles', letra: 'letras' };
+const PADRE = { pintar: 'dibujos', baile: 'dibujos', album: 'dibujos', puzle: 'puzles', letra: 'letras', limpia: 'limpias' };
 function ir(id, atras) {
   vez++;
   if (donde === 'baile' && id !== 'baile') { bailando = false; pararMusica(); try { speechSynthesis.cancel(); } catch (e) {} }
@@ -750,6 +759,7 @@ addEventListener('appinstalled', () => { instala = null; $('#bInst').hidden = tr
 $('#bInst').onclick = async () => { const q = instala; if (!q) return; instala = null; $('#bInst').hidden = true; try { await q.prompt(); } catch (e) {} };
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<script src="juegos.js?v=7"></script>
+<script src="juegos.js?v=8"></script>
+<script src="limpia.js?v=8"></script>
 </body>
 </html>
