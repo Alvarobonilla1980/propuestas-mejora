@@ -14,7 +14,7 @@ const SUCIAS = [
   { id: 'vater', mas: ['pared', 'suelo', 'manos'], nombre: 'el váter', voz: '¡Puaj! ¡Qué váter más sucio!', s: ['patito', 'rana'], x: 450, y: 645, svg:
     r(280, 90, 340, 260, 34, '#ffffff') + r(250, 60, 400, 66, 28, '#d9f1ff') + e(450, 60, 44, 20, AMAR) + p('M250 440 Q250 230 450 230 Q650 230 650 440 Q650 630 450 640 Q250 630 250 440 Z', '#bfe6ff') +
     p('M170 650 Q180 850 330 910 Q330 970 290 1035 H610 Q570 970 570 910 Q720 850 730 650 Z', '#ffffff') + e(450, 645, 290, 112, '#ffffff') + e(450, 645, 200, 66, '#6fcdf5') + ojo(385, 830, 20) + ojo(515, 830, 20) + boca(450, 855, .9) },
-  { id: 'banera', mas: ['espejo', 'lavabo', 'manos'], nombre: 'la bañera', voz: '¡Qué bañera más pringosa!', s: ['patito', 'calcetin'], x: 330, y: 700, svg:
+  { id: 'banera', mas: ['pared', 'espejo', 'lavabo', 'manos'], nombre: 'la bañera', voz: '¡Qué bañera más pringosa!', s: ['patito', 'calcetin'], x: 330, y: 700, svg:
     p('M620 520 V300 Q620 190 520 190 Q420 190 420 290 H480 Q480 250 520 250 Q560 250 560 300 V520 Z', '#c3d2e6') + p('M390 290 H510 L540 350 H360 Z', '#c3d2e6') + espejo(p('M250 900 Q180 940 200 1000 Q250 1030 290 980 L320 910 Z', AMAR)) +
     p('M100 540 H800 Q810 900 640 930 H260 Q90 900 100 540 Z', '#ff9ec7') + r(60, 490, 780, 84, 42, '#ffffff') + ojo(380, 700, 24) + ojo(520, 700, 24) + boca(450, 740, 1.1) },
   { id: 'nevera', mas: ['cocina', 'plato', 'manos'], nombre: 'la nevera', voz: '¡Uf! ¡Qué mal huele la nevera!', s: ['raton', 'calcetin'], x: 450, y: 860, svg:
@@ -33,14 +33,15 @@ const SUCIAS = [
 ];
 const svgSucia = d => svgColor(d);
 // Las demás pantallas
-const baldosas = (c1, c2, n = 4) => { let q = ''; const l = 800 / n, h = 1000 / (n + 1); for (let a = 0; a < n; a++) for (let b = 0; b <= n; b++) q += r(50 + a * l, 50 + b * h, l, h, 6, (a + b) % 2 ? c1 : c2); return q; };
+// llena: la pantalla entera es la pared o el suelo (no se cortan por los bordes; con: lo que se acaba de limpiar sigue delante)
+const baldosas = (c1, c2) => { let q = ''; for (let a = 0; a < 6; a++) for (let b = 0; b < 8; b++) q += r(a * 150, b * 150 - 50, 150, 150, 6, (a + b) % 2 ? c1 : c2); return q; };
 const huella = (x, y, k, f, g = 0) => giro(e(x, y, 46 * k, 38 * k, f) + [[-52, -40], [-19, -66], [19, -66], [52, -40]].map(([a, b]) => e(x + a * k, y + b * k, 17 * k, 21 * k, f)).join(''), g, x, y);
 const cara = (x, y, k = 1) => ojo(x - 68 * k, y, 22 * k) + ojo(x + 68 * k, y, 22 * k) + boca(x, y + 36 * k, k), enG = (x, y, k, q) => `<g transform="translate(${x} ${y}) scale(${k})" stroke-width="${(12 / k).toFixed(1)}">${q}</g>`;
 const MANO = p('M150 1000 L158 830 Q66 740 58 640 Q56 600 90 598 Q120 600 136 652 L160 694 L140 400 Q140 356 174 356 Q206 356 210 400 L222 570 L226 324 Q228 280 262 280 Q296 280 298 324 L300 570 L320 366 Q326 324 358 328 Q390 334 386 378 L372 610 L390 486 Q398 448 424 454 Q444 462 438 500 L404 780 Q392 830 366 850 L372 1000 Z', PIEL) + r(128, 960, 262, 96, 34, ROSA) + p('M206 740 Q262 700 330 742 M214 800 Q270 770 330 800') ;
 const PANTALLAS = {
-  pared: { voz: '¡Mira la pared, qué sucia está!', u: ['esponja', 'trapo'], s: ['rana', 'raton'], x: 640, y: 800, svg: () => baldosas('#d9f1ff', '#ffffff') + r(170, 150, 330, 250, 24, AMAR) + r(205, 185, 260, 180, 12, '#8fd3ff') + p('M205 330 Q270 250 335 330 Q400 270 465 330 V365 H205 Z', VERDE) + e(405, 235, 26, 26, '#ff8a2b') + r(560, 470, 210, 26, 13, '#c3d2e6') + p('M590 484 V690 Q665 720 740 690 V484 Z', ROSA) + p('M590 640 Q665 668 740 640') + p('M140 640 H400', 'none') + e(270, 700, 105, 105, '#ffffff') + e(270, 700, 36, 36, '#c3d2e6') + p('M375 700 V880 L350 862 L325 880 L300 862 L275 880 V805', '#ffffff') },
-  suelo: { voz: '¡Ay, el suelo! ¡Vaya charcos!', u: ['fregona'], s: ['rana', 'patito'], x: 300, y: 300, svg: () => baldosas('#bfe6ff', '#ffffff') + p('M210 560 Q200 500 260 496 H640 Q700 500 690 560 V780 Q700 840 640 844 H260 Q200 840 210 780 Z', '#ff9ec7') + p('M250 540 H650 M250 800 H650') + huella(450, 700, 1.3, '#ffffff') },
-  garaje: { voz: '¡Las ruedas han dejado el suelo perdido!', barro: 1, u: ['fregona'], s: ['calcetin', 'raton'], x: 620, y: 740, svg: () => baldosas('#c9d3e6', '#e6ecf5') + p('M120 180 L330 180 L330 250 L200 250 L200 420 L120 420 Z', AMAR) + e(330, 700, 92, 92, ROJO) + e(330, 700, 36, 36, '#ffffff') + giro(r(520, 380, 210, 46, 20, '#8fa6c4') + e(520, 403, 58, 58, '#8fa6c4') + e(500, 403, 24, 24, '#e6ecf5'), 28, 620, 400) },
+  pared: { voz: '¡Mira la pared, qué sucia está!', llena: 1, con: 1, tonos: ['#c7a04c', '#b08a42', '#96803f'], u: ['esponja', 'trapo'], svg: () => baldosas('#d9f1ff', '#ffffff') + r(195, 40, 180, 140, 18, AMAR) + r(218, 63, 134, 94, 8, '#8fd3ff') + p('M218 135 Q252 90 285 135 Q318 100 352 135 V157 H218 Z', VERDE) + r(560, 50, 160, 22, 11, '#c3d2e6') + p('M582 62 V196 Q640 214 698 196 V62 Z', ROSA) + p('M582 166 Q640 184 698 166') + [[225, 475], [675, 325], [225, 925], [675, 925]].map(([x, y]) => p(`M${x - 46} ${y} Q${x - 8} ${y - 42} ${x + 28} ${y} L${x + 56} ${y - 26} V${y + 26} L${x + 28} ${y} Q${x - 8} ${y + 42} ${x - 46} ${y} Z`, '#8fd3ff') + ojo(x - 20, y - 5, 6)).join('') },
+  suelo: { voz: '¡Ay, el suelo! ¡Vaya charcos!', llena: 1, u: ['fregona'], s: ['rana', 'patito'], x: 300, y: 300, svg: () => baldosas('#bfe6ff', '#ffffff') + p('M210 560 Q200 500 260 496 H640 Q700 500 690 560 V780 Q700 840 640 844 H260 Q200 840 210 780 Z', '#ff9ec7') + p('M250 540 H650 M250 800 H650') + huella(450, 700, 1.3, '#ffffff') },
+  garaje: { voz: '¡Las ruedas han dejado el suelo perdido!', llena: 1, barro: 1, u: ['fregona'], s: ['calcetin', 'raton'], x: 620, y: 740, svg: () => baldosas('#c9d3e6', '#e6ecf5') + p('M120 180 L330 180 L330 250 L200 250 L200 420 L120 420 Z', AMAR) + e(330, 700, 92, 92, ROJO) + e(330, 700, 36, 36, '#ffffff') + giro(r(520, 380, 210, 46, 20, '#8fa6c4') + e(520, 403, 58, 58, '#8fa6c4') + e(500, 403, 24, 24, '#e6ecf5'), 28, 620, 400) },
   manos: { voz: '¡Y ahora, a lavarse las manos!', manos: 1, barro: 1, u: ['jabon', 'grifo', 'toalla'], svg: () => espejo(MANO) },
   espejo: { voz: '¡No se ve nada en el espejo!', u: ['esponja', 'trapo'], svg: () => e(450, 480, 370, 420, '#ffb35c') + e(450, 480, 310, 360, '#d9f1ff') + enG(220, 215, .51, MEL) + p('M230 330 L330 210 M250 420 L400 230') + r(120, 930, 660, 60, 26, '#c98a54') + r(210, 800, 90, 130, 16, ROSA) + p('M235 800 L225 690 M270 800 L285 680') + r(205, 640, 40, 62, 12, AZUL) + r(266, 630, 40, 62, 12, VERDE) + r(610, 830, 120, 100, 20, '#6fd6e0') + e(670, 822, 60, 18, '#ffffff') },
   lavabo: { voz: '¡Al lavabo también le toca!', u: ['cepillo', 'ducha'], s: ['patito', 'calcetin'], x: 450, y: 560, svg: () => r(370, 640, 160, 400, 34, '#ffffff') + p('M420 420 V230 Q420 130 520 130 Q620 130 620 230 V270 H560 V236 Q560 192 520 192 Q482 192 482 236 V420 Z', '#c3d2e6') + e(330, 400, 46, 46, ROJO) + r(312, 420, 36, 60, 8, '#c3d2e6') + e(690, 400, 46, 46, AZUL) + r(672, 420, 36, 60, 8, '#c3d2e6') + p('M80 520 H820 Q820 830 560 850 H340 Q80 830 80 520 Z', '#ffffff') + e(450, 520, 370, 70, '#ffffff') + e(450, 526, 290, 42, '#6fcdf5') + cara(450, 680) },
@@ -71,7 +72,7 @@ const UTIL = [
 const uUtil = {}; UTIL.forEach(q => { UTIL[q.id] = q; uUtil[q.id] = aUrl(HEAD(100, 100, 4.5) + q.svg + '</g></svg>'); });
 
 pantalla('limpias', '#6fd6e0', 'Limpia', '<div class="rueda"><div class="rejilla" id="liLista"></div></div>');
-pantalla('limpia', '#bfeaf5', '', `<div class="zona" id="liZona"><div id="liHoja"><img id="liImg" alt=""><canvas id="liB"></canvas><img id="liSor" alt=""><canvas id="liA"></canvas><canvas id="liF"></canvas></div>
+pantalla('limpia', '#bfeaf5', '', `<div class="zona" id="liZona"><canvas id="liFon"></canvas><img id="liObj" alt=""><div id="liHoja"><img id="liImg" alt=""><canvas id="liB"></canvas><img id="liSor" alt=""><canvas id="liA"></canvas><canvas id="liF"></canvas></div>
 <div id="liPie"><img id="liMel" alt=""><div id="liUtil"></div></div><img id="liDedo" alt=""><div id="liChis"></div></div>`, '<div id="liBar"><b></b></div>' + puntos('liPts'));
 
 // La suciedad se dibuja al azar, siempre dentro de la silueta. k: escala del lienzo.
@@ -79,7 +80,7 @@ function ensucia(d, im, k) {
   const w = W * k, h = H * k, capa_ = () => { const c = lienzo(w, h), x = c.getContext('2d'); x.scale(k, k); return [c, x]; }, [sil, sx] = capa_(); sx.drawImage(im, 0, 0, W, H);
   const mini = lienzo(90, 110), mx = mini.getContext('2d', { willReadFrequently: true }); mx.drawImage(im, 0, 0, 90, 110); const px = mx.getImageData(0, 0, 90, 110).data, mask = new Uint8Array(9900), puntos = [];
   for (let i = 0; i < 9900; i++) if (px[i * 4 + 3] > 120) { mask[i] = 1; puntos.push([(i % 90) * 10 + 5, (i / 90 | 0) * 10 + 5]); }
-  const tonos = d.barro ? ['#7a4f2c', '#8f6238', '#69421f'] : ['#9bbf2e', '#a8952f', '#7aa52f'], [B, b] = capa_(), [A, a] = capa_();
+  const tonos = d.tonos || (d.barro ? ['#7a4f2c', '#8f6238', '#69421f'] : ['#9bbf2e', '#a8952f', '#7aa52f']), [B, b] = capa_(), [A, a] = capa_();
   const mancha = (x, cx, cy, R, col) => { const n = 11, f = Array.from({ length: n }, () => azar(.72, 1.12)); x.beginPath(); for (let i = 0; i <= n; i++) { const t = i / n * 6.2832, t2 = (i - .5) / n * 6.2832, q = R * f[i % n]; i ? x.quadraticCurveTo(cx + Math.cos(t2) * R * 1.22, cy + Math.sin(t2) * R * 1.22, cx + Math.cos(t) * q, cy + Math.sin(t) * q) : x.moveTo(cx + q, cy); } x.fillStyle = col; x.fill(); };
   b.globalAlpha = .5; b.fillStyle = tonos[0]; b.fillRect(0, 0, W, H); for (let i = 0; i < 26; i++) { const q = una(puntos); mancha(b, q[0], q[1], azar(30, 80), tonos[i % 3]); }
   b.globalAlpha = 1; b.globalCompositeOperation = 'destination-in'; b.drawImage(im, 0, 0, W, H);
@@ -110,24 +111,31 @@ $('#liLista').onclick = ev => { const b = ev.target.closest('.carta'); if (b) em
 
 // lista de pantallas de una cosa, y cuál toca
 const pantallasDe = d => [d, ...d.mas.map(k => ({ id: k, ...PANTALLAS[k], svg: PANTALLAS[k].svg() }))];
-function empiezaLimpia(d) { LI.cosa = d; LI.todas = pantallasDe(d); LI.et = 0; return abrePantalla(); }
+function empiezaLimpia(d) { LI.cosa = d; LI.todas = pantallasDe(d); LI.et = 0; LI.pared = null; return abrePantalla(); }
 async function abrePantalla() {
   const d = LI.todas[LI.et]; ir('limpia'); if (!LI.et) plop(); const v = vez; LI.d = d; LI.u = d.u || ['cepillo', 'esponja', 'ducha']; LI.ocupado = true; verPuntos('liPts', LI.et, LI.todas.length); LI.dedos.clear(); LI.visto = false; $('#liDedo').style.display = 'none'; $('#liChis').textContent = ''; $('#liHoja').classList.remove('brilla');
   const u = aUrl(svgSucia(d)), im = await cargaImg(u); if (v !== vez) return;
-  const q = ensucia(d, im, KL); LI.mask = q.mask; $('#liImg').src = u;
+  // la pared de detrás ya se ve sucia mientras se limpia lo de delante, y luego es esa misma la que se limpia
+  const sig = LI.todas[LI.et + 1]; if (sig && sig.con) { const p1 = await cargaImg(aUrl(svgSucia(sig))); if (v !== vez) return; LI.pared = ensucia(sig, p1, KL); LI.pared.im = p1; }
+  const q = d.con && LI.pared || ensucia(d, im, KL), F = $('#liFon'), ob = $('#liObj'); F.style.display = sig && sig.con ? 'block' : 'none'; if (sig && sig.con) { F.width = W * KL; F.height = H * KL; const x = F.getContext('2d'); x.drawImage(LI.pared.im, 0, 0, F.width, F.height); x.globalAlpha = .5; x.drawImage(LI.pared.B, 0, 0); }
+  ob.hidden = !d.con; if (d.con) ob.src = aUrl(svgSucia(LI.cosa)); LI.mask = q.mask; $('#liImg').src = u;
   for (const [id, s] of [['#liB', q.B], ['#liA', q.A], ['#liF', null]]) { const c = $(id); c.width = W * KL; c.height = H * KL; if (s) c.getContext('2d').drawImage(s, 0, 0); }
   const s = $('#liSor'); s.className = ''; s.hidden = !d.s; LI.visto = !d.s; $('#liB').style.zIndex = UTIL[LI.u[0]].capa === 'B' ? 1 : 0; if (d.s) { LI.sor = una(d.s); s.src = aUrl(HEAD(100, 100, 4.5) + SORPRESAS[LI.sor][0] + '</g></svg>'); s.style.left = d.x / W * 100 + '%'; s.style.top = d.y / H * 100 + '%'; }
   $('#liUtil').innerHTML = LI.u.map((q, i) => `<button data-i="${i}" aria-label="${UTIL[q].n}"><img alt="" src="${uUtil[q]}"></button>`).join('');
-  const h = $('#liHoja'); h.classList.remove('entra'); if (LI.et) { void h.offsetWidth; h.classList.add('entra'); }
-  $('#liMel').src = urlDib(dib(LI.cosa.id === 'mel' && !LI.et ? 'lana' : 'mel')); mideLimpia(); LI.ocupado = false; ponPaso(0, d.voz + ' ');
+  const h = $('#liHoja'); h.classList.remove('entra'); if (LI.et && !d.llena) { void h.offsetWidth; h.classList.add('entra'); }
+  $('#liMel').src = urlDib(dib(LI.cosa.id === 'mel' && !LI.et ? 'lana' : 'mel')); mideLimpia();
+  if (d.con) { const h = $('#liHoja'), k = W * KL / h.offsetWidth, x = $('#liB').getContext('2d'); x.save(); x.globalCompositeOperation = 'destination-out'; const o = await cargaImg(ob.src); if (v !== vez) return; x.drawImage(o, (ob.offsetLeft - h.offsetLeft) * k, (ob.offsetTop - h.offsetTop) * k, ob.offsetWidth * k, ob.offsetHeight * k); x.restore(); }   // detrás del váter no hay que frotar
+  LI.ocupado = false; ponPaso(0, d.voz + ' ');
 }
 function mideLimpia() {
-  const z = $('#liZona'), ancho = z.clientWidth > z.clientHeight; z.classList.toggle('ancho', ancho); const pie = $('#liPie'), w = z.clientWidth - (ancho ? pie.offsetWidth : 0) - 16, h = z.clientHeight - (ancho ? 0 : pie.offsetHeight) - 12, k = Math.min(w / W, h / H), s = $('#liHoja').style;
-  s.width = W * k + 'px'; s.height = H * k + 'px'; s.left = 8 + (w - W * k) / 2 + 'px'; s.top = 4 + (h - H * k) / 2 + 'px'; LI.k = k;
+  const z = $('#liZona'), ancho = z.clientWidth > z.clientHeight; z.classList.toggle('ancho', ancho); const pie = $('#liPie'), w = z.clientWidth - (ancho ? pie.offsetWidth : 0) - 16, h = z.clientHeight - (ancho ? 0 : pie.offsetHeight) - 12, k = Math.min(w / W, h / H), pon = (q, k_, x, y) => { q.style.width = W * k_ + 'px'; q.style.height = H * k_ + 'px'; q.style.left = x + 'px'; q.style.top = y + 'px'; };
+  const K = Math.max(z.clientWidth / W, z.clientHeight / H), X = (z.clientWidth - W * K) / 2, Y = (z.clientHeight - H * K) / 2, x = 8 + (w - W * k) / 2, y = 4 + (h - H * k) / 2, ll = LI.d.llena; pon($('#liFon'), K, X, Y); pon($('#liObj'), k, x, y); ll ? pon($('#liHoja'), K, X, Y) : pon($('#liHoja'), k, x, y);
+  // trozo que se ve y se puede tocar, en casillas de 10: solo cuenta ese
+  LI.vis = ll ? [Math.max(0, -X / K / 10 | 0), Math.max(0, -Y / K / 10 | 0), Math.min(90, Math.ceil((w + 16 - X) / K / 10)), Math.min(110, Math.ceil((h + 6 - Y) / K / 10))] : [0, 0, 90, 110];
 }
 const utilLi = () => UTIL[LI.u[LI.paso]], capaLi = () => $('#li' + utilLi().capa);
 const cuentaC = lienzo(90, 110), cuentaX = cuentaC.getContext('2d', { willReadFrequently: true });
-function queda() { cuentaX.clearRect(0, 0, 90, 110); cuentaX.drawImage(capaLi(), 0, 0, 90, 110); const q = cuentaX.getImageData(0, 0, 90, 110).data; let n = 0; for (let i = 3; i < q.length; i += 4) if (q[i] > 50) n++; return n; }
+function queda() { cuentaX.clearRect(0, 0, 90, 110); cuentaX.drawImage(capaLi(), 0, 0, 90, 110); const q = cuentaX.getImageData(0, 0, 90, 110).data; const [a, b, c, d] = LI.vis; let n = 0; for (let y = b; y < d; y++) for (let x = a; x < c; x++) if (q[(y * 90 + x) * 4 + 3] > 50) n++; return n; }
 function verUtil() { [...$('#liUtil').children].forEach((b, i) => { b.classList.toggle('si', i === LI.util); b.classList.toggle('toca', i === LI.paso && LI.util !== i); b.classList.toggle('hecho', i < LI.paso); b.setAttribute('aria-pressed', i === LI.util); }); }
 function verBarra(f) { $('#liBar b').style.width = Math.min(100, (LI.paso + f) / LI.u.length * 100) + '%'; }
 function ponPaso(n, antes = '') { LI.paso = n; if (!n) LI.util = 0; LI.ini = Math.max(1, queda()); verUtil(); verBarra(0); di(antes + utilLi().voz); }
@@ -144,7 +152,7 @@ function chispaLi(x, y, clase, css = '') { const c = $('#liChis'); if (CALMA || 
     dd.style.display = 'block'; dd.style.transform = `translate(${X}px,${Y}px) translate(-50%,-50%) rotate(${Math.sin(ahora / 60) * 9}deg)`;
     if (LI.ocupado) return;
     if (LI.util !== LI.paso) { if (ahora - LI.tv > 3500) { LI.tv = ahora; di(`${LI.util < LI.paso ? 'Ahora' : 'Primero'}, ${utilLi().n}.`); } return; }
-    const U = utilLi(), R = U.r, c = capaLi().getContext('2d'); c.save(); c.scale(KL, KL); c.globalCompositeOperation = 'destination-out'; c.lineCap = 'round'; c.lineWidth = R * 2; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x + .1, y); c.stroke(); c.restore();
+    const U = utilLi(), R = U.r * (LI.d.llena ? 1.25 : 1), c = capaLi().getContext('2d'); c.save(); c.scale(KL, KL); c.globalCompositeOperation = 'destination-out'; c.lineCap = 'round'; c.lineWidth = R * 2; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x + .1, y); c.stroke(); c.restore();
     if (U.jabon) { const f = $('#liF').getContext('2d'), n = 2 + Math.min(12, Math.hypot(x - x0, y - y0) / 14 | 0); f.save(); f.scale(KL, KL); for (let i = 0; i < n; i++) { const t = Math.random(), a = azar(0, 6.3), l = azar(0, R * .8), fx = x0 + (x - x0) * t + Math.cos(a) * l, fy = y0 + (y - y0) * t + Math.sin(a) * l; if (fx < 0 || fy < 0 || fx >= W || fy >= H || !LI.mask[(fy / 10 | 0) * 90 + (fx / 10 | 0)]) continue; f.beginPath(); f.arc(fx, fy, azar(16, 36), 0, 7); f.fillStyle = una(['#ffffff', '#f3fbff', '#e2f5ff']); f.fill(); f.lineWidth = 3; f.strokeStyle = 'rgba(80,150,200,.35)'; f.stroke(); } f.restore(); }
     if (ahora - LI.ts > 110) { LI.ts = ahora; ruido(U.f, U.t, U.v); if (U.jabon && Math.random() < .4) nota(azar(700, 1400), 0, .08, .05); chispaLi(X, Y, U.ch, U.ch !== 'mugre' ? '' : `background:${LI.d.barro ? '#7a4f2c' : '#9bbf2e'}`); }
     if (ahora - LI.t > 160) { LI.t = ahora; mira(); }
@@ -166,5 +174,5 @@ function chispaLi(x, y, clase, css = '') { const c = $('#liChis'); if (CALMA || 
   z.addEventListener('pointermove', ev => { const q = LI.dedos.get(ev.pointerId); if (q) frota(ev, q); });
   for (const n of ['pointerup', 'pointercancel']) z.addEventListener(n, ev => { if (!LI.dedos.delete(ev.pointerId)) return; if (!LI.dedos.size) $('#liDedo').style.display = 'none'; if (LI.util === LI.paso) mira(); });
   z.addEventListener('touchmove', ev => ev.preventDefault(), { passive: false });
-  addEventListener('resize', () => { if (donde === 'limpia') mideLimpia(); });
+  addEventListener('resize', () => { if (donde === 'limpia' && LI.d && !LI.ocupado) { mideLimpia(); if (LI.d.llena) LI.ini = Math.max(1, queda()); } });
 }

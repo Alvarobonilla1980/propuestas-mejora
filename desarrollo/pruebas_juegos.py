@@ -121,9 +121,10 @@ with sync_playwright() as pw:
         print('Limpia'); juego('Limpia'); pg.wait_for_function("[...document.querySelectorAll('#liLista img')].every(i => i.src.startsWith('data:image/png'))"); foto('limpias')
         ok('8 cosas para limpiar', pg.locator('#liLista .carta').count() == 8)
         def limpia(id, fotos):
-            for et in range(4):
+            for et in range(pg.evaluate(f"1 + SUCIAS.find(d => d.id === '{id}').mas.length")):
                 pg.wait_for_function(f"donde === 'limpia' && LI.cosa.id === '{id}' && LI.et === {et} && !LI.ocupado"); pan, us = pg.evaluate('[LI.d.id, LI.u]'); ok(f'{id} {et + 1}/4, {pan}: empieza sucia', pg.evaluate('queda()') > 1200)
-                pg.wait_for_timeout(500 if et else 0); b = pg.locator('#liHoja').bounding_box()
+                pg.wait_for_timeout(500 if et else 0); b = pg.locator('#liZona' if pg.evaluate('!!LI.d.llena') else '#liHoja').bounding_box()
+                if pg.evaluate('!!LI.d.llena'): b['height'] -= pg.locator('#liPie').bounding_box()['height']
                 for paso, u in enumerate(us):
                     if fotos: foto(f'li-{id}-{et}{paso}')
                     if paso == 1 and not et:
@@ -136,6 +137,13 @@ with sync_playwright() as pw:
                 ok('  sale la sorpresa y queda limpia', pg.evaluate("LI.visto && [...document.querySelectorAll('#liHoja canvas')].every(c => !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v))"))
                 if fotos: foto(f'li-{id}-{et}9')
         pg.click('#liLista [data-id=vater]'); limpia('vater', True); premio('#prOtra'); pg.wait_for_function("LI.cosa.id === 'banera' && !LI.ocupado"); pg.go_back(); pg.wait_for_function("donde === 'limpias'"); pg.go_back(); pg.wait_for_function("donde === 'inicio'")
+        for w, h in [(800, 1280), (1280, 800), (844, 390)]:
+            pg.set_viewport_size({'width': w, 'height': h}); juego('Limpia'); pg.click('#liLista [data-id=vater]'); pg.wait_for_function("LI.d.id === 'vater' && !LI.ocupado"); pg.wait_for_timeout(100); foto(f'li-pared-{w}-0')
+            pg.evaluate('LI.et = 1; abrePantalla()'); pg.wait_for_function("LI.d.id === 'pared' && !LI.ocupado"); pg.wait_for_timeout(100); foto(f'li-pared-{w}-1'); b = pg.locator('#liZona').bounding_box()
+            ok(f'la pared llena la pantalla en {w}×{h}', pg.evaluate("(() => { const a = $('#liHoja').getBoundingClientRect(), z = $('#liZona').getBoundingClientRect(); return a.left <= z.left + 1 && a.right >= z.right - 1 && a.top <= z.top + 1 && a.bottom >= z.bottom - 1; })()"))
+            for f in range(9): y = b['y'] + b['height'] * (f + .5) / 26; pg.mouse.move(b['x'] + 2, y); pg.mouse.down(); pg.mouse.move(b['x'] + b['width'] * .8, y, steps=6); pg.mouse.up()
+            foto(f'li-pared-{w}-2'); pg.go_back(); pg.wait_for_function("donde === 'limpias'"); pg.go_back(); pg.wait_for_function("donde === 'inicio'")
+        pg.set_viewport_size({'width': 390, 'height': 844})
         # todas las pantallas nuevas, limpias y sucias, en una hoja
         pg.evaluate('''async () => { const c = lienzo(2240, 1440), x = c.getContext('2d'); x.fillStyle = '#bfeaf5'; x.fillRect(0, 0, 2240, 1440); let i = 0; for (const k in PANTALLAS) { const d = { ...PANTALLAS[k], svg: PANTALLAS[k].svg() }, im = await cargaImg(aUrl(svgSucia(d))), q = ensucia(d, im, .3), X = i % 8 * 280, Y = (i / 8 | 0) * 720; for (const [s, y] of [[[im], 0], [[im, q.B, q.A], 345]]) for (const z of s) x.drawImage(z, X + 5, Y + y, 270, 330); i++; } window.hojaP = c.toDataURL(); }''')
         if FOTOS: import base64; open(f'{FOTOS}/j-pantallas.png', 'wb').write(base64.b64decode(pg.evaluate('hojaP').split(',')[1]))
