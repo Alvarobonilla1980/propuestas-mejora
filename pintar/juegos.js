@@ -63,7 +63,7 @@ function urlValida(k) { return PREMIOS.includes(k); }
 const guardaArbol = () => poner(ARBOL, JSON.stringify(arbol));
 const SITIOS = TEMP.copa ? [[30, 25], [50, 18], [70, 25], [22, 40], [40, 34], [60, 34], [78, 40], [32, 50], [50, 46], [68, 50], [22, 58], [42, 62], [60, 60], [76, 58], [50, 30], [35, 40], [65, 42], [55, 54], [28, 33], [72, 33]] : [[50, 27], [40, 36], [60, 37], [50, 45], [33, 53], [66, 54], [49, 57], [26, 72], [73, 73], [41, 69], [59, 70], [50, 78], [34, 77], [67, 80], [44, 32], [57, 47], [38, 45], [62, 62], [31, 63], [52, 66]];
 let otraVez = null, doble = false;
-const JUEGO_DE = { puzle: 'Puzles', parejas: 'Parejas', letra: 'Letras', contar: 'Contar', busca: 'Busca', piano: 'Piano', limpia: 'Limpia' };
+const JUEGO_DE = { puzle: 'Puzles', parejas: 'Parejas', letra: 'Letras', contar: 'Contar', busca: 'Busca', piano: 'Piano', limpia: 'Limpia', salto: 'Saltos' };
 const capa = document.createElement('div'); capa.id = 'premio'; capa.className = 'no';
 capa.innerHTML = `<div class="caja"><h2 id="prTit"></h2><button id="prRegalo" aria-label="Abrir el regalo"><img alt="" src="${urlCosa('regalo')}"></button><p id="prTxt"></p><div class="fila no" id="prBot"><button class="red gr" id="prOtra" aria-label="Jugar otra vez"><svg class="i" viewBox="0 0 24 24" style="stroke-width:3"><path d="M19.500 12a7.500 7.500 0 11-2.400-5.500M17.500 2.500v4.500H13"/></svg></button><button class="red gr" id="prArbol" aria-label="Ver mi árbol"><img alt="" src="${aUrl(svgArbol(TEMP))}"></button><button class="red gr" id="prCasa" aria-label="Volver al inicio">${CASA}</button></div></div>`;
 document.body.insertBefore(capa, $('#puerta'));
@@ -344,13 +344,15 @@ $('#piTeclas').addEventListener('pointerdown', ev => {
 });
 
 /* ---------- Portada ---------- */
+const aSvgSaltos = () => HEAD(100, 100, 4) + r(4, 74, 52, 20, 9, '#5cc85a') + r(58, 52, 38, 18, 9, '#5cc85a') + `<g transform="translate(12 8) scale(.066)" stroke-width="48">${MEL}</g><g transform="translate(66 10) scale(.28)" stroke-width="14">${COSAS.hueso}</g>` + '</g></svg>';
 const MENU = [
   ['Pintar', '#ffd94a', LIBRE.replace('viewBox="0 0 900 1100" width="900" height="1100"', 'viewBox="80 380 740 560"'), () => { ir('dibujos'); plop(); di('¿Qué quieres pintar?'); }], ['Puzles', '#8fd3ff', HEAD(100, 100, 4.5) + COSAS.pieza + '</g></svg>', () => { plop(); abrePuzles(); }],
   ['Parejas', '#ff9ec7', HEAD(100, 100, 3.5) + giro(r(12, 20, 40, 58, 7, '#fff') + `<g transform="translate(16 32) scale(.32)" stroke-width="11">${PEGATINAS.corazon}</g>`, -12, 32, 50) + giro(r(48, 22, 40, 58, 7, '#fff') + `<g transform="translate(52 34) scale(.32)" stroke-width="11">${PEGATINAS.corazon}</g>`, 12, 68, 50) + '</g></svg>', abreParejas],
   ['Letras', '#7be0b0', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -50 370 240">${glifo('A', '#e8283c')}${glifo('B', '#2a62e8', 116)}${glifo('C', '#ff8a2b', 232)}</svg>`, abreLetras],
   ['Contar', '#b9e88a', svgColor(dib('lana')), abreContar], ['Busca', '#c5a3ff', HEAD(100, 100, 5) + COSAS.lupa + `<g transform="translate(26 26) scale(.32)" stroke-width="12">${PEGATINAS.estrella}</g></g></svg>`, abreBusca],
   ['Piano', '#ffb35c', HEAD(100, 100, 4) + TECLAS.map((t, i) => r(6 + i * 11, 14 + i * 3.5, 11, 72 - i * 7, 3, t[2])).join('') + '</g></svg>', abrePiano], 
-  ['Limpia', '#6fd6e0', HEAD(100, 100, 4.5) + r(10, 40, 80, 48, 16, AMAR) + e(30, 58, 7, 6, '#e8a200') + e(56, 74, 8, 6, '#e8a200') + e(73, 56, 6, 5, '#e8a200') + e(32, 30, 15, 15, '#ffffff') + e(56, 20, 17, 17, '#dff4ff') + e(76, 32, 11, 11, '#ffffff') + '</g></svg>', () => abreLimpia()], ['Mi árbol', '#ff9fb2', svgArbol(TEMP), abreArbol],
+  ['Limpia', '#6fd6e0', HEAD(100, 100, 4.5) + r(10, 40, 80, 48, 16, AMAR) + e(30, 58, 7, 6, '#e8a200') + e(56, 74, 8, 6, '#e8a200') + e(73, 56, 6, 5, '#e8a200') + e(32, 30, 15, 15, '#ffffff') + e(56, 20, 17, 17, '#dff4ff') + e(76, 32, 11, 11, '#ffffff') + '</g></svg>', () => abreLimpia()],
+  ['Saltos', '#9adf8a', aSvgSaltos(), () => abreSaltos()], ['Mi árbol', '#ff9fb2', svgArbol(TEMP), abreArbol],
 ];
 $('#menu').innerHTML = MENU.map((m, i) => `<button class="carta jue${m[0] === TEMP.juego ? ' semana' : ''}" data-i="${i}" style="background:${m[1]}"><img alt="" src="${aUrl(m[2])}"><span>${m[0]}</span></button>`).join('');
 $('#menu').onclick = ev => { const b = ev.target.closest('.jue'); if (b) { audio(); MENU[b.dataset.i][3](); } };

@@ -10,7 +10,7 @@ class M(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(M, directory=RAIZ))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-# '3': el juego de limpiar
+# '3': el juego de limpiar · '4': el de saltos
 PARTE = sys.argv[2] if len(sys.argv) > 2 else ''   # '1' juegos, '2' tamaños y temporadas; se pueden lanzar a la vez
 fallos = 0
 def ok(t, c):
@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     pg.add_init_script('window.dicho = []; SpeechSynthesis.prototype.speak = u => dicho.push(u.text)')
     foto = lambda x: FOTOS and pg.screenshot(path=f'{FOTOS}/j-{x}.png')
     pg.goto(f'http://127.0.0.1:{srv.server_port}/pintar/?fecha=2026-12-20'); pg.wait_for_timeout(300); foto('portada')
-    ok('9 juegos en la portada', pg.locator('.jue').count() == 9)
+    ok('10 juegos en la portada', pg.locator('.jue').count() == 10)
     juego = lambda t: pg.locator('.jue', has_text=t).click()
     premios = 0
     def premio(boton='#prCasa'):
@@ -142,6 +142,31 @@ with sync_playwright() as pw:
             pg.set_viewport_size({'width': w, 'height': h}); juego('Limpia'); pg.click('#liLista [data-id=coche]'); pg.wait_for_function("LI.d.id === 'coche' && !LI.ocupado"); pg.wait_for_timeout(150); foto(f'li-{w}')
             ok(f'cabe en {w}×{h}', pg.evaluate('''() => { const q = s => $(s).getBoundingClientRect(), a = q('#liHoja'), l = [...$('#liUtil').children].map(b => b.getBoundingClientRect()); return a.width > 150 && l.concat([a, q('#liMel')]).every(r => r.left >= -1 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1) && l.every(r => r.right <= a.left + 1 || r.left >= a.right - 1 || r.top >= a.bottom - 1); }'''))
             pg.go_back(); pg.wait_for_function("donde === 'limpias'"); pg.go_back(); pg.wait_for_function("donde === 'inicio'")
+    if PARTE in ('', '4'):
+        print('Saltos'); juego('Saltos'); pg.wait_for_function("[...document.querySelectorAll('#saLista img')].every(i => i.src.startsWith('data:'))"); pg.wait_for_timeout(200); foto('saltos')
+        ok('6 mundos', pg.locator('.mundo').count() == 6)
+        # juega: k = 'nada' (sin tocar), 'bien' (salta en los huecos y bajo las cajas) o 'loco' (salta sin parar)
+        JUEGA = '''([i, k]) => { SA = creaNivel(MUNDOS[i]); SA.i = i; SA.dir = 1; let caidas = 0, b = null, t = 0, malo = 0; const g = luego_; for (; t < 9000 && !SA.fin; t++) { if (SA.burbuja && b !== SA.burbuja) caidas++; b = SA.burbuja;
+          const s = SA.suelos.find(([a, c]) => SA.x > a - 21 && SA.x < c + 21), borde = SA.sobre ? SA.sobre.x + SA.sobre.w : s ? s[1] : 0;
+          if (k === 'bien' && !SA.aire && (borde - SA.x < 25 && (SA.sobre ? SA.sobre.mueve : true) || SA.cajas.some(c => !c.fuera && c.x - SA.x > 40 && c.x - SA.x < 90))) saltaPerra(); if (k === 'loco' && t % 9 === 0) saltaPerra();
+          mueveSalto(1 / 60); if (!isFinite(SA.x + SA.y) || SA.y > 260) malo++; } return { fin: SA.fin > 0, seg: t / 60 | 0, caidas, huesos: SA.n, de: SA.huesos.length, cajas: SA.cajas.filter(c => c.fuera).length + '/' + SA.cajas.length, malo }; }'''.replace("const g = luego_; ", '')
+        pg.evaluate("window.llega0 = llegaSalto; llegaSalto = () => { SA.fin = .01; }; 0")
+        for i in range(6):
+            q = {k: pg.evaluate(JUEGA, [i, k]) for k in ('nada', 'bien', 'loco')}; print('   ', q)
+            ok(f'mundo {i + 1}: siempre se llega a la meta', all(v['fin'] and not v['malo'] for v in q.values())); ok(f'mundo {i + 1}: saltando bien no se cae', q['bien']['caidas'] == 0)
+        pg.evaluate("llegaSalto = llega0; 0")
+        pg.click('#saPerra [data-q=lana]'); ok('se elige a Lana', pg.evaluate("perra") == 'lana'); pg.locator('.mundo').first.click(); pg.wait_for_function("donde === 'salto' && SA && !SA.fin && SA.espera <= 0"); foto('sa-1')
+        pg.touchscreen.tap(200, 500); ok('al tocar, salta', pg.evaluate('SA.aire && SA.vy < 0')); pg.wait_for_timeout(200); foto('sa-2')
+        def escena(nombre, i, js, seg=0):
+            pg.evaluate("([i, js, seg]) => { const v = SA; SA = creaNivel(MUNDOS[i]); SA.i = i; SA.dir = 1; eval(js); for (let t = 0; t < seg * 60; t++) mueveSalto(1 / 60); SA.parado = true; }", [i, js, seg]); pg.wait_for_timeout(120); foto(nombre)
+        escena('sa-3', 1, "SA.x = SA.plats.find(q => q.mueve).x - 60; SA.y = -100; SA.vy = 300; SA.aire = true; SA.saltos = 2", .5); escena('sa-4', 2, "SA.x = SA.cajas.find(c => c.p).x - 40; SA.vuela = 6; SA.y = -200", 1); escena('sa-5', 3, "SA.x = SA.bichos[0].x - 150", .1); escena('sa-6', 4, "SA.x = SA.camas[0].x - 60", .75)
+        escena('sa-7', 0, "SA.x = SA.suelos[0][1] - 10", 1.3); ok('la burbuja la rescata', pg.evaluate('!!SA.burbuja')); escena('sa-8', 5, "SA.x = SA.meta - 700; SA.n = 41", .2)
+        pg.evaluate("SA.parado = false"); pg.wait_for_function('SA.fin > 1'); foto('sa-9'); premio('#prOtra'); pg.wait_for_function("SA.i === 0"); ok('pasa al siguiente mundo', True)
+        pg.click('#salto .vuelve'); ok('estrella en el mundo terminado', pg.locator('.mundo.hecha').count() == 1); pg.click('#saModo'); pg.locator('.mundo').nth(1).click(); pg.wait_for_function("donde === 'salto' && SA.i === 1 && SA.espera <= 0"); ok('con flechas espera quieta', pg.evaluate('SA.x') == 90)
+        b = pg.locator('#saBot [data-d="1"]').bounding_box(); pg.mouse.move(b['x'] + 30, b['y'] + 30); pg.mouse.down(); pg.wait_for_function('SA.x > 200'); foto('sa-10'); pg.mouse.up(); pg.wait_for_timeout(700); x = pg.evaluate('SA.x'); pg.wait_for_timeout(100); ok('al soltar la flecha, para', abs(pg.evaluate('SA.x') - x) < 3)
+        for w, h in [(320, 568), (844, 390), (800, 1280)]:
+            pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(200); foto(f'sa-{w}'); ok(f'cabe en {w}×{h}', pg.evaluate("[...document.querySelectorAll('#saBot button, #salto .barra > *')].filter(b => b.offsetWidth).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }) && $('#saC').offsetHeight > 200"))
+        pg.go_back(); pg.wait_for_function("donde === 'saltos'"); pg.set_viewport_size({'width': 320, 'height': 568}); ok('la elección cabe en 320', pg.evaluate("$('#saModo').getBoundingClientRect().right <= 320")); foto('saltos-320')
     if PARTE in ('', '2'):
         print('Tamaños')
         for w, h in [(320, 568), (844, 390), (820, 1180)]:
