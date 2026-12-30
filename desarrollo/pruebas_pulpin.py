@@ -45,6 +45,23 @@ with sync_playwright() as p:
                 if pg.evaluate(ROBOT, m)[0] >= m: break
             pg.evaluate("modo='pausa'; $('zona').classList.remove('ve'); $('metros').textContent=metros()+' m'"); pg.wait_for_timeout(700); foto(n)
         pc = b.new_page(viewport={'width': 1280, 'height': 900}); pc.goto('file://' + RAIZ + '/pulpin/index.html'); pc.wait_for_timeout(500); pc.screenshot(path=f'{CAP}/pulpin_pc.png')
+    # Inclinar: iPhone simulado, fuera y dentro de claude.ai
+    IPH = "DeviceOrientationEvent.requestPermission = async () => { window.pedido = (window.pedido||0)+1; return 'RES'; };"
+    MUEVE = "setInterval(() => dispatchEvent(new DeviceOrientationEvent('deviceorientation', {alpha:0, beta:window.B??45, gamma:window.G??20})), 30);"
+    CL = "window.claude = { use: async n => n === 'permissions' ? { state: async () => sessionStorage.ok || 'EST', request: async () => { sessionStorage.ok = 'granted'; location.reload(); return new Promise(() => {}); } } : null };"
+    def abre(guion):
+        q = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True).new_page(); q.on('pageerror', lambda e: err.append(str(e)))
+        q.add_init_script(guion); q.goto('file://' + RAIZ + '/pulpin/index.html'); q.wait_for_timeout(300); return q
+    q = abre(IPH.replace('RES', 'granted') + MUEVE); q.tap('#bInc'); q.wait_for_timeout(300)
+    ok(q.evaluate('conInclinar && pedido === 1'), 'Inclinar pide permiso al iPhone y se activa')
+    q.tap('#bJug'); q.wait_for_timeout(150); ok(q.evaluate('P.vx') > 100, 'Inclinar a la derecha mueve a la derecha'); q.evaluate('G=-20'); q.wait_for_timeout(300); ok(q.evaluate('P.vx') < -100, 'Y a la izquierda, a la izquierda')
+    q.evaluate('B=70; G=-90'); q.wait_for_timeout(300); ok(-28 < q.evaluate('inclina') < -15, 'Funciona con el móvil de pie')
+    q.reload(); q.wait_for_timeout(200); q.tap('#bJug'); q.wait_for_timeout(400); ok(q.evaluate("conInclinar && modo === 'juego'"), 'La próxima vez se acuerda y pide permiso al tocar Jugar')
+    q = abre(IPH.replace('RES', 'denied')); q.tap('#bInc'); q.wait_for_timeout(200); ok(not q.evaluate('conInclinar') and 'no ha dado' in q.inner_text('#bInc'), 'Si se niega el permiso, sigue con el dedo')
+    q = abre(''); q.tap('#bInc'); q.wait_for_timeout(1700); ok('usa el dedo' in q.inner_text('#bInc'), 'Sin sensor avisa y sigue con el dedo')
+    q = abre(CL.replace('EST', 'prompt') + IPH.replace('RES', 'granted') + MUEVE); q.tap('#bInc'); q.wait_for_timeout(900); q.tap('#bJug'); q.wait_for_timeout(500)
+    ok(q.evaluate("conInclinar && modo === 'juego'"), 'En claude.ai: permiso, recarga y a jugar inclinando')
+    q = abre(CL.replace('EST', 'unavailable')); ok('Safari' in q.inner_text('#bInc'), 'En la app de Claude dice que se abra en Safari'); q.tap('#bJug'); q.wait_for_timeout(200); ok(q.evaluate('modo') == 'juego', 'Y se puede jugar con el dedo')
     ok(not err, 'Sin errores', err)
     b.close()
 print('Todo bien' if not fallos else f'{len(fallos)} fallos: {fallos}'); sys.exit(bool(fallos))

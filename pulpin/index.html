@@ -477,29 +477,59 @@ addEventListener('keydown', e => {
   }
 });
 addEventListener('keyup', e => { if (LADO[e.code]) teclas[LADO[e.code]] = false; });
-$('bJug').onclick = $('bOtra').onclick = e => { e.currentTarget.blur(); empieza(); };
+$('bJug').onclick = $('bOtra').onclick = async e => {
+  e.currentTarget.blur();
+  if (quiere && !conInclinar && !$('bInc').disabled && permiso === 'granted') await activaInc();   // el permiso del iPhone, antes de empezar
+  empieza();
+};
 $('bSeg').onclick = e => { e.currentTarget.blur(); pantalla('juego'); };
 $('bPau').onclick = e => { e.currentTarget.blur(); pausa(); };
 $('bIni').onclick = $('bIni2').onclick = inicio;
 $('bSon').onclick = e => { e.currentTarget.blur(); mudo = !mudo; pon('pul_mudo', mudo ? '1' : ''); if (sal) sal.gain.value = mudo ? 0 : .5; pintaSon(); };
 addEventListener('blur', pausa); document.addEventListener('visibilitychange', () => document.hidden && pausa());
 
-/* Inclinar el móvil: solo si el aparato deja leer el sensor */
+/* Inclinar el móvil. En claude.ai hace falta el permiso «motion» (y en su app no existe: solo desde Safari o Chrome).
+   El iPhone pide permiso cada vez que se abre la página, y solo justo al tocar: por eso no hay esperas antes de pedirlo. */
 const tactil = matchMedia('(pointer:coarse)').matches;
 if (!tactil) $('ayuda').innerHTML = 'Muévete con las flechas o arrastrando.<br>Espacio: impulso de tinta.<br>Las perlas recargan la tinta.';
-let dentro = true; try { dentro = window.top !== window && !window.top.location.href; } catch {}
-if (tactil && !dentro && 'DeviceOrientationEvent' in window) {
-  $('bInc').hidden = false;
-  $('bInc').onclick = async () => {
-    if (conInclinar) conInclinar = false;
-    else {
-      try { if (DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0; conInclinar = true; }
-      catch { $('bInc').textContent = 'El móvil no ha dado permiso para inclinar'; return; }
+let quiere = lee('pul_inc', '') === '1', sensorEn = 0, permisos = null, permiso = 'granted', pidiendo = false;
+addEventListener('deviceorientation', e => {
+  if (e.gamma == null || e.beta == null) return;
+  sensorEn = performance.now();
+  // Cuánto se ladea hacia los lados; vale igual con el móvil tumbado o de pie
+  const r = Math.PI / 180, a = Math.asin(lim(Math.cos(e.beta * r) * Math.sin(e.gamma * r), -1, 1)) / r;
+  inclina = Math.abs(a) < 1.5 ? 0 : lim(a, -35, 35);
+});
+function pintaInc(aviso) {
+  $('bInc').textContent = aviso || (conInclinar || quiere ? 'Mover: inclinando el móvil' : 'Mover: con el dedo');
+  if (tactil) $('ayuda').firstChild.textContent = conInclinar || quiere ? 'Inclina el móvil para moverte.' : 'Arrastra el dedo para moverte.';
+}
+const sinInc = t => { conInclinar = quiere = false; pon('pul_inc', ''); pintaInc(t); };
+async function activaInc() {
+  if (pidiendo) return; pidiendo = true;
+  try {
+    if (permisos && permiso !== 'granted') {        // claude.ai pregunta una vez y vuelve a cargar la página
+      quiere = true; pon('pul_inc', '1');
+      await permisos.request(['motion']); permiso = await permisos.state('motion');
+      if (permiso !== 'granted') { sinInc('No has dado permiso para inclinar'); return; }
+      pintaInc('Toca otra vez para inclinar'); return;
     }
-    $('bInc').textContent = conInclinar ? 'Mover: inclinando el móvil' : 'Mover: con el dedo';
-    $('ayuda').firstChild.textContent = conInclinar ? 'Inclina el móvil para moverte.' : 'Arrastra el dedo para moverte.';
-  };
-  addEventListener('deviceorientation', e => { if (e.gamma != null) inclina = Math.abs(e.gamma) < 1.5 ? 0 : lim(e.gamma, -35, 35); });
+    for (const E of [window.DeviceOrientationEvent, window.DeviceMotionEvent])
+      if (E && E.requestPermission) { if (await E.requestPermission() !== 'granted') { sinInc('El iPhone no ha dado permiso'); return; } break; }
+    for (let i = 0; i < 12 && !sensorEn; i++) await new Promise(r => setTimeout(r, 100));
+    if (!sensorEn) { sinInc('Aquí no se puede inclinar: usa el dedo'); return; }
+    conInclinar = quiere = true; pon('pul_inc', '1'); pintaInc();
+  } catch { sinInc('Aquí no se puede inclinar: usa el dedo'); }
+  finally { pidiendo = false; }
+}
+$('bInc').onclick = () => { if (conInclinar) sinInc(); else activaInc(); };
+if (tactil && 'DeviceOrientationEvent' in window) {
+  if (window.claude?.use) window.claude.use('permissions').then(async p => {
+    permisos = p; permiso = p ? await p.state('motion') : 'unavailable';
+    $('bInc').hidden = false; pintaInc();
+    if (permiso === 'unavailable') { sinInc('Para inclinar, ábrelo en Safari'); $('bInc').disabled = true; }
+  }).catch(() => {});
+  else { $('bInc').hidden = false; pintaInc(); }
 }
 
 /* ---------- Marcha ---------- */
