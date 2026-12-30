@@ -1,7 +1,7 @@
 // Guarda la app para que funcione sin conexión. Cambia VERSION al publicar cambios.
-const VERSION = 'escritorio-v8';
+const VERSION = 'escritorio-v9';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
-               './icon-maskable.png', './apple-touch-icon.png'];
+               './icon-maskable.png', './apple-touch-icon.png', './control-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

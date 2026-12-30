@@ -1,7 +1,7 @@
 {
   "name": "Mis apps",
   "short_name": "Mis apps",
-  "description": "Todas mis apps en un solo sitio: planning de equipo, propuestas de mejora, estanterías y convenio.",
+  "description": "Todas mis apps en un solo sitio: planning de equipo, control de operarios, propuestas de mejora, estanterías y convenio.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
