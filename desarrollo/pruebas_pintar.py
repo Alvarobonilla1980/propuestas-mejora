@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     pg = cx.new_page(); pg.set_default_timeout(6000); errores = []
     pg.on('pageerror', lambda e: errores.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errores.append(m.text))
     foto = lambda x: FOTOS and pg.screenshot(path=f'{FOTOS}/{x}.png')
-    pg.add_init_script('window.dicho = []; SpeechSynthesis.prototype.speak = u => dicho.push(u.text)')
+    pg.add_init_script('window.dicho = []; window.sinVoz = []; window.robot = []; SpeechSynthesis.prototype.speak = u => robot.push(u.text)')
     pg.goto(f'http://127.0.0.1:{srv.server_port}/pintar/?fecha=2026-12-20'); pg.wait_for_timeout(500); foto('1-portada')
     px = lambda x, y: pg.evaluate('([x,y])=>[...cPinta.getContext("2d").getImageData(x,y,1,1).data]', [x, y])
     def en(x, y):
@@ -80,5 +80,6 @@ with sync_playwright() as pw:
         c = pg.locator('#hoja').bounding_box(); u = pg.locator('#colores button').last.bounding_box()
         ok(f'cabe en {w}×{h} (hoja de {c["width"]:.0f}×{c["height"]:.0f})', c['x'] >= 0 and c['y'] + c['height'] <= h and u['y'] + u['height'] <= h + 1 and u['x'] + u['width'] <= w); foto(f'tam-{w}')
         pg.click('#pCasa'); pg.wait_for_function("donde === 'dibujos'")
+    ok('todo lo que dice está grabado', pg.evaluate('!sinVoz.length && !robot.length')); print('   ', pg.evaluate('[...new Set([...sinVoz, ...robot])].join(" / ")'))
     ok('sin errores ' + '; '.join(errores), not errores); n.close()
 print('TODO BIEN' if not fallos else f'{fallos} FALLOS'); sys.exit(bool(fallos))

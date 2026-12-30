@@ -305,13 +305,14 @@ pantalla('busca', '#c5a3ff', '', '<div class="zona" id="buZona"><p id="buTxt"></
 const FORMAS = { 'el círculo': e(50, 50, 40, 40, AZUL), 'el cuadrado': r(12, 12, 76, 76, 4, ROJO), 'el triángulo': p('M50 10 L92 86 H8 Z', AMAR), 'la estrella': estrella(50, 54, 46, '#ff8a2b'), 'el corazón': PEGATINAS.corazon, 'el rombo': p('M50 6 L88 50 L50 94 L12 50 Z', MORADO) };
 const enImg = u => `<img alt="" src="${u}">`, BU = { r: 0, ult: '' };
 const cosasBu = () => [...TEMP.dibujos.filter(d => d.svg && d.id !== 'mel-lana').map(d => ({ n: d.nombre, h: enImg(urlDib(d)) })), ...TEMP.peg.filter(k => NOM_TODAS[k] && !['ojos', 'nariz', 'acebo'].includes(k)).map(k => ({ n: NOM_TODAS[k], h: enImg(urlCosa(k)) }))];
+const esEse = n => `${/^la /.test(n) ? 'Esa es' : /^los /.test(n) ? 'Esos son' : /^las /.test(n) ? 'Esas son' : 'Ese es'} ${n}.`;
 const PREGUNTAS = {
-  cosa: () => { const l = mezcla(cosasBu()).slice(0, 4); return { q: `¿Dónde está ${l[0].n}?`, l, es: x => `Ese es ${x.n}.` }; },
+  cosa: () => { const l = mezcla(cosasBu()).slice(0, 4); return { q: `¿Dónde está ${l[0].n}?`, l, es: x => esEse(x.n) }; },
   color: () => { const l = mezcla(COLORES.filter(c => c[1][0] === '#' && !/claro|piel/.test(c[0]))).slice(0, 4).map(c => ({ n: c[0], h: `<b class="man" style="background:${c[1]}"></b>` })); return { q: `Toca el color ${l[0].n}`, l, es: x => `Ese es el ${x.n}.` }; },
-  forma: () => { const l = mezcla(Object.keys(FORMAS)).slice(0, 4).map(k => ({ n: k, h: enImg(aUrl(HEAD(100, 100, 4.5) + FORMAS[k] + '</g></svg>')) })); return { q: `¿Dónde está ${l[0].n}?`, l, es: x => `Ese es ${x.n}.` }; },
+  forma: () => { const l = mezcla(Object.keys(FORMAS)).slice(0, 4).map(k => ({ n: k, h: enImg(aUrl(HEAD(100, 100, 4.5) + FORMAS[k] + '</g></svg>')) })); return { q: `¿Dónde está ${l[0].n}?`, l, es: x => esEse(x.n) }; },
   letra: () => { const l = mezcla(Object.keys(ABC).filter(c => !'ÑWX'.includes(c))).slice(0, 4).map((c, i) => ({ n: ABC[c][0], v: c, h: textoSvg(c, PLAN[i]) })); return { q: `¿Dónde está la letra ${l[0].v}?`, voz: `¿Dónde está la letra ${l[0].n}?`, l, es: x => `Esa es la ${x.n}.` }; },
   numero: () => { const l = mezcla([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4).map((c, i) => ({ n: NUM[c], v: c, h: textoSvg(c, PLAN[i]) })); return { q: `¿Dónde está el número ${l[0].v}?`, voz: `¿Dónde está el ${l[0].n}?`, l, es: x => `Ese es el ${x.n}.` }; },
-  sombra: () => { const l = mezcla(TEMP.dibujos.filter(d => d.svg && !['mel-lana', 'mel', 'lana'].includes(d.id))).slice(0, 4).map(d => ({ n: d.nombre, h: enImg(urlDib(d)) })); return { q: '¿De quién es esta sombra?', gran: `<span class="som">${l[0].h}</span>`, l, es: x => `Ese es ${x.n}.`, si: x => `¡Era ${x.n}!` }; },
+  sombra: () => { const l = mezcla(TEMP.dibujos.filter(d => d.svg && !['mel-lana', 'mel', 'lana'].includes(d.id))).slice(0, 4).map(d => ({ n: d.nombre, h: enImg(urlDib(d)) })); return { q: '¿De quién es esta sombra?', gran: `<span class="som">${l[0].h}</span>`, l, es: x => esEse(x.n), si: x => `¡Era ${x.n}!` }; },
   inicial: () => { const l = mezcla('ABCDEFGIJLMOPQRTUVYZ').slice(0, 3).map(c => ({ n: ABC[c][1], c, h: enImg(urlAlgo(ABC[c][2])) })); return { q: `¿Cuál empieza por ${l[0].c}?`, voz: `¿Cuál empieza por la letra ${ABC[l[0].c][0]}?`, gran: textoSvg(l[0].c, '#fff'), l, es: x => `${x.n} empieza por ${ABC[x.c][0]}.`, si: x => `¡${x.n}!` }; },
   grande: () => { const d = una(TEMP.dibujos.filter(q => q.svg)), g_ = Math.random() < .5, t = g_ ? [100, 68, 42] : [42, 68, 100]; const l = t.map(k => ({ n: '', h: `<img alt="" src="${urlDib(d)}" style="width:${k}%;height:${k}%">` })); return { q: `¿Cuál es el más ${g_ ? 'grande' : 'pequeño'}?`, l, es: () => 'Ese no.' }; },
 };
@@ -338,7 +339,7 @@ function abrePiano() { ir('piano'); $('#piSon').hidden = son; plop(); PI.k = nul
 const verCan = () => [...$('#piCan').children].forEach(b => b.classList.toggle('si', b.dataset.k === PI.k));
 $('#piCan').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; PI.k = PI.k === b.dataset.k ? null : b.dataset.k; PI.i = 0; plop(); verCan(); verTecla(); if (PI.k) di('Toca la tecla de la estrella.'); };
 $('#piTeclas').addEventListener('pointerdown', ev => {
-  const b = ev.target.closest('button'); if (!b) return; ev.preventDefault(); const i = +b.dataset.i; try { speechSynthesis.cancel(); } catch (e) {} if (!son) { avisa('El sonido está quitado'); $('#piSon').classList.add('late'); } nota(TECLAS[i][1], 0, 1.1, .5);
+  const b = ev.target.closest('button'); if (!b) return; ev.preventDefault(); const i = +b.dataset.i; calla(); if (!son) { avisa('El sonido está quitado'); $('#piSon').classList.add('late'); } nota(TECLAS[i][1], 0, 1.1, .5);
   b.classList.add('pul'); setTimeout(() => b.classList.remove('pul'), 160); const q = $('#piPerras').children[PI.n++ % 2]; q.classList.remove('salta'); void q.offsetWidth; q.classList.add('salta');
   if (PI.k && TECLAS[i][0] === PIEZAS[PI.k][2][PI.i]) { if (++PI.i >= PIEZAS[PI.k][2].length) { const k = PI.k; PI.k = null; verCan(); luego(() => gana(() => { PI.k = k; PI.i = 0; verCan(); verTecla(); }), 900); } verTecla(); }
 });

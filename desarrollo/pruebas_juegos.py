@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     n = pw.chromium.launch(executable_path=CHROME)
     pg = n.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True).new_page(); pg.set_default_timeout(7000); errores = []
     pg.on('pageerror', lambda e: errores.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errores.append(m.text))
-    pg.add_init_script('window.dicho = []; SpeechSynthesis.prototype.speak = u => dicho.push(u.text)')
+    pg.add_init_script('window.dicho = []; window.sinVoz = []; window.robot = []; SpeechSynthesis.prototype.speak = u => robot.push(u.text)')
     foto = lambda x: FOTOS and pg.screenshot(path=f'{FOTOS}/j-{x}.png')
     pg.goto(f'http://127.0.0.1:{srv.server_port}/pintar/?fecha=2026-12-20'); pg.wait_for_timeout(300); foto('portada')
     ok('10 juegos en la portada', pg.locator('.jue').count() == 10)
@@ -121,23 +121,24 @@ with sync_playwright() as pw:
         print('Limpia'); juego('Limpia'); pg.wait_for_function("[...document.querySelectorAll('#liLista img')].every(i => i.src.startsWith('data:image/png'))"); foto('limpias')
         ok('8 cosas para limpiar', pg.locator('#liLista .carta').count() == 8)
         def limpia(id, fotos):
-            pg.wait_for_function(f"donde === 'limpia' && LI.d.id === '{id}' && !LI.ocupado"); ok(f'{id}: empieza sucia', pg.evaluate('queda()') > 1200)
-            b = pg.locator('#liHoja').bounding_box()
-            for paso in range(3):
-                if fotos and paso == 0: foto(f'li-{id}-0')
-                if fotos and paso == 1:
-                    antes = pg.evaluate('queda()'); arrastra((b['x'] + b['width'] / 2, b['y'] + b['height'] * .7), (b['x'] + b['width'] * .7, b['y'] + b['height'] * .7)); ok('con otra herramienta no limpia', pg.evaluate('queda()') == antes)
-                pg.locator('#liUtil button').nth(paso).click(force=True); ini = pg.evaluate('LI.paso'); n = 0
-                for f in range(26):
-                    y = b['y'] + b['height'] * (f + .5) / 26; pg.mouse.move(b['x'] + 2, y); pg.mouse.down(); pg.mouse.move(b['x'] + b['width'] - 2, y, steps=8)
-                    if f == 12 and fotos: foto(f'li-{id}-{paso + 1}')
-                    pg.mouse.up()
-                    if pg.evaluate('LI.paso') != ini: break
-                ok(f'{id}: {UT[paso]} acaba en {f + 1} pasadas', pg.evaluate('LI.paso') == paso + 1)
-            ok(f'{id}: sale la sorpresa y queda limpia', pg.evaluate("LI.visto && [...document.querySelectorAll('#liHoja canvas')].every(c => !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v))"))
-            if fotos: pg.wait_for_timeout(300); foto(f'li-{id}-4')
-        UT = ['cepillo', 'esponja', 'ducha']; pg.click('#liLista [data-id=vater]'); limpia('vater', True); premio('#prOtra'); limpia('banera', False); premio()
-        juego('Limpia'); pg.click('#liLista [data-id=mel]'); limpia('mel', True); premio()
+            for et in range(4):
+                pg.wait_for_function(f"donde === 'limpia' && LI.cosa.id === '{id}' && LI.et === {et} && !LI.ocupado"); pan, us = pg.evaluate('[LI.d.id, LI.u]'); ok(f'{id} {et + 1}/4, {pan}: empieza sucia', pg.evaluate('queda()') > 1200)
+                pg.wait_for_timeout(500 if et else 0); b = pg.locator('#liHoja').bounding_box()
+                for paso, u in enumerate(us):
+                    if fotos: foto(f'li-{id}-{et}{paso}')
+                    if paso == 1 and not et:
+                        antes = pg.evaluate('queda()'); arrastra((b['x'] + b['width'] / 2, b['y'] + b['height'] * .7), (b['x'] + b['width'] * .7, b['y'] + b['height'] * .7)); ok('con otra herramienta no limpia', pg.evaluate('queda()') == antes)
+                    pg.locator('#liUtil button').nth(paso).click(force=True)
+                    for f in range(26):
+                        y = b['y'] + b['height'] * (f + .5) / 26; pg.mouse.move(b['x'] + 2, y); pg.mouse.down(); pg.mouse.move(b['x'] + b['width'] - 2, y, steps=6); pg.mouse.up()
+                        if pg.evaluate(f'LI.paso !== {paso} || LI.d.id !== "{pan}"'): break
+                    ok(f'  {u} acaba en {f + 1} pasadas', pg.evaluate('LI.paso') == paso + 1)
+                ok('  sale la sorpresa y queda limpia', pg.evaluate("LI.visto && [...document.querySelectorAll('#liHoja canvas')].every(c => !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v))"))
+                if fotos: foto(f'li-{id}-{et}9')
+        pg.click('#liLista [data-id=vater]'); limpia('vater', True); premio('#prOtra'); pg.wait_for_function("LI.cosa.id === 'banera' && !LI.ocupado"); pg.go_back(); pg.wait_for_function("donde === 'limpias'"); pg.go_back(); pg.wait_for_function("donde === 'inicio'")
+        # todas las pantallas nuevas, limpias y sucias, en una hoja
+        pg.evaluate('''async () => { const c = lienzo(2240, 1440), x = c.getContext('2d'); x.fillStyle = '#bfeaf5'; x.fillRect(0, 0, 2240, 1440); let i = 0; for (const k in PANTALLAS) { const d = { ...PANTALLAS[k], svg: PANTALLAS[k].svg() }, im = await cargaImg(aUrl(svgSucia(d))), q = ensucia(d, im, .3), X = i % 8 * 280, Y = (i / 8 | 0) * 720; for (const [s, y] of [[[im], 0], [[im, q.B, q.A], 345]]) for (const z of s) x.drawImage(z, X + 5, Y + y, 270, 330); i++; } window.hojaP = c.toDataURL(); }''')
+        if FOTOS: import base64; open(f'{FOTOS}/j-pantallas.png', 'wb').write(base64.b64decode(pg.evaluate('hojaP').split(',')[1]))
         for w, h in [(320, 568), (844, 390), (800, 1280)]:
             pg.set_viewport_size({'width': w, 'height': h}); juego('Limpia'); pg.click('#liLista [data-id=coche]'); pg.wait_for_function("LI.d.id === 'coche' && !LI.ocupado"); pg.wait_for_timeout(150); foto(f'li-{w}')
             ok(f'cabe en {w}×{h}', pg.evaluate('''() => { const q = s => $(s).getBoundingClientRect(), a = q('#liHoja'), l = [...$('#liUtil').children].map(b => b.getBoundingClientRect()); return a.width > 150 && l.concat([a, q('#liMel')]).every(r => r.left >= -1 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1) && l.every(r => r.right <= a.left + 1 || r.left >= a.right - 1 || r.top >= a.bottom - 1); }'''))
@@ -167,6 +168,11 @@ with sync_playwright() as pw:
         for w, h in [(320, 568), (844, 390), (800, 1280)]:
             pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(200); foto(f'sa-{w}'); ok(f'cabe en {w}×{h}', pg.evaluate("[...document.querySelectorAll('#saBot button, #salto .barra > *')].filter(b => b.offsetWidth).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }) && $('#saC').offsetHeight > 200"))
         pg.go_back(); pg.wait_for_function("donde === 'saltos'"); pg.set_viewport_size({'width': 320, 'height': 568}); ok('la elección cabe en 320', pg.evaluate("$('#saModo').getBoundingClientRect().right <= 320")); foto('saltos-320')
+    if PARTE in ('', '4'):
+        print('Voces'); falta = pg.evaluate(f"Object.keys(({open(os.path.join(RAIZ, 'desarrollo', 'voces_sofia_frases.js')).read()[open(os.path.join(RAIZ, 'desarrollo', 'voces_sofia_frases.js')).read().index('() =>'):]})()).filter(k => !VOCES.f[k])"); ok(f'todas las frases están grabadas {falta[:5]}', not falta)
+        falta = pg.evaluate("(() => { const m = new Set(); for (const k in PREGUNTAS) for (let i = 0; i < 150; i++) { const P = PREGUNTAS[k](); for (const t of [P.voz || P.q, P.si ? P.si(P.l[0]) : '¡Sí!', ...P.l.map(x => P.es(x))]) for (const q of trozos(t)) if (!VOCES.f[claveVoz(q)]) m.add(q); } return [...m]; })()"); ok(f'y las de Busca {falta[:5]}', not falta)
+        d = pg.evaluate("(async () => { audio(); const b = await traeVoces(), l = []; for (const k in VOCES.f) l.push([k, (await bufer(b, k)).duration]); return l; })()"); mal_ = [q for q in d if not .15 < q[1] < 9]; ok(f'las {len(d)} suenan ({sum(q[1] for q in d) / 60:.0f} minutos) {mal_[:4]}', d and not mal_)
+        pg.evaluate("di('¡Muy bien! ¡Prueba otra vez!')"); pg.wait_for_function('hablando.length === 2'); pg.evaluate('calla()'); ok('se calla', pg.evaluate('!hablando.length'))
     if PARTE in ('', '2'):
         print('Tamaños')
         for w, h in [(320, 568), (844, 390), (820, 1180)]:
@@ -196,7 +202,8 @@ with sync_playwright() as pw:
         print('Dentro de la app de Android (puente simulado)')
         q = n.new_context(viewport={'width': 800, 'height': 1280}, has_touch=True).new_page(); q.set_default_timeout(7000); q.on('pageerror', lambda e: errores.append('app: ' + str(e)))
         q.add_init_script("window.app = []; window.AppSofia = { di: t => app.push('di ' + t), calla: () => app.push('calla'), envia: b => { app.push('envia ' + b.slice(0, 4)); return true; } }")
-        q.goto(f'http://127.0.0.1:{srv.server_port}/pintar/?fecha=2026-12-20'); q.wait_for_timeout(300); q.locator('.jue').first.click(); ok('habla con la voz de Android', q.evaluate("app.some(t => t.startsWith('di ¡Hola, Sofía!'))"))
+        q.goto(f'http://127.0.0.1:{srv.server_port}/pintar/?fecha=2026-12-20'); q.wait_for_timeout(300); q.locator('.jue').first.click(); q.evaluate("diAparato('Prueba')"); ok('si falta una frase, habla la voz de Android', q.evaluate("app.includes('di Prueba')"))
         q.click('.carta[data-id=gato]'); q.wait_for_function('D !== null'); q.evaluate("aBlob(compone(RES), 'image/jpeg', .9).then(manda)"); q.wait_for_function("app.some(t => t === 'envia /9j/')"); ok('manda el dibujo a Android', True)
+    ok('todo lo que dice está grabado', pg.evaluate('!sinVoz.length && !robot.length')); print('   ', pg.evaluate('[...new Set([...sinVoz, ...robot])].join(" / ")'))
     ok('sin errores ' + '; '.join(errores[:4]), not errores); n.close()
 print('TODO BIEN' if not fallos else f'{fallos} FALLOS'); sys.exit(bool(fallos))

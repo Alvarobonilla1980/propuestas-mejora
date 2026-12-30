@@ -153,7 +153,7 @@ function mueveSalto(d) {
 function camara(d) { const n = SA, sube = Math.min(0, n.y + (n.alto || 500) - 230); n.camY += (sube - n.camY) * Math.min(1, d * 5); n.camX = n.x; }
 function llegaSalto() {
   const n = SA; n.fin = .01; n.x = n.meta - 95; n.vy = -430; n.y = Math.min(0, n.y); n.vuela = 0; n.mira = 1; hechos.add(n.m.id); poner('pin_saltos', [...hechos].join(',')); { const b = $(`#saLista [data-i="${n.i}"]`); if (b) b.classList.add('hecha'); } $('#saBar b').style.width = '100%';
-  chispasSalto(n.meta, -110, 'corazon', 14); bien(); di(`¡Has encontrado a ${nomP(otra())}! ¡Y tienes ${n.n} huesos!`); const i = (n.i + 1) % MUNDOS.length; luego(() => gana(() => empiezaSalto(i)), 2800);
+  chispasSalto(n.meta, -110, 'corazon', 14); bien(); di(`¡Has encontrado a ${nomP(otra())}! ¡Cuántos huesos!`); const i = (n.i + 1) % MUNDOS.length; luego(() => gana(() => empiezaSalto(i)), 2800);
 }
 // Musiquilla suave de fondo, inventada para el juego
 const TONADA = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1047, 988, 784, 659, 587], BAJOS = [131, 175, 131, 196];
