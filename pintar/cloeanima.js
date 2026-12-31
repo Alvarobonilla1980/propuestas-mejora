@@ -27,6 +27,9 @@ const MOV = {
   pata: t => ({ frente: 1, mano: .8 + sen(t * 10) * .35, cab: sen(t * 5) * .1, rabo: sen(t * 16) * .6, boca: 1, cara: 'feliz' }),
   sentada: t => ({ frente: 1, y: 0, cab: sen(t * 1.4) * .07, rabo: sen(t * 9) * .5 }),
   tiembla: t => ({ frente: 1, tx: sen(t * 48) * .5, cab: sen(t * 48 + 1) * .03, rabo: 0, ore: -.35 }),
+  bano: t => ({ pa: [.22, -.2, -.22, .2], y: sen(t * 3) * .25, cab: sen(t * 1.7) * .05, rabo: sen(t * 10) * .5 }),
+  aire: t => ({ pa: [.22, -.2, -.22, .2], cab: -.12 + sen(t * 9) * .03, rabo: .2 + sen(t * 14) * .2, ore: .9 + sen(t * 30) * .3, cara: 'cerrado', boca: .5 }),
+  tira: t => ({ pa: [.62, .5, .3, .15], rot: -.1, y: sen(t * 20) * .3, cab: .12 + sen(t * 17) * .09, rabo: sen(t * 20) * .7, ore: sen(t * 17) * .2 }),
   duerme: t => ({ pa: [1.5, 1.35, -1.5, -1.35], y: 7.5 + sen(t * 1.6) * .4, ap: 1 + sen(t * 1.6) * .03, cab: .28, rabo: 0, cara: 'cerrado', ore: -.1 }),
 };
 function pata(x, hx, hy, a, l, g, c, borde) {
@@ -41,7 +44,7 @@ function cabeza(x, o, P) {   // g: hacia dónde mira la cara (0 de frente, 1 de 
   // contorno del cráneo y del hocico, todo junto
   x.strokeStyle = TINTA_C; x.lineWidth = 2.2; elip(x, 0, 0, 11.6, 10.6); x.stroke(); elip(x, mx, my, 6.6, 5); x.stroke(); if (abre) { elip(x, mx - g * .8, my + 3.4 + abre * 1.6, 3.8, 2 + abre * 1.6); x.stroke(); }
   bola(x, 0, 0, 11.6, 10.6, c);
-  x.save(); elip(x, 0, 0, 11.6, 10.6); x.clip(); const m = c === BLANCA ? 0 : .5; bola(x, 7.6 + g * 1.2, -2.6, 7.4, 8.6, tono('#c27a42', c, m), .2); bola(x, 6.6 + g, -9, 5, 6, tono('#3a2a2c', c, m), .7); bola(x, 0, 11, 12, 4, 'rgba(120,90,120,.14)'); x.restore();
+  x.save(); elip(x, 0, 0, 11.6, 10.6); x.clip(); const m = c === BLANCA ? 0 : .5; bola(x, 7.6 + g * 1.2, -2.6, 7.4, 8.6, tono('#c27a42', c, m), .2); bola(x, 6.6 + g, -9, 5, 6, tono('#3a2a2c', c, m), .7); bola(x, 0, 11, 12, 4, 'rgba(120,90,120,.14)'); if (o.piel) o.piel(x, 'cabeza'); x.restore();
   if (!P.frente) oreja(1, true);
   // boca
   if (abre) { bola(x, mx - g * .8, my + 3.2 + abre * 1.6, 3.6, 1.8 + abre * 1.6, '#8c2438'); if (!P.o) bola(x, mx - g * .8 + .3, my + 4.4 + abre * 2.3, 2.3, 1.1 + abre * 1.2, '#ff8a9c'); }
@@ -59,8 +62,11 @@ function cabeza(x, o, P) {   // g: hacia dónde mira la cara (0 de frente, 1 de 
   }
   if (cara === 'feliz') for (const l of [-1, 1]) bola(x, ex + l * 7.4, 3, 1.9, 1.2, 'rgba(255,120,140,.35)');
   if (cara === 'triste') { const k = t * .8 % 1; bola(x, ex - 6, 1.6 + k * 8, 1.1, 1.6, `rgba(90,180,255,${1 - k})`); }
+  if (o.encima) o.encima(x, 'cabeza', g); if (o.lazo) lazoC(x, 5.5 + g * 2, -11.5, o.lazo);
   if (o.traje) x.save(), TRAJES[o.traje].pinta(x, g), x.restore();
 }
+const lazoC = (x, cx, cy, c, e = 1) => { x.save(); x.translate(cx, cy); x.scale(e, e); x.rotate(.25); const p = senda('M0 0 Q-4 -5.500 -8.500 -4 Q-9.500 0 -8.500 4 Q-4 5.500 0 0 Q4 -5.500 8.500 -4 Q9.500 0 8.500 4 Q4 5.500 0 0 Z'); x.lineWidth = 1.8; x.strokeStyle = TINTA_C; x.stroke(p); x.fillStyle = c; x.fill(p); elip(x, 0, 0, 2.2, 2.4); x.lineWidth = 1.6; x.stroke(); x.fill(); bola(x, -.6, -.8, .7, .6, 'rgba(255,255,255,.7)'); x.restore(); };
+// o.piel(x, parte) dibuja dentro de su silueta; o.encima(x, parte), por encima; o.pies(x, i, px, py), en cada pie
 function cloe(x, o) {   // o: x, y (el suelo que pisa), s, dir (1 derecha, -1 izquierda), mov, t, cara, c (color), traje
   const P = MOV[o.mov || 'quieta'](o.t === undefined ? AX.t0 + (o.id || 0) : o.t), s = o.s || 1, c = o.c || BLANCA, som = tono(c, '#8a7a9a', .2), dir = o.dir || 1; x.save(); x.translate(o.x + (P.tx || 0) * s, o.y); x.lineJoin = x.lineCap = 'round';
   if (!o.aire) { const h = topa(1 + Math.min(0, P.y || 0) / 30, .4, 1); bola(x, 0, .6 * s, (P.frente ? 14 : 19) * s * h, 2.4 * s * h, 'rgba(30,20,50,.2)'); }
@@ -72,10 +78,10 @@ function cloe(x, o) {   // o: x, y (el suelo que pisa), s, dir (1 derecha, -1 iz
     x.fillStyle = c; elip(x, 0, -15, 5.4, 4.6); x.fill(); x.strokeStyle = '#e8283c'; x.lineWidth = 2.8; x.beginPath(); x.moveTo(-6, -19.5); x.quadraticCurveTo(0, -15.5, 6, -19.5); x.stroke(); bola(x, 0, -16.2, 2, 2, '#ffcb2e'); x.translate(0, -30); x.rotate((P.cab || 0) + (o.cab || 0)); x.scale(1.08, 1.08); cabeza(x, o, P); x.restore(); return;
   }
   x.translate(0, -19); x.rotate(P.rot || 0); x.transform(1, 0, P.tuerce || 0, 1, 0, 0); x.scale(P.ap ? 2 - P.ap : 1, P.ap || 1); const [a, b, d, e] = P.pa, L = 14.5;
-  for (const [hx, an] of [[8.5, b], [-10.5, e]]) { pata(x, hx, 4, an, L, 1, TINTA_C, true); pata(x, hx, 4, an, L, 1, som); }
+  for (const [hx, an] of [[8.5, b], [-10.5, e]]) { pata(x, hx, 4, an, L, 1, TINTA_C, true); pata(x, hx, 4, an, L, 1, som); if (o.pies) o.pies(x, hx > 0 ? 1 : 3, hx + sen(an) * L + .7, 4 + cose(an) * L); }
   const rabo = () => { x.save(); x.translate(-15, -4); x.rotate(-.5 + (P.rabo || 0) * .55); x.beginPath(); x.moveTo(1, 1); x.quadraticCurveTo(-6, -3, -7, -13); }, cu = senda('M-15 -5 Q-10 -9.500 0 -8.500 Q8 -9 13 -12 Q18 -7 15.500 1 Q14 8 6 7 Q-4 9 -11 7.500 Q-18 4 -15 -5 Z');
   rabo(); x.strokeStyle = TINTA_C; x.lineWidth = 5.4; x.stroke(); x.restore(); pata(x, 10.5, 3, a, L + 1, 1, TINTA_C, true); pata(x, -11.5, 3, d, L + 1, -1, TINTA_C, true); x.strokeStyle = TINTA_C; x.lineWidth = 2.2; x.stroke(cu);
-  rabo(); x.strokeStyle = c; x.lineWidth = 3.2; x.stroke(); x.restore(); x.fillStyle = c; x.fill(cu); x.save(); x.clip(cu); bola(x, -16, 0, 8, 10, c === BLANCA ? '#f6e0bd' : som); bola(x, 0, 9, 16, 4, 'rgba(120,90,120,.13)'); x.restore(); pata(x, 10.5, 3, a, L + 1, 1, c); pata(x, -11.5, 3, d, L + 1, -1, c);
+  rabo(); x.strokeStyle = c; x.lineWidth = 3.2; x.stroke(); x.restore(); x.fillStyle = c; x.fill(cu); x.save(); x.clip(cu); bola(x, -16, 0, 8, 10, c === BLANCA ? '#f6e0bd' : som); bola(x, 0, 9, 16, 4, 'rgba(120,90,120,.13)'); if (o.piel) o.piel(x, 'cuerpo'); x.restore(); pata(x, 10.5, 3, a, L + 1, 1, c); pata(x, -11.5, 3, d, L + 1, -1, c); if (o.pies) { o.pies(x, 0, 10.5 + sen(a) * (L + 1) + .7, 3 + cose(a) * (L + 1)); o.pies(x, 2, -11.5 + sen(d) * (L + 1) + .7, 3 + cose(d) * (L + 1)); } if (o.encima) o.encima(x, 'cuerpo');
   x.strokeStyle = '#e8283c'; x.lineWidth = 2.6; x.beginPath(); x.moveTo(8.5, -10.5); x.quadraticCurveTo(13, -4.500, 18, -7); x.stroke(); bola(x, 13.6, -4.8, 1.8, 1.8, '#ffcb2e');
   x.translate(15.5, -17.5); x.rotate((P.cab || 0) + (o.cab || 0) - (P.rot || 0) * .6); cabeza(x, o, P); x.restore();
 }
@@ -87,4 +93,5 @@ const TRAJES = {
   sombrero: { de: 'cexcava', n: 'de exploradora', pinta(x) { x.strokeStyle = TINTA_C; x.lineWidth = 1.8; x.fillStyle = '#c99a5b'; const p = senda('M-8 -9 Q-8 -18.500 -2.500 -18 Q0 -16.500 2.500 -18 Q8 -18.500 8 -9 Z'); elip(x, 0, -9, 14.5, 3.2); x.stroke(); x.stroke(p); x.fill(p); x.fillStyle = '#7d4a22'; x.fillRect(-8, -12, 16, 2.6); bola(x, 0, -9, 14.5, 3, '#c99a5b'); bola(x, 0, -9.6, 8, 1.2, 'rgba(90,50,20,.35)'); } },
   cascos: { de: 'cbaila', n: 'de bailarina', pinta(x) { x.lineCap = 'round'; x.beginPath(); x.arc(0, -1, 14, Math.PI * 1.06, -Math.PI * .06); x.strokeStyle = TINTA_C; x.lineWidth = 4.6; x.stroke(); x.strokeStyle = '#8f4fd8'; x.lineWidth = 2.6; x.stroke(); for (const l of [-1, 1]) { x.lineWidth = 2; x.strokeStyle = TINTA_C; elip(x, l * 13.4, 0, 3.4, 5); x.stroke(); x.fillStyle = '#ff6fb1'; x.fill(); bola(x, l * 13.4, 0, 1.6, 2.6, '#ffd1e6'); } } },
   flores: { de: 'csiente', n: 'de primavera', pinta(x) { for (let i = 0; i < 7; i++) { const a = Math.PI * (1.12 + i * .127), cx = cose(a) * 11.5, cy = sen(a) * 11.2 + .5; for (let k = 0; k < 5; k++) bola(x, cx + cose(k * TAU / 5 + i) * 1.8, cy + sen(k * TAU / 5 + i) * 1.8, 1.5, 1.5, ['#ff7fb8', '#ffcb2e', '#fff', '#a56be8'][i % 4]); bola(x, cx, cy, 1.2, 1.2, i % 4 === 1 ? '#e8782b' : '#ffcb2e'); } } },
+  gorro: { de: 'cbano', n: 'con gorro de ducha', pinta(x) { x.strokeStyle = TINTA_C; x.lineWidth = 1.8; x.fillStyle = '#7fd4f5'; const p = senda('M-11.500 -5 Q-14 -20 0 -20.500 Q14 -20 11.500 -5 Q0 -9.500 -11.500 -5 Z'); x.stroke(p); x.fill(p); for (const [a, b, r] of [[-6, -13, 1.9], [0, -16.500, 1.7], [6, -13, 1.9], [0, -11, 1.5]]) bola(x, a, b, r, r, '#fff'); for (let i = 0; i < 7; i++) { const a = -11.5 + i * 3.83, b = -5 - 2.6 * (1 - ((i - 3) / 3) ** 2); elip(x, a, b, 2.3, 1.9); x.lineWidth = 1.5; x.stroke(); } for (let i = 0; i < 7; i++) bola(x, -11.5 + i * 3.83, -5 - 2.6 * (1 - ((i - 3) / 3) ** 2), 2.3, 1.9, '#ff9ec7'); } },
 };

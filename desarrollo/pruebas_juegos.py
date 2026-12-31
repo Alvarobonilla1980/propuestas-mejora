@@ -10,7 +10,7 @@ class M(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(M, directory=RAIZ))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-# '3': el juego de limpiar · '4': el de saltos · '5': los de Cloe ('5a', '5b' y '5c', un trozo cada una) · '6': los de Cloe en cada tamaño · '7' ('7a', '7b', '7c') y '8': lo mismo con Cloe animada
+# '3': el juego de limpiar · '4': el de saltos · '5': los de Cloe ('5a', '5b' y '5c', un trozo cada una) · '6': los de Cloe en cada tamaño · '7' ('7a', '7b', '7c') y '8': lo mismo con Cloe animada · '9' ('9a', '9b'): el gran baño entero
 PARTE = sys.argv[2] if len(sys.argv) > 2 else ''   # '1' juegos, '2' tamaños y temporadas; se pueden lanzar a la vez
 fallos = 0
 def ok(t, c):
@@ -249,12 +249,12 @@ with sync_playwright() as pw:
             pg.evaluate("ir('inicio'); 0")
         pg.set_viewport_size({'width': 390, 'height': 844})
     if PARTE in ('', '7', '7a', '7b', '7c'):
-        print('Cloe animada'); juego('Cloe animada'); pg.wait_for_function("donde === 'animada'"); pg.wait_for_function("[...document.querySelectorAll('#cLista2 img')].every(i => i.complete && i.naturalWidth)"); foto('ca-menu'); ok('va aparte de la Cloe de verdad', pg.locator('#cloes #cLista2').count() == 0 and pg.locator('#animada #cLista').count() == 0); ok('7 tarjetas', pg.locator('#cLista2 .cjue').count() == 7)
+        print('Cloe animada'); juego('Cloe animada'); pg.wait_for_function("donde === 'animada'"); pg.wait_for_function("[...document.querySelectorAll('#cLista2 img')].every(i => i.complete && i.naturalWidth)"); foto('ca-menu'); ok('va aparte de la Cloe de verdad', pg.locator('#cloes #cLista2').count() == 0 and pg.locator('#animada #cLista').count() == 0); ok('8 tarjetas', pg.locator('#cLista2 .cjue').count() == 8)
         # toca en el lienzo, en medidas del juego; q es una expresión que da {x, y}
         def pos(q): return pg.evaluate("q => { const s = eval('(' + q + ')'), b = lienzoA.getBoundingClientRect(); return [b.left + b.width / 2 + s.x * AX.k, b.top + b.height / 2 + s.y * AX.k]; }", q)
         def dale(q): pg.touchscreen.tap(*pos(q))
         libreA = lambda t=20000: pg.wait_for_function('!C_.ocupado', timeout=t)
-        def abre(i): pg.locator('#cLista2 .cjue').nth(i).click(); pg.wait_for_function('AX.t > .1')
+        def abre(i): pg.locator('#cLista2 .cjue').nth(i + 1).click(); pg.wait_for_function('AX.t > .1')
         def finA(id): premio('#prOtra'); pg.wait_for_function('AX.t > .05 && AX.t < 5'); ok(f'{id}: se guarda y da su disfraz', pg.evaluate('id => JA_OK.includes(id) && TRAJES[trajeC].de === id', id)); pg.click(f'#{id} .vuelve'); pg.wait_for_function("donde === 'animada'")
         def pinta():
             for r in range(6):
@@ -306,12 +306,71 @@ with sync_playwright() as pw:
         if PARTE in ('', '7', '7c'):
             pg.evaluate("{ const i = JA_OK.indexOf('cpinta'); if (i >= 0) JA_OK.splice(i, 1); }"); abre(6); pg.wait_for_timeout(400); dale('percha(0)'); ok('lo que no se ha ganado tiene candado', pg.evaluate("trajeC !== 'boina'")); dale('percha(5)'); pg.wait_for_timeout(200); ok('se quita y se pone', pg.evaluate("trajeC === ''")); dale('percha(5)'); pg.wait_for_timeout(700); foto('ca-armario'); dale('{ x: 0, y: 0 }'); ok('al tocarla hace algo', pg.evaluate('AX.t - AR.t < 1')); pg.click('#carmario .vuelve')
         pg.evaluate("ir('inicio'); 0")
+    if PARTE in ('', '9', '9a', '9b'):
+        # El gran baño, jugado entero con el dedo (9a: hasta el peinado · 9b: desde la carita, siguiendo por donde se quedó)
+        print('El gran baño'); ids = pg.evaluate('PB.map(p => p.id)'); mitad = ids.index('cara'); ok(f'es muy largo: {len(ids)} pasos', len(ids) >= 30)
+        def pos(x, y): return pg.evaluate("([x, y]) => { const b = lienzoA.getBoundingClientRect(); return [b.left + b.width / 2 + x * AX.k, b.top + b.height / 2 + y * AX.k]; }", [x, y])
+        def dale(q): x, y = pg.evaluate(q); x, y = pos(x, y); pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.up()
+        def raya(q, n=8, dx=26, dy=0):
+            x, y = pg.evaluate(q); x, y = pos(x, y); pg.mouse.move(x - dx, y - dy); pg.mouse.down()
+            for k in range(n): pg.mouse.move(x + (dx if k % 2 else -dx), y + (dy if k % 2 else -dy) + k % 3 * 5 - 5, steps=5)
+            pg.mouse.up()
+        listo = lambda i: pg.evaluate('i => BN.i !== i || !!BN.s.listo', i)
+        def hasta(i, f, n=90, ms=40):
+            for _ in range(n):
+                if listo(i): return True
+                if pg.evaluate('!C_.ocupado'): f()
+                pg.wait_for_timeout(ms)
+            return False
+        cen = lambda q: f'(() => {{ const q = {q}; return [q.x, q.y]; }})()'
+        if PARTE == '9b': pg.evaluate("i => poner('pin_bano', i)", mitad)
+        juego('Cloe animada'); pg.locator('#cLista2 .cjue').first.click(); pg.wait_for_function('AX.t > .1'); fallo_util = 0
+        if PARTE == '9b': ok('sigue por donde se quedó', pg.evaluate('BN.i') == mitad)
+        for i in range(mitad if PARTE == '9b' else 0, mitad if PARTE == '9a' else len(ids)):
+            pg.wait_for_function('i => BN.i === i', arg=i, timeout=15000); id = ids[i]; pg.wait_for_timeout(250)
+            if pg.evaluate('!!BN.s.coger'):
+                if not fallo_util: fallo_util = 1; dale(cen('cajaB(BN.s.op.findIndex(k => k !== PB[BN.i].util))')); ok('otra herramienta no vale', pg.evaluate('BN.s.coger')); pg.wait_for_timeout(200); foto('ba-coge')
+                dale(cen('cajaB(BN.s.op.indexOf(PB[BN.i].util))')); ok(f'{id}: coge la herramienta', pg.evaluate('!BN.s.coger'))
+            if id in ('pelota', 'pelota2'):
+                def lanza():
+                    if pg.evaluate("BN.s.est === 'espera'"): x, y = pos(0, 0); a, b = pos(*pg.evaluate('[BN.s.b.x, BN.s.b.y]')); pg.mouse.move(a, b); pg.mouse.down(); pg.mouse.move(a + 40 * (-1) ** pg.evaluate('BN.s.n'), b - 90, steps=4); pg.mouse.up(); pg.wait_for_timeout(500); foto(f'ba-{id}')
+                bien_ = hasta(i, lanza, 300)
+            elif id == 'charcos': bien_ = hasta(i, lambda: dale('(() => { const q = BN.s.ch.find(q => !q.ya), g = suB(q.u, q.v); return [g.x, g.y]; })()') if pg.evaluate('!BN.s.a && BN.s.ch.some(q => !q.ya)') else None, 300)
+            elif id == 'croqueta': bien_ = hasta(i, lambda: raya('[0, 10]'))
+            elif id == 'grifo': bien_ = hasta(i, lambda: dale(cen('grifoB()')), 200)
+            elif id == 'temple':
+                for _ in range(5): dale(cen('opB(0, 2)')); pg.wait_for_timeout(60)
+                ok('se pasa de caliente', pg.evaluate('BN.s.g === 5')); dale(cen('opB(1, 2)')); pg.wait_for_timeout(60); dale(cen('opB(1, 2)')); bien_ = hasta(i, lambda: None)
+            elif id in ('gel', 'lazo'): dale(cen('opB(1)')); bien_ = hasta(i, lambda: None, 120)
+            elif id == 'escondite':
+                dale("(() => { const q = escB((BN.s.w + 1) % 4); return [q.x, q.y - 20]; })()"); ok('donde no está, no vale', pg.evaluate('BN.s.n === 0')); bien_ = hasta(i, lambda: dale('(() => { const q = escB(BN.s.w); return [q.x, q.y - 20]; })()') if pg.evaluate('!BN.s.sale') else None, 250)
+            elif id == 'alagua': bien_ = hasta(i, lambda: None, 120)
+            elif id in ('cubo1', 'cubo2', 'colonia'): bien_ = hasta(i, lambda: dale('centroB()'), 250)
+            elif id == 'peinado':
+                for k in range(3): dale(cen(f'opB({k})')); pg.wait_for_timeout(350); foto(f'ba-pelo{k}')
+                bien_ = hasta(i, lambda: None, 120)
+            elif id == 'pompas': bien_ = hasta(i, lambda: dale('BN.s.p.length ? [BN.s.p[0].x, BN.s.p[0].y] : [0, 0]'), 400)
+            elif id == 'tapon': dale('(() => { const m = mesaB(); return [m.cx + 30, m.sy - 30]; })()'); bien_ = hasta(i, lambda: None, 150)
+            elif id == 'galleta': bien_ = hasta(i, lambda: dale(cen('galB(BN.s.g[0])')) if pg.evaluate('!BN.s.va && BN.s.g.length') else None, 250)
+            elif id == 'cuerda': bien_ = hasta(i, lambda: raya('[10, AX.b - 40]'))
+            elif id == 'manta': bien_ = hasta(i, lambda: raya('[0, AX.b - 50]', 4, 0, 40))
+            elif id == 'luz': dale(cen('lampB()')); bien_ = hasta(i, lambda: None, 150)
+            else:   # frotar punto a punto con el dedo
+                if id == 'sacude': pg.wait_for_function('BN.s.zs.length > 0 && !C_.ocupado')
+                k = 0
+                while not listo(i) and k < 90: raya('sitioZ(BN.s.zs.find(z => z.f < 1) || BN.s.zs[0])', 3, 9); k += 1; k == 4 and foto(f'ba-{id}')
+                bien_ = listo(i)
+            ok(f'paso {i + 1}: {id}', bien_); pg.wait_for_timeout(120); foto(f'ba-{id}-fin')
+        if PARTE == '9a': pg.wait_for_function('i => BN.i === i', arg=mitad); pg.click('#cbano .vuelve'); ok('se acuerda de por dónde va', pg.evaluate("+leer('pin_bano', '0')") == mitad)
+        else: pg.wait_for_timeout(2500); foto('ba-noche'); premio('#prOtra'); pg.wait_for_function('AX.t > .05 && BN.i === 0'); ok('da el gorro de ducha y vuelve a empezar', pg.evaluate("JA_OK.includes('cbano') && trajeC === 'gorro' && +leer('pin_bano', '9') === 0")); pg.click('#cbano .vuelve')
+        pg.wait_for_function("donde === 'animada'"); pg.evaluate("ir('inicio'); 0")
     if PARTE in ('', '8'):
         print('Cloe animada: tamaños')
         for w, h in [(320, 568), (844, 390), (800, 1280), (1280, 800)]:
             pg.set_viewport_size({'width': w, 'height': h}); pg.evaluate("abreAnimada(true)"); pg.wait_for_timeout(200); foto(f'ca-{w}-menu')
-            for nom, js, bot in [('pinta', 'abrePinta()', 'cubosP()'), ('cuenta', 'abreEspacio()', 'ES.nums.map(sitioNum)'), ('viaje', "abreEspacio(); ES.fase = 'viaje'; sigueEspacio('')", 'ES.op.map(q => ({ ...sitioPl(q), w: PLANETAS[q.k][3] * 2 }))'), ('bucea', 'abreBucea()', 'BC.b.map(q => ({ ...q, w: 20 }))'), ('excava', 'abreExcava()', 'EX.h.map(h => ({ ...sitioE(h), w: 4 }))'), ('dino', 'abreExcava(); EX.h.forEach(h => { h.k = 1; h.de = [0, 0]; }); EX.fin = .01; AX.t = 3', '[]'), ('baila', 'abreBailaC()', '[0, 1, 2, 3, 4, 5].map(pasoS).concat([0, 1, 2, 3, 4].map(i => huecoS(i, 5)))'), ('siente', "abreSiente(); SI.fase = 'cara'; SI.op = ['susto', 'triste', 'calor']; SI.t = -1", '[0, 1, 2].map(opS)'), ('armario', 'abreArmario()', '[0, 1, 2, 3, 4, 5].map(percha)')]:
+            for nom, js, bot in [('pinta', 'abrePinta()', 'cubosP()'), ('cuenta', 'abreEspacio()', 'ES.nums.map(sitioNum)'), ('viaje', "abreEspacio(); ES.fase = 'viaje'; sigueEspacio('')", 'ES.op.map(q => ({ ...sitioPl(q), w: PLANETAS[q.k][3] * 2 }))'), ('bucea', 'abreBucea()', 'BC.b.map(q => ({ ...q, w: 20 }))'), ('excava', 'abreExcava()', 'EX.h.map(h => ({ ...sitioE(h), w: 4 }))'), ('dino', 'abreExcava(); EX.h.forEach(h => { h.k = 1; h.de = [0, 0]; }); EX.fin = .01; AX.t = 3', '[]'), ('baila', 'abreBailaC()', '[0, 1, 2, 3, 4, 5].map(pasoS).concat([0, 1, 2, 3, 4].map(i => huecoS(i, 5)))'), ('siente', "abreSiente(); SI.fase = 'cara'; SI.op = ['susto', 'triste', 'calor']; SI.t = -1", '[0, 1, 2].map(opS)'), ('armario', 'abreArmario()', '[0, 1, 2, 3, 4, 5, 6].map(percha)')]:
                 pg.evaluate(js + '; 0'); pg.wait_for_timeout(350); r = pg.evaluate("q => eval(q).filter(b => b.x - b.w / 2 < AX.l - .5 || b.x + b.w / 2 > AX.r + .5 || b.y - (b.h || b.w) / 2 < AX.T - .5 || b.y + (b.h || b.w) / 2 > AX.b + .5).map(b => [b.x, b.y])", bot); ok(f'{nom} cabe en {w}×{h} {r[:2]}', not r); foto(f'ca-{w}-{nom}')
+            r = pg.evaluate("""() => { abreBano(); const mal = [], cabe = (n, x, y, w, h = w) => { if (x - w / 2 < AX.l - .5 || x + w / 2 > AX.r + .5 || y - h / 2 < AX.T - .5 || y + h / 2 > AX.b + .5) mal.push(n); }; for (let i = 0; i < PB.length; i++) { BN.pelu = ''; pasoB(i); cuadroA(.02); [0, 1, 2].forEach(k => { const q = cajaB(k), g = galB(k), e = escB(k); cabe('caja', q.x, q.y, q.w); cabe('galleta', g.x, g.y, 15); cabe('mueble', e.x, e.y - 20, 30, 50); }); if (!BN.s.zs) continue; for (const z of BN.s.zs) { const [a, b] = sitioZ(z); cabe(PB[i].id, a, b, 4); } } return [...new Set(mal)]; }"""); ok(f'el gran baño cabe en {w}×{h} {r}', not r)
             pg.evaluate("ir('inicio'); 0")
         pg.set_viewport_size({'width': 390, 'height': 844})
     if PARTE in ('', '2'):

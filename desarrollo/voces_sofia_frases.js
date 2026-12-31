@@ -37,5 +37,8 @@
   a('¡Inventa un baile para Cloe!', '¡Ahora un baile más largo!', '¡Música!', '¡Bravo! ¡Qué baile tan chulo!', '¡Eres una artista!', '¡Qué bien baila Cloe!'); for (const n of [3, 4, 5]) a(`Elige ${NUM[n]} pasos.`); for (const p of PASOS_C) a(p[1]);
   a('¿Cómo está Cloe?', '¿Cómo la ayudamos?', 'Eso no la ayuda.'); for (const k in EMO) a(EMO[k].p, `Está ${EMO[k].n}.`, `Esa Cloe está ${EMO[k].n}.`, EMO[k].f);
   a('Elige un disfraz para Cloe. Y tócala, ¡verás qué hace!', 'Cada juego te regala un disfraz para Cloe.'); for (const k in TRAJES) a(`¡Cloe ${TRAJES[k].n}!`);
+  // El gran baño de Cloe
+  for (const P of PB) a(...[P.a, P.di, P.fin].filter(Boolean)); for (const k in UB) a(`Coge ${UB[k].n}.`, `Eso es ${UB[k].n}.`); for (const l of [GELES, PEINADOS, LAZOS]) for (const q of l) a(q[q.length - 1]);
+  a('¡Seguimos con Cloe!', '¡Uy, quema!', 'Echa agua fría.', 'Echa agua caliente.', 'Aquí no está.', '¡La encontraste!', '¡Se ha escondido otra vez!', 'Seca la pantalla con el dedo.', '¡Nos ha mojado!', '¡Chof!', '¡Splash!'); for (let n = 1; n < 11; n++) a(`¡${NUM[n]}!`);
   const f = {}; for (const t of L) for (const q of trozos(t)) if (!f[claveVoz(q)] || /[¡¿]/.test(q)) f[claveVoz(q)] = q; return f;
 }
