@@ -10,7 +10,7 @@ class M(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(M, directory=RAIZ))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-# '3': el juego de limpiar · '4': el de saltos · '5': los de Cloe ('5a', '5b' y '5c', un trozo cada una) · '6': los de Cloe en cada tamaño
+# '3': el juego de limpiar · '4': el de saltos · '5': los de Cloe ('5a', '5b' y '5c', un trozo cada una) · '6': los de Cloe en cada tamaño · '7' ('7a', '7b', '7c') y '8': lo mismo con Cloe animada
 PARTE = sys.argv[2] if len(sys.argv) > 2 else ''   # '1' juegos, '2' tamaños y temporadas; se pueden lanzar a la vez
 fallos = 0
 def ok(t, c):
@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     premios = 0
     def premio(boton='#prCasa'):
         global premios
-        pg.wait_for_selector('#premio:not(.no)')
+        pg.wait_for_selector('#premio:not(.no)', timeout=15000)
         if pg.evaluate('doble'): pg.click('#prRegalo', force=True); premios += 1; pg.wait_for_function("!$('#prRegalo').disabled"); print('  · juego de la semana: dos regalos')
         if not premios: pg.wait_for_timeout(500); foto('regalo')
         pg.click('#prRegalo', force=True); premios += 1
@@ -189,7 +189,7 @@ with sync_playwright() as pw:
         pg.evaluate("di('¡Muy bien! ¡Prueba otra vez!')"); pg.wait_for_function('hablando.length === 2'); pg.evaluate('calla()'); ok('se calla', pg.evaluate('!hablando.length'))
     if PARTE in ('', '5', '5a', '5b', '5c'):
         print('Cloe'); juego('Cloe'); pg.wait_for_function("donde === 'cloes'"); pg.wait_for_function("[...document.querySelectorAll('#cloes img')].every(i => i.complete && i.naturalWidth)"); foto('cl-menu')
-        ok('8 juegos', pg.locator('.cjue').count() == 8); hoja = lambda i: pg.locator('.cjue').nth(i).click()
+        ok('8 juegos', pg.locator('#cLista .cjue').count() == 8); hoja = lambda i: pg.locator('#cLista .cjue').nth(i).click()
         centro = lambda s: (lambda b: (b['x'] + b['width'] / 2, b['y'] + b['height'] / 2))(pg.locator(s).bounding_box())
         def en(id, x, y): b = pg.locator(f'#{id}T').bounding_box(); return b['x'] + b['width'] * x / 100, b['y'] + b['height'] * y / 100
         libre = lambda: pg.wait_for_function('!C_.ocupado')
@@ -246,6 +246,72 @@ with sync_playwright() as pw:
             for id, js in [('ccuerpo', 'abreCuerpo()'), ('cmedico', 'abreMedico()'), ('ccomer', 'abreComer()'), ('cpaseo', 'abrePaseo()'), ('cpaseo', 'semaforoC()'), ('cdonde', 'abreDonde()'), ('cdice', 'abreDice()'), ('cdia', 'abreDia()'), ('ccarne', 'abreCarne()')]:
                 pg.evaluate(js + '; 0'); pg.wait_for_timeout(150); r = pg.evaluate("""() => [...document.querySelectorAll('.p.ver .cpie > *, .p.ver .ctab, .p.ver .barra button, .p.ver .ccar')].filter(b => b.offsetWidth).filter(b => { const r = b.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }).map(b => b.className)""")
                 ok(f'{js} cabe en {w}×{h} {r[:3]}', not r); foto(f'cl-{w}-{js[:-2]}')
+            pg.evaluate("ir('inicio'); 0")
+        pg.set_viewport_size({'width': 390, 'height': 844})
+    if PARTE in ('', '7', '7a', '7b', '7c'):
+        print('Cloe animada'); juego('Cloe'); pg.wait_for_function("donde === 'cloes'"); pg.wait_for_function("[...document.querySelectorAll('#cLista2 img')].every(i => i.complete && i.naturalWidth)"); foto('ca-menu'); ok('7 tarjetas', pg.locator('#cLista2 .cjue').count() == 7)
+        # toca en el lienzo, en medidas del juego; q es una expresión que da {x, y}
+        def pos(q): return pg.evaluate("q => { const s = eval('(' + q + ')'), b = lienzoA.getBoundingClientRect(); return [b.left + b.width / 2 + s.x * AX.k, b.top + b.height / 2 + s.y * AX.k]; }", q)
+        def dale(q): pg.touchscreen.tap(*pos(q))
+        libreA = lambda t=20000: pg.wait_for_function('!C_.ocupado', timeout=t)
+        def abre(i): pg.locator('#cLista2 .cjue').nth(i).click(); pg.wait_for_function('AX.t > .1')
+        def finA(id): premio('#prOtra'); pg.wait_for_function('AX.t > .05 && AX.t < 5'); ok(f'{id}: se guarda y da su disfraz', pg.evaluate('id => JA_OK.includes(id) && TRAJES[trajeC].de === id', id)); pg.click(f'#{id} .vuelve'); pg.wait_for_function("donde === 'cloes'")
+        def pinta():
+            for r in range(6):
+                libreA(); pg.wait_for_function(f'PIN_.r === {r}'); l = pg.evaluate('MUNDO_C[PIN_.r][2]')
+                if r in (0, 3): mal_ = ['rojo'] if r == 0 else ['rojo', 'azul']; [(libreA(), dale(f"cubosP().find(q => q.k === '{k}')"), pg.wait_for_timeout(700)) for k in mal_]; libreA(); ok('si se equivoca, sigue', pg.evaluate(f'PIN_.r === {r} && PIN_.fallos === 1'))
+                for k in l: libreA(); dale(f"cubosP().find(q => q.k === '{k}')"); pg.wait_for_timeout(700)
+                pg.wait_for_timeout(900); foto(f'ca-pinta-{r}')
+            pg.wait_for_function('PIN_.arco'); pg.wait_for_timeout(1900); foto('ca-pinta-fin')
+        def espacio():
+            dale('sitioNum(ES.nums.find(q => q.n === 2))'); ok('otro número no vale', pg.evaluate('ES.n === 5'))
+            for u in (5, 4, 3, 2, 1): dale(f'sitioNum(ES.nums.find(q => q.n === {u}))'); pg.wait_for_timeout(150)
+            pg.wait_for_timeout(2300); foto('ca-despega')
+            for r in range(6):
+                pg.wait_for_function(f"ES.fase === 'viaje' && ES.r === {r} && !C_.ocupado", timeout=20000); pg.wait_for_timeout(900)
+                if not r: dale('sitioPl(ES.op.find(q => q.k !== ES.l[0]))'); ok('otro planeta no vale', pg.evaluate('!C_.ocupado && ES.r === 0'))
+                foto(f'ca-esp-{r}'); dale('sitioPl(ES.op.find(q => q.k === ES.l[ES.r]))'); pg.wait_for_timeout(1700); foto(f"ca-pl-{pg.evaluate('ES.l[ES.r]')}")
+        def bucea():
+            for r in range(3):
+                pg.wait_for_function(f'BC.r === {r} && !C_.ocupado'); letras = pg.evaluate('BC.w.length')
+                for i in range(letras):
+                    pg.wait_for_function(f'BC.i === {i}'); x, y = pos('BC.b.find(q => q.l === BC.w[BC.i])'); pg.mouse.move(x, y); pg.mouse.down()
+                    for _ in range(80):
+                        if pg.evaluate(f'BC.i !== {i} || BC.fin > 0'): break
+                        x, y = pos('BC.b.find(q => q.l === BC.w[BC.i]) || BC'); pg.mouse.move(x + 2, y); pg.wait_for_timeout(80)
+                    pg.mouse.up(); (r, i) == (1, 2) and foto('ca-bucea')
+                pg.wait_for_timeout(600); foto(f'ca-bucea-{r}')
+        def excava():
+            for i in range(6):
+                x, y = pos(f'sitioE(EX.h[{i}])'); pg.mouse.move(x - 40, y); pg.mouse.down()
+                for k in range(14): pg.mouse.move(x + (28 if k % 2 else -28), y + k - 6, steps=4)
+                pg.mouse.up(); ok(f'hueso {i + 1}', pg.evaluate(f'EX.h[{i}].k > 0')); i == 2 and (pg.wait_for_timeout(300), foto('ca-excava'))
+            pg.wait_for_function('EX.fin'); pg.wait_for_timeout(500); foto('ca-dino-0'); pg.wait_for_timeout(1500); foto('ca-dino-1')
+        def baila():
+            for r in range(3):
+                pg.wait_for_function(f'BA.r === {r} && !C_.ocupado', timeout=30000)
+                if not r: dale('pasoS(0)'); pg.wait_for_timeout(60); dale('huecoS(0, 3)'); ok('se puede quitar un paso', pg.evaluate('BA.l.length === 0'))
+                for i in range(r + 3): dale(f'pasoS({(i * 2 + r) % 6})'); pg.wait_for_timeout(80)
+                pg.wait_for_function('BA.act === 1'); pg.wait_for_timeout(300); foto(f'ca-baila-{r}')
+        def siente():
+            for r in range(5):
+                pg.wait_for_timeout(1500); k = pg.evaluate('SI.k'); foto(f'ca-{k}-1'); pg.wait_for_function(f"SI.r === {r} && SI.fase === 'cara'", timeout=20000); pg.wait_for_timeout(500)
+                if not r: dale('opS(SI.op.findIndex(q => q !== SI.k))'); ok('otra cara no vale', pg.evaluate("SI.fase === 'cara' && !C_.ocupado"))
+                foto(f'ca-{k}-2'); dale('opS(SI.op.indexOf(SI.k))'); pg.wait_for_function("SI.fase === 'ayuda'"); pg.wait_for_timeout(500); foto(f'ca-{k}-3')
+                if not r: dale('opS(SI.op.findIndex(q => q !== EMO[SI.k].r))'); ok('otra cosa no vale', pg.evaluate("SI.fase === 'ayuda' && !C_.ocupado"))
+                dale('opS(SI.op.indexOf(EMO[SI.k].r))'); pg.wait_for_timeout(2600); foto(f'ca-{k}-4'); pg.wait_for_function(f"SI.fase === 'mira' || SI.r > {r}", timeout=9000)
+        L7 = [('cpinta', pinta, 'a'), ('cespacio', espacio, 'a'), ('cbucea', bucea, 'b'), ('cexcava', excava, 'b'), ('cbaila', baila, 'b'), ('csiente', siente, 'c')]
+        for i, (id, f, q) in enumerate(L7):
+            if PARTE in ('', '7', '7' + q): print('  ·', id); abre(i); f(); finA(id)
+        if PARTE in ('', '7', '7c'):
+            pg.evaluate("{ const i = JA_OK.indexOf('cpinta'); if (i >= 0) JA_OK.splice(i, 1); }"); abre(6); pg.wait_for_timeout(400); dale('percha(0)'); ok('lo que no se ha ganado tiene candado', pg.evaluate("trajeC !== 'boina'")); dale('percha(5)'); pg.wait_for_timeout(200); ok('se quita y se pone', pg.evaluate("trajeC === ''")); dale('percha(5)'); pg.wait_for_timeout(700); foto('ca-armario'); dale('{ x: 0, y: 0 }'); ok('al tocarla hace algo', pg.evaluate('AX.t - AR.t < 1')); pg.click('#carmario .vuelve')
+        pg.evaluate("ir('inicio'); 0")
+    if PARTE in ('', '8'):
+        print('Cloe animada: tamaños')
+        for w, h in [(320, 568), (844, 390), (800, 1280), (1280, 800)]:
+            pg.set_viewport_size({'width': w, 'height': h}); pg.evaluate("abreCloes(true)"); pg.wait_for_timeout(200); foto(f'ca-{w}-menu')
+            for nom, js, bot in [('pinta', 'abrePinta()', 'cubosP()'), ('cuenta', 'abreEspacio()', 'ES.nums.map(sitioNum)'), ('viaje', "abreEspacio(); ES.fase = 'viaje'; sigueEspacio('')", 'ES.op.map(q => ({ ...sitioPl(q), w: PLANETAS[q.k][3] * 2 }))'), ('bucea', 'abreBucea()', 'BC.b.map(q => ({ ...q, w: 20 }))'), ('excava', 'abreExcava()', 'EX.h.map(h => ({ ...sitioE(h), w: 4 }))'), ('dino', 'abreExcava(); EX.h.forEach(h => { h.k = 1; h.de = [0, 0]; }); EX.fin = .01; AX.t = 3', '[]'), ('baila', 'abreBailaC()', '[0, 1, 2, 3, 4, 5].map(pasoS).concat([0, 1, 2, 3, 4].map(i => huecoS(i, 5)))'), ('siente', "abreSiente(); SI.fase = 'cara'; SI.op = ['susto', 'triste', 'calor']; SI.t = -1", '[0, 1, 2].map(opS)'), ('armario', 'abreArmario()', '[0, 1, 2, 3, 4, 5].map(percha)')]:
+                pg.evaluate(js + '; 0'); pg.wait_for_timeout(350); r = pg.evaluate("q => eval(q).filter(b => b.x - b.w / 2 < AX.l - .5 || b.x + b.w / 2 > AX.r + .5 || b.y - (b.h || b.w) / 2 < AX.T - .5 || b.y + (b.h || b.w) / 2 > AX.b + .5).map(b => [b.x, b.y])", bot); ok(f'{nom} cabe en {w}×{h} {r[:2]}', not r); foto(f'ca-{w}-{nom}')
             pg.evaluate("ir('inicio'); 0")
         pg.set_viewport_size({'width': 390, 'height': 844})
     if PARTE in ('', '2'):

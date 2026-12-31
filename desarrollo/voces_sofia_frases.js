@@ -28,5 +28,14 @@
   a('Nos vamos de paseo. ¿Qué metemos en la mochila?', 'Para cruzar, espera al muñeco verde.', '¡Verde! Mira a los dos lados y cruza.', '¡Quieta! Está en rojo. Hay que esperar.', '¡Muy bien! Con cuidado y de la mano.', '¡Uy, una caca! Recógela con la bolsita.', 'Y ahora, a la papelera.', '¡Qué limpio dejas el parque!', '¡Lánzale la pelota cinco veces!');
   for (const k in LUGARES) a(`Pon a Cloe ${LUGARES[k][0]}.`, `Cloe está ${LUGARES[k][0]}.`); for (const p of POSES) a(p[1]);
   a('Mira bien lo que hace Cloe.', '¡Ahora tú!', 'Ahora tú. ¿Qué ha hecho Cloe?', '¡Uy! Míralo otra vez.', '¡Ordena el día de Cloe!', 'Eso lo hace más tarde.', ...PREG_DIA); for (const d of DIA) a(d[2]);
+  // Cloe animada
+  a('¡El mundo se ha quedado sin colores!', '¿Qué dos colores mezclamos?', '¡Ahora el otro color!', '¡El arcoíris! ¡Has devuelto los colores al mundo!'); for (const k in PINT) a(`¡${k}!`, `Ha salido ${k}.`); for (const k in MEZ) a(`Ha salido ${MEZ[k][0]}.`);
+  for (const [, t, l] of MUNDO_C) { a(t, `Necesitamos ${colorDe(l)[0]}.`); if (l.length > 1) a(`¡${hacen(l)}!`); }
+  a('¡Cloe se va al espacio!', 'Cuenta atrás.', '¡Despegue!', '¡Ya estamos en el espacio!'); for (let n = 1; n < 6; n++) a(`¡Toca el ${NUM[n]}!`, NUM[n]); for (const k in PLANETAS) a(`${PLANETAS[k][0]} no.`, PLANETAS[k][1], PLANETAS[k][2]);
+  a('¡Cloe bucea! Llévala con el dedo.', 'Coge las letras de mar.', 'Coge las letras de Cloe.', `Coge las letras de ${NOMBRE}.`, '¡Has escrito mar!', '¡Has escrito Cloe!', `¡Has escrito ${NOMBRE}!`); for (const w of PALABRAS_C) [...w].forEach((l, i) => a(nomL(l), `${i ? 'Ahora' : 'Primero'}, ${nomL(l).toLowerCase()}.`));
+  a('¡Aquí hay un dinosaurio enterrado!', 'Frota la tierra con el dedo y busca seis huesos.', '¡Está vivo!'); for (const d of DINOS) a(`¡Es ${d.n}!`, d.d);
+  a('¡Inventa un baile para Cloe!', '¡Ahora un baile más largo!', '¡Música!', '¡Bravo! ¡Qué baile tan chulo!', '¡Eres una artista!', '¡Qué bien baila Cloe!'); for (const n of [3, 4, 5]) a(`Elige ${NUM[n]} pasos.`); for (const p of PASOS_C) a(p[1]);
+  a('¿Cómo está Cloe?', '¿Cómo la ayudamos?', 'Eso no la ayuda.'); for (const k in EMO) a(EMO[k].p, `Está ${EMO[k].n}.`, `Esa Cloe está ${EMO[k].n}.`, EMO[k].f);
+  a('Elige un disfraz para Cloe. Y tócala, ¡verás qué hace!', 'Cada juego te regala un disfraz para Cloe.'); for (const k in TRAJES) a(`¡Cloe ${TRAJES[k].n}!`);
   const f = {}; for (const t of L) for (const q of trozos(t)) if (!f[claveVoz(q)] || /[¡¿]/.test(q)) f[claveVoz(q)] = q; return f;
 }

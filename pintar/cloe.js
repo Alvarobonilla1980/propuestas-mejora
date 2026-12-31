@@ -215,10 +215,10 @@ const JC = [
 pantalla('cloes', '#7cc7e8', 'Cloe', '<div class="rueda"><button id="cHola" aria-label="Mi carné"></button><div class="rejilla" id="cLista"></div></div>');
 const huellasC = () => JC.map(j => `<i class="${CL.includes(j[0]) ? 'si' : ''}">${img('e-huella')}</i>`).join('');
 function pintaCloes() { $('#cHola').innerHTML = `${img('tumba')}<span><b>${CL.length >= JC.length ? '¡Mi carné!' : 'Mi carné'}</b><em>${huellasC()}</em></span>`; $('#cLista').innerHTML = JC.map((j, i) => `<button class="carta cjue${CL.includes(j[0]) ? ' hecha' : ''}" data-i="${i}" style="background:${j[3]}">${img(j[2])}<span>${j[1]}</span></button>`).join(''); }
-function abreCloes(callada) { PADRE.puzle = 'puzles'; ir('cloes'); pintaCloes(); if (callada === true) return; plop(); ladra(); luego(() => di('¡Hola, soy Cloe! ¿A qué jugamos?'), 550); }
+function abreCloes(callada) { PADRE.puzle = 'puzles'; ir('cloes'); pintaCloes(); pintaCloes2(); if (callada === true) return; plop(); ladra(); luego(() => di('¡Hola, soy Cloe! ¿A qué jugamos?'), 550); }
 $('#cLista').onclick = ev => { const b = ev.target.closest('.cjue'); if (b) { audio(); JC[b.dataset.i][4](); } };
 $('#cHola').onclick = () => abreCarne();
-function hechoCloe(id) { if (!CL.includes(id)) { CL.push(id); poner('pin_cloe', JSON.stringify([...CL])); CL.nueva = CL.length === JC.length; pintaCloes(); } }
+function hechoCloe(id) { if (JA_ID.includes(id)) return hechoAnima(id); if (!CL.includes(id)) { CL.push(id); poner('pin_cloe', JSON.stringify([...CL])); CL.nueva = CL.length === JC.length; pintaCloes(); } }
 PADRE.ccarne = 'cloes';
 pantalla('ccarne', '#7cc7e8', 'Mi carné', '<div class="zona" id="ccarneZ"></div>');
 function abreCarne() {

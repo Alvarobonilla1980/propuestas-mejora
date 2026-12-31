@@ -92,7 +92,7 @@ $('#prRegalo').onclick = () => {
 };
 const cierraPremio = () => capa.classList.add('no');
 $('#prOtra').onclick = () => { cierraPremio(); plop(); otraVez(); };
-$('#prCasa').onclick = () => { cierraPremio(); if (PADRE[donde] === 'cloes') { if (CL.nueva) { CL.nueva = false; pintaCloes(); abreCarne(); } else abreCloes(true); } else if (PADRE[donde]) ir('inicio'); else aCasa(); };
+$('#prCasa').onclick = () => { cierraPremio(); if (PADRE[donde] === 'cloes') { if (CL.nueva) { CL.nueva = false; pintaCloes(); abreCarne(); } else if (AR.nuevo) { AR.nuevo = null; abreArmario(); } else abreCloes(true); } else if (PADRE[donde]) ir('inicio'); else aCasa(); };
 $('#prArbol').onclick = () => { cierraPremio(); abreArbol(); };
 
 pantalla('miarbol', `linear-gradient(${TEMP.noche[0]},${TEMP.noche[1]} 78%,${TEMP.suelo} 78.200%)`, 'Mi árbol', '<div class="zona" id="aZona"><div id="aHoja"></div></div>');
