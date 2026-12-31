@@ -119,7 +119,7 @@ svg.i{fill:none;stroke:var(--tinta);stroke-width:2.4;stroke-linecap:round;stroke
 .cbeso{z-index:12;aspect-ratio:1;border-radius:50%;overflow:hidden;background:linear-gradient(#ffe2ef,#ffb8d6);box-shadow:0 0 0 8px #fff,0 10px 30px rgba(43,33,64,.4);animation:entraC .35s}.cbeso img{width:94%;margin:6% auto 0}
 .clupa{z-index:9;aspect-ratio:1;border-radius:50%;background-repeat:no-repeat;box-shadow:0 0 0 9px #fff,0 0 0 14px var(--tinta),0 14px 30px rgba(43,33,64,.45);animation:entraC .35s}
 .cdest{z-index:4}.cno{position:absolute;width:46%!important;right:-14%;top:-10%}.cae2{z-index:5;animation:caeC .45s ease-in}@keyframes caeC{from{translate:0 -90px;scale:1.5}}.no-es2{animation:nones .5s}@keyframes nones{20%,60%{translate:-9px 0}40%,80%{translate:9px 0}}
-.ca{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}.ctit{font-size:32px;line-height:1;text-align:center;margin:26px 0 14px}
+.ca{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .co.coge{animation:none!important}
 .csem{aspect-ratio:.52;background:#23212b;border-radius:22px;display:grid;grid-template:minmax(0,1fr) minmax(0,1fr)/100%;gap:7px;padding:10px;box-shadow:inset 0 0 0 4px #45414f,0 8px 18px rgba(0,0,0,.3)}.csem i{width:100%;height:100%;border-radius:50%;background:#4a2028;display:grid;place-items:center}.csem i.v{background:#153a24}.csem i::after{content:"";width:62%;height:66%;background:rgba(0,0,0,.35);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .csem .r{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60'%3E%3Ccircle cx='20' cy='8' r='7'/%3E%3Cpath d='M10 18h20v20h-4v20h-5V40h-2v18h-5V38h-4z'/%3E%3C/svg%3E")}.csem .v{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60'%3E%3Ccircle cx='22' cy='8' r='7'/%3E%3Cpath d='M14 18h12l9 12-4 3-6-7v13l9 17-5 3-10-17-7 17-6-2 8-20V27l-5 8-4-3z'/%3E%3C/svg%3E")}
@@ -283,9 +283,9 @@ dialog .g{display:block;width:100%;min-height:56px;border-radius:18px;background
 <dialog id="dFoto"><h3>Foto del dibujo</h3><p>Envíala o guárdala en tus fotos.</p><button class="g" id="gFoto">Enviar o guardar</button><button class="x" id="gNo">Volver</button></dialog>
 <div id="aviso" role="status"></div>
 
-<script src="dibujos.js?v=16"></script>
-<script src="temporadas.js?v=16"></script>
-<script src="voces.js?v=16"></script>
+<script src="dibujos.js?v=17"></script>
+<script src="temporadas.js?v=17"></script>
+<script src="voces.js?v=17"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -822,11 +822,11 @@ addEventListener('appinstalled', () => { instala = null; $('#bInst').hidden = tr
 $('#bInst').onclick = async () => { const q = instala; if (!q) return; instala = null; $('#bInst').hidden = true; try { await q.prompt(); } catch (e) {} };
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<script src="juegos.js?v=16"></script>
-<script src="limpia.js?v=16"></script>
-<script src="saltos.js?v=16"></script>
-<script src="cloe.js?v=16"></script>
-<script src="cloeanima.js?v=16"></script>
-<script src="cloejuegos.js?v=16"></script>
+<script src="juegos.js?v=17"></script>
+<script src="limpia.js?v=17"></script>
+<script src="saltos.js?v=17"></script>
+<script src="cloe.js?v=17"></script>
+<script src="cloeanima.js?v=17"></script>
+<script src="cloejuegos.js?v=17"></script>
 </body>
 </html>

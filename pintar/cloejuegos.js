@@ -6,7 +6,7 @@ const JA_OK = JSON.parse(leer('pin_cloe2', '[]') || '[]');
 let trajeC = leer('pin_traje', '') || '';
 const tieneT = k => JA_OK.includes(TRAJES[k].de);
 function mesaA(id, n) {
-  PADRE[id] = 'cloes'; const s = pantalla(id, '#cfe9f5', '', `<div class="zona cz" id="${id}Z"></div>`, `${n ? puntos(id + 'Pts') : ''}<button class="red cvoz" aria-label="Repetir">${VOZ}</button>`);
+  PADRE[id] = 'animada'; const s = pantalla(id, '#cfe9f5', '', `<div class="zona cz" id="${id}Z"></div>`, `${n ? puntos(id + 'Pts') : ''}<button class="red cvoz" aria-label="Repetir">${VOZ}</button>`);
   s.querySelector('.cvoz').onclick = () => { if (C_.di) di(C_.di); }; s.classList.add('cl');
 }
 function midA() {
@@ -279,13 +279,13 @@ function pintaArmario(x) {
   Object.keys(TRAJES).forEach((k, i) => { const q = percha(i), ya = tieneT(k), no = AR.no && AR.no[0] === i && t - AR.no[1] < .5 ? sen(t * 50) * 1.4 : 0; boton(x, { ...q, x: q.x + no }, trajeC === k, ya ? '#fff' : '#d9cfe0'); x.save(); x.translate(q.x + no, q.y + 2.5); x.scale(.7, .7); if (ya) cabeza(x, { traje: k, id: i }, { frente: 1 }); else { x.globalAlpha = .55; x.fillStyle = '#7a6a8c'; x.strokeStyle = '#7a6a8c'; x.lineWidth = 2.6; x.beginPath(); x.arc(0, -4, 4.6, Math.PI, 0); x.stroke(); cajaA(x, 0, 2, 14, 11, 2.4, '#7a6a8c'); bola(x, 0, 2, 1.6, 1.6, '#d9cfe0'); } x.restore(); });
 }
 
-/* ---------- Sus tarjetas en el mundo de Cloe ---------- */
+/* ---------- Su menú (en la portada va aparte del de la Cloe de verdad) ---------- */
 const JA = [
   ['cpinta', 'Pintora', '#ffd94a', abrePinta, 'boina', 'sacude', ['#7fd0f5', '#8fd45a'], '#4fbf5a'], ['cespacio', 'Al espacio', '#a99bff', abreEspacio, 'casco', 'flota', ['#0b0a2e', '#4a2478']], ['cbucea', 'Bajo el mar', '#7fdcff', abreBucea, 'gafas', 'nada', ['#5fd4f0', '#0f4c94']], ['cexcava', 'Dinosaurios', '#ffbf7a', abreExcava, 'sombrero', 'excava', ['#ffd9a0', '#c08a52']],
   ['cbaila', '¡A bailar!', '#ff9ed2', abreBailaC, 'cascos', 'salta', ['#2a1250', '#b04aa8']], ['csiente', '¿Cómo está?', '#b9e88a', abreSiente, 'flores', 'pata', ['#7fd0f5', '#dff5ff']], ['carmario', 'Su armario', '#ffc7de', abreArmario, '', 'rabo', ['#ffd9ec', '#fff0d9']],
 ];
-const JA_ID = JA.map(j => j[0]);
-$('#cLista').insertAdjacentHTML('beforebegin', '<h3 class="ctit">¡Cloe animada!</h3><div class="rejilla" id="cLista2"></div><h3 class="ctit">Cloe de verdad</h3>');
+pantalla('animada', '#ffcfa8', 'Cloe animada', '<div class="rueda"><div class="rejilla" id="cLista2"></div></div>');
+function abreAnimada(callada) { ir('animada'); pintaCloes2(); if (callada === true) return; plop(); ladra(); luego(() => di('¡Hola, soy Cloe! ¿A qué jugamos?'), 550); }
 const tarjA = {};
 function pintaTarjA(j) { if (tarjA[j[0]]) return tarjA[j[0]]; const c = lienzo(300, 290), x = c.getContext('2d'), q = x.createLinearGradient(0, 0, 0, 290), a = AX.t0; j[6].forEach((k, i) => q.addColorStop(i, k)); x.fillStyle = q; x.fillRect(0, 0, 300, 290); x.setTransform(4.3, 0, 0, 4.3, 150, 145); AX.t0 = 1.05;
   if (j[0] === 'cespacio') { for (let i = 0; i < 24; i++) bola(x, (i * 37) % 70 - 35, (i * 53) % 66 - 33, .6, .6, '#fff'); planeta(x, 'saturno', 21, -21, .8); planeta(x, 'marte', -27, 25, .7); } if (j[0] === 'cexcava') { bola(x, 0, 38, 60, 14, '#8a5a34'); hueso(x, [[12, 25], [28, 21]], 13); } if (j[0] === 'cbucea') for (const [a, b, r] of [[-26, -22, 5], [-20, -8, 2.4], [27, 20, 4]]) { x.strokeStyle = '#fff'; x.lineWidth = 1; elip(x, a, b, r); x.stroke(); } if (j[0] === 'cbaila') { bola(x, 0, 27, 32, 7, '#8f4fd8'); estrellaA(x, -25, -20, 5, '#ffcb2e'); estrellaA(x, 26, -8, 4, '#4fc6ff'); } if (j[0] === 'csiente') { bola(x, 0, 46, 60, 26, '#7ccf55'); } if (j[0] === 'cpinta') for (let i = 0; i < 22; i++) bola(x, cose(i * 2.4) * (18 + i * .9), sen(i * 2.4) * (18 + i * .7), 1.4 + i % 3, 1.4 + i % 3, ['#f0353f', '#ffd21f', '#2f7bf0', '#9148d6'][i % 4]); if (j[0] === 'carmario') bola(x, 0, 28, 30, 6, '#b98af0');
@@ -293,3 +293,7 @@ function pintaTarjA(j) { if (tarjA[j[0]]) return tarjA[j[0]]; const c = lienzo(3
 function pintaCloes2() { $('#cLista2').innerHTML = JA.map((j, i) => `<button class="carta cjue${JA_OK.includes(j[0]) ? ' hecha' : ''}" data-i="${i}" style="background:${j[2]}"><img alt="" draggable="false" src="${pintaTarjA(j)}"><span>${j[1]}</span></button>`).join(''); }
 $('#cLista2').onclick = ev => { const b = ev.target.closest('.cjue'); if (b) { audio(); JA[b.dataset.i][3](); } };
 function hechoAnima(id) { if (JA_OK.includes(id)) return; JA_OK.push(id); poner('pin_cloe2', JSON.stringify(JA_OK)); AR.nuevo = Object.keys(TRAJES).find(k => TRAJES[k].de === id); if (AR.nuevo) { trajeC = AR.nuevo; poner('pin_traje', trajeC); } pintaCloes2(); }
+{ // su dibujo en la portada: saludando y con estrellas
+  const c = lienzo(300, 260), x = c.getContext('2d'), a = AX.t0; x.setTransform(4.2, 0, 0, 4.2, 150, 130); x.lineJoin = x.lineCap = 'round'; AX.t0 = 1.05; for (const [q, w, r, k] of [[-28, -18, 5, '#ffe45c'], [29, -20, 4, '#fff'], [-29, 14, 3.4, '#fff'], [30, 8, 4.4, '#ffe45c']]) estrellaA(x, q, w, r, k);
+  cloe(x, { x: 0, y: 28, s: 1.1, mov: 'pata', t: 1.05 }); AX.t0 = a; $('#menu').children[MENU.findIndex(m => m[0] === 'Cloe animada')].querySelector('img').src = c.toDataURL();
+}

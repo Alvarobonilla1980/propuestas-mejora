@@ -22,8 +22,8 @@ with sync_playwright() as pw:
     pg.add_init_script('window.dicho = []; window.sinVoz = []; window.robot = []; SpeechSynthesis.prototype.speak = u => robot.push(u.text)')
     foto = lambda x: FOTOS and pg.screenshot(path=f'{FOTOS}/j-{x}.png')
     pg.goto(f'http://127.0.0.1:{srv.server_port}/pintar/?fecha=2026-12-20'); pg.wait_for_timeout(300); foto('portada')
-    ok('11 juegos en la portada', pg.locator('.jue').count() == 11)
-    juego = lambda t: pg.locator('.jue', has_text=t).click()
+    ok('12 juegos en la portada', pg.locator('.jue').count() == 12)
+    juego = lambda t: pg.locator('.jue', has=pg.get_by_text(t, exact=True)).click()
     premios = 0
     def premio(boton='#prCasa'):
         global premios
@@ -249,13 +249,13 @@ with sync_playwright() as pw:
             pg.evaluate("ir('inicio'); 0")
         pg.set_viewport_size({'width': 390, 'height': 844})
     if PARTE in ('', '7', '7a', '7b', '7c'):
-        print('Cloe animada'); juego('Cloe'); pg.wait_for_function("donde === 'cloes'"); pg.wait_for_function("[...document.querySelectorAll('#cLista2 img')].every(i => i.complete && i.naturalWidth)"); foto('ca-menu'); ok('7 tarjetas', pg.locator('#cLista2 .cjue').count() == 7)
+        print('Cloe animada'); juego('Cloe animada'); pg.wait_for_function("donde === 'animada'"); pg.wait_for_function("[...document.querySelectorAll('#cLista2 img')].every(i => i.complete && i.naturalWidth)"); foto('ca-menu'); ok('va aparte de la Cloe de verdad', pg.locator('#cloes #cLista2').count() == 0 and pg.locator('#animada #cLista').count() == 0); ok('7 tarjetas', pg.locator('#cLista2 .cjue').count() == 7)
         # toca en el lienzo, en medidas del juego; q es una expresión que da {x, y}
         def pos(q): return pg.evaluate("q => { const s = eval('(' + q + ')'), b = lienzoA.getBoundingClientRect(); return [b.left + b.width / 2 + s.x * AX.k, b.top + b.height / 2 + s.y * AX.k]; }", q)
         def dale(q): pg.touchscreen.tap(*pos(q))
         libreA = lambda t=20000: pg.wait_for_function('!C_.ocupado', timeout=t)
         def abre(i): pg.locator('#cLista2 .cjue').nth(i).click(); pg.wait_for_function('AX.t > .1')
-        def finA(id): premio('#prOtra'); pg.wait_for_function('AX.t > .05 && AX.t < 5'); ok(f'{id}: se guarda y da su disfraz', pg.evaluate('id => JA_OK.includes(id) && TRAJES[trajeC].de === id', id)); pg.click(f'#{id} .vuelve'); pg.wait_for_function("donde === 'cloes'")
+        def finA(id): premio('#prOtra'); pg.wait_for_function('AX.t > .05 && AX.t < 5'); ok(f'{id}: se guarda y da su disfraz', pg.evaluate('id => JA_OK.includes(id) && TRAJES[trajeC].de === id', id)); pg.click(f'#{id} .vuelve'); pg.wait_for_function("donde === 'animada'")
         def pinta():
             for r in range(6):
                 libreA(); pg.wait_for_function(f'PIN_.r === {r}'); l = pg.evaluate('MUNDO_C[PIN_.r][2]')
@@ -309,7 +309,7 @@ with sync_playwright() as pw:
     if PARTE in ('', '8'):
         print('Cloe animada: tamaños')
         for w, h in [(320, 568), (844, 390), (800, 1280), (1280, 800)]:
-            pg.set_viewport_size({'width': w, 'height': h}); pg.evaluate("abreCloes(true)"); pg.wait_for_timeout(200); foto(f'ca-{w}-menu')
+            pg.set_viewport_size({'width': w, 'height': h}); pg.evaluate("abreAnimada(true)"); pg.wait_for_timeout(200); foto(f'ca-{w}-menu')
             for nom, js, bot in [('pinta', 'abrePinta()', 'cubosP()'), ('cuenta', 'abreEspacio()', 'ES.nums.map(sitioNum)'), ('viaje', "abreEspacio(); ES.fase = 'viaje'; sigueEspacio('')", 'ES.op.map(q => ({ ...sitioPl(q), w: PLANETAS[q.k][3] * 2 }))'), ('bucea', 'abreBucea()', 'BC.b.map(q => ({ ...q, w: 20 }))'), ('excava', 'abreExcava()', 'EX.h.map(h => ({ ...sitioE(h), w: 4 }))'), ('dino', 'abreExcava(); EX.h.forEach(h => { h.k = 1; h.de = [0, 0]; }); EX.fin = .01; AX.t = 3', '[]'), ('baila', 'abreBailaC()', '[0, 1, 2, 3, 4, 5].map(pasoS).concat([0, 1, 2, 3, 4].map(i => huecoS(i, 5)))'), ('siente', "abreSiente(); SI.fase = 'cara'; SI.op = ['susto', 'triste', 'calor']; SI.t = -1", '[0, 1, 2].map(opS)'), ('armario', 'abreArmario()', '[0, 1, 2, 3, 4, 5].map(percha)')]:
                 pg.evaluate(js + '; 0'); pg.wait_for_timeout(350); r = pg.evaluate("q => eval(q).filter(b => b.x - b.w / 2 < AX.l - .5 || b.x + b.w / 2 > AX.r + .5 || b.y - (b.h || b.w) / 2 < AX.T - .5 || b.y + (b.h || b.w) / 2 > AX.b + .5).map(b => [b.x, b.y])", bot); ok(f'{nom} cabe en {w}×{h} {r[:2]}', not r); foto(f'ca-{w}-{nom}')
             pg.evaluate("ir('inicio'); 0")

@@ -72,7 +72,7 @@ function confeti() {
   for (let i = 0; i < 46; i++) { const s = document.createElement('i'); s.style.cssText = `left:${azar(0, 100)}%;background:${una(['#ff3b4e', '#ffcb2e', '#4fc6ff', '#8ddb3c', '#ff7fb8', '#fff'])};animation-duration:${azar(1.600, 3.200)}s;animation-delay:${azar(0, .7)}s`; capa.appendChild(s); setTimeout(() => s.remove(), 4200); }
 }
 function gana(repite) {
-  if (PADRE[donde] === 'cloes') hechoCloe(donde);
+  if (PADRE[donde] === 'cloes') hechoCloe(donde); if (PADRE[donde] === 'animada') hechoAnima(donde);
   // El juego de la semana (el de la estrella roja) da dos regalos la primera vez.
   doble = JUEGO_DE[donde] === TEMP.juego && leer('pin_semana', '') !== String(TEMP.semana); if (doble) poner('pin_semana', TEMP.semana);
   otraVez = repite; const b = bravo(); $('#prTit').textContent = b; $('#prTxt').textContent = '¡Toca tu regalo!'; $('#prBot').classList.add('no');
@@ -92,7 +92,7 @@ $('#prRegalo').onclick = () => {
 };
 const cierraPremio = () => capa.classList.add('no');
 $('#prOtra').onclick = () => { cierraPremio(); plop(); otraVez(); };
-$('#prCasa').onclick = () => { cierraPremio(); if (PADRE[donde] === 'cloes') { if (CL.nueva) { CL.nueva = false; pintaCloes(); abreCarne(); } else if (AR.nuevo) { AR.nuevo = null; abreArmario(); } else abreCloes(true); } else if (PADRE[donde]) ir('inicio'); else aCasa(); };
+$('#prCasa').onclick = () => { cierraPremio(); if (PADRE[donde] === 'cloes') { if (CL.nueva) { CL.nueva = false; pintaCloes(); abreCarne(); } else abreCloes(true); } else if (PADRE[donde] === 'animada') { if (AR.nuevo) { AR.nuevo = null; abreArmario(); } else abreAnimada(true); } else if (PADRE[donde]) ir('inicio'); else aCasa(); };
 $('#prArbol').onclick = () => { cierraPremio(); abreArbol(); };
 
 pantalla('miarbol', `linear-gradient(${TEMP.noche[0]},${TEMP.noche[1]} 78%,${TEMP.suelo} 78.200%)`, 'Mi árbol', '<div class="zona" id="aZona"><div id="aHoja"></div></div>');
@@ -349,7 +349,7 @@ $('#piTeclas').addEventListener('pointerdown', ev => {
 const aSvgSaltos = () => HEAD(100, 100, 4) + r(4, 74, 52, 20, 9, '#5cc85a') + r(58, 52, 38, 18, 9, '#5cc85a') + `<g transform="translate(12 8) scale(.066)" stroke-width="48">${MEL}</g><g transform="translate(66 10) scale(.28)" stroke-width="14">${COSAS.hueso}</g>` + '</g></svg>';
 const MENU = [
   ['Pintar', '#ffd94a', LIBRE.replace('viewBox="0 0 900 1100" width="900" height="1100"', 'viewBox="80 380 740 560"'), () => { ir('dibujos'); plop(); di('¿Qué quieres pintar?'); }], ['Puzles', '#8fd3ff', HEAD(100, 100, 4.5) + COSAS.pieza + '</g></svg>', () => { plop(); abrePuzles(); }],
-  ['Cloe', '#7cc7e8', 'cloe/m-cloe.webp', () => abreCloes()],
+  ['Cloe', '#7cc7e8', 'cloe/m-cloe.webp', () => abreCloes()], ['Cloe animada', '#ffb98a', HEAD(100, 100, 4) + '</g></svg>', () => abreAnimada()],   // su dibujo lo pone cloejuegos.js
   ['Parejas', '#ff9ec7', HEAD(100, 100, 3.5) + giro(r(12, 20, 40, 58, 7, '#fff') + `<g transform="translate(16 32) scale(.32)" stroke-width="11">${PEGATINAS.corazon}</g>`, -12, 32, 50) + giro(r(48, 22, 40, 58, 7, '#fff') + `<g transform="translate(52 34) scale(.32)" stroke-width="11">${PEGATINAS.corazon}</g>`, 12, 68, 50) + '</g></svg>', abreParejas],
   ['Letras', '#7be0b0', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -50 370 240">${glifo('A', '#e8283c')}${glifo('B', '#2a62e8', 116)}${glifo('C', '#ff8a2b', 232)}</svg>`, abreLetras],
   ['Contar', '#b9e88a', svgColor(dib('lana')), abreContar], ['Busca', '#c5a3ff', HEAD(100, 100, 5) + COSAS.lupa + `<g transform="translate(26 26) scale(.32)" stroke-width="12">${PEGATINAS.estrella}</g></g></svg>`, abreBusca],
