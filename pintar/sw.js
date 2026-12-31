@@ -1,7 +1,7 @@
 // Guarda la app para que funcione sin conexión. Al publicar cambios sube VERSION y el ?v= de los .js (aquí y en index.html).
-const VERSION = 'pintar-v20';
+const VERSION = 'pintar-v21';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
-               './dibujos.js?v=18', './temporadas.js?v=18', './juegos.js?v=18', './limpia.js?v=18', './saltos.js?v=18', './cloe.js?v=18', './cloeanima.js?v=18', './cloejuegos.js?v=18', './cloebano.js?v=18', './voces.js?v=18', './voces.mp3?v=d78b1994', './baloo.woff2', './icon-maskable.png', './apple-touch-icon.png'];
+               './dibujos.js?v=19', './temporadas.js?v=19', './juegos.js?v=19', './limpia.js?v=19', './saltos.js?v=19', './cloe.js?v=19', './cloeanima.js?v=19', './cloejuegos.js?v=19', './cloebano.js?v=19', './amigos.js?v=19', './cocina.js?v=19', './peluqueria.js?v=19', './viaje.js?v=19', './voces.js?v=19', './voces.mp3?v=d78b1994', './baloo.woff2', './icon-maskable.png', './apple-touch-icon.png'];
 // las fotos de Cloe y sus decorados
 const CLOE = 'd-desayuno d-juego d-noche d-paseo e-agua e-aguacate e-ajo e-arroz e-bus e-cafe e-calcetines e-caramelo e-cebolla e-cepillo e-chocolate e-coche e-corazon e-cubo e-donut e-espuma e-estrella e-fonendo e-fresa e-galleta e-huella e-huellas e-huevo e-jeringa e-manzana e-medalla e-mochila e-pepino e-piruleta e-platano e-sandia e-termometro e-tirita e-uvas e-zanahoria f-calle f-cocina f-parque f-salon f-vet lengua m-cloe m-comer m-cuerpo m-dia m-dice m-donde m-medico m-paseo m-puzle o-bol o-caja o-mesa o-papelera o-pelota o-planta o-sillon p-besito p-depie p-sentada p-tumbada perfil tumba z-1 z-2 z-3 z-4 z-5';
 FILES.push(...CLOE.split(' ').map(n => `./cloe/${n}.webp`));

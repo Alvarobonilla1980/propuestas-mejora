@@ -5,8 +5,8 @@ const lienzoA = document.createElement('canvas'); lienzoA.className = 'ca';
 const JA_OK = JSON.parse(leer('pin_cloe2', '[]') || '[]');
 let trajeC = leer('pin_traje', '') || '';
 const tieneT = k => JA_OK.includes(TRAJES[k].de);
-function mesaA(id, n) {
-  PADRE[id] = 'animada'; const s = pantalla(id, '#cfe9f5', '', `<div class="zona cz" id="${id}Z"></div>`, `${n ? puntos(id + 'Pts') : ''}<button class="red cvoz" aria-label="Repetir">${VOZ}</button>`);
+function mesaA(id, n, padre = 'animada') {
+  if (padre) PADRE[id] = padre; const s = pantalla(id, '#cfe9f5', '', `<div class="zona cz" id="${id}Z"></div>`, `${n ? puntos(id + 'Pts') : ''}<button class="red cvoz" aria-label="Repetir">${VOZ}</button>`);
   s.querySelector('.cvoz').onclick = () => { if (C_.di) di(C_.di); }; s.classList.add('cl');
 }
 function midA() {
