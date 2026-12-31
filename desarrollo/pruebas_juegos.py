@@ -10,7 +10,7 @@ class M(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(M, directory=RAIZ))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-# '3': el juego de limpiar · '4': el de saltos
+# '3': el juego de limpiar · '4': el de saltos · '5': los de Cloe ('5a', '5b' y '5c', un trozo cada una) · '6': los de Cloe en cada tamaño
 PARTE = sys.argv[2] if len(sys.argv) > 2 else ''   # '1' juegos, '2' tamaños y temporadas; se pueden lanzar a la vez
 fallos = 0
 def ok(t, c):
@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     pg.add_init_script('window.dicho = []; window.sinVoz = []; window.robot = []; SpeechSynthesis.prototype.speak = u => robot.push(u.text)')
     foto = lambda x: FOTOS and pg.screenshot(path=f'{FOTOS}/j-{x}.png')
     pg.goto(f'http://127.0.0.1:{srv.server_port}/pintar/?fecha=2026-12-20'); pg.wait_for_timeout(300); foto('portada')
-    ok('10 juegos en la portada', pg.locator('.jue').count() == 10)
+    ok('11 juegos en la portada', pg.locator('.jue').count() == 11)
     juego = lambda t: pg.locator('.jue', has_text=t).click()
     premios = 0
     def premio(boton='#prCasa'):
@@ -187,6 +187,67 @@ with sync_playwright() as pw:
         falta = pg.evaluate("(() => { const m = new Set(); for (const k in PREGUNTAS) for (let i = 0; i < 150; i++) { const P = PREGUNTAS[k](); for (const t of [P.voz || P.q, P.si ? P.si(P.l[0]) : '¡Sí!', ...P.l.map(x => P.es(x))]) for (const q of trozos(t)) if (!VOCES.f[claveVoz(q)]) m.add(q); } return [...m]; })()"); ok(f'y las de Busca {falta[:5]}', not falta)
         d = pg.evaluate("(async () => { audio(); const b = await traeVoces(), l = []; for (const k in VOCES.f) l.push([k, (await bufer(b, k)).duration]); return l; })()"); mal_ = [q for q in d if not .15 < q[1] < 9]; ok(f'las {len(d)} suenan ({sum(q[1] for q in d) / 60:.0f} minutos) {mal_[:4]}', d and not mal_)
         pg.evaluate("di('¡Muy bien! ¡Prueba otra vez!')"); pg.wait_for_function('hablando.length === 2'); pg.evaluate('calla()'); ok('se calla', pg.evaluate('!hablando.length'))
+    if PARTE in ('', '5', '5a', '5b', '5c'):
+        print('Cloe'); juego('Cloe'); pg.wait_for_function("donde === 'cloes'"); pg.wait_for_function("[...document.querySelectorAll('#cloes img')].every(i => i.complete && i.naturalWidth)"); foto('cl-menu')
+        ok('8 juegos', pg.locator('.cjue').count() == 8); hoja = lambda i: pg.locator('.cjue').nth(i).click()
+        centro = lambda s: (lambda b: (b['x'] + b['width'] / 2, b['y'] + b['height'] / 2))(pg.locator(s).bounding_box())
+        def en(id, x, y): b = pg.locator(f'#{id}T').bounding_box(); return b['x'] + b['width'] * x / 100, b['y'] + b['height'] * y / 100
+        libre = lambda: pg.wait_for_function('!C_.ocupado')
+        def fin(id, n): premio('#prOtra'); ok(f'{id}: huella en el carné', pg.evaluate('CL.length') == n); pg.click(f'#{id} .vuelve'); pg.wait_for_function("donde === 'cloes'")
+        def cuerpo():
+            for r in range(6):
+                libre(); k = pg.evaluate('CC.l[CC.r]'); x, y = pg.evaluate('k => sitioC(k)', k)
+                if not r: m = pg.evaluate("k => sitioC(k === 'pata' ? 'oreja' : 'pata')", k); pg.touchscreen.tap(*en('ccuerpo', *m)); ok('si se equivoca, sigue', pg.evaluate('CC.r === 0 && !C_.ocupado'))
+                pg.touchscreen.tap(*en('ccuerpo', x, y)); pg.wait_for_timeout(500); foto(f'cl-cuerpo-{k}'); pg.wait_for_function(f'CC.r === {r + 1}')
+        def medico():
+            for r in range(7):
+                libre(); pg.wait_for_function(f'CM.r === {r}'); m = pg.evaluate('MEDICO[CM.r]'); p = pg.evaluate('k => sitioC(k)', m['en'])
+                if not r: arrastra(centro('#cmedicoP [data-k=galleta]'), en('cmedico', *p)); ok('otra herramienta no vale', pg.evaluate('CM.r === 0 && !C_.ocupado'))
+                arrastra(centro(f"#cmedicoP [data-k={m['k']}]"), en('cmedico', *p)); pg.wait_for_timeout(700); foto(f"cl-medico-{m['k']}"); pg.wait_for_function(f'CM.r === {r + 1}')
+        def comer():
+            for r in range(8):
+                libre(); pg.wait_for_function(f"CO2.r === {r} && document.querySelector('#ccomerP .cutil')"); pg.wait_for_timeout(450); si = pg.evaluate('CO2.l[CO2.r][2]'); bien_, otro = ((17, 91), (14, 58))[:: 1 if si else -1]
+                if r < 3: arrastra(centro('#ccomerP .cutil'), en('ccomer', *otro)); ok('al revés no vale', pg.evaluate(f'CO2.r === {r} && !C_.ocupado')); pg.wait_for_timeout(300)
+                arrastra(centro('#ccomerP .cutil'), en('ccomer', *bien_)); pg.wait_for_timeout(300); foto(f'cl-comer-{r}'); pg.wait_for_function(f'CO2.r === {r + 1}')
+        def paseo():
+            pg.click('#cpaseoP [data-k=piruleta]'); ok('la piruleta no entra', not pg.locator('#cpaseoP .usada').count())
+            pg.click('#cpaseoP [data-k=correa]'); arrastra(centro('#cpaseoP [data-k=agua]'), en('cpaseo', 20, 80)); pg.click('#cpaseoP [data-k=bolsa]'); pg.wait_for_function('CS.e === 1'); pg.wait_for_timeout(900); foto('cl-rojo')
+            pg.click('#cCruza'); ok('en rojo no se cruza', pg.evaluate('CS.e === 1 && !C_.ocupado')); pg.wait_for_function('CS.v', timeout=15000); pg.wait_for_timeout(200); foto('cl-verde'); ok('en verde no pasan coches', not pg.locator('.ccoche').count()); pg.click('#cCruza', force=True); pg.wait_for_timeout(1300); foto('cl-cruza')
+            pg.wait_for_function('CS.e === 2'); pg.wait_for_timeout(300); o = '#cpaseoP [data-k=bolsa]'; arrastra(centro(o), en('cpaseo', 24, 93)); ok('recoge la caca', pg.locator('.cutil.llena').count() == 1); arrastra(centro(o), en('cpaseo', 16, 56)); pg.wait_for_timeout(200); foto('cl-papelera'); pg.wait_for_function('CS.e === 3')
+            for i in range(5): libre(); pg.wait_for_timeout(950); pg.touchscreen.tap(*centro('#cPelota')); pg.wait_for_timeout(900); i or foto('cl-pelota')
+        def donde_():
+            for r in range(6):
+                libre(); pg.wait_for_function(f"CD.r === {r}"); k = pg.evaluate('CD.l[CD.r]'); p = pg.evaluate('k => LUGARES[k][1]', k)
+                if not r: m = pg.evaluate("k => LUGARES[k === 'encima' ? 'dentro' : 'encima'][1]", k); arrastra(centro('#cdondeP .cutil'), en('cdonde', *m)); ok('mal puesta, no avanza', pg.evaluate('CD.r === 0 && C_.ocupado')); libre()
+                arrastra(centro('#cdondeP .cutil'), en('cdonde', *p)); pg.wait_for_timeout(700); foto(f'cl-donde-{k}'); pg.wait_for_function(f'CD.r === {r + 1}')
+        def dice():
+            for r in range(4):
+                pg.wait_for_function(f'CI.l.length === {r + 2} && !C_.ocupado', timeout=16000); r or foto('cl-dice')
+                if not r: pg.locator('.cpose').nth(pg.evaluate('(CI.l[0] + 1) % 4')).click(); ok('si falla, lo repite', pg.evaluate('C_.ocupado && CI.l.length === 2')); pg.wait_for_function('!C_.ocupado', timeout=16000)
+                for i in pg.evaluate('CI.l'): pg.locator('.cpose').nth(i).click(); pg.wait_for_timeout(120)
+        def dia():
+            foto('cl-dia'); pg.click('.cpola[data-k="3"]'); ok('la noche no va primero', pg.evaluate('CE.i === 0'))
+            for i in range(4): libre(); pg.click(f'.cpola[data-k="{i}"]'); pg.wait_for_timeout(500); i == 2 and foto('cl-dia-2')
+        def puzle():
+            pg.wait_for_function("donde === 'puzle' && piezas.length"); pg.wait_for_timeout(300); foto('cl-puzle')
+            for k in range(pg.evaluate('piezas.length')): c = pg.evaluate("k => { const z = $('#pzZona').getBoundingClientRect(), o = piezas[k]; return [z.left + o.x, z.top + o.y, z.left + o.sx, z.top + o.sy]; }", k); arrastra(c[:2], c[2:])
+        for i, (id, f) in list(enumerate([('ccuerpo', cuerpo), ('cmedico', medico), ('ccomer', comer), ('cpaseo', paseo), ('cdonde', donde_), ('cdice', dice), ('cdia', dia), ('puzle', puzle)]))[{'5b': 4, '5c': 3}.get(PARTE, 0):{'5a': 3, '5c': 4}.get(PARTE, 8)]:
+            if (PARTE, i) in (('5b', 4), ('5c', 3)): pg.evaluate("['ccuerpo', 'cmedico', 'ccomer', 'cpaseo'].slice(0, %d).forEach(hechoCloe); 0" % i); pg.wait_for_timeout(300)
+            hoja(i); print('  ·', id); f()
+            if i < 7: fin(id, i + 1)
+        if PARTE not in ('5a', '5c'):
+            pg.wait_for_selector('#premio:not(.no)'); pg.click('#prRegalo', force=True); premios += 1; pg.click('#prCasa'); pg.wait_for_function("donde === 'ccarne'"); pg.wait_for_timeout(1500); foto('cl-carne'); ok('carné completo, con su medalla', pg.locator('.ccar.ya').count() == 1)
+            pg.click('#ccarne .vuelve'); pg.wait_for_function("donde === 'cloes'"); foto('cl-menu2'); ok('8 estrellas', pg.locator('.cjue.hecha').count() == 8); pg.go_back(); pg.wait_for_function("donde === 'inicio'")
+            juego('Puzles'); pg.locator('#pzLista .carta').first.click(); pg.wait_for_function("donde === 'puzle'"); pg.click('#puzle .vuelve'); ok('los otros puzles vuelven a su sitio', pg.evaluate("donde === 'puzles'")); pg.click('#puzles .vuelve'); pg.wait_for_function("donde === 'inicio'")
+    if PARTE in ('', '6'):
+        print('Cloe: tamaños')
+        for w, h in [(320, 568), (844, 390), (800, 1280), (1280, 800)]:
+            pg.set_viewport_size({'width': w, 'height': h}); pg.evaluate('abreCloes(true)')
+            for id, js in [('ccuerpo', 'abreCuerpo()'), ('cmedico', 'abreMedico()'), ('ccomer', 'abreComer()'), ('cpaseo', 'abrePaseo()'), ('cpaseo', 'semaforoC()'), ('cdonde', 'abreDonde()'), ('cdice', 'abreDice()'), ('cdia', 'abreDia()'), ('ccarne', 'abreCarne()')]:
+                pg.evaluate(js + '; 0'); pg.wait_for_timeout(150); r = pg.evaluate("""() => [...document.querySelectorAll('.p.ver .cpie > *, .p.ver .ctab, .p.ver .barra button, .p.ver .ccar')].filter(b => b.offsetWidth).filter(b => { const r = b.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }).map(b => b.className)""")
+                ok(f'{js} cabe en {w}×{h} {r[:3]}', not r); foto(f'cl-{w}-{js[:-2]}')
+            pg.evaluate("ir('inicio'); 0")
+        pg.set_viewport_size({'width': 390, 'height': 844})
     if PARTE in ('', '2'):
         print('Tamaños')
         for w, h in [(320, 568), (844, 390), (820, 1180)]:

@@ -72,6 +72,7 @@ function confeti() {
   for (let i = 0; i < 46; i++) { const s = document.createElement('i'); s.style.cssText = `left:${azar(0, 100)}%;background:${una(['#ff3b4e', '#ffcb2e', '#4fc6ff', '#8ddb3c', '#ff7fb8', '#fff'])};animation-duration:${azar(1.600, 3.200)}s;animation-delay:${azar(0, .7)}s`; capa.appendChild(s); setTimeout(() => s.remove(), 4200); }
 }
 function gana(repite) {
+  if (PADRE[donde] === 'cloes') hechoCloe(donde);
   // El juego de la semana (el de la estrella roja) da dos regalos la primera vez.
   doble = JUEGO_DE[donde] === TEMP.juego && leer('pin_semana', '') !== String(TEMP.semana); if (doble) poner('pin_semana', TEMP.semana);
   otraVez = repite; const b = bravo(); $('#prTit').textContent = b; $('#prTxt').textContent = '¡Toca tu regalo!'; $('#prBot').classList.add('no');
@@ -91,7 +92,7 @@ $('#prRegalo').onclick = () => {
 };
 const cierraPremio = () => capa.classList.add('no');
 $('#prOtra').onclick = () => { cierraPremio(); plop(); otraVez(); };
-$('#prCasa').onclick = () => { cierraPremio(); if (PADRE[donde]) ir('inicio'); else aCasa(); };
+$('#prCasa').onclick = () => { cierraPremio(); if (PADRE[donde] === 'cloes') { if (CL.nueva) { CL.nueva = false; pintaCloes(); abreCarne(); } else abreCloes(true); } else if (PADRE[donde]) ir('inicio'); else aCasa(); };
 $('#prArbol').onclick = () => { cierraPremio(); abreArbol(); };
 
 pantalla('miarbol', `linear-gradient(${TEMP.noche[0]},${TEMP.noche[1]} 78%,${TEMP.suelo} 78.200%)`, 'Mi árbol', '<div class="zona" id="aZona"><div id="aHoja"></div></div>');
@@ -114,7 +115,7 @@ pantalla('puzle', '#ffe3bf', '', '<div class="zona" id="pzZona"></div>');
 const nivPz = ponNiveles('pzNiv', 'pin_pz');
 let urlsPz = [];
 async function abrePuzles() {
-  ir('puzles'); di('Puzles. Elige un dibujo.'); const c = $('#pzLista'); urlsPz.forEach(u => URL.revokeObjectURL(u)); urlsPz = [];
+  PADRE.puzle = 'puzles'; ir('puzles'); di('Puzles. Elige un dibujo.'); const c = $('#pzLista'); urlsPz.forEach(u => URL.revokeObjectURL(u)); urlsPz = [];
   c.innerHTML = TEMP.dibujos.filter(d => d.svg).map(d => `<button class="carta" data-id="${d.id}" aria-label="Puzle: ${d.nombre}" style="background:${d.fondo}"><img alt="" src="${urlDib(d)}"></button>`).join('');
   c.onclick = async ev => { const b = ev.target.closest('.carta'); if (b && b.dataset.id) { const d = dib(b.dataset.id); empiezaPuzle(await cuadroDe(d), d.nombre); } };
   // Sus propios dibujos, los primeros: el puzle se hace con lo que ella ha pintado.
@@ -348,6 +349,7 @@ $('#piTeclas').addEventListener('pointerdown', ev => {
 const aSvgSaltos = () => HEAD(100, 100, 4) + r(4, 74, 52, 20, 9, '#5cc85a') + r(58, 52, 38, 18, 9, '#5cc85a') + `<g transform="translate(12 8) scale(.066)" stroke-width="48">${MEL}</g><g transform="translate(66 10) scale(.28)" stroke-width="14">${COSAS.hueso}</g>` + '</g></svg>';
 const MENU = [
   ['Pintar', '#ffd94a', LIBRE.replace('viewBox="0 0 900 1100" width="900" height="1100"', 'viewBox="80 380 740 560"'), () => { ir('dibujos'); plop(); di('¿Qué quieres pintar?'); }], ['Puzles', '#8fd3ff', HEAD(100, 100, 4.5) + COSAS.pieza + '</g></svg>', () => { plop(); abrePuzles(); }],
+  ['Cloe', '#7cc7e8', 'cloe/m-cloe.webp', () => abreCloes()],
   ['Parejas', '#ff9ec7', HEAD(100, 100, 3.5) + giro(r(12, 20, 40, 58, 7, '#fff') + `<g transform="translate(16 32) scale(.32)" stroke-width="11">${PEGATINAS.corazon}</g>`, -12, 32, 50) + giro(r(48, 22, 40, 58, 7, '#fff') + `<g transform="translate(52 34) scale(.32)" stroke-width="11">${PEGATINAS.corazon}</g>`, 12, 68, 50) + '</g></svg>', abreParejas],
   ['Letras', '#7be0b0', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -50 370 240">${glifo('A', '#e8283c')}${glifo('B', '#2a62e8', 116)}${glifo('C', '#ff8a2b', 232)}</svg>`, abreLetras],
   ['Contar', '#b9e88a', svgColor(dib('lana')), abreContar], ['Busca', '#c5a3ff', HEAD(100, 100, 5) + COSAS.lupa + `<g transform="translate(26 26) scale(.32)" stroke-width="12">${PEGATINAS.estrella}</g></g></svg>`, abreBusca],
@@ -355,7 +357,7 @@ const MENU = [
   ['Limpia', '#6fd6e0', HEAD(100, 100, 4.5) + r(10, 40, 80, 48, 16, AMAR) + e(30, 58, 7, 6, '#e8a200') + e(56, 74, 8, 6, '#e8a200') + e(73, 56, 6, 5, '#e8a200') + e(32, 30, 15, 15, '#ffffff') + e(56, 20, 17, 17, '#dff4ff') + e(76, 32, 11, 11, '#ffffff') + '</g></svg>', () => abreLimpia()],
   ['Saltos', '#9adf8a', aSvgSaltos(), () => abreSaltos()], ['Mi árbol', '#ff9fb2', svgArbol(TEMP), abreArbol],
 ];
-$('#menu').innerHTML = MENU.map((m, i) => `<button class="carta jue${m[0] === TEMP.juego ? ' semana' : ''}" data-i="${i}" style="background:${m[1]}"><img alt="" src="${aUrl(m[2])}"><span>${m[0]}</span></button>`).join('');
+$('#menu').innerHTML = MENU.map((m, i) => `<button class="carta jue${m[0] === TEMP.juego ? ' semana' : ''}" data-i="${i}" style="background:${m[1]}"><img alt="" src="${m[2][0] === '<' ? aUrl(m[2]) : m[2]}"><span>${m[0]}</span></button>`).join('');
 $('#menu').onclick = ev => { const b = ev.target.closest('.jue'); if (b) { audio(); MENU[b.dataset.i][3](); } };
 document.querySelectorAll('.j .zona').forEach(z => z.addEventListener('touchmove', ev => ev.preventDefault(), { passive: false }));
 // Al girar el móvil, se recoloca el juego que lo necesita.

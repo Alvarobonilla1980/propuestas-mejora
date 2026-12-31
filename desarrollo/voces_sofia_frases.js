@@ -21,5 +21,12 @@
   for (const q of ['Mel', 'Lana']) a(`¡Hola, soy ${q}!`, `Ahora ${q} corre sola.`, `¡Vamos, ${q}!`, `${q} te espera.`, `¡Has encontrado a ${q}!`);
   for (const k in PANTALLAS) a(PANTALLAS[k].voz); a('¡Qué manos tan limpias! ¡Huelen a flores!');
   a('Ahora la mueves tú, con las flechas.', '¡A saltar! Elige perrita y dónde quieres jugar.', '¡Toca la pantalla para saltar!', '¡Supercapa! ¡A volar!', '¡Uy!', '¡Chof! ¡Una burbuja te ayuda!', '¡Cuántos huesos!');
+  // Cloe
+  a('¡Hola, soy Cloe! ¿A qué jugamos?', `¡Enhorabuena, ${NOMBRE}! ¡Eres la mejor amiga de Cloe!`, 'Juega con Cloe y llena tu carné de huellas.');
+  for (const k in CUERPO) { const [, , n, dato] = CUERPO[k]; a(`Toca ${n} de Cloe.`, `Eso es ${n}.`, dato); } for (const m of MEDICO) a(m.voz, m.fin, `Eso es ${m.n}.`);
+  for (const c of [...COMIDA, ...PASEO]) a(`${c[1]}.`); a('Los perros no pueden comer de todo.', '¿Se lo damos a Cloe?', '¡No, no! Eso le pone malita.', 'Eso sí lo puede comer, un poquito.', '¡Ñam, ñam! ¡Qué rico!', '¡Eso es! No es comida de perros.', '¡Eso no hace falta!');
+  a('Nos vamos de paseo. ¿Qué metemos en la mochila?', 'Para cruzar, espera al muñeco verde.', '¡Verde! Mira a los dos lados y cruza.', '¡Quieta! Está en rojo. Hay que esperar.', '¡Muy bien! Con cuidado y de la mano.', '¡Uy, una caca! Recógela con la bolsita.', 'Y ahora, a la papelera.', '¡Qué limpio dejas el parque!', '¡Lánzale la pelota cinco veces!');
+  for (const k in LUGARES) a(`Pon a Cloe ${LUGARES[k][0]}.`, `Cloe está ${LUGARES[k][0]}.`); for (const p of POSES) a(p[1]);
+  a('Mira bien lo que hace Cloe.', '¡Ahora tú!', 'Ahora tú. ¿Qué ha hecho Cloe?', '¡Uy! Míralo otra vez.', '¡Ordena el día de Cloe!', 'Eso lo hace más tarde.', ...PREG_DIA); for (const d of DIA) a(d[2]);
   const f = {}; for (const t of L) for (const q of trozos(t)) if (!f[claveVoz(q)] || /[¡¿]/.test(q)) f[claveVoz(q)] = q; return f;
 }
