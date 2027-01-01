@@ -6,7 +6,7 @@ let t = Date.parse('2027-01-12T09:00:00Z'); luz.ahora = () => t;       // martes
 const pasa = async h => { for (const fin = t + h * H; t < fin;) { t += 5 * MIN; await luz.repasa(); } }, saca = () => enviados.splice(0), dato = (b, q) => b.find(y => y.text.includes(q)).callback_data;
 const TOK = '123456:' + 'a'.repeat(35);
 ok((await api('instalar', '', { clave: 'mala', bot: TOK })).st === 403, 'sin la clave no se instala'); ok((await api('instalar', '', { clave: x.CLAVE, bot: 'hola' })).st === 400, 'código de bot mal copiado');
-let r = await api('instalar', '', { clave: x.CLAVE, bot: TOK }); ok(r.bot === 'lucecita_prueba_bot' && r.alta.includes('#alta='), 'bot conectado'); const alta = r.alta.split('#alta=')[1];
+let r = await api('instalar', '', { clave: x.CLAVE, bot: 'Done! t.me/lucecita_bot. Use this token to access the HTTP API:' + TOK + 'Keep your token secure' }); ok(exec("SELECT v FROM ajustes WHERE k = 'bot'").toArray()[0].v === TOK, 'vale pegar el mensaje entero de BotFather'); ok(r.bot === 'lucecita_prueba_bot' && r.alta.includes('#alta='), 'bot conectado'); const alta = r.alta.split('#alta=')[1];
 ok(alta === await m.codigoAlta(x.CLAVE) && !alta.includes(x.CLAVE), 'el enlace de invitación no lleva la clave');
 ok((await api('alta', '', { nombre: 'X', alta: 'nada' })).st === 403, 'sin invitación no se entra'); ok((await api('alta', '', { nombre: ' ', alta })).st === 400 && (await api('alta', '', { nombre: 'A', tel: '12', alta })).st === 400, 'nombre y teléfono se comprueban');
 const K = (await api('alta', '', { nombre: 'Carlos', tel: '600 111 222', alta })).clave; ok((await api('yo', K)).tel === '34600111222' && x.alarma(), 'cuenta creada y reloj en marcha'); ok((await api('yo', 'otra')).st === 401, 'con otra clave no se ve');

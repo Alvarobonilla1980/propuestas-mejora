@@ -72,8 +72,10 @@ export class Luz {
     if (ruta === '/api/instalar' && req.method === 'POST') {
       const d = await datos(); this.frena('inst:' + (req.headers.get('x-ip') || ''), 10, H);
       if (!this.env.CLAVE || !igual(d.clave || '', this.env.CLAVE)) throw new Mal(403, 'La clave no es correcta');
-      const bot = String(d.bot || '').trim(); if (!/^\d{5,}:[\w-]{30,}$/.test(bot)) throw new Mal(400, 'Ese código no parece de Telegram. Cópialo entero del mensaje de BotFather.');
-      const yo = await this.tg('getMe', {}, bot); if (!yo.ok) throw new Mal(400, 'Telegram no reconoce ese código');
+      const pegado = String(d.bot || ''), posibles = [/\d{5,}:[\w-]{35}/, /\d{5,}:[\w-]{30,}/].map(x => x.exec(pegado)?.[0]).filter((x, i, a) => x && a.indexOf(x) === i);   // vale pegar el mensaje entero de BotFather; el campo junta las líneas
+      if (!posibles.length) throw new Mal(400, 'Ahí no está el código. Es el que empieza por números y lleva dos puntos. Puedes pegar el mensaje entero de BotFather.');
+      let bot, yo = {}; for (bot of posibles) { yo = await this.tg('getMe', {}, bot); if (yo.ok) break; }
+      if (!yo.ok) throw new Mal(400, 'Telegram no reconoce ese código');
       const g = azar(24), w = await this.tg('setWebhook', {url: url.origin + '/telegram', secret_token: g, allowed_updates: ['message', 'callback_query', 'my_chat_member'], drop_pending_updates: true}, bot);
       if (!w.ok) throw new Mal(502, 'Telegram no ha podido conectar. Prueba otra vez.');
       this.pon('bot', bot); this.pon('bot_nombre', yo.result.username); this.pon('gancho', g); this.pon('origen', url.origin);
