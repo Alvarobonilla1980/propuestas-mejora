@@ -38,8 +38,8 @@ Después de contestar sigue escuchando unos segundos: no hace falta repetir su n
 | `sofia/voz.py` | Oído y voz. |
 | `sofia/sofia.py`, `cara.html` | Programa principal y pantalla. |
 | `sistema/` | Archivos que se copian encima del Linux (arranque, datos, permisos). |
-| `instala.sh`, `construye.sh` | Hacen la imagen `sofia.img`. |
-| `pruebas/` | `prueba_ordenes.py` (87 frases), `prueba_cerebro.py` (la IA) y `vm.sh` (ordenador simulado). |
+| `descarga.sh`, `instala.sh`, `construye.sh` | En ese orden y como root, hacen la imagen `/root/so/sofia.img` (unos 15 minutos). |
+| `pruebas/` | `prueba_ordenes.py` (frases habladas), `prueba_cerebro.py` (la IA), `conversa.py` (hablar con ella de verdad) y `vm.sh` (ordenador simulado). |
 
 El pendrive lleva tres partes: arranque para PC antiguos, `SOFIA` (sistema y cerebro, solo lectura) y `SOFIA-DATOS` (notas, documentos y wifis; la primera vez crece hasta llenar el pendrive). Los datos **no van cifrados**: quien tenga el pendrive puede leerlos, también la contraseña del wifi.
 
