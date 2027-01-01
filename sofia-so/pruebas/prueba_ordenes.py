@@ -29,7 +29,7 @@ F = [
  ('Apaga el ordenador', 'apagar'), ('Apágate', 'apagar'), ('Reinicia el ordenador', 'reiniciar'), ('Cuánta batería queda', 'bateria'), ('Cómo va el ordenador', 'equipo'),
  ('Empieza el dictado', 'dictar'), ('Quiero escribir una carta', 'dictar'), ('Mis documentos', 'documentos'), ('Léeme el documento dos', 'documento', {'n': 2, 'leer': True}), ('Borra el documento uno', 'borrar_documento', {'n': 1}),
  ('Cállate', 'calla'), ('Para', 'calla'), ('Deja de escuchar', 'dormir'), ('Despierta', 'despertar'), ('Repite', 'repite'), ('Habla más despacio', 'velocidad', {'n': -1}),
- ('Me llamo Álvaro', 'nombre', {'texto': 'Álvaro'}), ('¿Qué puedes hacer?', 'ayuda'), ('Sí', 'si'), ('No', 'no'), ('Hola', 'saludo'),
+ ('Me llamo Álvaro', 'nombre', {'texto': 'Álvaro'}), ('¿Qué puedes hacer?', 'ayuda'), ('Sí', 'si'), ('Sí, apaga', 'si'), ('unoo', 'numero', {'n': 1}), ('Conectate al Wwifii', 'wifi'), ('Lee la página', 'web_leer'), ('No', 'no'), ('Hola', 'saludo'),
  # esto es para la IA
  ('Cuál es la capital de Francia', None), ('Cómo se hace una tortilla de patatas', None), ('Cuéntame un chiste', None), ('Cuántos años tiene el rey', None),
  ('Explícame qué es la fotosíntesis', None), ('Cuántas horas tiene un día', None), ('Escribe un poema sobre el mar', None), ('Cuántos jugadores tiene un equipo de fútbol', None),
@@ -40,7 +40,7 @@ for f, o, *d in F:
     r = entiende(f); ok = (r[0] if r else None) == o and all(r[1].get(k) == v for k, v in (d[0] if d else {}).items())
     if not ok: mal += 1; print('MAL', f, '->', r, '| esperaba', o, *d)
 for f, e in [('Sofía, qué hora es', (True, 'qué hora es')), ('Sofía', (True, '')), ('Oye Sofía apaga la luz', (True, 'apaga la luz')), ('Qué hora es, Sofía', (True, 'Qué hora es')),
-             ('Ayer vi a Sofía en la calle', (False, 'Ayer vi a Sofía en la calle')), ('Sofía, ¿cuánto es 3 por 2?', (True, 'cuánto es 3 por 2?')), ('Hola, Sofía.', (True, '')), ('Sopia apunta pan', (True, 'apunta pan')), ('Sopa de ajo', (False, 'Sopa de ajo'))]:
+             ('Ayer vi a Sofía en la calle', (False, 'Ayer vi a Sofía en la calle')), ('Sofía, ¿cuánto es 3 por 2?', (True, 'cuánto es 3 por 2?')), ('Hola, Sofía.', (True, '')), ('Sopia apunta pan', (True, 'apunta pan')), ('Sopa de ajo', (False, 'Sopa de ajo')), ('Sophiia qué hora es', (True, 'qué hora es')), ('Sociaía', (True, ''))]:
     if para_sofia(f) != e: mal += 1; print('MAL nombre', f, para_sofia(f))
 for a, b in [('ciento veintitres mil cuatrocientos', '123400'), ('dos millones', '2000000'), ('un perro', 'un perro'), ('mil', '1000'), ('uno dos tres', 'uno 2 3')]:
     if numeros(a) != b: mal += 1; print('MAL número', a, numeros(a))

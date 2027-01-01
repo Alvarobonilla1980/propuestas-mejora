@@ -99,7 +99,7 @@ class Sofia(Gtk.Window):
         caja = Gtk.Overlay(); caja.add(s.cara); caja.add_overlay(s.web); s.web.set_valign(Gtk.Align.START); s.add(caja)      # la web va encima y deja abajo una franja para SOFIA
         s.cara.load_uri(f'file://{AQUI}/cara.html')
         s.connect('key-press-event', s._tecla); s.connect('destroy', lambda *a: os._exit(0))
-        g = Gdk.Display.get_default().get_monitor(0).get_geometry(); s.set_default_size(g.width, g.height); s.fullscreen(); s.show_all(); s.web.hide(); s.hay_web = False
+        g = Gdk.Display.get_default().get_monitor(0).get_geometry(); s.set_default_size(g.width, g.height); s.fullscreen(); s.show_all(); s.web.hide(); s.hay_web = False; s.cara.grab_focus()
         GLib.timeout_add(1000, s._reloj); threading.Thread(target=s._empieza, daemon=True).start()
 
     # ---------- pantalla ----------
@@ -210,7 +210,7 @@ class Sofia(Gtk.Window):
         if e:
             if time.time() > e['t']: e = None
             elif e['q'] == 'seguro':
-                if o and o[0] == 'si': return e['f']()
+                if o and o[0] == 'si' or o and o[0] == e.get('o'): return e['f']()
                 if o and o[0] in ('no', 'calla'): return s.dice('Vale, no hago nada.')
             elif e['q'] == 'nota':
                 if o and o[0] in ('calla', 'no'): return s.dice('Vale.')
@@ -253,7 +253,8 @@ class Sofia(Gtk.Window):
 
     def _no_se(s): s.cerebro.olvida(); s.dice('No estoy segura de qué quieres que haga. Dímelo de otra forma.')
 
-    def _seguro(s, pregunta, f): s.espera = {'q': 'seguro', 'f': f, 't': time.time() + 40}; s.dice(pregunta)
+    def _seguro(s, pregunta, f, o=None): s.espera = {'q': 'seguro', 'f': f, 'o': o,      # repetir la orden también vale como «sí»
+                                                          't': time.time() + 40}; s.dice(pregunta)
 
     # ---------- órdenes ----------
     def o_calla(s, d): s.calla(); s.hasta = 0; s.pinta(dice='', tarjeta=None)
@@ -403,8 +404,8 @@ class Sofia(Gtk.Window):
         while s.voz.pendientes and time.time() < f: time.sleep(.1)
         s.pinta(apagando=True); os.sync(); manda('systemctl', orden)
 
-    def o_apagar(s, d): s._seguro('¿Apago el ordenador?', lambda: s._adios('poweroff', 'Hasta luego. Cuando se apague, ya puedes quitar el pendrive.'))
-    def o_reiniciar(s, d): s._seguro('¿Reinicio el ordenador?', lambda: s._adios('reboot', 'Ahora vuelvo.'))
+    def o_apagar(s, d): s._seguro('¿Apago el ordenador? Di sí o no.', lambda: s._adios('poweroff', 'Hasta luego. Cuando se apague, ya puedes quitar el pendrive.'), 'apagar')
+    def o_reiniciar(s, d): s._seguro('¿Reinicio el ordenador? Di sí o no.', lambda: s._adios('reboot', 'Ahora vuelvo.'), 'reiniciar')
 
     # wifi
     def _red(s): return manda('nmcli', '-t', '-f', 'STATE', 'general')[1].startswith('connected')

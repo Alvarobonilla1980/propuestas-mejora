@@ -96,8 +96,8 @@ class Oido:
         s.hay_micro = False; s.oyendo = False
         s.rec = so.OfflineRecognizer.from_nemo_ctc(model=M + 'oido/model.int8.onnx', tokens=M + 'oido/tokens.txt', num_threads=2)
         c = so.VadModelConfig(); c.sample_rate = s.SR
-        c.silero_vad.model = M + 'vad/silero_vad.onnx'; c.silero_vad.threshold = .5
-        c.silero_vad.min_silence_duration = .7; c.silero_vad.min_speech_duration = .25; c.silero_vad.max_speech_duration = 20
+        c.silero_vad.model = M + 'vad/silero_vad.onnx'; c.silero_vad.threshold = .45
+        c.silero_vad.min_silence_duration = .7; c.silero_vad.min_speech_duration = .1; c.silero_vad.max_speech_duration = 20
         s.vad = so.VoiceActivityDetector(c, buffer_size_in_seconds=40); s.paso = c.silero_vad.window_size
 
     def texto(s, a, sr=SR):

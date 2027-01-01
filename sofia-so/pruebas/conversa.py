@@ -62,6 +62,10 @@ try:
         habla('Sofía, abre noticias.', 'Abriendo'); time.sleep(2); habla('Sofía, pon los números.', 'pulsa', 'web'); habla('Pulsa el uno.', 'uno|1', busca='OIDO'); time.sleep(1); habla('Sofía, léeme la página.', 'segunda página', 'web2'); habla('Sofía, cierra internet.', 'Cerrado')
         habla('Sofía, conéctate al wifi.', 'Casa', 'wifi', calla=False); callada(); habla('El uno.', 'contraseña', 'clave')
         sp.run('DISPLAY=:9 xdotool type secreta1; DISPLAY=:9 xdotool key Return', shell=True); espera('Conectado', 0, 5); print('   ', open(R + '/tmp/falso/orden').read().strip()); callada()
+        
+    if PARTE == 'g':
+        d = len(log()); sh('DISPLAY=:9 xdotool type --delay 60 "apunta comprar pan"; DISPLAY=:9 xdotool key Return'); m = espera('DICE Apuntado', d, 8); mal += not m; print('ok ' if m else 'MAL', 'con el teclado')
+    if PARTE == 'f':
         habla('Sofía, apaga el ordenador.', 'Apago'); habla('Sí.', 'Hasta luego'); print('   ', 'APAGADO' if os.path.exists(R + '/tmp/falso/apagado') else 'MAL no apaga')
     if PARTE in 'ce':
         assert espera('CEREBRO listo', t=40); callada()

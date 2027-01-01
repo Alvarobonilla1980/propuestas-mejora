@@ -15,6 +15,7 @@ def llano(t):
     t = re.sub(r'(\d),(\d)', r'\1.\2', t)
     t = re.sub(r'[^\w\s.+*/:%-]', ' ', t)
     t = re.sub(r'\.(?!\d)', ' ', t)
+    t = re.sub(r'([aiouw])\1+', r'\1', t)          # el oído a veces alarga: «unoo», «wwifii»
     return re.sub(r'\s+', ' ', t).strip()
 
 
@@ -162,7 +163,7 @@ def hora_de(t):
 
 
 # ---------- Nombre ----------
-NOMBRE = r'(?:[szc]o ?(?:f|ph|p|b|v)i ?a?)'      # el oído a veces entiende «Sopia»
+NOMBRE = r'(?:[szc]o ?(?:f|ph|fh|p|b|v|c)i ?a?(?:ia)?|sofa)'      # el oído a veces entiende «Sopia» o «Socía»
 
 
 def para_sofia(frase):
@@ -218,13 +219,13 @@ def entiende(frase):
         return original(frase, t, m.start(g)) if m.end(g) == len(t) else m[g]
 
     # --- callar, parar, oído
-    if es(r'^(?:para(?: ya)?|calla(?:te)?|silencio|basta|stop|ya(?: esta)?|dejalo|cancela|nada|olvidalo)(?: ya)?$'): return 'calla', {}
+    if es(r'^(?:para(?:ra)?(?: ya)?|calla(?:te)?|silencio|basta|stop|ya(?: esta)?|dejalo|cancela|nada|olvidalo)(?: ya)?$'): return 'calla', {}
     if es(r'^(?:deja de escuchar|no (?:me )?escuches|duermete|apaga (?:el micro(?:fono)?|el oido)|descansa)'): return 'dormir', {}
     if es(r'^(?:despierta|despiertate|vuelve|escucha(?:me)?|estas ahi)$'): return 'despertar', {}
     if es(r'^(?:repite|repitelo|repitemelo|que has dicho|como dices|otra vez|no te he (?:oido|entendido))'): return 'repite', {}
     if es(r'(?:habla|ve|hablame) (?:un poco )?mas (?:despacio|lento)'): return 'velocidad', {'n': -1}
     if es(r'(?:habla|ve|hablame) (?:un poco )?mas (?:deprisa|rapido)'): return 'velocidad', {'n': 1}
-    if es(r'^(?:si|claro|vale|venga|adelante|correcto|eso es|hazlo|confirmo|si quiero|si claro|si si|afirmativo)$'): return 'si', {}
+    if es(r'^(?:si|claro|vale|dale|venga|si por favor|si \w+|adelante|correcto|eso es|hazlo|confirmo|si quiero|si claro|si si|afirmativo)$'): return 'si', {}
     if es(r'^(?:no|no no|que no|mejor no|ni hablar|negativo|no quiero)$'): return 'no', {}
 
     # --- ordenador
