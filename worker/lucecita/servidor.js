@@ -110,6 +110,7 @@ export class Luz {
       if (this.uno('SELECT count(*) n FROM gente WHERE usuario = ?', u.id).n >= TOPE_GENTE) throw new Mal(400, 'Puedes tener hasta ' + TOPE_GENTE + ' personas');
       this.q("INSERT INTO gente VALUES (?, ?, ?, ?, NULL, 'espera', 0, 0, ?)", azar(8), u.id, nombreDe(d.nombre), azar(8), t); return this.ficha(u.id);
     }
+    if (ruta === '/api/icono') return Response.json({clave: await this.sesion(u.id)});     // la app puesta en la pantalla de inicio no comparte datos con Safari
     if (ruta === '/api/quitar') { this.q('DELETE FROM gente WHERE id = ? AND usuario = ?', String(d.id || ''), u.id); return this.ficha(u.id); }
     if (ruta === '/api/hablar') { const n = await this.hablar(u, d.como); return Response.json({avisados: n}); }
     if (ruta === '/api/prueba') {
@@ -121,7 +122,7 @@ export class Luz {
     throw new Mal(404, 'No existe');
   }
 
-  async sesion(id) { const c = azar(24); this.q('INSERT INTO sesiones VALUES (?, ?)', await huella(c), id); this.q('DELETE FROM sesiones WHERE usuario = ? AND rowid NOT IN (SELECT rowid FROM sesiones WHERE usuario = ? ORDER BY rowid DESC LIMIT 5)', id, id); return c; }
+  async sesion(id) { const c = azar(24); this.q('INSERT INTO sesiones VALUES (?, ?)', await huella(c), id); this.q('DELETE FROM sesiones WHERE usuario = ? AND rowid NOT IN (SELECT rowid FROM sesiones WHERE usuario = ? ORDER BY rowid DESC LIMIT 10)', id, id); return c; }
   frenos = new Map();
   frena(k, max, ms) { const t = Date.now(), f = this.frenos.get(k); if (this.frenos.size > 5000) this.frenos.clear(); if (!f || f.t < t - ms) this.frenos.set(k, {t, n: 1}); else if (++f.n > max) throw new Mal(429, 'Demasiadas veces. Espera un rato.'); }
   ficha(id) {
