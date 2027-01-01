@@ -1,0 +1,12 @@
+[Unit]
+Description=SOFIA: datos del pendrive
+DefaultDependencies=no
+After=systemd-udev-settle.service local-fs.target
+Wants=systemd-udev-settle.service
+Before=NetworkManager.service getty@tty1.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/sofia-datos
+[Install]
+WantedBy=multi-user.target

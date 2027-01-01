@@ -1,0 +1,7 @@
+SOFIA - Sistema Operativo Free de IA
+
+Este pendrive arranca un ordenador. Enciende el PC con el pendrive puesto y elige arrancar desde USB
+(normalmente con F12, F11, F9, F8 o ESC nada mas encender).
+Despues di: "Sofia, que puedes hacer?"
+
+No toca el disco del ordenador. Lo que apuntes se guarda en el pendrive.

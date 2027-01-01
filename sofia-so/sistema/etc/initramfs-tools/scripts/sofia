@@ -1,0 +1,21 @@
+# Arranque de SOFIA: busca el pendrive y monta el sistema en memoria. No toca los discos del PC.
+mountroot()
+{
+	printf '\033[2J\033[H\n\n   S O F I A\n\n   Sistema Operativo Free de IA\n\n   Arrancando...\n' > /dev/console
+	for m in loop squashfs overlay vfat nls_cp437 nls_iso8859_1 nls_utf8 usb-storage uas ext4; do modprobe -q "$m"; done
+	mkdir -p /pen /base /ram
+	n=0
+	while :; do
+		d=$(blkid -U "@UUID@" 2>/dev/null)
+		[ -n "$d" ] && mount -t vfat -o ro,utf8,umask=022 "$d" /pen && break
+		n=$((n + 1))
+		[ "$n" -gt 120 ] && panic "SOFIA: no encuentro el pendrive. Prueba en otro puerto USB."
+		sleep 0.5
+	done
+	mount -t squashfs -o ro,loop /pen/sofia/sistema.sq /base || panic "SOFIA: el pendrive esta mal grabado. Vuelve a grabarlo."
+	mount -t tmpfs -o size=50%,mode=755 tmpfs /ram
+	mkdir -p /ram/a /ram/b
+	mount -t overlay -o lowerdir=/base,upperdir=/ram/a,workdir=/ram/b overlay "${rootmnt}" || panic "SOFIA: no puedo montar el sistema."
+	mkdir -p "${rootmnt}/pen"
+	mount -n -o move /pen "${rootmnt}/pen"
+}

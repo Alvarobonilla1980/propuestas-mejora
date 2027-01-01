@@ -1,0 +1,15 @@
+#!/bin/bash
+# Prepara la parte del pendrive donde SOFIA guarda notas, documentos y wifis.
+# La primera vez la agranda hasta llenar el pendrive. Solo toca el disco del que se ha arrancado.
+pen=$(findmnt -no SOURCE /pen) || exit 0
+disco=/dev/$(lsblk -no PKNAME "$pen" | head -1)
+datos=$(lsblk -lnpo NAME,LABEL "$disco" | awk '$2=="SOFIA-DATOS"{print $1; exit}')
+[ -b "$datos" ] || exit 0
+if [ "$(cat /sys/block/${disco#/dev/}/ro)" = 0 ]; then
+	growpart "$disco" "$(cat /sys/class/block/${datos#/dev/}/partition)" && udevadm settle
+	e2fsck -fp "$datos"; resize2fs "$datos"
+fi
+mount -o noatime,commit=5 "$datos" /datos || exit 0
+mkdir -p /datos/documentos /datos/.wifi
+chown sofia:sofia /datos /datos/documentos; chown root:root /datos/.wifi; chmod 700 /datos/.wifi
+mount --bind /datos/.wifi /etc/NetworkManager/system-connections

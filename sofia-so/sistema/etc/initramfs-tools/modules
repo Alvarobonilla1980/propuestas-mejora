@@ -1,0 +1,12 @@
+loop
+squashfs
+overlay
+vfat
+nls_cp437
+nls_iso8859_1
+nls_utf8
+usb_storage
+uas
+ext4
+sdhci_pci
+mmc_block

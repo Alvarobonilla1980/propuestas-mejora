@@ -1,0 +1,8 @@
+[Unit]
+Description=SOFIA: memoria comprimida
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/sofia-memoria
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,4 @@
+// La persona que esta delante puede manejar el wifi y apagar
+polkit.addRule(function(a, s) {
+  if (s.user == "sofia" && (a.id.indexOf("org.freedesktop.NetworkManager.") == 0 || a.id.indexOf("org.freedesktop.login1.power-off") == 0 || a.id.indexOf("org.freedesktop.login1.reboot") == 0)) return polkit.Result.YES;
+});
