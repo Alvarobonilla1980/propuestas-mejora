@@ -75,7 +75,7 @@ export class Luz {
       const pegado = String(d.bot || '').replace(/[\s\u200b-\u200d\u2060\ufeff]/g, ''), posibles = [/\d{5,}:[\w-]{35}/, /\d{5,}:[\w-]{30,}/].map(x => x.exec(pegado)?.[0]).filter((x, i, a) => x && a.indexOf(x) === i);   // vale pegar el mensaje entero de BotFather, y al copiar en el iPhone se cuelan espacios en medio
       if (!posibles.length) throw new Mal(400, 'Ahí no está el código. Es el que empieza por números y lleva dos puntos. Puedes pegar el mensaje entero de BotFather.');
       let bot, yo = {}; for (bot of posibles) { yo = await this.tg('getMe', {}, bot); if (yo.ok) break; }
-      if (!yo.ok) throw new Mal(400, 'Telegram no reconoce ese código');
+      if (!yo.ok) throw yo.error_code ? new Mal(400, 'Telegram dice que ese código no existe: alguna letra está mal. En Telegram, toca encima del código y se copia solo.') : new Mal(502, 'No hemos podido hablar con Telegram. Espera un minuto y prueba otra vez.');
       const g = azar(24), w = await this.tg('setWebhook', {url: url.origin + '/telegram', secret_token: g, allowed_updates: ['message', 'callback_query', 'my_chat_member'], drop_pending_updates: true}, bot);
       if (!w.ok) throw new Mal(502, 'Telegram no ha podido conectar. Prueba otra vez.');
       this.pon('bot', bot); this.pon('bot_nombre', yo.result.username); this.pon('gancho', g); this.pon('origen', url.origin);
