@@ -130,7 +130,7 @@ def duracion(t):
     t = numeros(t)
     s = 0
     if re.search(r'\bmedia hora\b', t): s += 1800
-    if re.search(r'\bcuarto de hora\b', t): s += 2700 if 'tres cuartos' in t or '3 cuartos' in t else 900
+    if re.search(r'\bcuartos? de hora\b', t): s += 2700 if 'tres cuartos' in t or '3 cuartos' in t else 900
     for p, k in ((r'horas?\b', 3600), (r'minutos?\b', 60), (r'segundos?\b', 1)):
         m = re.search(rf'\b(\d+(?:\.\d+)?|un|una) {p}( y media| y cuarto)?', t)
         if m:

@@ -1,0 +1,70 @@
+"""python3 pruebas/prueba.py [carpeta de capturas]. Lo que entiende y la pantalla, con una tele de mentira."""
+import json, os, subprocess, sys
+from playwright.sync_api import sync_playwright
+Q = os.path.dirname(os.path.abspath(__file__)); APP = os.path.join(Q, '..', 'app'); cap = sys.argv[1] if len(sys.argv) > 1 else None
+sys.path.insert(0, os.path.join(Q, '..', '..', 'sofia')); import ordenes as py
+mal = 0
+def ve(n, ok, x=''):
+    global mal
+    if not ok: mal += 1; print('MAL', n, x)
+F = [('Sofía, ¿qué hora es?', 'hora'), ('Qué día es hoy', 'fecha'), ('Apunta comprar pan', 'apuntar', {'texto': 'comprar pan'}), ('Apúntame que mañana traigo los guantes, por favor', 'apuntar', {'texto': 'mañana traigo los guantes'}),
+ ('Apunta', 'apuntar', {'texto': ''}), ('Léeme mis notas', 'notas'), ('Borra la nota dos', 'borrarNota', {'n': 2}), ('Borra la última nota', 'borrarNota', {'n': -1}), ('Borra todas las notas', 'borrarNotas'),
+ ('Cuánto es treinta y cinco por doce', 'cuenta', {'r': 420}), ('Cuánto es el 21 % de 800', 'cuenta', {'r': 168}), ('Cuánto es 3,5 por 2', 'cuenta', {'r': 7}), ('Cuánto es cinco entre cero', 'cuenta', {'r': 'cero'}), ('¿Cuánto son 1.200 más 300?', 'cuenta', {'r': 1500}),
+ ('Cuánto es 35 x 12', 'cuenta', {'r': 420}), ('Avísame en media hora de sacar la pizza', 'aviso', {'seg': 1800, 'texto': 'sacar la pizza'}), ('Avísame en 10 minutos', 'aviso', {'seg': 600}), ('Despiértame mañana a las siete y cuarto', 'aviso', {'hora': [7, 15, False], 'manana': True}),
+ ('Pon una alarma a las 8:30 de la tarde', 'aviso', {'hora': [20, 30, True]}), ('Recuérdame dentro de una hora y media que llame a mi madre', 'aviso', {'seg': 5400, 'texto': 'llame a mi madre'}), ('Quita la alarma', 'quitarAvisos'), ('Cuánto queda', 'avisos'),
+ ('Sube el volumen', 'volumen', {'mas': 10}), ('Baja', 'volumen', {'mas': -10}), ('Pon el volumen al veinte', 'volumen', {'a': 20}), ('Quita el sonido', 'volumen', {'a': 0}), ('No te oigo', 'volumen', {'mas': 10}),
+ ('Pon música de Camilo Sesto', 'youtube', {'texto': 'música de Camilo Sesto'}), ('Pon una canción de Estopa', 'youtube', {'texto': 'música de Estopa'}), ('Pon a Rocío Jurado en YouTube', 'youtube'), ('Pon Rocío Jurado en YouTube', 'youtube', {'texto': 'Rocío Jurado'}),
+ ('Busca en YouTube recetas de paella', 'youtube', {'texto': 'recetas de paella'}), ('Busca dibujos de Bluey', 'youtube', {'texto': 'dibujos de Bluey'}), ('Abre Netflix', 'abrir', {'texto': 'Netflix'}), ('Pon Netflix', 'poner', {'texto': 'Netflix'}), ('Abre la Play Store', 'abrir', {'texto': 'Play Store'}),
+ ('Pon la tele', 'tele'), ('Ajustes', 'ajustes'), ('Abre los ajustes de la tele', 'ajustes'), ('Qué apps tengo', 'apps'), ('Me llamo Álvaro', 'nombre', {'texto': 'Álvaro'}), ('¿Qué puedes hacer?', 'ayuda'), ('Hola, Sofía', 'saludo'), ('Sofía', 'saludo'), ('Adiós', 'adios'),
+ ('Sí', 'si'), ('Sí, por favor', 'si'), ('No', 'no'), ('Cállate', 'calla'), ('Repite', 'repite'), ('Apaga la tele', 'apagar'), ('Muchas gracias', 'gracias'), ('¿Quién eres?', 'quien'), ('Prueba el micrófono', 'prueba'),
+ ('Cuál es la capital de Francia', None), ('Qué tiempo hace', None), ('Por qué el cielo es azul', None), ('Cuántas horas tiene un día', None)]
+CU = ['dos mil trescientos mas cuarenta y cinco', 'cien entre ocho', 'diez menos tres por dos', 'la mitad de ciento cincuenta', 'raiz cuadrada de 81', 'el triple de 14', 'menos', '21 por ciento de 800', 'dos millones mas uno', '7 menos', '-3 mas 5']
+DU = ['tres cuartos de hora', 'un cuarto de hora', 'una hora y media', 'dos minutos y media', '90 segundos', 'media hora', 'nada']; HO = ['a las ocho menos cuarto', 'a las doce de la noche', 'a la una y media', 'a las 13:05', 'a las 8 y 70', 'hola']
+BO = [1234567.5, -12345, 420, 1234, .1 + .2]
+AP = [{'n': x, 'p': 'p.' + x} for x in ('YouTube', 'Netflix', 'Prime Video', 'YouTube Kids', 'Disney+', 'Google Play Store', 'RTVE Play', 'Max')]
+BA = [('netflix', 'Netflix'), ('nesflis', 'Netflix'), ('you tube', 'YouTube'), ('YouTube Kids', 'YouTube Kids'), ('Prime', 'Prime Video'), ('amazon prime', 'Prime Video'), ('disney plus', 'Disney+'), ('Disney', 'Disney+'), ('Play Store', 'Google Play Store'), ('HBO', 'Max'), ('rtve', 'RTVE Play'), ('tiktok', None), ('a', None), ('Estopa', None)]
+js = "const L=require(process.argv[1]),d=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify({f:d.f.map(L.entiende),c:d.c.map(L.cuenta),d:d.d.map(L.duracion),h:d.h.map(L.horaDe),b:d.b.map(L.bonito),a:d.a.map(x=>L.buscaApp(x,d.ap))}))"
+R = json.loads(subprocess.run(['node', '-e', js, os.path.join(APP, 'logica.js')], input=json.dumps(dict(f=[x[0] for x in F], c=CU, d=DU, h=HO, b=BO, a=[x[0] for x in BA], ap=AP)), capture_output=True, text=True, check=True).stdout)
+for (f, o, *d), r in zip(F, R['f']): ve(f, (r[0] if r else None) == o and all(r[1].get(k) == v for k, v in (d[0] if d else {}).items()), r)
+for a, b in zip(CU, R['c']): ve('cuenta ' + a, py.cuenta(a) == b, (b, py.cuenta(a)))      # igual que SOFIA del pendrive
+for a, b in zip(DU, R['d']): ve('duración ' + a, py.duracion(a) == b, (b, py.duracion(a)))
+for a, b in zip(HO, R['h']): ve('hora ' + a, (list(py.hora_de(a)) if py.hora_de(a) else None) == b, (b, py.hora_de(a)))
+for a, b in zip(BO, R['b']): ve('número', py.bonito(a) == b, (a, b))
+for (a, e), b in zip(BA, R['a']): ve('app ' + a, (b or {}).get('n') == e, b)
+
+FALSA = """window.H=[];window.VOL=20;const ap=%s;window.AppSofia={di:(t,i)=>{H.push('di '+t);window.ID=i},calla(){},escucha:f=>H.push('escucha '+f),noEscuches:()=>H.push('no'),escribe:()=>H.push('escribe'),sal:()=>H.push('sal'),
+apps:()=>JSON.stringify(ap),abre:p=>{H.push('abre '+p);return true},youtube:q=>{H.push('yt '+q);return true},tele:()=>{H.push('tele');return true},ajustes:()=>{H.push('ajustes');return true},volumen:n=>{if(n>=0&&VOL>=0)VOL=n;return VOL},
+datos:()=>JSON.stringify({modelo:'INVES SMART TV',android:'14',ram:1980,chip:'armeabi-v7a',servicios:['com.google.android.tts'],ventana:'com.google.android.katniss',normal:true,permiso:true,voz:true,micro:false})};""" % json.dumps(AP)
+with sync_playwright() as p:
+    b = p.chromium.launch(**({"executable_path": "/opt/pw-browsers/chromium"} if os.path.exists("/opt/pw-browsers/chromium") else {})); c = b.new_context(viewport={'width': 960, 'height': 540}); c.add_init_script(FALSA); g = c.new_page(); er = []; g.on('pageerror', lambda e: er.append(str(e)))
+    U = 'file://' + os.path.realpath(APP) + '/index.html'; g.goto(U)
+    H = lambda: g.evaluate('H.splice(0)'); M = lambda **d: g.evaluate('d=>llega(d)', d); fin = lambda: g.evaluate('llega({fin:ID})')
+    dice = lambda: g.inner_text('#dice')
+    def foto(n):
+        if cap: g.wait_for_timeout(500); g.screenshot(path=f'{cap}/{n}.png')
+    def habla(t, f=1): H(); M(oido=t, forma=f)
+    foto('tv1_inicio'); ve('bienvenida', 'Pulsa OK' in dice()); fin(); H()
+    M(tecla='ok'); ve('OK escucha', H() == ['escucha 1']); M(listo=1); M(nivel=.6); M(parcial='pon música'); foto('tv2_escucha')
+    habla('Pon música de Estopa'); ve('dice y abre al acabar', H() == ['di Busco música de Estopa en YouTube.']); fin(); ve('YouTube', H() == ['yt música de Estopa'])
+    habla('abre nesflis'); fin(); ve('Netflix', 'abre p.Netflix' in H()); habla('abre tiktok'); ve('sin app', 'No encuentro' in dice())
+    habla('sube el volumen'); ve('volumen', g.evaluate('VOL') == 30 and '30' in dice()); g.evaluate('VOL=-1'); habla('sube el volumen'); ve('volumen fijo', 'no me deja' in dice())
+    habla('apunta comprar pan'); habla('apunta'); fin(); ve('dictar nota', 'escucha 1' in H()); M(oido='Llamar a Jesús.', forma=1); habla('mis notas'); ve('notas', 'comprar pan' in dice() and 'Llamar a Jesús' in dice(), dice()); foto('tv3_notas')
+    habla('borra la nota uno'); fin(); ve('pregunta y escucha', 'escucha 1' in H()); M(oido='no', forma=1); ve('no borra', g.evaluate('notas.length') == 2); habla('borra la nota uno'); fin(); M(oido='sí', forma=1); ve('borra', g.evaluate('notas') == ['Llamar a Jesús'])
+    habla('borra todas las notas'); M(tecla='ok'); M(oido='sí', forma=1); ve('OK durante la pregunta también vale', g.evaluate('notas.length') == 0)
+    habla('borra todas las notas'); habla('apunta prueba'); habla('borra todas las notas'); habla('qué hora es'); habla('sí'); ve('un sí suelto no borra', g.evaluate('notas') == ['prueba'])
+    habla('cuál es la capital de Francia'); ve('no lo sabe', 'no lo sé' in dice()); fin(); M(oido='sí', forma=1); fin(); ve('lo busca', 'yt cuál es la capital de Francia' in H())
+    habla('avísame en 2 segundos de la pizza'); ve('aviso', 'Te aviso en 2 segundos' in dice(), dice()); fin(); g.wait_for_timeout(3400); ve('suena', 'pizza' in dice() and 'Aviso' in dice(), dice())
+    habla('avísame en una hora'); ve('se ve', '⏰' in g.inner_text('#avisos')); habla('quita el aviso'); ve('se quita', g.inner_text('#avisos') == '')
+    fin(); g.evaluate("A.di=(t,i)=>{H.push('di '+t);window.ID=i}"); M(tecla='ok'); H()                                                            # formas de escuchar
+    M(error=50, forma=1); ve('pasa a la 2', H() == ['escucha 2']); M(error=5, forma=2); ve('pasa a la 3', H() == ['escucha 3']); M(oido='hola', forma=3); ve('recuerda la 3', g.evaluate("localStorage.sofia_forma") == '3')
+    g.evaluate('forma=3'); M(error=50, forma=3); ve('ninguna', 'Escribir' in dice()); g.evaluate('forma=1;E.fallos=0'); M(error=7, forma=1); ve('silencio', 'No te he oído' in dice()); M(error=7, forma=1); ve('dos silencios', 'otro micrófono' in dice())
+    g.evaluate('E.fallos=0;forma=1'); M(tecla='ok'); M(nivel=.8); M(error=7, forma=1); M(tecla='ok'); M(nivel=.8); M(error=7, forma=1); ve('si hay sonido no cambia', g.evaluate('forma') == 1); M(error=2, forma=1); ve('sin internet', 'internet' in dice())
+    fin(); g.evaluate('tarjeta();ponBotones()'); [M(tecla='der') for _ in range(4)]; H(); M(tecla='ok'); ve('pantalla de prueba', 'INVES' in g.inner_text('#tarjeta')); M(tecla='ok'); ve('prueba 1', 'escucha 1' in H()); M(error=52, forma=1)
+    M(tecla='der'); M(tecla='der'); M(tecla='ok'); ve('prueba 3', 'escucha 3' in H()); M(oido='hola qué tal', forma=3); ve('resultados', 'código 52' in g.inner_text('#tarjeta') and 'FUNCIONA' in g.inner_text('#tarjeta')); foto('tv4_prueba')
+    ve('cabe', g.evaluate("$('tarjeta').scrollHeight<=$('tarjeta').clientHeight+2&&document.documentElement.scrollHeight<=540&&[...document.querySelectorAll('button')].every(b=>b.getBoundingClientRect().bottom<540)"))
+    ve('atrás cierra', g.evaluate('atras()') is True and g.evaluate("$('tarjeta').hidden")); M(tecla='der'); ve('atrás al primero', g.evaluate('atras()') is True); ve('atrás sale', g.evaluate('atras()') is False)
+    M(tecla='ok'); ve('atrás deja de escuchar', g.evaluate('atras()') is True); H(); M(tecla='der'); M(tecla='ok'); ve('escribir', 'escribe' in H())
+    habla('qué puedes hacer'); ve('ayuda cabe', g.evaluate("$('tarjeta').scrollHeight<=$('tarjeta').clientHeight+2")); habla('adiós'); fin(); ve('sale', 'sal' in H())
+    g.evaluate("notas=['<img src=x onerror=window.M4=1>'];verNotas()"); ve('las notas son texto', g.evaluate("!document.querySelector('#tarjeta img')"))
+    ve('sin errores', not er, er); b.close()
+print('Lo que entiende y la pantalla:', mal, 'fallos'); sys.exit(bool(mal))

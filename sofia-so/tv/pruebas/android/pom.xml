@@ -1,0 +1,10 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
+<!-- Ejecuta Principal.java en un Android simulado (Robolectric): mvn -q test -f pruebas/android/pom.xml -->
+<groupId>sofia</groupId><artifactId>prueba-tv</artifactId><version>1</version>
+<properties><maven.compiler.source>17</maven.compiler.source><maven.compiler.target>17</maven.compiler.target><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
+<dependencies>
+<dependency><groupId>org.robolectric</groupId><artifactId>android-all</artifactId><version>14-robolectric-10818077</version><scope>provided</scope></dependency>
+<dependency><groupId>org.robolectric</groupId><artifactId>robolectric</artifactId><version>4.12.2</version><scope>test</scope><exclusions><exclusion><groupId>androidx.test</groupId><artifactId>*</artifactId></exclusion><exclusion><groupId>androidx.test.espresso</groupId><artifactId>*</artifactId></exclusion></exclusions></dependency>
+<dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope></dependency>
+</dependencies>
+<build><directory>${java.io.tmpdir}/sofia-tv-prueba</directory><sourceDirectory>${basedir}/../../src</sourceDirectory></build></project>
