@@ -1,0 +1,49 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Marca SOFÍA</title>
+<!-- La marca de SOFÍA. marca.py la convierte en imágenes y vídeo. La O es ella. Todo sale de logo(). -->
+<style>*{margin:0;box-sizing:border-box}body{font-family:"Inter Display",Inter,sans-serif;overflow:hidden}svg{display:block;overflow:visible}
+#m{position:relative;width:100vw;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.claro{background:#fff7fb;color:#1b1140}.oscuro{background:#1b1140;color:#fff}
+.n{font-weight:600;letter-spacing:-.015em;line-height:1.22;text-align:center;text-wrap:balance}.n b{font-weight:800;color:#db2777}.oscuro .n b{color:#ff8cc6}.l{font-weight:500;opacity:.78;text-align:center}</style>
+<div id="m"></div>
+<script>
+const TINTA = '#1b1140', r1 = x => Math.round(x * 10) / 10, lim = x => Math.max(0, Math.min(1, x));
+/** El cuerpo: un círculo blandito que nunca está quieto (t en segundos). */
+function cuerpo(R, t) {
+  const n = 14, p = []; for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, r = R * (1 + .021 * Math.sin(3 * a + .9 + t * 1.1) + .01 * Math.sin(5 * a + 2 - t * .9)); p.push([r * Math.cos(a), r * Math.sin(a)]); }
+  let d = `M${r1(p[0][0])} ${r1(p[0][1])}`; for (let i = 0; i < n; i++) { const q = k => p[(i + k + n) % n], [a, b, c, e] = [q(-1), q(0), q(1), q(2)]; d += `C${r1(b[0] + (c[0] - a[0]) / 6)} ${r1(b[1] + (c[1] - a[1]) / 6)} ${r1(c[0] - (e[0] - b[0]) / 6)} ${r1(c[1] - (e[1] - b[1]) / 6)} ${r1(c[0])} ${r1(c[1])}`; } return d + 'Z';
+}
+/** Ella, centrada en 0,0 con radio 108. boca 0 = sonrisa, 1 = abierta; ojo 1 = abierto. */
+function ella(id, { t = 0, boca = 0, ojo = 1, mira = 0 } = {}) {
+  const ey = -14, h = 31 * ojo;
+  return `<defs><radialGradient id="g${id}" cx=".34" cy=".26" r=".95"><stop offset="0" stop-color="#ff7dbb"/><stop offset=".45" stop-color="#ec4899"/><stop offset="1" stop-color="#8b2be2"/></radialGradient></defs>
+  <path d="${cuerpo(108, t)}" fill="url(#g${id})"/><ellipse cx="-44" cy="-64" rx="24" ry="13" transform="rotate(-36 -44 -64)" fill="#fff" opacity=".5"/>
+  ${[-31, 31].map(x => `<ellipse cx="${x}" cy="${ey}" rx="18.5" ry="${Math.max(3, r1(h * .84))}" fill="#fff"/>` + (ojo > .4 ? `<ellipse cx="${x + 2.5 + mira}" cy="${ey + 1.5}" rx="10.5" ry="${r1(14 * ojo)}" fill="${TINTA}"/><circle cx="${x + 6 + mira}" cy="${ey - 5}" r="3.8" fill="#fff"/>` : '')).join('')}
+  <path d="M-23 29 Q0 ${r1(36 - boca * 6)} 23 29 Q${r1(21 - boca * 3)} ${r1(55 + boca * 14)} 0 ${r1(55 + boca * 14)} Q${r1(-21 + boca * 3)} ${r1(55 + boca * 14)} -23 29Z" fill="#fff"/>`;
+}
+const LETRAS = [['S', 0, '<path d="M125 50C114 30 96 20 73 20C43 20 21 36 21 60C21 86 46 94 73 100C102 106 127 116 127 142C127 166 104 180 73 180C48 180 29 170 18 149"/>'],
+  ['F', 424, '<path d="M20 180V20H108M20 102H96"/>'], ['Í', 578, '<path d="M20 20V180"/>'], ['A', 652, '<path d="M20 180L84 20L148 180M43 128H125"/>']];
+const LOGO_X = 820;
+/** El logo entero, en 0..820 x -70..210. sale: de 0 a 1, las letras salen de detrás de ella. */
+function logo(id, color, o = {}) {
+  const k = o.sale ?? 1, cx = 283;
+  return LETRAS.map(([n, x, p], i) => { const q = lim(k * 1.9 - [0, .6, .3, 0][i]), e = 1 - (1 - q) ** 3, dx = (1 - e) * (cx - x - 70); return `<g transform="translate(${r1(x + dx)} 0)" opacity="${q > 0 ? 1 : 0}" fill="none" stroke="${color}" stroke-width="38" stroke-linecap="round" stroke-linejoin="round">${p}</g>`; }).join('')
+    + (() => { const q = lim((k - .8) * 5), s = q < 1 ? q * (1 + .5 * Math.sin(q * 3.14)) : 1; return `<g transform="translate(610 -38) scale(${r1(s * 100) / 100})"><path d="M-9 11L11 -14" stroke="#ec4899" stroke-width="30" stroke-linecap="round"/></g>`; })()
+    + `<g transform="translate(${cx} 100) scale(${o.escala ?? 1})">${ella(id, o)}</g>`;
+}
+const svg = (w, caja, d) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" viewBox="${caja}">${d}</svg>`, CAJA = '-4 -74 828 292';
+const NOMBRE = '<b>S</b>istema <b>O</b>perativo <b>F</b>lexible<br>de <b>I</b>nteligencia <b>A</b>rtificial', LEMA = 'Háblale. Ella se encarga.';
+const M = document.getElementById('m'), pon = (c, h) => { M.className = c; M.innerHTML = h; };
+const HAZ = {
+  logo: () => pon('', svg('100%', CAJA, logo('a', TINTA))), logoclaro: () => pon('', svg('100%', CAJA, logo('a', '#fff'))),
+  icono: () => pon('', svg('100%', '0 0 512 512', `<rect width="512" height="512" fill="${TINTA}"/><g transform="translate(256 256) scale(1.72)">${ella('i')}</g>`)),
+  tarjeta: () => pon('claro', svg('47vw', CAJA, logo('a', TINTA)) + `<p class="n" style="font-size:3.5vw;margin-top:3.4vw">${NOMBRE}</p><p class="l" style="font-size:2.3vw;margin-top:1.7vw">${LEMA}</p>`),
+  tarjetaoscura: () => { HAZ.tarjeta(); M.className = 'oscuro'; M.querySelector('svg').innerHTML = logo('a', '#fff'); },
+  /** Fotograma del vídeo. v = volumen de la voz en ese momento (0 a 1). */
+  cine: (t, v) => {
+    const b = lim(t / .75), rebote = b < 1 ? 1 - Math.cos(b * 7.2) * (1 - b) ** 2 : 1, abre = lim((t - .75) * 7), s = lim((t - 1.35) / 1.1), va = 1 - (1 - lim((t - 1.25) / .8)) ** 3, n = lim((t - 2.5) / .6), l = lim((t - 3.5) / .6), pesta = [3.05, 5.6].some(x => Math.abs(t - x) < .07);
+    const id = (1 - va) * (410 - 283), g = 1.75 - .75 * va;
+    pon('oscuro', `<svg width="58vw" style="transform:translateY(${r1((1 - va) * 6.7)}vw)" viewBox="${CAJA}"><g transform="translate(${r1(id)} 0)">${logo('c', '#fff', { t, sale: s, escala: rebote * g * (1 + v * .035), ojo: pesta ? .1 : abre, boca: v, mira: t < 1.3 && t > .95 ? 5 : 0 })}</g></svg><p class="n" style="font-size:3.5vw;margin-top:4vw;opacity:${n};transform:translateY(${(1 - n) * 1.2}vw)">${NOMBRE}</p><p class="l" style="font-size:2.3vw;margin-top:1.9vw;opacity:${l * .8}">${LEMA}</p>`);
+  }
+};
+const q = location.hash.slice(1); if (HAZ[q]) HAZ[q](); else HAZ.tarjeta();
+</script></html>
