@@ -89,6 +89,11 @@ public class PrincipalTest {
     @Test public void volumen() { Principal.Puente p = a.new Puente(); assertEquals(0, p.volumen(0)); int v = p.volumen(50); assertTrue("" + v, v > 40 && v < 60); assertEquals(v, p.volumen(-1)); }
     @Test public void datos() throws Exception { org.json.JSONObject o = new org.json.JSONObject(a.new Puente().datos()); assertEquals("14", o.getString("android")); assertEquals("voz.mentira", o.getJSONArray("servicios").getString(0)); }
     @Test public void hablar() { a.new Puente().di("Hola", 7); espera(); ShadowTextToSpeech v = shadowOf(a.voz); v.getOnInitListener().onInit(0); espera(); a.new Puente().calla(); espera(); }
+    @Test public void porDondeVaLaVoz() throws Exception {
+        shadowOf(a.voz).getOnInitListener().onInit(0); espera(); android.speech.tts.UtteranceProgressListener l = null;
+        for (Object o : new Object[] { shadowOf(a.voz), a.voz }) for (Class<?> k = o.getClass(); k != null && l == null; k = k.getSuperclass()) for (java.lang.reflect.Field f : k.getDeclaredFields()) if (android.speech.tts.UtteranceProgressListener.class.isAssignableFrom(f.getType())) { f.setAccessible(true); l = (android.speech.tts.UtteranceProgressListener) f.get(o); }
+        assertNotNull(l); l.onRangeStart("7", 3, 9, 0); hay("\"va\":9"); hay("\"id\":7");
+    }
     @Test public void mando() { a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)); hay("\"tecla\":\"ok\""); a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT)); hay("der"); }
     @Test public void escribir() {
         a.new Puente().escribe(); espera(); AlertDialog d = ShadowAlertDialog.getLatestAlertDialog(); assertTrue(d.isShowing()); android.widget.EditText e = (android.widget.EditText) d.getCurrentFocus(); e.setText("abre Netflix"); d.getButton(-1).performClick(); hay("abre Netflix"); assertFalse(d.isShowing());

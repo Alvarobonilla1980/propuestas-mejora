@@ -73,6 +73,8 @@ public class Principal extends Activity {
                 public void onStart(String id) { }
                 public void onDone(String id) { fin(id); }
                 public void onError(String id) { fin(id); }
+                /** Android 8 o más: por qué letra va la voz. Sin @Override, porque se compila con el 6. */
+                public void onRangeStart(final String id, int a, final int b, int f) { runOnUiThread(new Runnable() { public void run() { manda("va", b, "id", Integer.parseInt(id)); } }); }
                 void fin(final String id) { runOnUiThread(new Runnable() { public void run() { manda("fin", Integer.parseInt(id)); } }); }
             });
         }

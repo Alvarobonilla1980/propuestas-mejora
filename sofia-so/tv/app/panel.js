@@ -5,7 +5,6 @@ const mezcla = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), rgbDe = (c, a) 
 const SEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const mayusc = t => t ? t[0].toUpperCase() + t.slice(1) : t, gr = x => Math.round(x) + 0 + '°', hm = d => d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
 
-// ---------- Luna, fiestas y efemérides ----------
 /** Parte del ciclo de la luna: 0 nueva, 0,5 llena. Cuenta desde la luna nueva del 6 de enero de 2000. */
 const luna = d => { const x = (d.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853; return x - Math.floor(x); };
 const LUNAS = [['🌑', 'Luna nueva'], ['🌒', 'Luna creciente'], ['🌓', 'Cuarto creciente'], ['🌔', 'Casi luna llena'], ['🌕', 'Luna llena'], ['🌖', 'Luna menguante'], ['🌗', 'Cuarto menguante'], ['🌘', 'Luna menguante']];
@@ -99,18 +98,18 @@ function pintaCapas(codigo, h) {
 
 // ---------- Las tarjetas ----------
 function pintaHoras(p, d) {
-  const i = Math.max(0, ahoraEn(p, d)), h = p.hourly, N = 12, c = $('pHoras').getContext('2d'), W = 800, H = 250, T = h.temperature_2m.slice(i, i + N), mn = Math.min(...T), mx = Math.max(...T), X = k => 34 + k * (W - 68) / (N - 1), Y = v => 126 - (mx - mn < 1 ? .5 : (v - mn) / (mx - mn)) * 70;
+  const i = Math.max(0, ahoraEn(p, d)), h = p.hourly, N = 8, c = $('pHoras').getContext('2d'), W = 560, H = 224, T = h.temperature_2m.slice(i, i + N), mn = Math.min(...T), mx = Math.max(...T), X = k => 42 + k * (W - 84) / (N - 1), Y = v => 112 - (mx - mn < 1 ? .5 : (v - mn) / (mx - mn)) * 62;
   c.clearRect(0, 0, W, H); c.textAlign = 'center';
-  T.forEach((_, k) => { const ll = h.precipitation_probability[i + k] || 0; if (ll >= 10) { const a = ll / 100 * 62; c.fillStyle = 'rgba(96,180,255,.55)'; c.fillRect(X(k) - 14, 206 - a, 28, a); } });
+  T.forEach((_, k) => { const ll = h.precipitation_probability[i + k] || 0; if (ll >= 10) { const a = ll / 100 * 62; c.fillStyle = 'rgba(96,180,255,.55)'; c.fillRect(X(k) - 16, 184 - a, 32, a); } });
   const linea = () => { c.beginPath(); c.moveTo(X(0), Y(T[0])); for (let k = 1; k < T.length; k++) { const m = (X(k - 1) + X(k)) / 2; c.bezierCurveTo(m, Y(T[k - 1]), m, Y(T[k]), X(k), Y(T[k])); } };
-  linea(); c.lineTo(X(T.length - 1), 206); c.lineTo(X(0), 206); let g = c.createLinearGradient(0, 50, 0, 206); g.addColorStop(0, 'rgba(255,200,110,.38)'); g.addColorStop(1, 'rgba(255,200,110,0)'); c.fillStyle = g; c.fill();
+  linea(); c.lineTo(X(T.length - 1), 184); c.lineTo(X(0), 184); let g = c.createLinearGradient(0, 40, 0, 184); g.addColorStop(0, 'rgba(255,200,110,.38)'); g.addColorStop(1, 'rgba(255,200,110,0)'); c.fillStyle = g; c.fill();
   linea(); g = c.createLinearGradient(0, 50, 0, 130); g.addColorStop(0, '#ffb454'); g.addColorStop(1, '#7cc4ff'); c.strokeStyle = g; c.lineWidth = 5; c.lineCap = 'round'; c.stroke();
-  T.forEach((v, k) => { c.fillStyle = '#fff'; c.font = '600 30px Roboto,"Noto Sans",sans-serif'; if (k % 2 === 0 || k === T.length - 1) c.fillText(gr(v), X(k), Y(v) - 16); c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '26px Roboto,"Noto Sans",sans-serif'; if (k % 2 === 0) c.fillText(k ? +h.time[i + k].slice(11, 13) + ' h' : 'Ahora', X(k) + (k ? 0 : 6), 238); });
+  T.forEach((v, k) => { c.fillStyle = '#fff'; c.font = '600 30px Roboto,"Noto Sans",sans-serif'; if (k % 2 === 0 || k === T.length - 1) c.fillText(gr(v), X(k), Y(v) - 16); c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '26px Roboto,"Noto Sans",sans-serif'; if (k % 2 === 0) c.fillText(k ? +h.time[i + k].slice(11, 13) + ' h' : 'Ahora', X(k) + (k ? 0 : 4), 214); });
   c.fillStyle = '#fff'; c.beginPath(); c.arc(X(0), Y(T[0]), 8, 0, 7); c.fill();
 }
 const hijo = (p, e, t, cl) => { const x = document.createElement(e); if (t !== undefined) x.textContent = t; if (cl) x.className = cl; p.appendChild(x); return x; };
 function pintaDias(p, d) {
-  const D = p.daily, hoy = p.hourly.time[Math.max(0, ahoraEn(p, d))].slice(0, 10), i = Math.max(0, D.time.indexOf(hoy)), l = D.time.slice(i, i + 5), B = $('pDias'); B.textContent = '';
+  const D = p.daily, hoy = p.hourly.time[Math.max(0, ahoraEn(p, d))].slice(0, 10), i = Math.max(0, D.time.indexOf(hoy)), l = D.time.slice(i, i + 4), B = $('pDias'); B.textContent = '';
   l.forEach((x, k) => { const q = i + k, f = new Date(x + 'T12:00:00'), e = hijo(B, 'div'); hijo(e, 'b', k ? mayusc(SEM[f.getDay()].slice(0, 3)) : 'Hoy'); hijo(e, 'i', cielo(D.weather_code[q])[1]); hijo(e, 'span', gr(D.temperature_2m_max[q])); hijo(e, 'em', gr(D.temperature_2m_min[q])); hijo(e, 'small', D.precipitation_probability_max[q] >= 20 ? '💧' + Math.round(D.precipitation_probability_max[q]) + '%' : ' '); });
 }
 function pintaSol(d, orto, ocaso) {
@@ -144,12 +143,12 @@ function pintaPanel() {
   const d = new Date(), c = ciudad(), p = P.p, h = d.getHours(), n = lee('nombre', ''), [a, b] = solDe(d), cod = p ? p.current.weather_code : 1, k = [cod, a, Math.floor(d / 3e5)].join();
   if (k !== P.cielo) { P.cielo = k; const x = pintaCielo(d, a, b, cod), q = cod + ',' + Math.round(x.h * 3); if (q !== P.capas) { P.capas = q; pintaCapas(cod, x.h); } $('rayo').hidden = cod < 95; }   // es lo que más cuesta: cada cinco minutos
   $('pHola').textContent = (h < 6 || h > 20 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes') + (n ? ', ' + n : ''); $('pFecha').textContent = mayusc(SEM[d.getDay()]) + ', ' + d.getDate() + ' de ' + MES[d.getMonth()];
-  $('panel').className = p ? '' : 'solo';
-  if (!p) { $('pIcono').textContent = '📍'; $('pGrados').textContent = ''; $('pCielo').textContent = c ? 'El tiempo no me llega ahora' : 'Dime dónde vives'; $('pConsejo').textContent = c ? 'Lo intento otra vez en un rato.' : 'Pulsa OK y di, por ejemplo: «Vivo en Valencia».'; return; }
+  $('panel').classList.toggle('solo', !p);
+  if (!p) { $('pIcono').textContent = '📍'; $('pGrados').textContent = $('pMas').textContent = ''; $('pCielo').textContent = c ? 'El tiempo no me llega ahora' : 'Dime dónde vives'; $('pConsejo').textContent = c ? 'Lo intento otra vez en un rato.' : 'Pulsa OK y di, por ejemplo: «Vivo en Valencia».'; return; }
   const q = p.current; $('pIcono').textContent = q.is_day === 0 && q.weather_code <= 1 ? nombreLuna(d)[0] : cielo(q.weather_code)[1]; $('pGrados').textContent = gr(q.temperature_2m); $('pCielo').textContent = c.n + ' · ' + cielo(q.weather_code)[2].replace(/^con /, ''); $('pConsejo').textContent = consejo(p, d);
   pintaHoras(p, d); pintaDias(p, d); pintaSol(d, a, b); $('pOrto').textContent = '🌅 ' + hm(new Date(a)); $('pOcaso').textContent = '🌇 ' + hm(new Date(b));
-  $('pMas').textContent = ''; const uv = p.daily.uv_index_max[Math.max(0, p.daily.time.indexOf(p.hourly.time[Math.max(0, ahoraEn(p, d))].slice(0, 10)))] || 0;
-  [['🌡️', 'Sensación', gr(q.apparent_temperature)], ['💨', 'Viento', Math.round(q.wind_speed_10m) + ' km/h'], ['💧', 'Humedad', Math.round(q.relative_humidity_2m) + ' %'], q.is_day === 0 ? [nombreLuna(d)[0]].concat(/^Cuarto/.test(nombreLuna(d)[1]) ? nombreLuna(d)[1].split(' ') : ['Luna', nombreLuna(d)[1].replace(/luna /i, '').toLowerCase()]) : ['😎', 'Sol (UV)', uv < 3 ? 'flojo' : uv < 6 ? 'medio' : uv < 8 ? 'alto' : 'muy alto']].forEach(x => { const f = hijo($('pMas'), 'p'); hijo(f, 'i', x[0]); hijo(f, 'span', x[1]); hijo(f, 'b', x[2]); });
+  const uv = p.daily.uv_index_max[Math.max(0, p.daily.time.indexOf(p.hourly.time[Math.max(0, ahoraEn(p, d))].slice(0, 10)))] || 0;
+  $('pMas').textContent = 'Sensación ' + gr(q.apparent_temperature) + ' · Viento ' + Math.round(q.wind_speed_10m) + (uv >= 6 && q.is_day ? ' · Sol fuerte' : ' km/h');
 }
 /** Pide la previsión cada media hora, y las efemérides una vez al día. Si no hay internet, vale la última de hace menos de seis horas. */
 function datosPanel(ya) {
@@ -166,10 +165,11 @@ function latePanel() {
   if (!P.ve || E.fuera) return; const d = new Date(), m = d.getMinutes(); if (++P.giro % 14 === 0) pasaCarta();
   if (m !== P.min) { P.min = m; $('pHora').textContent = hm(d); datosPanel(); if (m % 5 === 0 || P.p) pintaPanel(); }
 }
+/** true: SOFIA en el centro con la información a los lados. false: SOFIA a un lado y una tarjeta grande. Se desliza de un sitio a otro. */
 function verPanel(si) {
-  if (si === P.ve) return; P.ve = si; document.body.className = si ? 'panel' : ''; $('panel').hidden = !si;
-  $(si ? 'cabeza' : 'centro').insertBefore($('bola'), $(si ? 'cabeza' : 'centro').firstChild);
-  if (si) { P.min = new Date().getMinutes(); $('pHora').textContent = hm(new Date()); datosPanel(); pintaPanel(); if (P.carta < 0) pasaCarta(); }
+  if (si === P.ve) return; const c = $('centro'), x = c.getBoundingClientRect().left + c.offsetWidth / 2; P.ve = si; document.body.className = si ? 'panel' : '';
+  if (si) { P.min = new Date().getMinutes(); $('pHora').textContent = hm(new Date()); datosPanel(); pintaPanel(); if (P.carta < 0) pasaCarta(); } else if (!P.cielo) pintaPanel();
+  c.className = ''; c.style.transform = 'none'; const d = x - c.getBoundingClientRect().left - c.offsetWidth / 2; c.style.transform = 'translateX(' + d + 'px)'; void c.offsetWidth; c.className = 'va'; c.style.transform = '';
 }
 /** Lo que dice con «¿Qué tal el día?». */
 function resumen() {
