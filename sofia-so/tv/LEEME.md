@@ -12,4 +12,6 @@ App que se maneja con el micrófono del mando. No es un sistema operativo: va en
 El botón «Prueba» enseña el modelo, los servicios de voz y el resultado de cada forma, para verlo en una foto. Códigos: 1-9 los de Android,
 50 no existe, 51 sin permiso, 52 no arranca, 53 ventana cerrada sin hablar.
 
-La tele de Álvaro es una Inves con Android TV 14.
+La tele de Álvaro es una Inves con Android TV 14. 1,4 GB de memoria (no cabe una IA dentro), 32 bits, sin micrófono propio.
+La versión 0.1 funciona en ella con OK y hablándole al mando (confirmado por Álvaro el 2/1/2027). Antes, en la pantalla de prueba,
+las tres formas fallaron (códigos 7, 7 y 53) y no se sabe por qué; tampoco cuál de las tres es la que usa ahora.
