@@ -16,6 +16,10 @@ function buscaLugar(n) {
   });
 }
 const prevision = l => trae('https://api.open-meteo.com/v1/forecast?latitude=' + l.lat + '&longitude=' + l.lon + '&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=8');
+/** Todo lo del panel de inicio. */
+const previsionPanel = l => trae('https://api.open-meteo.com/v1/forecast?latitude=' + l.lat + '&longitude=' + l.lon + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=6');
+/** Lo que pasó tal día como hoy, según Wikipedia. */
+const talDia = d => trae('https://es.wikipedia.org/api/rest_v1/feed/onthisday/events/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0'));
 const CIELO = [[0, '☀️', 'despejado'], [1, '🌤️', 'casi despejado'], [2, '⛅', 'con nubes y claros'], [3, '☁️', 'nublado'], [48, '🌫️', 'con niebla'], [57, '🌦️', 'con llovizna'], [61, '🌦️', 'con lluvia débil'], [65, '🌧️', 'con lluvia'], [67, '🌧️', 'con lluvia helada'],
   [77, '🌨️', 'con nieve'], [82, '🌧️', 'con chubascos'], [86, '🌨️', 'con chubascos de nieve'], [99, '⛈️', 'con tormenta']];
 const cielo = c => CIELO.filter(x => c <= x[0])[0] || ['', '', 'variable'];

@@ -2,7 +2,7 @@
 'use strict';
 const $ = i => document.getElementById(i), A = window.AppSofia;
 let est = 'quieta', niv = 0;
-const E = { get estado() { return est; }, set estado(v) { if (v !== est) { est = v; bola(); } }, get nivel() { return niv; }, set nivel(v) { if (v !== niv) { niv = v; $('bola').style.transform = v ? 'scale(' + (1 + v * .3).toFixed(3) + ')' : ''; } }, ultimo: '', espera: null, id: 0, tarjeta: '', fallos: 0, probando: 0, fuera: false, pico: 0, despierta: false, hora: '', av: '' };
+const E = { get estado() { return est; }, set estado(v) { if (v !== est) { est = v; bola(); } }, get nivel() { return niv; }, set nivel(v) { if (v !== niv) { niv = v; $('bola').style.transform = v ? 'scale(' + (1 + v * .3).toFixed(3) + ')' : ''; } }, ultimo: '', espera: null, id: 0, tarjeta: '', fallos: 0, probando: 0, fuera: false, pico: 0, despierta: false, vuelta: 30000, hora: '', av: '' };
 const lee = (k, d) => { try { const v = JSON.parse(localStorage.getItem('sofia_' + k)); return v === null ? d : v; } catch (e) { return d; } };
 const guarda = (k, v) => { try { localStorage.setItem('sofia_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 let notas = lee('notas', []), avisos = lee('avisos', []), forma = lee('forma', 1), pruebas = {};
@@ -12,6 +12,7 @@ const elige = l => l[Math.floor(Math.random() * l.length)], dos = n => String(n)
 /** di(texto, opciones): ver = lo que se escribe, si no es lo mismo que dice; sigue = al acabar vuelve a escuchar; luego = qué hacer al acabar. */
 function di(t, o) {
   o = o || {}; E.pide = 0; E.ultimo = t; E.estado = 'habla'; E.nivel = 0; const id = ++E.id;
+  if (!o.panel) verPanel(false); aPanel();
   const v = o.ver || t; $('dice').textContent = v; $('dice').className = v.length > 95 ? 'largo' : '';
   E.alFin = () => { E.alFin = null; if (E.estado === 'habla') E.estado = 'quieta'; if (o.luego) o.luego(); else if (o.sigue && !E.fuera) escucha(); };
   clearTimeout(E.reloj); E.reloj = setTimeout(() => { if (E.id === id && E.alFin) E.alFin(); }, 2500 + t.length * 110);   // por si la voz no avisa
@@ -19,6 +20,7 @@ function di(t, o) {
 }
 function calla() { E.pide = 0; clearTimeout(E.reloj); E.alFin = null; E.id++; A.calla(); E.estado = 'quieta'; }
 function escucha(f) {
+  verPanel(false); aPanel();
   E.pide = 0; clearTimeout(E.reloj); E.alFin = null; E.id++; E.estado = 'espera'; E.pico = 0; $('oido').textContent = 'Preparando el micrófono…'; $('dice').textContent = '';
   A.escucha(f || forma);
 }
@@ -41,7 +43,7 @@ function noOido(cod, f) {
 window.llega = d => {
   if ('tecla' in d) return tecla(d.tecla);
   if ('fin' in d) { if (d.fin === E.id && E.alFin) { clearTimeout(E.reloj); E.alFin(); } return; }
-  if ('fuera' in d) { E.fuera = d.fuera; if (d.fuera) { E.pide = 0; if (E.estado !== 'habla') E.estado = 'quieta'; } else { mira(); vuelve(); } bola(); return; }
+  if ('fuera' in d) { E.fuera = d.fuera; P.min = -1; if (d.fuera) { E.pide = 0; if (E.estado !== 'habla') E.estado = 'quieta'; } else { mira(); vuelve(); } bola(); return; }
   if ('voz' in d) { if (E.tarjeta === 'prueba') prueba(); return; }
   if ('listo' in d) { E.estado = 'escucha'; if (conIA()) preparaIA(); $('oido').textContent = 'Te escucho, habla al mando…'; return; }
   if ('nivel' in d) { E.nivel = d.nivel; E.pico = Math.max(E.pico, d.nivel); return; }
@@ -63,7 +65,7 @@ function tarjeta(id, t, l) {
   l.forEach(f => { const p = document.createElement('p'); if (Array.isArray(f)) { const i = document.createElement('i'); i.textContent = f[0] + ' '; p.appendChild(i); p.appendChild(document.createTextNode(f[1])); } else p.textContent = f; x.appendChild(p); });
 }
 const verNotas = () => tarjeta('notas', 'Notas', notas.length ? notas.slice(-8).map((n, i) => [notas.length - Math.min(8, notas.length) + i + 1 + '.', n]) : ['No hay ninguna']);
-const AYUDA = ['«Pon música de Estopa»', '«Abre Netflix»', '«Sube el volumen»', '«Apunta comprar pan»', '«Avísame en diez minutos»', '«¿Qué tiempo hace mañana?»', '«¿Quién es Rafa Nadal?»', '«¿Por qué el cielo es azul?»', '«Abre el Juego Sofía»', '«Ábrete al encender la tele»'];
+const AYUDA = ['«Pon música de Estopa»', '«Abre Netflix»', '«Sube el volumen»', '«Apunta comprar pan»', '«Avísame en diez minutos»', '«¿Qué tal el día?»', '«¿Quién es Rafa Nadal?»', '«¿Por qué el cielo es azul?»', '«Abre el Juego Sofía»', '«Ábrete al encender la tele»'];
 
 // ---------- Prueba del micrófono ----------
 function apuntaPrueba(f, r, bien) { E.probando = 0; pruebas[f] = r; if (bien) { forma = f; guarda('forma', f); } E.estado = 'quieta'; $('oido').textContent = ''; prueba(); di(bien ? 'Te he oído. Usaré esta forma.' : 'Por aquí no te oigo. Prueba otra.'); }
@@ -97,6 +99,7 @@ const cuanto = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 
 const reloj = (h, m) => h + ':' + dos(m);
 function mira() {
   const a = new Date(), t = a.getTime(); { const h = reloj(a.getHours(), a.getMinutes()); if (h !== E.hora) $('hora').textContent = E.hora = h; }
+  latePanel();
   const ya = avisos.filter(x => x.t <= t);
   if (ya.length && E.estado !== 'escucha' && E.estado !== 'espera' && E.estado !== 'piensa' && E.estado !== 'habla') {
     avisos = avisos.filter(x => x.t > t); guarda('avisos', avisos);
@@ -110,6 +113,7 @@ function mira() {
 // ---------- El tiempo y Wikipedia ----------
 /** Pide algo a internet. Si entretanto pulsas OK, Atrás o sales, la respuesta ya no cuenta. */
 function busca(promesa, bien) {
+  verPanel(false); aPanel();
   clearTimeout(E.reloj); E.alFin = null; E.id++; A.calla(); E.estado = 'piensa'; $('dice').textContent = 'Un momento…'; $('dice').className = ''; const n = E.pide = Date.now() + Math.random();
   const si = f => x => { if (E.pide === n) { E.estado = 'quieta'; f(x); } };
   promesa.then(si(bien)).catch(si(e => di(e && e.noEsta ? e.noEsta : 'No me llega internet, o el servicio no contesta. Prueba en un rato.')));
@@ -117,7 +121,7 @@ function busca(promesa, bien) {
 const ciudad = () => lee('ciudad', null);
 function dicePrevision(l, dia, recuerda) {
   busca(Promise.resolve(l.lat === undefined ? buscaLugar(l.n) : l).then(x => prevision(x).then(p => [x, p])), r => {
-    const x = r[0]; if (recuerda) guarda('ciudad', x); const q = cuentaTiempo(x, r[1], dia);
+    const x = r[0]; if (recuerda) { guarda('ciudad', x); P.p = null; datosPanel(true); } const q = cuentaTiempo(x, r[1], dia);
     tarjeta('tiempo', 'El tiempo en ' + x.n, q.filas); pieTarjeta('Datos: Open-Meteo.com'); di(q.dice, { ver: q.dice.length > 200 ? 'El tiempo en ' + x.n : '' });
   });
 }
@@ -130,6 +134,12 @@ function pagina() {   // el trozo que toca: entero en la tarjeta, y a la izquier
 }
 function wiki(t, duda) {
   busca(articulo(t), a => { E.art = { titulo: a.titulo, foto: a.foto, p: trozos(a.texto), i: 0 }; charla = []; const x = pagina(); di((duda ? 'No lo sé seguro. En Wikipedia sale ' + a.titulo + '. ' : '') + x, { ver: duda ? 'No lo sé seguro. En Wikipedia sale ' + a.titulo + '.' : a.titulo }); });
+}
+
+/** Si nadie dice nada en medio minuto, vuelve el panel. */
+function aPanel(ya) {
+  clearTimeout(E.tPanel); if (ya) { if (E.tarjeta) tarjeta(); $('oido').textContent = ''; E.espera = null; verPanel(true); foco = 0; ponBotones(); return; }
+  E.tPanel = setTimeout(() => { if (E.estado !== 'quieta' || E.tarjeta === 'prueba' || E.pide) aPanel(); else aPanel(true); }, E.vuelta);
 }
 
 // ---------- La IA ----------
@@ -209,6 +219,8 @@ const HAZ = {
   apps() { const l = lista(); tarjeta('apps', 'Apps de la tele', l.slice(0, 12).map(a => a.n)); di('Hay ' + l.length + '. Di, por ejemplo: abre ' + (l[0] ? l[0].n : 'YouTube') + '.'); },
   ajustes() { di(A.ajustes() ? 'Abro los ajustes.' : 'No he podido abrirlos.'); },
   tele(d) { di(A.tele() ? 'Pongo la tele.' + (d && d.canal ? ' El canal, elígelo con el mando.' : '') : 'No he podido. Usa el botón de la tele del mando.'); },
+  panel() { calla(); aPanel(true); },
+  resumen() { aPanel(true); const t = resumen(); di(t, { panel: 1 }); },
   opciones() { opciones(); di('Estas son mis opciones.'); },
   arranque(d) { ponArranque(d.si); },
   youtube(d) { youtube(d.texto); },
@@ -243,18 +255,19 @@ function ponBotones() {
 }
 function pulsa() {
   ponBotones(); E.pide = 0; E.espera = E.estado === 'habla' ? E.espera : null;
-  if (E.estado === 'escucha' || E.estado === 'espera' || E.estado === 'piensa') { A.noEscuches(); E.estado = 'quieta'; E.probando = 0; $('oido').textContent = 'Pulsa OK para hablar'; return; }
+  if (E.estado === 'escucha' || E.estado === 'espera' || E.estado === 'piensa') { A.noEscuches(); E.estado = 'quieta'; E.probando = 0; $('oido').textContent = 'Pulsa OK para hablar'; aPanel(); return; }
   const b = MENUS[hay][foco]; if (foco || hay !== 'principal') E.espera = null; calla(); b[1]();
 }
 function tecla(t) {
+  if (!P.ve) aPanel();
   const n = MENUS[hay].length;
   if (t === 'ok') return pulsa();
   if (t === 'izq') foco = Math.max(0, foco - 1); else if (t === 'der') foco = Math.min(n - 1, foco + 1); else return;
   ponBotones();
 }
 window.atras = () => {   // true = ya lo he resuelto yo; false = salir
-  if (E.estado === 'escucha' || E.estado === 'espera' || E.estado === 'piensa') { E.pide = 0; A.noEscuches(); E.estado = 'quieta'; E.probando = 0; E.espera = null; $('oido').textContent = ''; $('dice').textContent = 'Pulsa OK y háblame'; return true; }
-  if (E.tarjeta) { calla(); tarjeta(); ponBotones(); $('dice').textContent = 'Pulsa OK y háblame'; return true; }
+  if (E.estado === 'escucha' || E.estado === 'espera' || E.estado === 'piensa') { E.pide = 0; A.noEscuches(); E.estado = 'quieta'; E.probando = 0; E.espera = null; calla(); aPanel(true); return true; }
+  if (!P.ve) { calla(); aPanel(true); return true; }
   if (foco) { foco = 0; ponBotones(); return true; }
   return false;
 };
@@ -280,4 +293,4 @@ function bola() {
 }
 dibuja(); bola();
 setInterval(mira, 1000); ponBotones(); mira();
-if (E.estado === 'quieta') { if (lee('visto', false)) di('Hola' + (lee('nombre', '') ? ', ' + lee('nombre', '') : '') + '. Pulsa OK y dime.'); else { guarda('visto', true); tarjeta('ayuda', 'Puedes decirme', AYUDA); di('Hola, soy SOFIA. Pulsa OK en el mando y háblame.'); } }
+if (E.estado === 'quieta') { if (lee('visto', false)) { aPanel(true); di('Hola' + (lee('nombre', '') ? ', ' + lee('nombre', '') : '') + '. Pulsa OK y dime.', { panel: 1 }); } else { guarda('visto', true); tarjeta('ayuda', 'Puedes decirme', AYUDA); di('Hola, soy SOFIA. Pulsa OK en el mando y háblame.'); } }

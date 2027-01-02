@@ -167,7 +167,9 @@ function entiende(frase) {
   if ((m = es(/^(?:me llamo|mi nombre es|llamame) ([\wñ]+(?: [\wñ]+)?)$/))) return ['nombre', { texto: original(frase, t, m[1]) }];
   if (es(/que (?:puedes|sabes) hacer|^ayuda(?:me)?$|que (?:te )?puedo (?:pedir|decir)|como (?:funcionas|te uso)|que ordenes/)) return ['ayuda', {}];
   if (es(/^(?:hola|buenas|buenos dias|buenas tardes|buenas noches|hey|ey)$/)) return ['saludo', {}];
-  if (es(/^(?:adios|hasta luego|hasta mañana|sal|salir|cierra(?:te)?|cierra sofia|(?:vuelve|volver|ve|vete|ir) al? (?:inicio|menu|principio)(?: de la tele)?|(?:pantalla de )?inicio)$/)) return ['adios', {}];
+  if (es(/^(?:adios|hasta luego|hasta mañana|sal|salir|cierra(?:te)?|cierra sofia)$/)) return ['adios', {}];
+  if (es(/^(?:(?:vuelve|volver|ve|vete|ir|enseñame|abre|pon|muestra|muestrame|ver) )?(?:al? |el |la |mi )?(?:(?:pantalla de |panel de )?inicio|menu|principio|panel|dashboard|salpicadero|cielo)$/)) return ['panel', {}];
+  if (es(/^(?:dime )?(?:que tal|como|que) (?:el|se presenta|viene|pinta tiene)? ?(?:el )?(?:dia|hoy)(?: hoy)?$|^(?:hazme |dame |dime )?(?:el |un )?resumen(?: del dia| de hoy)?$|^que tengo (?:para )?hoy$|^(?:dime )?como (?:va|esta) el dia$/)) return ['resumen', {}];
   if (es(/^(?:gracias|muchas(?: gracias)?)$/)) return ['gracias', {}];
   if (es(/quien eres|como te llamas|que eres/)) return ['quien', {}];
   if (es(/(?:prueba|probar)(?: \w+)? (?:micro|microfono|mando)|^prueba$/)) return ['prueba', {}];
@@ -232,7 +234,7 @@ function buscaApp(x, apps) {
 
 // ---------- Elegir entre lo que ha podido oír ----------
 // El micrófono manda varias versiones de la misma frase. Se usa la primera, salvo que no cuadre y otra sea una orden clara.
-const CLARAS = ['volumen', 'notas', 'hora', 'fecha', 'avisos', 'ayuda', 'juego', 'ponIA', 'apps', 'ajustes', 'tele', 'tiempo', 'cuenta', 'mas', 'repite', 'opciones', 'youtube'], DUDOSAS = ['duda', 'abrir', 'poner', 'ia', 'wiki'];
+const CLARAS = ['volumen', 'notas', 'hora', 'fecha', 'avisos', 'ayuda', 'juego', 'ponIA', 'apps', 'ajustes', 'tele', 'tiempo', 'cuenta', 'mas', 'repite', 'opciones', 'panel', 'resumen', 'youtube'], DUDOSAS = ['duda', 'abrir', 'poner', 'ia', 'wiki'];
 /** La app, si la frase es solo su nombre: «Netflix». */
 const soloApp = (f, apps) => { const t = llano(sinNombre(f)).replace(/^(?:quiero|el|la|la app de|la aplicacion de) /, ''); return t.split(' ').length < 4 && junto(t).length > 2 ? buscaApp(t, apps) : null; };
 function claraEs(f, apps) { const r = entiende(f); return r ? CLARAS.indexOf(r[0]) >= 0 || (r[0] === 'aviso' && !!(r[1].seg || r[1].hora)) || ((r[0] === 'abrir' || r[0] === 'poner') && !!buscaApp(r[1].texto, apps)) : !!soloApp(f, apps); }

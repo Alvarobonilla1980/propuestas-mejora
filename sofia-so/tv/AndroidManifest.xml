@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.alvarobonilla1980.sofiatv" android:versionCode="5" android:versionName="0.5">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.alvarobonilla1980.sofiatv" android:versionCode="6" android:versionName="0.6">
   <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33" />   <!-- 33 y no 34: el servicio de abrirse al encender pediría en 34 cosas que no conoce el compilador de Ubuntu -->
   <!-- Micrófono, e internet solo para el tiempo (Open-Meteo), Wikipedia y la IA de SOFIA: la lista cerrada está en app/index.html. Lo que se dice lo entiende el servicio de voz de la tele. -->
   <uses-permission android:name="android.permission.INTERNET" />

@@ -4,7 +4,7 @@
 /* Una tele mide 960×540 puntos. Márgenes del 5 %: algunas recortan los bordes. */
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#07050f;color:#f4f1ff;font:2vw/1.4 Roboto,"Noto Sans",sans-serif;user-select:none;-webkit-user-select:none}
-body{display:flex;flex-direction:column;padding:2.6vw 4.6vw 2.4vw;background:radial-gradient(ellipse at 50% 40%,#1c1245 0,#0b0720 45%,#07050f 78%)}
+body{isolation:isolate;display:flex;flex-direction:column;padding:2.6vw 4.6vw 2.4vw;background:radial-gradient(ellipse at 50% 40%,#1c1245 0,#0b0720 45%,#07050f 78%)}
 header{display:flex;align-items:center;justify-content:space-between;color:#fff}header b{letter-spacing:.34em;font-size:1.9vw}#hora{font-size:2.8vw}
 main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4vw}
 #centro{flex:1 1 0;min-width:0;max-width:72vw;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -21,9 +21,26 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 footer{display:flex;justify-content:center;gap:1vw;margin-top:.6vw}
 button{font:inherit;color:#d9d2f5;background:#ffffff14;border:.25vw solid transparent;border-radius:1.3vw;padding:.7vw 1.6vw;outline:0;white-space:nowrap}
 button.foco{background:#7c3aed;color:#fff;border-color:#fff;transform:scale(1.06)}
+/* El panel de inicio (panel.js) */
+.cielo{position:fixed;z-index:-1;left:0;top:0;width:100%;height:100%;overflow:hidden;display:none}body.panel .cielo{display:block}.cielo canvas{position:absolute;left:0;top:0;width:100%;height:100%;will-change:auto}
+#nubes{width:200%!important;height:55.6%!important;will-change:transform!important;animation:pasan 150s linear infinite}#cae{height:200%!important;will-change:transform!important;animation:cae .9s linear infinite}#cae.nieve{animation-duration:11s}#rayo{position:absolute;inset:0;background:#dfe8ff;opacity:0;animation:rayo 11s linear infinite}
+#sombra{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,8,30,.42),rgba(6,8,30,.12) 55%,rgba(6,8,30,.2))}
+@keyframes pasan{to{transform:translateX(-50%)}}@keyframes cae{from{transform:translateY(-50%)}to{transform:none}}@keyframes rayo{0%,93%,95%,97%,100%{opacity:0}94%{opacity:.5}96%{opacity:.25}}
+header span{display:flex;align-items:center}#cabeza{gap:1vw}header #bola,header #pulso{width:3.9vw;height:3.9vw}#pide{display:none;font-size:1.7vw;background:#0a0c2a66;border-radius:9vw;padding:.3vw 1.5vw}body.panel #pide{display:block}body.panel #hora,body.panel main{display:none}
+#panel{flex:1;min-height:0;display:grid;grid-template-columns:1fr 43vw;gap:2.6vw;padding-top:.6vw}#panel.solo{grid-template-columns:1fr}#panel.solo #pDer{display:none}
+#pIzq,#pDer{min-width:0;display:flex;flex-direction:column}#pIzq{text-shadow:0 .1vw .7vw #0006}#pHora{font-size:10.4vw;line-height:.98;font-weight:300;letter-spacing:-.03em}#pFecha{font-size:2.3vw}#pHola{font-size:1.8vw;color:#ffffffc8}
+#pAhora{display:flex;align-items:center;gap:1.1vw;margin-top:1vw}#pIcono{font-size:5vw;line-height:1.1}#pGrados{font-size:5.2vw;line-height:1;font-weight:300}#pAhora div{min-width:0;font-size:1.75vw;line-height:1.3}#pAhora div b{display:block;font-weight:500}
+.vid{background:#0a0c2a73;border:1px solid #ffffff21;border-radius:1.5vw}
+#pCarta{margin-top:auto;display:flex;align-items:center;gap:1.2vw;padding:.9vw 1.4vw;min-height:7.6vw;transition:opacity .3s,transform .3s;text-shadow:none}#pCarta.fuera{opacity:0;transform:translateY(.6vw)}#pcI{font-size:3.2vw}#pCarta b{display:block;font-size:1.75vw;font-weight:500}#pCarta p{font-size:1.5vw;line-height:1.3;color:#ffffffd0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#pDer{gap:1vw}#pDer canvas{position:static;display:block;will-change:auto}#pHoras{width:100%;height:13.1vw!important}#pDias{display:grid;grid-template-columns:repeat(5,1fr);padding:.7vw .5vw;text-align:center;font-size:1.6vw;line-height:1.25}#pDias b{display:block;font-weight:500}#pDias i{display:block;font-style:normal;font-size:2.9vw;line-height:1.25}#pDias em{font-style:normal;color:#ffffffa0;margin-left:.5vw}#pDias small{display:block;font-size:1.3vw;color:#a8d8ff;min-height:1.25em}
+#pFila{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1vw}#pFila>div{padding:.5vw 1.1vw;display:flex;flex-direction:column;justify-content:center}#pSol{width:100%;height:auto!important}#pSol+div{display:flex;justify-content:space-between;font-size:1.45vw}#pMas p{display:flex;gap:.6vw;font-size:1.5vw;line-height:1.55}#pMas i{font-style:normal}#pMas b{margin-left:auto;font-weight:500}#pMas span{color:#ffffffc0}
+body.panel button{background:#0a0c2a80}body.panel button.foco{background:#7c3aed}
 [hidden]{display:none!important}
 </style>
-<header><b>SOFIA</b><span id="hora"></span></header>
+<div class="cielo"><canvas id="cielo" width="960" height="540"></canvas><canvas id="nubes" width="1920" height="300"></canvas><canvas id="cae" width="960" height="1080" hidden></canvas><div id="rayo" hidden></div><div id="sombra"></div></div>
+<header><span id="cabeza"><b>SOFIA</b></span><span id="hora"></span><span id="pide">🎤 Pulsa OK y háblame</span></header>
+<section id="panel" hidden><div id="pIzq"><div id="pHola"></div><div id="pHora"></div><div id="pFecha"></div><div id="pAhora"><span id="pIcono"></span><span id="pGrados"></span><div><b id="pCielo"></b><span id="pConsejo"></span></div></div><div id="pCarta" class="vid"><span id="pcI"></span><div><b id="pcT"></b><p id="pcX"></p></div></div></div>
+<div id="pDer"><div class="vid"><canvas id="pHoras" width="800" height="250"></canvas></div><div id="pDias" class="vid"></div><div id="pFila"><div class="vid"><canvas id="pSol" width="400" height="170"></canvas><div><span id="pOrto"></span><span id="pOcaso"></span></div></div><div id="pMas" class="vid"></div></div></div></section>
 <main><div id="centro"><div id="bola"><div id="pulso"><canvas width="320" height="320" id="c0"></canvas><canvas width="320" height="320" id="c1"></canvas><canvas width="320" height="320" id="c2"></canvas><canvas width="320" height="320" id="c3"></canvas><canvas width="320" height="320" id="c4"></canvas></div></div><div id="oido"></div><div id="dice"></div></div><section id="tarjeta" hidden></section></main>
 <div id="avisos"></div><footer id="botones"></footer>
-<script src="logica.js"></script><script src="internet.js"></script><script src="sofia.js"></script></html>
+<script src="logica.js"></script><script src="internet.js"></script><script src="panel.js"></script><script src="sofia.js"></script></html>
