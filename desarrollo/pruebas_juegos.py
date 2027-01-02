@@ -10,6 +10,7 @@ class M(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(M, directory=RAIZ))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
+# '11' ('11a' a '11d'): el gran baño de Mel y Lana
 # '3': el juego de limpiar · '4': el de saltos · '5': los de Cloe ('5a', '5b' y '5c', un trozo cada una) · '6': los de Cloe en cada tamaño · '7' ('7a', '7b', '7c') y '8': lo mismo con Cloe animada · '9' ('9a', '9b'): el gran baño entero · '10' ('10a', '10b', '10c'): Cocina, Peluquería y De viaje
 PARTE = sys.argv[2] if len(sys.argv) > 2 else ''   # '1' juegos, '2' tamaños y temporadas; se pueden lanzar a la vez
 fallos = 0
@@ -22,7 +23,7 @@ with sync_playwright() as pw:
     pg.add_init_script('window.dicho = []; window.sinVoz = []; window.robot = []; SpeechSynthesis.prototype.speak = u => robot.push(u.text)')
     foto = lambda x: FOTOS and pg.screenshot(path=f'{FOTOS}/j-{x}.png')
     pg.goto(f'http://127.0.0.1:{srv.server_port}/pintar/?fecha=2026-12-20'); pg.wait_for_timeout(300); foto('portada')
-    ok('15 juegos en la portada', pg.locator('.jue').count() == 15)
+    ok('16 juegos en la portada', pg.locator('.jue').count() == 16)
     juego = lambda t: pg.locator('.jue', has=pg.get_by_text(t, exact=True)).click()
     premios = 0
     def premio(boton='#prCasa'):
@@ -416,6 +417,75 @@ with sync_playwright() as pw:
             pg.set_viewport_size({'width': w, 'height': h})
             for nom, js, bot in [('cocina', "abreCocina(); KC.a = AMIGOS[0]; KC.fase = 'cocina'", '[0, 1, 2, 3, 4].map(utilC).concat([0, 1, 2].map(salsaC), DESPENSA.map((_, i) => rejaC(i)))'), ('pelu', "abrePelu(); PE.a = AMIGOS[2]; PE.l = creaPelo(PE.a); PE.t0 = 0; PE.u = 5; PE.fase = 'pelu'", 'UTIL_P.map((_, i) => utilP(i)).concat(TINTES.map((_, i) => tinteP(i)))'), ('viaje', "abreViaje(); V.a = AMIGOS[1]; V.fase = 'coche'", '[0, 1, 2].map(i => cartaV(i, 3)).concat([0, 1, 2, 3].map(i => cartaV(i, 4)), [0, 1, 2, 3, 4, 5].map(cosaV), [0, 1, 2].map(i => opB(i)))')]:
                 pg.evaluate(js + '; 0'); pg.wait_for_timeout(350); r = pg.evaluate("q => eval(q).filter(b => b.x - b.w / 2 < AX.l - .5 || b.x + b.w / 2 > AX.r + .5 || b.y - (b.h || b.w) / 2 < AX.T - .5 || b.y + (b.h || b.w) / 2 > AX.b + .5).map(b => [b.x, b.y])", bot); ok(f'{nom} cabe en {w}×{h} {r[:2]}', not r); foto(f'n-{w}-{nom}')
+        pg.evaluate("ir('inicio'); 0"); pg.set_viewport_size({'width': 390, 'height': 844})
+    if PARTE in ('', '11', '11a', '11b', '11c', '11d'):
+        # El gran baño de Mel y Lana, jugado entero con el dedo (en tres trozos, cada uno sigue donde acaba el otro; 11d: tamaños)
+        ids = pg.evaluate('PM.map(p => p.id)'); c1, c2 = ids.index('bate'), ids.index('pelos'); print('Mel y Lana')
+        def pos(q): return pg.evaluate("q => { const r = eval(q); if (!r) return null; const b = lienzoA.getBoundingClientRect(); return [b.left + b.width / 2 + r[0] * AX.k, b.top + b.height / 2 + r[1] * AX.k]; }", q)
+        def va(q, n=2):
+            p_ = pos(q)
+            if p_: pg.mouse.move(*p_, steps=n)
+            return p_
+        def toca(q):
+            if va(q, 1): pg.mouse.down(); pg.mouse.up()
+        def sigue(i): return pg.evaluate('i => ML.i === i && !ML.s.listo', i)
+        PI = 'PM[ML.i].pista && !C_.ocupado && PM[ML.i].pista(ML.s)'
+        def juega(i, k):
+            toque = None
+            if k == 'juguetes':
+                pg.evaluate('ML.s.j[0].i; 0'); va('bandejaM(0)'); pg.mouse.down(); va('[mML()[OTRA[ML.s.j[0].q]], mML().y - 16]', 5); pg.mouse.up(); ok('el juguete que no es de ella vuelve', not pg.evaluate('!!ML.s.j[0].ya'))
+                for j in range(6): va(f'bandejaM({j})'); pg.mouse.down(); va(f'[mML()[ML.s.j[{j}].q], mML().y - 16]', 5); pg.mouse.up()
+            elif k == 'letras':
+                pg.wait_for_function('ML.s.b.length', timeout=9000); toca('(b => b && [b.x, b.y])(ML.s.b.find(b => b.l !== ML.s.w[ML.s.i]))'); ok('otra letra no vale', pg.evaluate('ML.s.i') == 0); toque = '(b => b && [b.x, b.y])(ML.s.b.find(b => b.l === ML.s.w[ML.s.i]))'
+            elif k == 'disco': toca("[mML()[OTRA[ML.s.o[0]]], mML().y - 30]"); ok('a la otra perrita no', not pg.evaluate('ML.s.v || ML.s.n')); toque = PI
+            elif k == 'reparte': toque = '!ML.s.v && [mML()[ML.s.n.mel < 3 ? "mel" : "lana"], mML().y - 3]'
+            elif k in ('manguera', 'moja', 'nube', 'ventilador'):
+                va(PI); pg.mouse.down()
+                for _ in range(400):
+                    if not sigue(i): break
+                    va(PI, 3); pg.wait_for_timeout(50)
+                pg.mouse.up()
+            elif k == 'bate':
+                va('(c => [c[0] + 15, c[1]])(cuboM())'); pg.mouse.down()
+                for g in range(400):
+                    if not sigue(i): break
+                    va(f'(c => [c[0] + 15 * Math.cos({g} * .5), c[1] + 15 * Math.sin({g} * .5)])(cuboM())', 1)
+                pg.mouse.up()
+            elif k == 'esponjas':
+                for _ in range(260):
+                    if not sigue(i): break
+                    p_ = pos(PI)
+                    if not p_: pg.wait_for_timeout(50); continue
+                    pg.mouse.move(*p_); pg.mouse.down()
+                    for dx in (12, -12, 12, -12, 0): pg.mouse.move(p_[0] + dx, p_[1])
+                    pg.mouse.up()
+            elif k == 'pelos':
+                for _ in range(40):
+                    if not sigue(i): break
+                    va(PI, 1); pg.mouse.down(); va(PI, 3); pg.mouse.up()
+            elif k == 'peina':
+                for _ in range(30):
+                    if not sigue(i): break
+                    va('[0, -24]', 1); pg.mouse.down(); va('[0, 24]', 8); pg.mouse.up()
+            else: toque = PI
+            if toque:
+                for _ in range(260):
+                    if not sigue(i): break
+                    toca(toque); pg.wait_for_timeout(60)
+        t = {'': [0, len(ids)], '11': [0, len(ids)], '11a': [0, c1], '11b': [c1, c2], '11c': [c2, len(ids)], '11d': [0, 0]}[PARTE]
+        if t[1]:
+            pg.evaluate(f"poner('pin_ml', {t[0]}); ir('inicio')"); juego('Mel y Lana'); pg.wait_for_function("donde === 'mlbano' && AX.t > .1"); ok('sigue por donde iba', pg.evaluate('ML.i') == t[0])
+        for i in range(*t):
+            pg.wait_for_function('i => ML.i === i && !ML.s.listo && !C_.ocupado', arg=i, timeout=12000); pg.wait_for_timeout(120); k = ids[i]; juega(i, k); pg.wait_for_function('i => ML.i !== i || ML.s.listo', arg=i, timeout=9000); pg.wait_for_timeout(900); foto(f'ml-{i:02d}-{k}'); ok(f'{i + 1}. {k}', True)
+            if k == 'visteL': ok('cada una con su adorno', pg.evaluate("ML.ropa.mel === 'flor' && ML.ropa.lana === 'gorra'"))
+        if t[1] == len(ids): premio('#prOtra'); pg.wait_for_function('ML.i === 0'); ok('y vuelve a empezar', pg.evaluate("+leer('pin_ml', '9')") == 0)
+        elif t[1]: pg.wait_for_function('i => ML.i === i', arg=t[1], timeout=9000); pg.click('#mlbano .vuelve'); pg.wait_for_function("donde === 'inicio'"); ok('se acuerda de por dónde va', pg.evaluate("+leer('pin_ml', '0')") == t[1])
+        for w, h in ([(320, 568), (844, 390), (800, 1280), (1280, 800)] if PARTE in ('', '11', '11d') else []):
+            pg.set_viewport_size({'width': w, 'height': h}); pg.evaluate("abreML(); 0"); pg.wait_for_timeout(250); mal = []
+            for i, k in enumerate(ids):
+                pg.evaluate(f'pasoM({i}); 0'); pg.wait_for_timeout(110); foto(f'ml{w}-{k}')
+                if pg.evaluate("(() => { const q = PM[ML.i].pista && PM[ML.i].pista(ML.s); return q && (q[0] < AX.l + 3 || q[0] > AX.r - 3 || q[1] < AX.T + 3 || q[1] > AX.b - 3); })()"): mal.append(k)
+            ok(f'{w}×{h}: todo a mano {mal}', not mal)
         pg.evaluate("ir('inicio'); 0"); pg.set_viewport_size({'width': 390, 'height': 844})
     if PARTE in ('', '8'):
         print('Cloe animada: tamaños')

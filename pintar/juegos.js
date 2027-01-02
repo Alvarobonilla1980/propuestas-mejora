@@ -350,6 +350,7 @@ const aSvgSaltos = () => HEAD(100, 100, 4) + r(4, 74, 52, 20, 9, '#5cc85a') + r(
 const MENU = [
   ['Pintar', '#ffd94a', LIBRE.replace('viewBox="0 0 900 1100" width="900" height="1100"', 'viewBox="80 380 740 560"'), () => { ir('dibujos'); plop(); di('¿Qué quieres pintar?'); }], ['Puzles', '#8fd3ff', HEAD(100, 100, 4.5) + COSAS.pieza + '</g></svg>', () => { plop(); abrePuzles(); }],
   ['Cloe', '#7cc7e8', 'cloe/m-cloe.webp', () => abreCloes()], ['Cloe animada', '#ffb98a', HEAD(100, 100, 4) + '</g></svg>', () => abreAnimada()],   // su dibujo lo pone cloejuegos.js; los de Cocina, Peluquería y De viaje, viaje.js
+  ['Mel y Lana', '#a9e6ff', HEAD(100, 100, 4) + '</g></svg>', () => abreML()],   // su gran baño; su dibujo, al final de melylana.js
   ['Cocina', '#ffd08a', HEAD(100, 100, 4) + '</g></svg>', () => abreCocina()], ['Peluquería', '#d5bcff', HEAD(100, 100, 4) + '</g></svg>', () => abrePelu()], ['De viaje', '#8fdcb5', HEAD(100, 100, 4) + '</g></svg>', () => abreViaje()],
   ['Parejas', '#ff9ec7', HEAD(100, 100, 3.5) + giro(r(12, 20, 40, 58, 7, '#fff') + `<g transform="translate(16 32) scale(.32)" stroke-width="11">${PEGATINAS.corazon}</g>`, -12, 32, 50) + giro(r(48, 22, 40, 58, 7, '#fff') + `<g transform="translate(52 34) scale(.32)" stroke-width="11">${PEGATINAS.corazon}</g>`, 12, 68, 50) + '</g></svg>', abreParejas],
   ['Letras', '#7be0b0', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -50 370 240">${glifo('A', '#e8283c')}${glifo('B', '#2a62e8', 116)}${glifo('C', '#ff8a2b', 232)}</svg>`, abreLetras],
