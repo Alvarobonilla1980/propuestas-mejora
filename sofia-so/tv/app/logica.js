@@ -184,6 +184,7 @@ function entiende(frase) {
   if ((m = es(/^(quita|apaga|desactiva|pon|enciende|activa)(?: la)? (?:ia|inteligencia(?: artificial)?)$/))) return ['ponIA', { si: /^(?:pon|enciende|activa)/.test(m[1]) }];
   if ((m = es(/^(?:pregunta(?:le)?|preguntar)(?: a la (?:ia|inteligencia(?: artificial)?))?(?: que)? (.+)$/))) return ['ia', { texto: original(frase, t, m[1]) }];
 
+  if (es(/^(?!(?:que|como|por que|busca|apunta|anota)\b).*\b(?:salva ?pantallas?|protector de (?:la )?pantalla)\b/)) return ['salva', { si: !/\b(?:no|ya no|quita\w*|apaga\w*|desactiva\w*|elimina\w*|sin|fuera)\b/.test(t) }];
   if (es(/\b(?:abre|abrete|abras|arranca|arranques|inicia|inicies|pon|ponte|pongas|sal|salgas|enciende|enciendete)\b.*\b(?:al|cuando|cada vez que) (?:se )?(?:enc(?:ender|iend)\w*|arran\w+)|^(?:arranque|inicio) automatico/)) return ['arranque', { si: !/^(?:no|ya no|quita)\b/.test(t) }];
   if (es(/^(?:ver |abre )?(?:las |tus )?opciones(?: de sofia)?$/)) return ['opciones', {}];
   if (es(/que (?:apps|aplicaciones|programas)|^(?:mis |abre (?:las |mis )?|ver (?:las |mis )?)?(?:apps|aplicaciones)$/)) return ['apps', {}];

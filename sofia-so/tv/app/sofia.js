@@ -103,7 +103,7 @@ function ponNina(si) {
   di(!si ? 'Vale, hablo con la voz de la tele.' : n.red === 1 || n.red === -1 || n.estado === 3 || n.estado === 2 ? '¡Hola! Esta es mi voz. ¿Te gusta?' : n.estado === 5 ? 'Esta tele no puede con mi voz nueva.' : 'Estoy trayendo mi voz nueva. Te aviso cuando la tenga.');
 }
 function opciones() {
-  tarjeta('opciones', 'Opciones', [['Abrirme al encender la tele.', TXT_ARR[A.arranque(-1)]], ['Mi voz de niña:', txtNina() + '.'], 'La tele pide un permiso llamado «Mostrar sobre otras apps». Si te lo pido, busca SOFÍA en la lista y actívalo. Luego vuelve con Atrás.', 'Se quita aquí mismo cuando quieras.']); ponBotones();
+  tarjeta('opciones', 'Opciones', [['Abrirme al encender la tele.', TXT_ARR[A.arranque(-1)]], ['Mi voz de niña:', txtNina() + '.'], ['Salvapantallas:', lee('salva', false) ? 'puesto.' : 'quitado mientras estoy yo.'], 'La tele pide un permiso llamado «Mostrar sobre otras apps». Si te lo pido, busca SOFÍA en la lista y actívalo. Luego vuelve con Atrás.', 'Lo de abrirme al encender se quita aquí mismo.']); ponBotones();
 }
 function ponArranque(si) {
   const r = A.arranque(si ? 1 : 0); E.esperaArr = r === 2; opciones();
@@ -127,7 +127,7 @@ function mira() {
     di(ya.map(x => t - x.t > 90000 ? 'El aviso de las ' + reloj(new Date(x.t).getHours(), new Date(x.t).getMinutes()) + (x.x ? ', ' + x.x : '') + ', ya ha pasado.' : x.x ? 'Aviso: ' + x.x + '.' : '¡Ya es la hora! Se ha cumplido el aviso.').join(' '));
   }
   const s = avisos.slice(0, 3).map(x => { const q = Math.max(0, Math.ceil((x.t - t) / 1000)), h = Math.floor(q / 3600); return '⏰ ' + (h ? h + ':' : '') + dos(Math.floor(q % 3600 / 60)) + ':' + dos(q % 60) + ' ' + x.x; });
-  if (!!avisos.length !== E.despierta) A.despierta(E.despierta = !!avisos.length);   // con un aviso puesto, la tele no se duerme
+  const d = !!avisos.length || !lee('salva', false); if (d !== E.despierta) A.despierta(E.despierta = d);   // con SOFÍA delante no sale el salvapantallas, salvo que se pida; con un aviso puesto, nunca
   if (s.join() !== E.av) { E.av = s.join(); $('avisos').textContent = ''; s.forEach(x => { const e = document.createElement('span'); e.textContent = x; $('avisos').appendChild(e); }); }
 }
 
@@ -244,6 +244,7 @@ const HAZ = {
   resumen() { aPanel(true); di(resumen()); },
   opciones() { opciones(); di('Estas son mis opciones.'); },
   arranque(d) { ponArranque(d.si); },
+  salva(d) { guarda('salva', d.si); mira(); if (E.tarjeta === 'opciones') opciones(); di(d.si ? 'Vale. El salvapantallas saldrá cuando la tele quiera.' : 'Hecho. Mientras esté yo en la pantalla, no saldrá el salvapantallas.'); },
   voz(d) { ponNina(d.si === undefined ? nina(-1).quiere === false : d.si); },
   traje(d) {
     const l = Object.keys(ROPA); let k = d.quita ? '' : d.texto ? cualTraje(d.texto) : l[(l.indexOf(puesto) + 1) % l.length];
