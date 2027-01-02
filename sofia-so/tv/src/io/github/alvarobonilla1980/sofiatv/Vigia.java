@@ -55,7 +55,7 @@ public class Vigia extends Service {
             NotificationManager.class.getMethod("createNotificationChannel", k).invoke(getSystemService(NOTIFICATION_SERVICE), canal);
             b = Notification.Builder.class.getConstructor(Context.class, String.class).newInstance(this, "vigia");
         } catch (Exception e) { }
-        return b.setSmallIcon(getApplicationInfo().icon).setContentTitle("SOFIA se abrirá al encender la tele").setPriority(Notification.PRIORITY_MIN).build();
+        return b.setSmallIcon(getApplicationInfo().icon).setContentTitle("SOFÍA se abrirá al encender la tele").setPriority(Notification.PRIORITY_MIN).build();
     }
 
     /** Al arrancar la tele del todo, o después de actualizar SOFIA (entonces no la abre). */

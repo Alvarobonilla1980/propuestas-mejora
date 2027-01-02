@@ -1,4 +1,4 @@
-# SOFIA para la tele (Android TV / Google TV)
+# SOFÍA para la tele (Android TV / Google TV)
 
 App que se maneja con el micrófono del mando. No es un sistema operativo: va encima de Android TV. Lo que se dice lo entiende el
 servicio de voz de la tele, normalmente el de Google.
@@ -13,6 +13,7 @@ servicio de voz de la tele, normalmente el de Google.
 - **Saltos y Parejas, del Juego Sofía** (`juego/`, `Juego.java`; «abre el Juego Sofía» o botón Jugar, que dan a elegir; «abre Parejas» o «abre Saltos» entran directos; para añadir otro juego, `DE_TELE` en `tele.js`): `juego/prepara.py` copia de `pintar/` lo justo al hacer el APK (con solo las frases de voz que usa) y `juego/tele.js`, encima, pone el mando.
   `pintar/` no se toca. Si cambian allí, hay que volver a hacer el APK. Sin internet. El premio no lleva al árbol, que es de arrastrar con el dedo.
 - **SOFIA es la protagonista**: en el centro y en grande, con cara (`#cara`). Abre más los ojos al escuchar, mira hacia arriba con bolitas dando vueltas al pensar y mueve la boca al hablar; todo es CSS según la clase de `#bola`. Lo que dice sale debajo a trozos y se enciende palabra a palabra (`subtitula()`, `ilumina()`): Android avisa de por qué letra va la voz (`va`) y, si la voz no avisa, se calcula. Si hay una tarjeta grande, SOFIA se desliza a la izquierda (`verPanel()`).
+- **Presentación al abrir** (`app/intro.js`, 5 segundos): aparece dormida, abre los ojos, salen las letras del logo y saluda. Cualquier botón la quita. El icono y el cartel salen de `../marca` (`marca.py fotos` y `dibuja.py`).
 - **Panel de inicio** (`app/panel.js`): a los lados de SOFIA. Un cielo dibujado según la hora, la salida y puesta del sol, la fase de la luna y el tiempo de verdad (nubes, lluvia, nieve, tormenta), con un pueblo que enciende las luces de noche; y tarjetas de horas, días, sol, viento y una que va cambiando (fiestas, luna, notas, efemérides).
   Se quita cuando sale una tarjeta y vuelve solo a los 30 segundos (`aPanel()`, `E.vuelta`). «¿Qué tal el día?» lo resume en voz alta. La previsión se pide cada media hora a Open-Meteo y las efemérides una vez al día a Wikipedia, filtradas con `BONITO` y `FEO` porque puede haber niños. El cielo se repinta cada cinco minutos; el movimiento es CSS.
 - **Voz de Marta** (`Nina.java`, `worker/sofia-ia.js` ruta `/voz`): la que eligió Álvaro. Va por internet con Speko (Azure, es-ES), de pago con saldo; se pide más despacio y la app le sube el tono (`AGUDA`). Lo que se va a decir en voz alta sale de la tele hacia Cloudflare, Speko y Azure. Cada frase se guarda en la tele y no se vuelve a pagar. Tope: 8.000 letras al día en total. La clave de Speko es el secreto `SPEKO` del Worker, nunca en el repositorio. Sin internet, saldo o clave, habla la de reserva:

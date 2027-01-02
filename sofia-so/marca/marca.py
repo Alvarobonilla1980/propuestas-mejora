@@ -5,7 +5,7 @@ A = os.path.dirname(os.path.abspath(__file__)); U = 'file://' + A + '/marca.html
 with sync_playwright() as p:
     b = p.chromium.launch(**({'executable_path': '/opt/pw-browsers/chromium'} if os.path.exists('/opt/pw-browsers/chromium') else {}))
     if sys.argv[1:2] != ['video']:
-        for n, w, h, e, t in (('logo', 828, 292, 2, 1), ('logoclaro', 828, 292, 2, 1), ('icono', 512, 512, 2, 0), ('tarjeta', 1200, 675, 2, 0), ('tarjetaoscura', 1200, 675, 2, 0)):
+        for n, w, h, e, t in (('logo', 828, 292, 2, 1), ('logoclaro', 828, 292, 2, 1), ('icono', 512, 512, 2, 0), ('frente', 512, 512, 1, 1), ('cartel', 640, 360, 1, 0), ('tarjeta', 1200, 675, 2, 0), ('tarjetaoscura', 1200, 675, 2, 0)):
             g = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=e); g.goto(U + n); g.evaluate('document.fonts.ready'); g.screenshot(path=n + '.png', omit_background=bool(t))
             if n in ('logo', 'logoclaro', 'icono'): open(n + '.svg', 'w').write(g.evaluate("document.querySelector('svg').outerHTML.replace('width=\"100%\" ','')"))
             g.close()

@@ -93,7 +93,11 @@ with sync_playwright() as p:
         else: return r.fulfill(status=404)
         r.fulfill(json=d, headers={'access-control-allow-origin': '*'})
     c.route(re.compile('^https://'), red)
-    U = 'file://' + os.path.realpath(APP) + '/index.html'; g.goto(U)
+    U = 'file://' + os.path.realpath(APP) + '/index.html'; g.goto(U); dicho = lambda: g.evaluate("H.some(x=>x.startsWith('di ')&&x.includes('Pulsa OK'))")
+    ve('se presenta al abrir', g.is_visible('#intro') and not g.is_visible('#botones') and not dicho()); g.wait_for_timeout(3700); ve('saluda en la presentación', g.is_visible('#intro') and dicho(), g.evaluate('H'))
+    if cap: g.screenshot(path=f'{cap}/tv0_presentacion.png')
+    g.wait_for_selector('#intro', state='detached', timeout=5000); ve('la presentación se quita sola', g.is_visible('#botones') and not g.evaluate("document.body.classList.contains('intro')"))
+    z = c.new_page(); z.goto(U); z.wait_for_timeout(300); z.evaluate("llega({tecla:'ok'})"); z.wait_for_timeout(2000); ve('OK salta la presentación y escucha', z.query_selector('#intro') is None and z.evaluate("H.includes('escucha 1')&&!H.some(x=>x.startsWith('di '))"), z.evaluate('H')); z.close()
     H = lambda: g.evaluate('H.splice(0)'); M = lambda **d: g.evaluate('d=>llega(d)', d); fin = lambda: g.evaluate('llega({fin:ID})')
     dice = lambda: g.inner_text('#dice')
     if True:   # fluidez: con la bola en marcha, el JavaScript no dibuja nada
@@ -154,7 +158,7 @@ with sync_playwright() as p:
     ve('panel cabe', g.evaluate("document.documentElement.scrollHeight<=540&&$('panel').scrollHeight<=$('panel').clientHeight+1&&[...document.querySelectorAll('.vid,button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=40&&r.right<=920&&r.bottom<=522})"))
     g.evaluate("window.CI=0;{const d=pintaCielo;pintaCielo=(...a)=>{CI++;return d(...a)}};0"); [g.evaluate('pintaPanel()') for _ in range(3)]; ve('el cielo no se repinta sin motivo', g.evaluate('CI') <= 1)
     habla('¿Qué tal el día?'); x = '|'.join(H()); ve('resumen', 'En Valencia hay 14 grados' in x and g.evaluate('P.ve'), x); fin(); M(tecla='ok'); ve('OK escucha sin quitar el panel', g.evaluate('P.ve') and 'escucha' in '|'.join(H())); g.evaluate('atras()'); habla('ayuda'); ve('atrás quita la tarjeta', not g.evaluate('P.ve') and g.evaluate('atras()') is True and g.evaluate('P.ve')); ve('y desde el panel sale', g.evaluate('atras()') is False)
-    M(tecla='ok'); g.wait_for_timeout(700); ve('mientras escucha no vuelve al reposo', g.evaluate("$('dice').className") != 'reposo'); g.evaluate('atras()'); g.reload(); g.wait_for_timeout(300); ve('al abrir, el panel', g.evaluate('P.ve') and g.inner_text('#pGrados') == '14°')
+    M(tecla='ok'); g.wait_for_timeout(700); ve('mientras escucha no vuelve al reposo', g.evaluate("$('dice').className") != 'reposo'); g.evaluate('atras()'); g.reload(); g.wait_for_timeout(300); ve('al abrir, el panel', g.is_visible('#intro') and g.evaluate('P.ve') and g.text_content('#pGrados') == '14°'); g.wait_for_selector('#intro', state='detached', timeout=8000); ve('tras la presentación, el panel a la vista', g.is_visible('#pGrados')); foto('tv0_despues')
     # El armario y la voz de niña
     g.evaluate("localStorage.removeItem('sofia_traje');viste()"); habla('disfrázate de pirata'); ve('pirata', g.evaluate('puesto') == 'pirata' and 'pirata' in '|'.join(H()) and g.evaluate("$('ropa').children.length") > 2); habla('ponte las gafas de sol'); ve('gafas', g.evaluate('puesto') == 'sol'); habla('quítate el disfraz'); ve('sin disfraz', g.evaluate('puesto') == '' and not g.evaluate("$('ropa').children.length"))
     habla('cámbiate de ropa'); ve('otro', g.evaluate('puesto') == 'corona'); habla('disfrázate de tostadora'); ve('no lo tiene', 'armario' in '|'.join(H()) and g.evaluate('puesto') == 'corona'); g.evaluate("guarda('traje',{k:'gato',d:'ayer'});viste()"); ve('lo de ayer no vale', g.evaluate('puesto') != 'gato'); fin()

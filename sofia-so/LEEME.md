@@ -1,4 +1,4 @@
-# SOFIA · Sistema Operativo Free de IA
+# SOFÍA · Sistema Operativo Flexible de Inteligencia Artificial
 
 Un sistema operativo que va en un **pendrive**, arranca en cualquier PC y se maneja **hablando**. La inteligencia artificial, el oído y la voz van dentro: funciona **sin internet** y nada de lo que se dice sale del ordenador. No toca el disco del PC.
 

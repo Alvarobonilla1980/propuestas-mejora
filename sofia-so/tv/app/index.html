@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><title>SOFIA</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><title>SOFÍA</title>
 <meta http-equiv="Content-Security-Policy" content="connect-src https://es.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://sofia-ia.cumple-sofia.workers.dev; img-src https://*.wikimedia.org"><meta name="viewport" content="width=device-width">
 <style>
 /* Una tele mide 960×540 puntos. Márgenes del 5 %: algunas recortan los bordes. */
@@ -46,12 +46,16 @@ body.panel #hora{display:none}#pIzq,#pDer{display:none;min-width:0;flex-directio
 #pFila{display:flex;align-items:center;gap:1vw;padding:.5vw 1.1vw}#pSol{width:16vw!important;height:6.8vw!important;flex:none}#pFila>div{font-size:1.5vw;line-height:1.7}#pFila>div span{display:block}
 
 [hidden]{display:none!important}
+/* La presentación al abrir (intro.js). Mientras está, lo de detrás no se dibuja. */
+#intro{position:fixed;left:0;top:0;width:100%;height:100%;z-index:50;background:#1b1140;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}body.intro>:not(#intro){visibility:hidden!important}
+#intro>div{position:relative;width:58vw;height:20.5vw}#intro div div,#intro svg{overflow:visible;position:absolute;left:0;top:0;will-change:transform}#intro p{margin:3.6vw 0 0;font-size:3.1vw;line-height:1.25;font-weight:500}#intro p b{color:#ff8cc6}#intro p+p{margin-top:1.5vw;font-size:2.2vw;font-weight:400}
 </style>
 <div class="cielo"><canvas id="cielo" width="960" height="540"></canvas><canvas id="nubes" width="1920" height="300"></canvas><canvas id="cae" width="960" height="1080" hidden></canvas><div id="rayo" hidden></div><div id="sombra"></div></div>
-<header><b>SOFIA</b><span id="hora"></span></header>
+<header><b>SOFÍA</b><span id="hora"></span></header>
 <main id="panel"><div id="pIzq"><div id="pHola"></div><div id="pHora"></div><div id="pFecha"></div><div id="pAhora"><span id="pIcono"></span><span id="pGrados"></span></div><b id="pCielo"></b><span id="pConsejo"></span><div id="pMas"></div><div id="pCarta" class="vid"><span id="pcI"></span><div><b id="pcT"></b><p id="pcX"></p></div></div></div>
 <div id="centro"><div id="bola"><i class="onda"></i><i class="onda"></i><div id="giran"><i></i><i></i><i></i></div><div id="pulso"><div id="salto"><canvas width="480" height="480" id="c0"></canvas><canvas width="480" height="480" id="c1"></canvas><canvas width="480" height="480" id="c2"></canvas><canvas width="480" height="480" id="c3"></canvas><canvas width="480" height="480" id="c4"></canvas><div id="cara"><i class="ojo"></i><i class="ojo"></i><i id="boca"></i></div><svg id="ropa" viewBox="0 0 720 720"></svg></div></div></div><div id="oido"></div><div id="dice"></div></div>
 <div id="pDer"><div class="vid"><canvas id="pHoras" width="560" height="224"></canvas></div><div id="pDias" class="vid"></div><div id="pFila" class="vid"><canvas id="pSol" width="400" height="170"></canvas><div><span id="pOrto"></span><span id="pOcaso"></span></div></div></div><section id="tarjeta" hidden></section></main>
+<div id="intro" hidden><div></div><p><b>S</b>istema <b>O</b>perativo <b>F</b>lexible<br>de <b>I</b>nteligencia <b>A</b>rtificial</p><p>Háblale. Ella se encarga.</p></div>
 <div id="avisos"></div><footer id="botones"></footer>
 <script src="logica.js"></script><script src="internet.js"></script><script src="panel.js"></script><script src="disfraz.js"></script>
-<script src="sofia.js"></script></html>
+<script src="intro.js"></script><script src="sofia.js"></script></html>

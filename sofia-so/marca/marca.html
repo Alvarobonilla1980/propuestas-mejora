@@ -36,6 +36,8 @@ const M = document.getElementById('m'), pon = (c, h) => { M.className = c; M.inn
 const HAZ = {
   logo: () => pon('', svg('100%', CAJA, logo('a', TINTA))), logoclaro: () => pon('', svg('100%', CAJA, logo('a', '#fff'))),
   icono: () => pon('', svg('100%', '0 0 512 512', `<rect width="512" height="512" fill="${TINTA}"/><g transform="translate(256 256) scale(1.72)">${ella('i')}</g>`)),
+  frente: () => pon('', svg('100%', '0 0 512 512', `<g transform="translate(256 256) scale(1.3)">${ella('i')}</g>`)),
+  cartel: () => pon('oscuro', svg('78vw', CAJA, logo('a', '#fff'))),
   tarjeta: () => pon('claro', svg('47vw', CAJA, logo('a', TINTA)) + `<p class="n" style="font-size:3.5vw;margin-top:3.4vw">${NOMBRE}</p><p class="l" style="font-size:2.3vw;margin-top:1.7vw">${LEMA}</p>`),
   tarjetaoscura: () => { HAZ.tarjeta(); M.className = 'oscuro'; M.querySelector('svg').innerHTML = logo('a', '#fff'); },
   /** Fotograma del vídeo. v = volumen de la voz en ese momento (0 a 1). */

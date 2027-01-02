@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""SOFIA: Sistema Operativo Free de IA. Pantalla, acciones y conversación."""
+"""SOFIA: Sistema Operativo Flexible de Inteligencia Artificial. Pantalla, acciones y conversación."""
 import datetime, glob, json, os, queue, re, subprocess, sys, threading, time, urllib.parse
 import gi
 gi.require_version('Gtk', '3.0'); gi.require_version('WebKit2', '4.1')

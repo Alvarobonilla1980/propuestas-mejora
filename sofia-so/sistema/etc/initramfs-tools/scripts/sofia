@@ -1,7 +1,7 @@
 # Arranque de SOFIA: busca el pendrive y monta el sistema en memoria. No toca los discos del PC.
 mountroot()
 {
-	printf '\033[2J\033[H\n\n   S O F I A\n\n   Sistema Operativo Free de IA\n\n   Arrancando...\n' > /dev/console
+	printf '\033[2J\033[H\n\n   S O F I A\n\n   Sistema Operativo Flexible de Inteligencia Artificial\n\n   Arrancando...\n' > /dev/console
 	for m in loop squashfs overlay vfat nls_cp437 nls_iso8859_1 nls_utf8 usb-storage uas ext4; do modprobe -q "$m"; done
 	mkdir -p /pen /base /ram
 	n=0

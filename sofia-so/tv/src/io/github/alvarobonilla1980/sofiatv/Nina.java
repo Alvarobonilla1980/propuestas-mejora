@@ -96,7 +96,7 @@ class Nina {
         }
         return l;
     }
-    static final String[][] SUENA = { { "SOFIA", "Sofía" }, { "YouTube", "yutube" }, { "Netflix", "Nétflix" }, { "Spotify", "Espótifai" }, { "Disney", "Disni" }, { "Prime Video", "Praim Vídeo" }, { "Wi-?Fi", "wifi" }, { "km/h", "kilómetros por hora" }, { "°", " grados" }, { "IA", "i a" } };
+    static final String[][] SUENA = { { "SOFIA", "Sofía" }, { "SOFÍA", "Sofía" }, { "YouTube", "yutube" }, { "Netflix", "Nétflix" }, { "Spotify", "Espótifai" }, { "Disney", "Disni" }, { "Prime Video", "Praim Vídeo" }, { "Wi-?Fi", "wifi" }, { "km/h", "kilómetros por hora" }, { "°", " grados" }, { "IA", "i a" } };
     /** Como se escribe para que lo diga bien. */
     static String suena(String t) { for (String[] s : SUENA) t = t.replaceAll("(?<![\\p{L}])" + s[0] + "(?![\\p{L}])", s[1]); t = t.replaceAll("[«»\"()\\[\\]*_]", "").replace("…", ".").trim(); return t.matches(".*[.?!,;:]$") ? t : t + "."; }
 
@@ -141,7 +141,7 @@ class Nina {
         return r;
     }
     /** Como se escribe para Marta, que ya sabe decir los nombres en inglés. */
-    static String claro(String t) { return t.replaceAll("(?<!\\p{L})SOFIA(?!\\p{L})", "Sofía").replaceAll("[«»\"\\[\\]*_]", "").replaceAll("\\s+", " ").trim(); }
+    static String claro(String t) { return t.replaceAll("(?<!\\p{L})SOF[IÍ]A(?!\\p{L})", "Sofía").replaceAll("[«»\"\\[\\]*_]", "").replaceAll("\\s+", " ").trim(); }
     /** Lo que hace falta justo cuando no hay internet: se pide una vez, con calma, y se queda guardado. */
     void prepara(final String[] l) {
         baja.execute(new Runnable() { public void run() { for (String t : l) for (int[] x : parte(t)) { if (cerrada || !quiere() || !hayMarta()) return; String s = claro(t.substring(x[0], x[1])); File f = fichero(marta, s); if (f.exists()) continue; byte[] b = pide(s); if (b == null) return; guarda(f, b, 400); } } });

@@ -39,9 +39,9 @@ public class Principal extends Activity {
         try { web = new WebView(this); }
         catch (RuntimeException e) {   // hay teles sin navegador interno
             TextView t = new TextView(this); t.setTextSize(28); t.setGravity(Gravity.CENTER); t.setTextColor(Color.WHITE);
-            t.setText("Esta tele no tiene el navegador interno de Android.\nActualiza «Android System WebView» en Play Store y vuelve a abrir SOFIA."); setContentView(t); return;
+            t.setText("Esta tele no tiene el navegador interno de Android.\nActualiza «Android System WebView» en Play Store y vuelve a abrir SOFÍA."); setContentView(t); return;
         }
-        web.setBackgroundColor(Color.rgb(7, 5, 15)); web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setBackgroundColor(Color.rgb(27, 17, 64)); web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setTextZoom(100); s.setAllowContentAccess(false);
         web.addJavascriptInterface(new Puente(), "AppSofia");
         web.setWebViewClient(new WebViewClient() {
@@ -195,7 +195,7 @@ public class Principal extends Activity {
         e.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             public boolean onEditorAction(TextView v, int a, KeyEvent k) { if (k != null && k.getAction() != KeyEvent.ACTION_DOWN) return true; vale.run(); return true; }
         });
-        hoja = new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Escribe a SOFIA").setView(e)
+        hoja = new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Escribe a SOFÍA").setView(e)
             .setPositiveButton("Vale", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { vale.run(); } }).setNegativeButton("Cancelar", null).create();
         hoja.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE); hoja.show(); e.requestFocus();
     }
