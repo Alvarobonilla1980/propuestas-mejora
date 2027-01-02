@@ -55,6 +55,15 @@ public class PrincipalTest {
         Principal.Puente p = a.new Puente(); assertTrue(p.apps(), p.apps().contains("com.netflix.ninja")); assertTrue(p.abre("com.netflix.ninja")); assertEquals("com.netflix.ninja", shadowOf(a).getNextStartedActivity().getComponent().getPackageName()); assertFalse(p.abre("no.existe"));
         assertTrue(p.youtube("música de Estopa")); assertTrue(shadowOf(a).getNextStartedActivity().getDataString().endsWith("search_query=m%C3%BAsica%20de%20Estopa")); assertTrue(p.ajustes()); assertTrue(p.tele());
     }
+    @Test public void abreElJuego() { assertTrue(a.new Puente().juego()); assertEquals(Juego.class.getName(), shadowOf(a).getNextStartedActivity().getComponent().getClassName()); }
+    @Test public void juego() {
+        ActivityController<Juego> k = Robolectric.buildActivity(Juego.class).setup(); Juego j = k.get(); espera(); ShadowWebView w = shadowOf(j.web);
+        assertEquals(Juego.CASA + "index.html", w.getLastLoadedUrl());
+        assertEquals(404, j.archivo(android.net.Uri.parse("https://otra.web/x.js")).getStatusCode()); assertEquals(404, j.archivo(android.net.Uri.parse(Juego.CASA + "../app/index.html")).getStatusCode()); assertNull(j.archivo(android.net.Uri.parse("data:image/png,x")));
+        j.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)); assertTrue(w.getLastEvaluatedJavascript().contains("mando('ok',true)")); j.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER)); assertTrue(w.getLastEvaluatedJavascript().contains("mando('ok',false)"));
+        j.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK)); w.getLastEvaluatedJavascriptCallback().onReceiveValue("true"); assertFalse(j.isFinishing()); w.getLastEvaluatedJavascriptCallback().onReceiveValue("false"); assertTrue(j.isFinishing());
+        k.pause().stop().destroy(); espera(); assertNull(j.web);
+    }
     @Test public void volumen() { Principal.Puente p = a.new Puente(); assertEquals(0, p.volumen(0)); int v = p.volumen(50); assertTrue("" + v, v > 40 && v < 60); assertEquals(v, p.volumen(-1)); }
     @Test public void datos() throws Exception { org.json.JSONObject o = new org.json.JSONObject(a.new Puente().datos()); assertEquals("14", o.getString("android")); assertEquals("voz.mentira", o.getJSONArray("servicios").getString(0)); }
     @Test public void hablar() { a.new Puente().di("Hola", 7); espera(); ShadowTextToSpeech v = shadowOf(a.voz); v.getOnInitListener().onInit(0); espera(); a.new Puente().calla(); espera(); }

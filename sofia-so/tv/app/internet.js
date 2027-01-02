@@ -1,4 +1,4 @@
-/* Lo único para lo que SOFIA usa internet: el tiempo (Open-Meteo) y Wikipedia. Sin clave, sin cuenta y sin coste.
+/* Lo único para lo que SOFIA usa internet: el tiempo (Open-Meteo), Wikipedia y su IA (worker/sofia-ia.js, en el Cloudflare de Álvaro, plan gratuito).
    La lista de sitios permitidos está en index.html (connect-src); si añades uno, ponlo también ahí. */
 'use strict';
 function trae(u) {
@@ -55,5 +55,13 @@ function trozos(t) {
   if (x.trim()) f.push(x.trim());
   const s = []; f.forEach(y => { const u = s.length - 1; if (u >= 0 && s[u].length + y.length < 300) s[u] += ' ' + y; else s.push(y.length > 400 ? y.slice(0, 400).replace(/[\s,;:]+\S*$/, '') + '…' : y); });
   return s.slice(0, 8);
+}
+// ---------- La IA ----------
+const IA = 'https://sofia-ia.cumple-sofia.workers.dev';
+/** antes: las últimas preguntas y respuestas, para poder decir «¿y cuántos años tiene?». Solo se envía eso y la pregunta. */
+function preguntaIA(p, antes) {   // text/plain: así el navegador no hace una petición de más
+  const r = fetch(IA, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ p, h: antes }) })
+    .then(x => x.json().then(d => { if (d.r) return d.r; throw Object.assign(Error(d.e), { ia: d.e || 'fallo' }); }));
+  return Promise.race([r, new Promise((_, no) => setTimeout(() => no(Error('tarda')), 20000))]);
 }
 if (typeof module !== 'undefined') module.exports = { trozos, cuentaTiempo };

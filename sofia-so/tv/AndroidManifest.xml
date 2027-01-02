@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.alvarobonilla1980.sofiatv" android:versionCode="2" android:versionName="0.2">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.alvarobonilla1980.sofiatv" android:versionCode="3" android:versionName="0.3">
   <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
-  <!-- Micrófono, e internet solo para el tiempo (Open-Meteo) y Wikipedia: la lista cerrada está en app/index.html. Lo que se dice lo entiende el servicio de voz de la tele. -->
+  <!-- Micrófono, e internet solo para el tiempo (Open-Meteo), Wikipedia y la IA de SOFIA: la lista cerrada está en app/index.html. Lo que se dice lo entiende el servicio de voz de la tele. -->
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.RECORD_AUDIO" />
   <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -22,5 +22,6 @@
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity>
+    <activity android:name=".Juego" android:exported="false" android:launchMode="singleTask" android:screenOrientation="landscape" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale" />
   </application>
 </manifest>

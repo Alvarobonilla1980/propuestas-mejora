@@ -62,7 +62,7 @@ function tarjeta(id, t, l) {
   l.forEach(f => { const p = document.createElement('p'); if (Array.isArray(f)) { const i = document.createElement('i'); i.textContent = f[0] + ' '; p.appendChild(i); p.appendChild(document.createTextNode(f[1])); } else p.textContent = f; x.appendChild(p); });
 }
 const verNotas = () => tarjeta('notas', 'Notas', notas.length ? notas.slice(-8).map((n, i) => [notas.length - Math.min(8, notas.length) + i + 1 + '.', n]) : ['No hay ninguna']);
-const AYUDA = ['«Pon música de Estopa»', '«Abre Netflix»', '«Pon la tele»', '«Sube el volumen»', '«Apunta comprar pan»', '«Avísame en diez minutos»', '«¿Qué tiempo hace mañana?»', '«¿Quién es Rafa Nadal?»', '«¿Cuánto es 35 por 12?»'];
+const AYUDA = ['«Pon música de Estopa»', '«Abre Netflix»', '«Sube el volumen»', '«Apunta comprar pan»', '«Avísame en diez minutos»', '«¿Qué tiempo hace mañana?»', '«¿Quién es Rafa Nadal?»', '«¿Por qué el cielo es azul?»', '«Abre el Juego Sofía»'];
 
 // ---------- Prueba del micrófono ----------
 function apuntaPrueba(f, r, bien) { E.probando = 0; pruebas[f] = r; if (bien) { forma = f; guarda('forma', f); } E.estado = 'quieta'; $('oido').textContent = ''; prueba(); di(bien ? 'Te he oído. Usaré esta forma.' : 'Por aquí no te oigo. Prueba otra.'); }
@@ -111,7 +111,20 @@ function pagina() {   // el trozo que toca: entero en la tarjeta, y a la izquier
   pieTarjeta('Wikipedia · CC BY-SA' + (queda ? ' · di «sigue» para más' : '')); return t;
 }
 function wiki(t, duda) {
-  busca(articulo(t), a => { E.art = { titulo: a.titulo, foto: a.foto, p: trozos(a.texto), i: 0 }; const x = pagina(); di((duda ? 'No lo sé seguro. En Wikipedia sale ' + a.titulo + '. ' : '') + x, { ver: duda ? 'No lo sé seguro. En Wikipedia sale ' + a.titulo + '.' : a.titulo }); });
+  busca(articulo(t), a => { E.art = { titulo: a.titulo, foto: a.foto, p: trozos(a.texto), i: 0 }; charla = []; const x = pagina(); di((duda ? 'No lo sé seguro. En Wikipedia sale ' + a.titulo + '. ' : '') + x, { ver: duda ? 'No lo sé seguro. En Wikipedia sale ' + a.titulo + '.' : a.titulo }); });
+}
+
+// ---------- La IA ----------
+let charla = [], charlaT = 0;   // las últimas tres preguntas, solo en memoria y como mucho diez minutos
+const conIA = () => lee('ia', true);
+/** si no: qué hacer cuando la IA no puede (sin internet, cupo del día gastado…). */
+function ia(t, siNo) {
+  if (Date.now() - charlaT > 6e5) charla = [];
+  busca(preguntaIA(t, charla).catch(e => ({ e: e && e.ia })), r => {
+    if (typeof r !== 'string') return siNo ? siNo(r.e) : di(r.e === 'hoy' ? 'Por hoy he gastado las preguntas gratis a la IA. Mañana vuelvo a tener.' : r.e === 'espera' ? 'Vas muy deprisa. Espera un minuto y me lo repites.' : 'No me llega internet, o la IA no contesta. Prueba en un rato.');
+    charla = charla.concat([[t, r]]).slice(-3); charlaT = Date.now(); E.art = null;
+    tarjeta('ia', t.replace(/[a-záéíóúñ]/i, x => x.toUpperCase()), [r]); if (r.length > 320) $('tarjeta').className = 'junta'; pieTarjeta('Respuesta de una IA: puede equivocarse'); di(r, { ver: r.length > 110 ? 'Te cuento…' : '' });
+  });
 }
 
 // ---------- Órdenes ----------
@@ -131,14 +144,17 @@ const HAZ = {
   adios() { di('Hasta luego.', { luego: () => A.sal() }); },
   apagar() { di('Eso no me deja hacerlo la tele. Usa el botón rojo del mando.'); },
   nombre(d) { guarda('nombre', d.texto); di('Encantada, ' + d.texto + '.'); },
-  ayuda() { tarjeta('ayuda', 'Puedes decirme', AYUDA); di('Puedo poner vídeos y música, abrir apps, decirte el tiempo, buscar en Wikipedia, guardar notas, avisarte y hacer cuentas.'); },
+  ayuda() { tarjeta('ayuda', 'Puedes decirme', AYUDA); di('Puedo poner vídeos y música, abrir apps, decirte el tiempo, contestar preguntas, guardar notas, avisarte y abrir el Juego Sofía.'); },
   hora() { const a = new Date(), h = a.getHours(), m = a.getMinutes(); di((h % 12 === 1 ? 'Es la ' : 'Son las ') + reloj(h, m) + '.'); },
   fecha() { const a = new Date(); di('Hoy es ' + DIAS[a.getDay()] + ', ' + a.getDate() + ' de ' + MESES[a.getMonth()] + ' de ' + a.getFullYear() + '.'); },
   tiempo(d) { if (d.lugar) return dicePrevision({ n: d.lugar }, d.dia, false); const c = ciudad(); if (c) dicePrevision(c, d.dia, false); else pideCiudad(d.dia); },
   ciudad(d) { dicePrevision({ n: d.texto }, 0, true); },
   wiki(d) { wiki(d.texto); },
-  duda(d) { wiki(d.texto, true); },
-  mas() { const a = E.art; if (!a || a.i >= a.p.length) return di('No tengo nada más que contar.'); di(pagina(), { ver: a.titulo }); },
+  duda(d, f) { if (conIA()) ia(f, () => wiki(d.texto, true)); else wiki(d.texto, true); },
+  ia(d) { if (conIA()) ia(d.texto); else di('Tengo la IA quitada. Para volver a ponerla, di: pon la IA.'); },
+  ponIA(d) { guarda('ia', d.si); charla = []; di(d.si ? 'IA puesta. Pregúntame lo que quieras.' : 'IA quitada. Ya no le envío ninguna pregunta.'); },
+  juego() { di('¡A jugar!', { luego: () => { if (!A.juego()) di('No he podido abrir el juego.'); } }); },
+  mas() { const a = E.art; if (!a && charla.length && conIA()) return ia('Cuéntame más sobre eso'); if (!a || a.i >= a.p.length) return di('No tengo nada más que contar.'); di(pagina(), { ver: a.titulo }); },
   cuenta(d) { di(d.r === 'cero' ? 'No se puede dividir entre cero.' : 'Son ' + bonito(d.r) + '.'); },
   volumen(d) {
     const v = A.volumen(-1); if (v < 0) return di('La tele no me deja cambiar el volumen. Usa el mando.');
@@ -181,12 +197,13 @@ function hazlo(f) {
     if (!r || r[0] === 'no' || r[0] === 'calla') return e.no ? e.no() : di('Vale, no hago nada.');
   } else if (r && (r[0] === 'si' || r[0] === 'no')) return di('Dime.', { sigue: true });
   if (E.tarjeta && E.tarjeta !== 'prueba' && !(r && r[0] === 'mas')) tarjeta();
-  if (r) return HAZ[r[0]](r[1]);
-  pregunta('Eso todavía no lo sé. ¿Lo busco en YouTube?', () => youtube(sinNombre(f).replace(/^[¿¡]|[?!.]$/g, '')));
+  const s = sinNombre(f).trim(); if (r) return HAZ[r[0]](r[1], s);
+  const yt = e => pregunta((e === 'hoy' ? 'Por hoy he gastado las preguntas a la IA.' : 'Eso no lo sé.') + ' ¿Lo busco en YouTube?', () => youtube(s.replace(/^[¿¡]|[?!.]$/g, '')));
+  if (conIA()) ia(s, yt); else yt();
 }
 
 // ---------- Mando ----------
-const PRINCIPAL = [['🎤 Hablar', () => escucha()], ['⌨️ Escribir', () => A.escribe()], ['📝 Notas', () => HAZ.notas()], ['❔ Ayuda', () => HAZ.ayuda()], ['🔧 Prueba', () => HAZ.prueba()]];
+const PRINCIPAL = [['🎤 Hablar', () => escucha()], ['⌨️ Escribir', () => A.escribe()], ['🎮 Jugar', () => HAZ.juego()], ['📝 Notas', () => HAZ.notas()], ['❔ Ayuda', () => HAZ.ayuda()], ['🔧 Prueba', () => HAZ.prueba()]];
 const PRUEBA = [['Micro 1', () => probar(1)], ['Micro 2', () => probar(2)], ['Micro 3', () => probar(3)], ['Volver', () => atras()]];
 let foco = 0, hay = '';
 function ponBotones() {

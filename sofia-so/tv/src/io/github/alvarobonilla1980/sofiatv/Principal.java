@@ -189,6 +189,7 @@ public class Principal extends Activity {
                 || lanza(new Intent(Intent.ACTION_SEARCH).setPackage(YT).putExtra("query", q)) || abreApp(YT);
         }
         @JavascriptInterface public boolean tele() { return lanza(new Intent(Intent.ACTION_VIEW, android.media.tv.TvContract.Channels.CONTENT_URI)); }
+        @JavascriptInterface public boolean juego() { return lanza(new Intent(Principal.this, Juego.class)); }
         @JavascriptInterface public boolean ajustes() { return lanza(new Intent(Settings.ACTION_SETTINGS)); }
         /** n: nuevo volumen de 0 a 100, o -1 para solo mirar. Devuelve cómo queda, o -1 si la tele no deja cambiarlo. */
         @JavascriptInterface public int volumen(int n) {

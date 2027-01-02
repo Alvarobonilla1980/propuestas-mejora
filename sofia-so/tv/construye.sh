@@ -5,7 +5,7 @@
 set -e
 cd "$(dirname "$0")"; T=$(mktemp -d); JAR=/usr/lib/android-sdk/platforms/android-23/android.jar; S=${SALIDA:-../../descargas/sofia-tv.apk}
 : "${LLAVE:?falta LLAVE}" "${CLAVE:?falta CLAVE}"
-mkdir -p $T/clases $T/assets; cp -r res $T/res; cp -r app $T/assets/app
+mkdir -p $T/clases $T/assets; cp -r res $T/res; cp -r app $T/assets/app; python3 juego/prepara.py $T/assets/juego
 python3 dibuja.py $T/res
 aapt package -f -M AndroidManifest.xml -S $T/res -A $T/assets -I $JAR -0 arsc -F $T/sin.apk
 javac -nowarn -source 8 -target 8 -encoding UTF-8 -bootclasspath $JAR -d $T/clases $(find src -name '*.java') 2>&1 | grep -v "^Picked\|warning" || true
