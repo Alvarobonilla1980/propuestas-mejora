@@ -17,7 +17,7 @@ import java.util.zip.*;
  */
 class Nina {
     static final int NUM = 1;
-    static final String SITIO = "https://alvarobonilla1980.github.io/propuestas-mejora/descargas/voz-sofia-" + NUM + ".zip", HUELLA = "@HUELLA@";
+    static final String SITIO = "https://alvarobonilla1980.github.io/propuestas-mejora/descargas/voz-sofia-" + NUM + ".zip", HUELLA = "7db8b9e1594505691715d5c528f3d7ab59ffa44e9fe16e589436682c90a15a14";
     static final int SIN = 0, BAJANDO = 1, CARGANDO = 2, LISTA = 3, LENTA = 4, NO = 5;
     /** Lo que avisa. Llega desde otros hilos. */
     interface Oyente { void va(int letra, int id); void fin(int id); void fallo(int id, String texto); void estrena(); }
@@ -92,7 +92,7 @@ class Nina {
         }
         return l;
     }
-    static final String[][] SUENA = { { "SOFIA", "Sofía" }, { "YouTube", "Yutub" }, { "Netflix", "Nétflix" }, { "Spotify", "Espótifai" }, { "Disney", "Disni" }, { "Prime Video", "Praim Vídeo" }, { "Wi-?Fi", "güifi" }, { "km/h", "kilómetros por hora" }, { "°", " grados" }, { "IA", "i a" } };
+    static final String[][] SUENA = { { "SOFIA", "Sofía" }, { "YouTube", "yutube" }, { "Netflix", "Nétflix" }, { "Spotify", "Espótifai" }, { "Disney", "Disni" }, { "Prime Video", "Praim Vídeo" }, { "Wi-?Fi", "wifi" }, { "km/h", "kilómetros por hora" }, { "°", " grados" }, { "IA", "i a" } };
     /** Como se escribe para que lo diga bien. */
     static String suena(String t) { for (String[] s : SUENA) t = t.replaceAll("(?<![\\p{L}])" + s[0] + "(?![\\p{L}])", s[1]); t = t.replaceAll("[«»\"()\\[\\]*_]", "").replace("…", ".").trim(); return t.matches(".*[.?!,;:]$") ? t : t + "."; }
 

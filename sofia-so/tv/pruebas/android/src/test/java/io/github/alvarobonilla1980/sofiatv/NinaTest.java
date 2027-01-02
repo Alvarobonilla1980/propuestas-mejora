@@ -32,7 +32,7 @@ public class NinaTest {
         assertEquals("El cielo se ve azul casi siempre, |porque el aire reparte la luz del sol por todas partes.|", trozos("El cielo se ve azul casi siempre, porque el aire reparte la luz del sol por todas partes."));
         StringBuilder l = new StringBuilder(); for (int i = 0; i < 90; i++) l.append("palabra "); for (int[] x : Nina.parte(l.toString())) assertTrue(x[1] - x[0] < 175); assertEquals(0, Nina.parte("").size());
     }
-    @Test public void suena() { assertEquals("Busco Estopa en Yutub.", Nina.suena("Busco «Estopa» en YouTube.")); assertEquals("Soy Sofía.", Nina.suena("Soy SOFIA")); assertEquals("DIARIO y pianista.", Nina.suena("DIARIO y pianista")); }
+    @Test public void suena() { assertEquals("Busco Estopa en yutube.", Nina.suena("Busco «Estopa» en YouTube.")); assertEquals("Soy Sofía.", Nina.suena("Soy SOFIA")); assertEquals("DIARIO y pianista.", Nina.suena("DIARIO y pianista")); }
     @Test public void habla() throws Exception {
         hay(); Nina n = nueva(); assertTrue(n.habla()); n.di("Hola a todos. Esto va bien.", 5); assertTrue(fin.await(9, TimeUnit.SECONDS)); assertEquals("fin 5", pasa.get(pasa.size() - 1)); assertEquals(Nina.LISTA, n.estado); assertTrue(hecho.contains("Hola a todos."));
         int a = -1; for (String x : pasa) if (x.startsWith("va")) { int k = Integer.parseInt(x.split(" ")[1]); assertTrue(pasa.toString(), k > a); a = k; } assertTrue(pasa.toString(), a >= 0);

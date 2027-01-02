@@ -41,7 +41,7 @@ function noOido(cod, f) {
   E.estado = 'quieta'; E.nivel = 0; $('oido').textContent = '';
   if (E.probando) { apuntaPrueba(f || E.probando, 'no · código ' + cod); return; }
   const silencio = cod === 6 || cod === 7 || cod === 53;
-  if (cod === 1 || cod === 2 || cod === 4) return di('Para entenderte necesito internet, y ahora no me llega. Mira el wifi de la tele.');
+  if (cod === 1 || cod === 2 || cod === 4) return di('Para entenderte necesito internet, y ahora no tengo. Mira el wifi de la tele.');
   if (silencio) E.fallos++;
   // No hay micrófono por aquí, o van dos silencios seguidos sin que se mueva el sonido: prueba la forma siguiente.
   if ((!silencio || (E.fallos >= 2 && E.pico < .15)) && SIG[f]) {
@@ -136,7 +136,7 @@ function busca(promesa, bien) {
   aPanel();
   clearTimeout(E.reloj); E.alFin = null; E.id++; A.calla(); E.estado = 'piensa'; $('dice').textContent = 'Déjame pensar…'; $('dice').className = ''; const n = E.pide = Date.now() + Math.random();
   const si = f => x => { if (E.pide === n) { E.estado = 'quieta'; f(x); } };
-  promesa.then(si(bien)).catch(si(e => di(e && e.noEsta ? e.noEsta : 'No me llega internet, o el servicio no contesta. Prueba en un rato.')));
+  promesa.then(si(bien)).catch(si(e => di(e && e.noEsta ? e.noEsta : 'Ahora no tengo internet, o el servicio no contesta. Prueba en un rato.')));
 }
 const ciudad = () => lee('ciudad', null);
 function dicePrevision(l, dia, recuerda) {
@@ -185,7 +185,7 @@ const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', '
 let apTxt = '', apL = []; const lista = () => { try { const x = A.apps(); if (x !== apTxt) { apL = JSON.parse(x); apTxt = x; } return apL; } catch (e) { return []; } };
 function pregunta(t, si, no) { E.espera = { si, no }; di(t, { sigue: true }); }
 // Se abre al momento, y se dice mientras carga
-function abre(a) { di(A.abre(a.p) ? elige(['Abro ', '¡Vamos! Abro ', '¡Marchando! Abro ']) + a.n + '.' : 'No he podido abrir ' + a.n + '.'); }
+function abre(a) { di(A.abre(a.p) ? elige(['Voy a abrir ', '¡Vamos! Voy a abrir ', '¡Marchando! Voy a abrir ']) + a.n + '.' : 'No he podido abrir ' + a.n + '.'); }
 function youtube(t) { di(A.youtube(t) ? elige(['Busco ', '¡Qué bien! Busco ', 'A ver… Busco ']) + t + ' en YouTube.' : 'No he podido abrir YouTube.'); }
 function apunta(t) { notas.push(t); if (!guarda('notas', notas)) { notas.pop(); return di('No he podido guardar la nota.'); } verNotas(); di('Apuntado: ' + t + '.'); }
 
