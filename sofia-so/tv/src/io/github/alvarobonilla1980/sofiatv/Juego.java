@@ -1,6 +1,7 @@
 package io.github.alvarobonilla1980.sofiatv;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Color;
 import android.media.AudioManager;
 import android.net.Uri;
@@ -12,7 +13,7 @@ import java.io.*;
 import java.util.*;
 
 /**
- * «Saltos», del Juego Sofía, con el mando. Va entero dentro de la app (juego/prepara.py lo saca de pintar/), así que no usa internet.
+ * «Saltos» y «Parejas», del Juego Sofía, con el mando. Van enteros dentro de la app (juego/prepara.py lo saca de pintar/), así que no usa internet.
  * La dirección no existe de verdad: todo lo que pide la página sale de assets/juego, y lo demás se rechaza.
  */
 public class Juego extends Activity {
@@ -37,8 +38,10 @@ public class Juego extends Activity {
                 if (r == TextToSpeech.SUCCESS && voz != null) { vozLista = voz.setLanguage(new Locale("es", "ES")) >= 0; voz.setPitch(1.25f); }
             } }); }
         });
-        web.loadUrl(CASA + "index.html");
+        web.loadUrl(pagina(getIntent()));
     }
+    /** cual: vacío para el menú, o «saltos» o «parejas» para entrar directo. */
+    static String pagina(Intent i) { String c = i == null ? null : i.getStringExtra("cual"); return CASA + "index.html" + (c != null && c.matches("[a-z]+") ? "#" + c : ""); }
 
     WebResourceResponse archivo(Uri u) {
         String d = u.toString().replaceAll("[?#].*$", "");

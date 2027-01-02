@@ -55,7 +55,8 @@ public class PrincipalTest {
         Principal.Puente p = a.new Puente(); assertTrue(p.apps(), p.apps().contains("com.netflix.ninja")); assertTrue(p.abre("com.netflix.ninja")); assertEquals("com.netflix.ninja", shadowOf(a).getNextStartedActivity().getComponent().getPackageName()); assertFalse(p.abre("no.existe"));
         assertTrue(p.youtube("música de Estopa")); assertTrue(shadowOf(a).getNextStartedActivity().getDataString().endsWith("search_query=m%C3%BAsica%20de%20Estopa")); assertTrue(p.ajustes()); assertTrue(p.tele());
     }
-    @Test public void abreElJuego() { assertTrue(a.new Puente().juego()); assertEquals(Juego.class.getName(), shadowOf(a).getNextStartedActivity().getComponent().getClassName()); }
+    @Test public void abreElJuego() { assertTrue(a.new Puente().juego("parejas")); Intent i = shadowOf(a).getNextStartedActivity(); assertEquals(Juego.class.getName(), i.getComponent().getClassName());
+        assertEquals(Juego.CASA + "index.html#parejas", Juego.pagina(i)); assertEquals(Juego.CASA + "index.html", Juego.pagina(new Intent().putExtra("cual", ""))); assertEquals(Juego.CASA + "index.html", Juego.pagina(new Intent().putExtra("cual", "x');a("))); }
     @Test public void juego() {
         ActivityController<Juego> k = Robolectric.buildActivity(Juego.class).setup(); Juego j = k.get(); espera(); ShadowWebView w = shadowOf(j.web);
         assertEquals(Juego.CASA + "index.html", w.getLastLoadedUrl());

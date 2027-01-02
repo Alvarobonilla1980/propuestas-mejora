@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Saca de pintar/ («Juego Sofía») lo justo para jugar a Saltos en la tele, sin tocar el juego de la web.
+"""Saca de pintar/ («Juego Sofía») lo justo para jugar a Saltos y a Parejas en la tele, sin tocar el juego de la web.
 Uso: python3 juego/prepara.py <carpeta de salida>. Lo llama construye.sh."""
 import json, os, re, shutil, sys
 Q = os.path.dirname(os.path.abspath(__file__)); P = os.path.join(Q, '..', '..', '..', 'pintar'); S = sys.argv[1]; os.makedirs(S, exist_ok=True)
@@ -24,11 +24,11 @@ clave = lambda q: re.sub(r'\s+', ' ', re.sub(r'[¡!¿?.,:;]', '', q.lower())).st
 v = lee('voces.js'); m = re.search(r'\{.*\}', v, re.S); V = json.loads(m[0]) if m[0].startswith('{"') else None
 if V is None:
     import subprocess; V = json.loads(subprocess.run(['node', '-e', "const v=require('fs').readFileSync(0,'utf8');console.log(JSON.stringify(new Function(v+';return VOCES')()))"], input=v, capture_output=True, text=True, check=True).stdout)
-t = '\n'.join([lee('saltos.js'), lee('temporadas.js'), lee('juegos.js'), lee('index.html'), open(os.path.join(Q, 'tele.js'), encoding='utf-8').read()])
+t = '\n'.join([lee('saltos.js'), lee('dibujos.js'), lee('temporadas.js'), lee('juegos.js'), lee('index.html'), open(os.path.join(Q, 'tele.js'), encoding='utf-8').read()])
 nombre = re.search(r"NOMBRE\s*=\s*['\"]([^'\"]+)", t)[1]; t = t.replace('${NOMBRE}', nombre)
 t = '\n'.join(re.sub(r'\$\{nomP\([^}]*\)\}', x, t) for x in ('Mel', 'Lana')); t = clave(t)
 mp3 = open(os.path.join(P, V['archivo'].split('?')[0]), 'rb').read(); f, b = {}, b''
 for k, (i, l) in V['f'].items():
     if re.search(r'(?<!\w)' + re.escape(k) + r'(?!\w)', t): f[k] = [len(b), l]; b += mp3[i:i + l]
 open(os.path.join(S, 'voces.mp3'), 'wb').write(b); open(os.path.join(S, 'voces.js'), 'w', encoding='utf-8').write('const VOCES = ' + json.dumps({'archivo': 'voces.mp3', 'f': f}, ensure_ascii=False) + ';\n')
-print('Saltos para la tele:', len(f), 'frases,', sum(os.path.getsize(os.path.join(S, x)) for x in os.listdir(S) if x != 'cloe') // 1024, 'KB')
+print('Juegos para la tele:', len(f), 'frases,', sum(os.path.getsize(os.path.join(S, x)) for x in os.listdir(S) if x != 'cloe') // 1024, 'KB')

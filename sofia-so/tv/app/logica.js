@@ -157,7 +157,7 @@ function entiende(frase) {
   if (es(/(?:prueba|probar)(?: \w+)? (?:micro|microfono|mando)|^prueba$/)) return ['prueba', {}];
 
   // «Juego Sofía» llega sin el nombre, porque sinNombre() lo quita del final
-  if (es(/^(?:(?:abre|pon|ponme|inicia|empieza|vamos a|a) )?(?:el |al |un |los )?(?:juegos?(?: de)?(?: (?:la )?(?:sofia|saltos|niña|perritas?))?|saltos)$|^(?:a )?jugar(?: (?:al? |con |el )?(?:el )?(?:juego(?: de)?|saltos|mel|lana|las perritas))?$|^(?:vamos a|abre para) jugar$/)) return ['juego', {}];
+  if (es(/^(?:(?:abre|pon|ponme|inicia|empieza|vamos a|a) )?(?:el |al |un |los )?(?:juegos?(?: de)?(?: (?:la )?(?:sofia|(?:las )?parejas|saltos|niña|perritas?))?|(?:las )?parejas|saltos)$|^(?:a )?jugar(?: (?:al? |con |el )?(?:el )?(?:juego(?: de)?|saltos|(?:las )?parejas|mel|lana|las perritas))?$|^(?:vamos a|abre para) jugar$/)) return ['juego', { cual: /parejas/.test(t) ? 'parejas' : /saltos/.test(t) ? 'saltos' : '' }];
   if ((m = es(/^(quita|apaga|desactiva|pon|enciende|activa)(?: la)? (?:ia|inteligencia(?: artificial)?)$/))) return ['ponIA', { si: /^(?:pon|enciende|activa)/.test(m[1]) }];
   if ((m = es(/^(?:pregunta(?:le)?|preguntar)(?: a la (?:ia|inteligencia(?: artificial)?))?(?: que)? (.+)$/))) return ['ia', { texto: original(frase, t, m[1]) }];
 

@@ -153,7 +153,7 @@ const HAZ = {
   duda(d, f) { if (conIA()) ia(f, () => wiki(d.texto, true)); else wiki(d.texto, true); },
   ia(d) { if (conIA()) ia(d.texto); else di('Tengo la IA quitada. Para volver a ponerla, di: pon la IA.'); },
   ponIA(d) { guarda('ia', d.si); charla = []; di(d.si ? 'IA puesta. Pregúntame lo que quieras.' : 'IA quitada. Ya no le envío ninguna pregunta.'); },
-  juego() { di('¡A jugar!', { luego: () => { if (!A.juego()) di('No he podido abrir el juego.'); } }); },
+  juego(d) { di('¡A jugar!', { luego: () => { if (!A.juego((d && d.cual) || '')) di('No he podido abrir el juego.'); } }); },
   mas() { const a = E.art; if (!a && charla.length && conIA()) return ia('Cuéntame más sobre eso'); if (!a || a.i >= a.p.length) return di('No tengo nada más que contar.'); di(pagina(), { ver: a.titulo }); },
   cuenta(d) { di(d.r === 'cero' ? 'No se puede dividir entre cero.' : 'Son ' + bonito(d.r) + '.'); },
   volumen(d) {
