@@ -96,10 +96,10 @@ function probar(f) { E.probando = f; escucha(f); }
 // A.arranque(-1 mirar, 0 quitar, 1 poner) -> 0 quitado, 1 puesto, 2 falta el permiso de la tele, 3 esta tele no deja darlo
 const TXT_ARR = ['Ahora: no.', 'Ahora: sí.', 'Falta el permiso de la tele.', 'Esta tele no deja dar el permiso.'];
 const nina = n => { try { return JSON.parse(A.nina(n)) || {}; } catch (e) { return { estado: 5 }; } };
-function txtNina(largo) { const n = nina(-1), t = ['no está; la traeré de internet', 'bajando, ' + n.ciento + ' %', 'preparándose', 'lista', 'esta tele va justa para ella', 'esta tele no puede con ella'][n.estado] || '?'; return (n.quiere === false ? 'quitada' : t) + (largo && n.lento ? ' · ×' + n.lento : ''); }
+function txtNina(largo) { const n = nina(-1), t = n.red === 1 ? 'por internet (Marta)' : (largo && n.red > 1 ? n.red === 2 ? 'Marta, mañana más · ' : 'Marta sin saldo · ' : '') + ['no está; la traeré de internet', 'bajando, ' + n.ciento + ' %', 'preparándose', 'lista', 'esta tele va justa para ella', 'esta tele no puede con ella'][n.estado] || '?'; return (n.quiere === false ? 'quitada' : t) + (largo && n.lento ? ' · ×' + n.lento : ''); }
 function ponNina(si) {
   const n = nina(si ? 1 : 0); if (E.tarjeta === 'opciones') opciones();
-  di(!si ? 'Vale, hablo con la voz de la tele.' : n.estado === 3 || n.estado === 2 ? '¡Hola! Esta es mi voz. ¿Te gusta?' : n.estado === 5 ? 'Esta tele no puede con mi voz nueva.' : 'Estoy trayendo mi voz nueva. Te aviso cuando la tenga.');
+  di(!si ? 'Vale, hablo con la voz de la tele.' : n.red === 1 || n.red === -1 || n.estado === 3 || n.estado === 2 ? '¡Hola! Esta es mi voz. ¿Te gusta?' : n.estado === 5 ? 'Esta tele no puede con mi voz nueva.' : 'Estoy trayendo mi voz nueva. Te aviso cuando la tenga.');
 }
 function opciones() {
   tarjeta('opciones', 'Opciones', [['Abrirme al encender la tele.', TXT_ARR[A.arranque(-1)]], ['Mi voz de niña:', txtNina() + '.'], 'La tele pide un permiso llamado «Mostrar sobre otras apps». Si te lo pido, busca SOFIA en la lista y actívalo. Luego vuelve con Atrás.', 'Se quita aquí mismo cuando quieras.']); ponBotones();

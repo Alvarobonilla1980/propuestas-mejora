@@ -18,7 +18,8 @@ import org.robolectric.annotation.Config;
 public class NinaTest {
     final List<String> pasa = Collections.synchronizedList(new ArrayList<String>()), hecho = Collections.synchronizedList(new ArrayList<String>()); volatile CountDownLatch fin = new CountDownLatch(1), estrena = new CountDownLatch(1); volatile int tarda; volatile boolean rompe;
     final Application app = RuntimeEnvironment.getApplication();
-    Nina nueva() {
+    Nina nueva() { Nina n = otra(); n.sitioVoz = null; return n; }
+    Nina otra() {
         return new Nina(app, new Nina.Oyente() {
             public void va(int l, int id) { pasa.add("va " + l + " " + id); } public void fin(int id) { pasa.add("fin " + id); fin.countDown(); }
             public void fallo(int id, String t) { pasa.add("fallo " + id); fin.countDown(); } public void estrena() { estrena.countDown(); }
@@ -54,4 +55,31 @@ public class NinaTest {
             n.huella = h.toString(); n.arranca(); assertTrue(estrena.await(9, TimeUnit.SECONDS)); assertEquals(Nina.LISTA, n.estado); assertTrue(new File(n.casa, "espeak-ng-data/lang/es").exists()); assertEquals(0, new File(app.getCacheDir(), "voz.zip").length());
         } finally { s.stop(0); }
     }
+    /** Un servidor de mentira que hace de Marta. */
+    final List<String> pide = Collections.synchronizedList(new ArrayList<String>()); volatile int sale = 200; volatile String dice = "";
+    HttpServer marta(Nina n) throws IOException {
+        HttpServer s = HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0); s.createContext("/voz", new HttpHandler() { public void handle(HttpExchange e) throws IOException {
+            String q = new String(Nina.todo(e.getRequestBody()), "UTF-8"); pide.add(q.substring(6, q.length() - 2)); byte[] b = dice.getBytes("UTF-8"); if (sale == 200) { b = new byte[9600]; for (int i = 1; i < b.length; i += 2) b[i] = (byte) (i / 200 % 2 == 0 ? 20 : -20); e.getResponseHeaders().add("x-ritmo", "24000"); } e.sendResponseHeaders(sale, b.length); e.getResponseBody().write(b); e.close(); } });
+        s.start(); n.sitioVoz = "http://127.0.0.1:" + s.getAddress().getPort() + "/voz"; return s;
+    }
+    void dice(Nina n, String t, int id) throws Exception { fin = new CountDownLatch(1); n.di(t, id); assertTrue(fin.await(9, TimeUnit.SECONDS)); }
+    @Test public void marta() throws Exception {
+        Nina n = otra(); HttpServer s = marta(n);
+        try {
+            assertTrue("habla sin esperar a la de reserva", n.habla()); dice(n, "Soy SOFIA. Busco «Estopa» en YouTube.", 1); assertEquals(Arrays.asList("Soy Sofía.", "Busco Estopa en YouTube."), new ArrayList<String>(pide)); assertTrue(pasa.contains("fin 1")); assertEquals(1, n.red); assertTrue(hecho.isEmpty());
+            sale = 500; dice(n, "Soy SOFIA.", 2); assertEquals("lo dicho no se vuelve a pedir", 2, pide.size()); assertTrue(pasa.contains("fin 2"));
+            dice(n, "Algo nuevo.", 3); assertTrue("sin reserva, la de la tele", pasa.contains("fallo 3")); assertEquals(0, n.red); assertFalse(n.habla()); dice(n, "Otra cosa.", 4); assertEquals("no insiste", 3, pide.size());
+        } finally { s.stop(0); }
+    }
+    @Test public void sinSaldoHablaLaDeReserva() throws Exception {
+        hay(); Nina n = otra(); HttpServer s = marta(n); sale = 429; dice = "{\"e\":\"hoy\"}";
+        try { dice(n, "Hola a todos. Adiós.", 1); assertEquals(1, pide.size()); assertTrue(pasa.contains("fin 1")); assertEquals(2, n.red); assertTrue(hecho.contains("Hola a todos.")); assertTrue(hecho.contains("Adiós.")); assertTrue(n.habla());
+            n.descansa = 0; sale = 502; dice = "{\"e\":\"saldo\"}"; dice(n, "Nueva.", 2); assertEquals(3, n.red); assertTrue(pasa.contains("fin 2")); assertTrue(n.como().contains("\"red\":3"));
+        } finally { s.stop(0); }
+    }
+    @Test public void prepara() throws Exception {
+        Nina n = otra(); HttpServer s = marta(n); try { n.prepara(new String[] { "Uno que va. Dos que va." }); n.baja.shutdown(); assertTrue(n.baja.awaitTermination(9, TimeUnit.SECONDS)); assertEquals(2, pide.size()); } finally { s.stop(0); } dice(n, "Dos que va.", 1); assertTrue(pasa.contains("fin 1")); assertEquals(2, pide.size());
+    }
+    @Test public void aguda() { byte[] b = new byte[48000]; for (int i = 0; i < 24000; i++) { int x = (int) (Math.sin(i * 2 * Math.PI * 200 / 24000) * 9000); b[i * 2] = (byte) x; b[i * 2 + 1] = (byte) (x >> 8); }
+        byte[] r = Nina.aguda(b, 24000); int c = 0, m = 0, a = 0; for (int i = 0; i < r.length / 2; i++) { int x = (short) ((r[i * 2] & 255) | r[i * 2 + 1] << 8); if (a <= 0 && x > 0) c++; a = x; m = Math.max(m, x); } assertEquals(Nina.RITMO / 1.14, r.length / 2, 5); assertEquals("228 Hz", 200 * 1.14, c * (double) Nina.RITMO / (r.length / 2), 2); assertEquals(27000, m, 300); }
 }

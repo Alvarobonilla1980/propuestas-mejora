@@ -1,5 +1,5 @@
 // Prueba del servidor de la IA de SOFIA, con una IA de mentira.  Uso: node desarrollo/prueba_servidor_sofia.mjs
-import w, { Cuenta, limpia, entera, orden } from '../worker/sofia-ia.js';
+import w, { Cuenta, limpia, entera, orden, pcm } from '../worker/sofia-ia.js';
 let mal = 0; const ok = (c, t, x) => { if (!c) { mal++; console.log('FALLO', t, x ?? ''); } };
 const nuevo = (run) => { const s = new Map(), c = new Cuenta({ storage: { get: async k => structuredClone(s.get(k)), put: async (k, v) => { s.set(k, structuredClone(v)); } } }, {}); return { s, env: { AI: { run }, CUENTA: { idFromName: x => x, get: () => c } } }; };
 const pide = async (env, b, ip = '1.1.1.1', m = 'POST') => { const r = await w.fetch(new Request('https://s/', { method: m, headers: { 'cf-connecting-ip': ip }, body: m === 'POST' ? typeof b === 'string' ? b : JSON.stringify(b) : undefined }), env); return { st: r.status, cors: r.headers.get('access-control-allow-origin'), ...(await r.json().catch(() => ({}))) }; };
@@ -17,4 +17,14 @@ for (const b of ['{', {}, { p: '  ' }, { p: 5 }, 'null', { p: 'x'.repeat(7000) }
 ok(limpia('## Hola\n- uno\n- [dos](http://x)') === 'Hola uno dos', 'limpia', limpia('## Hola\n- uno\n- [dos](http://x)')); ok(entera('Una frase. Otra a med') === 'Una frase.', 'sin frases a medias'); ok(entera('Sin punto') === 'Sin punto…', 'sin punto');
 ({ env, s } = nuevo(async (m, o) => { visto = o; return { response: 'ORDEN: abre Netflix.\nVale' }; })); r = await pide(env, { p: 'pon lo de las pelis', o: 1 }); ok(r.st === 200 && r.o === 'abre Netflix' && !r.r && visto.messages[0].content.includes('ORDEN: abre'), 'orden', r);
 r = await pide(env, { p: 'pon lo de las pelis' }); ok(r.r && !r.o && !visto.messages[0].content.includes('ORDEN'), 'las versiones viejas no reciben órdenes', r); ok(orden('Te cuento. ORDEN: no') === '' && orden('**ORDEN: sube el volumen**') === 'sube el volumen', 'orden suelta', orden('**ORDEN: sube el volumen**'));
+// La voz
+const wav = (n, ritmo = 24000, canales = 1) => { const b = new Uint8Array(52 + n), v = new DataView(b.buffer), s = (i, t) => [...t].forEach((c, k) => b[i + k] = c.charCodeAt(0)); s(0, 'RIFF'); s(8, 'WAVE'); s(12, 'LIST'); v.setUint32(16, 0, true); s(20, 'fmt '); v.setUint32(24, 16, true); v.setUint16(28, 1, true); v.setUint16(30, canales, true); v.setUint32(32, ritmo, true); v.setUint16(42, 16, true); s(44, 'data'); v.setUint32(48, 0xffffffff, true); b.fill(7, 52); return b; };
+ok(pcm(wav(10))[0].length === 10 && pcm(wav(10))[1] === 24000 && !pcm(wav(10, 24000, 2)) && !pcm(new Uint8Array(100)) && pcm(new Uint8Array(5), 'audio/pcm;rate=16000')[0].length === 4, 'pcm');
+let ped; const de = globalThis.fetch; globalThis.fetch = async (u, o) => { ped = { u, o }; return new Response(wav(100), { headers: { 'content-type': 'audio/wav' } }); };
+const dice = async (env, t, ip = '1.1.1.1') => w.fetch(new Request('https://s/voz', { method: 'POST', headers: { 'cf-connecting-ip': ip }, body: JSON.stringify({ t }) }), env);
+({ env, s } = nuevo(bien)); ok((await dice(env, 'Hola')).status === 503 && !ped, 'sin la clave no gasta'); env.SPEKO = 'clave-de-prueba';
+r = await dice(env, '¡Hola!'); ok(r.status === 200 && r.headers.get('x-ritmo') === '24000' && (await r.arrayBuffer()).byteLength === 100 && ped.o.headers.authorization === 'Bearer clave-de-prueba' && JSON.parse(ped.o.body).text === '¡Hola!', 'voz', r);
+ok(s.get('v').n === 6 && !JSON.stringify([...s]).includes('Hola'), 'cuenta letras y no guarda la frase'); for (const t of ['', '  ', '…', 5, 'a'.repeat(261)]) ok((await dice(env, t)).status === 400, 'voz rechaza', t);
+n = 0; for (let i = 0; i < 50; i++) n += (await dice(env, 'a')).status === 200; ok(n >= 38 && n < 50, 'freno de voz por minuto', n); d = s.get('v'); d.n = 7990; r = await dice(env, 'una frase larga', '3.3.3.3'); ok(r.status === 429 && (await r.json()).e === 'hoy', 'tope de voz');
+d.dia = '2020-01-01'; globalThis.fetch = async () => Response.json({ code: 'INSUFFICIENT_CREDIT' }, { status: 402 }); r = await dice(env, 'Hola', '4'); ok((await r.json()).e === 'saldo', 'sin saldo'); globalThis.fetch = async () => { throw Error('red'); }; r = await dice(env, 'Hola', '4'); ok((await r.json()).e === 'fallo', 'sin red'); globalThis.fetch = de;
 console.log(mal ? 'FALLOS: ' + mal : 'Todo bien'); process.exit(mal ? 1 : 0);

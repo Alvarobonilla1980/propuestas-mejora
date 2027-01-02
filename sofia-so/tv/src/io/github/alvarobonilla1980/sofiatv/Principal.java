@@ -57,7 +57,7 @@ public class Principal extends Activity {
             public void fallo(final int id, final String t) { runOnUiThread(new Runnable() { public void run() { hablaTele(t, id); } }); }
             public void estrena() { runOnUiThread(new Runnable() { public void run() { manda("estrena", true); } }); }
         });
-        nina.arranca();
+        nina.arranca(); nina.prepara(new String[] { "Para entenderte necesito internet, y ahora no tengo. Mira el wifi de la tele.", "No te he oído. Pulsa OK y habla cerca del mando.", "Ahora no tengo internet, o el servicio no contesta. Prueba en un rato.", "¡Uy! No te he entendido. Dímelo de otra forma.", "¡Hasta luego!" });
         web.loadUrl("file:///android_asset/app/index.html");
     }
 

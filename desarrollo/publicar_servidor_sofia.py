@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Publica worker/sofia-ia.js (la IA de SOFIA para la tele) en el Cloudflare de Álvaro (dirección cumple-sofia.workers.dev).
 Uso: python3 desarrollo/publicar_servidor_sofia.py
+El secreto SPEKO (la voz Marta) se conserva al publicar; para ponerlo: panel de Cloudflare, sofia-ia, Configuración, Variables y secretos.
 La identificación la pone el entorno de Claude; fuera de él, define CLOUDFLARE_API_TOKEN."""
 import json, os, subprocess, sys, tempfile
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,7 +14,7 @@ def cf(met, ruta, *mas):
 cta = next((a['id'] for a in cf('GET', '/accounts') if cf('GET', f'/accounts/{a["id"]}/workers/subdomain')['subdomain'] == SUB), None)
 if not cta: sys.exit('Esta no es la cuenta de Cloudflare donde va el servidor')
 base = f'/accounts/{cta}/workers/scripts'; hay = any(s['id'] == NOMBRE for s in cf('GET', base))
-meta = {'main_module': 'sofia-ia.js', 'compatibility_date': '2026-06-01', 'observability': {'enabled': False}, 'bindings': [{'type': 'ai', 'name': 'AI'}, {'type': 'durable_object_namespace', 'name': 'CUENTA', 'class_name': 'Cuenta'}]}
+meta = {'main_module': 'sofia-ia.js', 'compatibility_date': '2026-06-01', 'keep_bindings': ['secret_text'], 'observability': {'enabled': False}, 'bindings': [{'type': 'ai', 'name': 'AI'}, {'type': 'durable_object_namespace', 'name': 'CUENTA', 'class_name': 'Cuenta'}]}
 if not hay: meta['migrations'] = {'new_tag': 'v1', 'new_sqlite_classes': ['Cuenta']}
 with tempfile.TemporaryDirectory() as t:
     m = os.path.join(t, 'meta.json'); json.dump(meta, open(m, 'w'))
