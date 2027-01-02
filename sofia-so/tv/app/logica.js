@@ -165,6 +165,11 @@ function entiende(frase) {
   if (es(/que hora|dime la hora|^(?:la )?hora$|hora es/)) return ['hora', {}];
   if (es(/que (?:dia|fecha) (?:es|estamos|tenemos)|a que (?:dia )?estamos|dime la fecha|^(?:la )?fecha$/)) return ['fecha', {}];
   if ((m = es(/^(?:me llamo|mi nombre es|llamame) ([\wñ]+(?: [\wñ]+)?)$/))) return ['nombre', { texto: original(frase, t, m[1]) }];
+  if (es(/^cambia(?:te|r)?(?: de| la| tu)* voz$|^(?:pon(?:te|me)?|usa|habla|quiero|vuelve a|cambia a)\b.*\bvoz (?:de (?:la )?(?:ni[nñ]a|sofia|tele|antes)|normal|nueva|antigua|vieja)$|^habla como (?:una )?ni[nñ]a$/)) return ['voz', { si: /\b(?:tele|normal|antes|antigua|vieja)$/.test(t) ? false : /\b(?:ni[nñ]a|sofia|nueva)$/.test(t) ? true : undefined }];
+  // Disfraces: antes que «pon…», que busca vídeos
+  if (es(/^(?:quitate|quita) (?:el |la |los |las |ese |esa |tu )?(?:disfraz|gorro|sombrero|corona|ropa|gafas|orejas|antifaz|flor|cuerno|hojas|todo)\b|^(?:ponte )?sin disfraz/)) return ['traje', { quita: true }];
+  if (es(/^(?:cambia(?:te)?|ponte|disfrazate)(?: de)? (?:otr[oa] |el |tu |un )?(?:ropa|disfraz|aspecto|traje|look|gorro|sombrero|guapa)$|^disfrazate$|^(?:otro|cambia el) disfraz$|^(?:ponte|cambiate) guapa$/)) return ['traje', { otro: true }];
+  if ((m = t.match(/^(?:ponte|disfrazate|vistete|ponme a sofia)(?: de| con)? (?:el |la |los |las |un |una |unas |unos |tu |tus )?(.+)$/)) && !/\b(?:al|cuando) (?:se )?enc/.test(t)) return ['traje', { texto: m[1] }];
   if (es(/que (?:puedes|sabes) hacer|^ayuda(?:me)?$|que (?:te )?puedo (?:pedir|decir)|como (?:funcionas|te uso)|que ordenes/)) return ['ayuda', {}];
   if (es(/^(?:hola|buenas|buenos dias|buenas tardes|buenas noches|hey|ey)$/)) return ['saludo', {}];
   if (es(/^(?:adios|hasta luego|hasta mañana|sal|salir|cierra(?:te)?|cierra sofia)$/)) return ['adios', {}];
@@ -234,7 +239,7 @@ function buscaApp(x, apps) {
 
 // ---------- Elegir entre lo que ha podido oír ----------
 // El micrófono manda varias versiones de la misma frase. Se usa la primera, salvo que no cuadre y otra sea una orden clara.
-const CLARAS = ['volumen', 'notas', 'hora', 'fecha', 'avisos', 'ayuda', 'juego', 'ponIA', 'apps', 'ajustes', 'tele', 'tiempo', 'cuenta', 'mas', 'repite', 'opciones', 'panel', 'resumen', 'youtube'], DUDOSAS = ['duda', 'abrir', 'poner', 'ia', 'wiki'];
+const CLARAS = ['volumen', 'notas', 'hora', 'fecha', 'avisos', 'ayuda', 'juego', 'ponIA', 'apps', 'ajustes', 'tele', 'tiempo', 'cuenta', 'mas', 'repite', 'opciones', 'panel', 'resumen', 'traje', 'voz', 'youtube'], DUDOSAS = ['duda', 'abrir', 'poner', 'ia', 'wiki'];
 /** La app, si la frase es solo su nombre: «Netflix». */
 const soloApp = (f, apps) => { const t = llano(sinNombre(f)).replace(/^(?:quiero|el|la|la app de|la aplicacion de) /, ''); return t.split(' ').length < 4 && junto(t).length > 2 ? buscaApp(t, apps) : null; };
 function claraEs(f, apps) { const r = entiende(f); return r ? CLARAS.indexOf(r[0]) >= 0 || (r[0] === 'aviso' && !!(r[1].seg || r[1].hora)) || ((r[0] === 'abrir' || r[0] === 'poner') && !!buscaApp(r[1].texto, apps)) : !!soloApp(f, apps); }

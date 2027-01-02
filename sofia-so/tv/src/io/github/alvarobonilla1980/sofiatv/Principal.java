@@ -29,7 +29,7 @@ import org.json.*;
 public class Principal extends Activity {
     static final int PERMISO = 1, VENTANA = 2;
     static final String YT = "com.google.android.youtube.tv";
-    WebView web; TextToSpeech voz; boolean vozLista; String pendiente; int pendienteId, esperaPermiso;
+    WebView web; Nina nina; TextToSpeech voz; boolean vozLista; String pendiente; int pendienteId, esperaPermiso;
     SpeechRecognizer oido; int formaOido, turno; boolean usado; volatile String apps; volatile ArrayList<String> nombres = new ArrayList<>(); AlertDialog hoja;
     final Handler reloj = new Handler(Looper.getMainLooper());
 
@@ -51,6 +51,13 @@ public class Principal extends Activity {
         voz = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
             public void onInit(final int r) { runOnUiThread(new Runnable() { public void run() { preparaVoz(r); } }); }
         });
+        nina = new Nina(getApplicationContext(), new Nina.Oyente() {
+            public void va(final int letra, final int id) { runOnUiThread(new Runnable() { public void run() { manda("va", letra, "id", id); } }); }
+            public void fin(final int id) { runOnUiThread(new Runnable() { public void run() { manda("fin", id); } }); }
+            public void fallo(final int id, final String t) { runOnUiThread(new Runnable() { public void run() { hablaTele(t, id); } }); }
+            public void estrena() { runOnUiThread(new Runnable() { public void run() { manda("estrena", true); } }); }
+        });
+        nina.arranca();
         web.loadUrl("file:///android_asset/app/index.html");
     }
 
@@ -81,7 +88,10 @@ public class Principal extends Activity {
         if (pendiente != null) { String t = pendiente; pendiente = null; habla(t, pendienteId); }
         manda("voz", vozLista);
     }
-    void habla(String t, int id) {
+    void callaVoz() { pendiente = null; if (nina != null) nina.calla(); if (vozLista) voz.stop(); }
+    /** Habla la voz de niña; si todavía no está o la tele no puede con ella, la de la tele. */
+    void habla(String t, int id) { callaVoz(); if (nina != null && nina.habla()) { manda("va", 0, "id", id); nina.di(t, id); } else hablaTele(t, id); }
+    void hablaTele(String t, int id) {
         if (vozLista && voz.speak(t, TextToSpeech.QUEUE_FLUSH, null, "" + id) == TextToSpeech.SUCCESS) return;
         pendiente = t; pendienteId = id;      // si aún no ha arrancado, lo dirá al arrancar; la página no se queda esperando
     }
@@ -104,7 +114,7 @@ public class Principal extends Activity {
 
     /** Códigos de error: los de Android (1 a 9 y más), 50 no existe esa forma, 51 sin permiso, 52 no arranca, 53 cerrada sin hablar. */
     void escucha(final int forma) {
-        if (oido != null && (forma != formaOido || !usado)) sueltaOido(); else dejaOido(false); if (vozLista) voz.stop();
+        if (oido != null && (forma != formaOido || !usado)) sueltaOido(); else dejaOido(false); callaVoz();
         if (forma == 3) {
             try { startActivityForResult(pedido().putExtra(RecognizerIntent.EXTRA_PROMPT, "Dime, te escucho"), VENTANA); }
             catch (RuntimeException e) { noOye(3, 50); }
@@ -178,7 +188,7 @@ public class Principal extends Activity {
 
     /** Para escribir en vez de hablar: con el teclado de la tele o con el del móvil (app Google TV). */
     void pideTexto() {
-        sueltaOido(); if (vozLista) voz.stop(); if (hoja != null) hoja.dismiss();
+        sueltaOido(); callaVoz(); if (hoja != null) hoja.dismiss();
         final EditText e = new EditText(this); e.setSingleLine(); e.setTextSize(24); e.setHint("Por ejemplo: pon música de Estopa");
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES); e.setImeOptions(EditorInfo.IME_ACTION_DONE);
         final Runnable vale = new Runnable() { public void run() { String t = e.getText().toString().trim(); hoja.dismiss(); if (!t.isEmpty()) manda("oido", t, "forma", 0); } };
@@ -196,7 +206,9 @@ public class Principal extends Activity {
         @JavascriptInterface public void escucha(final int forma) { ui(new Runnable() { public void run() { Principal.this.escucha(forma); } }); }
         @JavascriptInterface public void noEscuches() { ui(new Runnable() { public void run() { usado = false; dejaOido(true); } }); }
         @JavascriptInterface public void di(final String t, final int id) { ui(new Runnable() { public void run() { habla(t, id); } }); }
-        @JavascriptInterface public void calla() { ui(new Runnable() { public void run() { pendiente = null; if (vozLista) voz.stop(); } }); }
+        @JavascriptInterface public void calla() { ui(new Runnable() { public void run() { callaVoz(); } }); }
+        /** La voz de niña. n: -1 mirar, 0 la de la tele, 1 la de niña. */
+        @JavascriptInterface public String nina(int n) { if (n >= 0) nina.elige(n == 1); return nina.como(); }
         @JavascriptInterface public void escribe() { ui(new Runnable() { public void run() { pideTexto(); } }); }
         @JavascriptInterface public void sal() { ui(new Runnable() { public void run() { finish(); } }); }
         @JavascriptInterface public String apps() {
@@ -263,11 +275,11 @@ public class Principal extends Activity {
         if (web == null) { super.onBackPressed(); return; }
         web.evaluateJavascript("window.atras?atras():false", new ValueCallback<String>() { public void onReceiveValue(String v) { if (!"true".equals(v)) finish(); } });
     }
-    @Override protected void onStop() { super.onStop(); sueltaOido(); manda("fuera", true); }
+    @Override protected void onStop() { super.onStop(); sueltaOido(); callaVoz(); manda("fuera", true); }
     @Override protected void onStart() { super.onStart(); manda("fuera", false); Vigia.arranca(getApplicationContext(), false);
         new Thread() { @Override public void run() { try { leeApps(); } catch (RuntimeException e) { } } }.start();
     }
     @Override protected void onDestroy() {
-        sueltaOido(); if (hoja != null) hoja.dismiss(); if (voz != null) { voz.shutdown(); voz = null; vozLista = false; } if (web != null) { web.destroy(); web = null; } super.onDestroy();
+        sueltaOido(); if (hoja != null) hoja.dismiss(); if (nina != null) nina.cierra(); if (voz != null) { voz.shutdown(); voz = null; vozLista = false; } if (web != null) { web.destroy(); web = null; } super.onDestroy();
     }
 }

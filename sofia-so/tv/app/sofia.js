@@ -14,7 +14,7 @@ function di(t, o) {
   o = o || {}; E.pide = 0; E.ultimo = t; E.estado = 'habla'; E.nivel = 0; const id = ++E.id;
   aPanel(); subtitula(t);
   E.alFin = () => { E.alFin = null; if (E.estado === 'habla') { E.estado = 'quieta'; ilumina(1e9); } if (o.luego) o.luego(); else if (o.sigue && !E.fuera) escucha(); };
-  clearTimeout(E.reloj); E.reloj = setTimeout(() => { if (E.id === id && E.alFin) E.alFin(); }, 2500 + t.length * 110);   // por si la voz no avisa
+  clearTimeout(E.reloj); E.mudo = false; E.reloj = setTimeout(() => { if (E.id === id && E.alFin) E.alFin(); }, 2500 + t.length * 110);   // por si la voz no avisa
   A.di(t, id);
 }
 // Lo que dice, a trozos y encendiéndose palabra a palabra. Android avisa de por dónde va la voz; si no avisa, se calcula.
@@ -55,8 +55,9 @@ function noOido(cod, f) {
 window.llega = d => {
   if ('tecla' in d) return tecla(d.tecla);
   if ('fin' in d) { if (d.fin === E.id && E.alFin) { clearTimeout(E.reloj); E.alFin(); } return; }
-  if ('va' in d) { if (d.id === E.id && E.estado === 'habla') { SUB.real = true; ilumina(d.va); } return; }
+  if ('va' in d) { if (d.id === E.id && E.estado === 'habla') { SUB.real = true; if (E.mudo !== !d.va) { E.mudo = !d.va; bola(); } clearTimeout(E.reloj); E.reloj = setTimeout(() => { if (E.id === d.id && E.alFin) E.alFin(); }, 15000); ilumina(d.va); }  return; }   // 0: está preparando la voz
   if ('fuera' in d) { E.fuera = d.fuera; P.min = -1; if (d.fuera) { E.pide = 0; if (E.estado !== 'habla') E.estado = 'quieta'; } else { mira(); vuelve(); } bola(); return; }
+  if ('estrena' in d) { if (E.estado === 'quieta' && !E.pide && !E.fuera) di('¡Hola! Ya tengo mi voz nueva. ¿A que mola?'); if (E.tarjeta === 'opciones') opciones(); return; }
   if ('voz' in d) { if (E.tarjeta === 'prueba') prueba(); return; }
   if ('listo' in d) { E.estado = 'escucha'; if (conIA()) preparaIA(); $('oido').textContent = 'Te escucho, habla al mando…'; return; }
   if ('nivel' in d) { E.nivel = d.nivel; E.pico = Math.max(E.pico, d.nivel); return; }
@@ -78,7 +79,7 @@ function tarjeta(id, t, l) {
   l.forEach(f => { const p = document.createElement('p'); if (Array.isArray(f)) { const i = document.createElement('i'); i.textContent = f[0] + ' '; p.appendChild(i); p.appendChild(document.createTextNode(f[1])); } else p.textContent = f; x.appendChild(p); });
 }
 const verNotas = () => tarjeta('notas', 'Notas', notas.length ? notas.slice(-8).map((n, i) => [notas.length - Math.min(8, notas.length) + i + 1 + '.', n]) : ['No hay ninguna']);
-const AYUDA = ['«Pon música de Estopa»', '«Abre Netflix»', '«Sube el volumen»', '«Apunta comprar pan»', '«Avísame en diez minutos»', '«¿Qué tal el día?»', '«¿Quién es Rafa Nadal?»', '«¿Por qué el cielo es azul?»', '«Abre el Juego Sofía»', '«Ábrete al encender la tele»'];
+const AYUDA = ['«Pon música de Estopa»', '«Abre Netflix»', '«Sube el volumen»', '«Apunta comprar pan»', '«Avísame en diez minutos»', '«¿Qué tal el día?»', '«¿Por qué el cielo es azul?»', '«Abre el Juego Sofía»', '«Disfrázate de pirata»', '«Ábrete al encender la tele»'];
 
 // ---------- Prueba del micrófono ----------
 function apuntaPrueba(f, r, bien) { E.probando = 0; pruebas[f] = r; if (bien) { forma = f; guarda('forma', f); } E.estado = 'quieta'; $('oido').textContent = ''; prueba(); di(bien ? 'Te he oído. Usaré esta forma.' : 'Por aquí no te oigo. Prueba otra.'); }
@@ -86,7 +87,7 @@ function prueba() {
   let d = {}; try { d = JSON.parse(A.datos()); } catch (e) { }
   tarjeta('prueba', 'Prueba del micrófono · SOFIA ' + (d.version || ''), [['Tele:', (d.modelo || '?') + ' · Android ' + (d.android || '?')], ['Memoria:', (d.ram || '?') + ' MB · ' + (d.chip || '')],
     ['Servicios de voz:', (d.servicios || []).join(', ') || 'ninguno'], ['Normal / ventana:', (d.normal ? 'sí' : 'no') + ' / ' + (d.ventana || 'no')], ['Permiso / micro propio:', (d.permiso ? 'sí' : 'no') + ' / ' + (d.micro ? 'sí' : 'no')],
-    ['Mi voz:', d.voz ? 'sí' : 'no · ' + (d.motor || 'sin motor')], ['Micro 1:', pruebas[1] || 'sin probar'], ['Micro 2:', pruebas[2] || 'sin probar'], ['Micro 3:', pruebas[3] || 'sin probar']]);
+    ['Voz de niña:', txtNina(true)], ['Voz de la tele:', d.voz ? 'sí' : 'no · ' + (d.motor || 'sin motor')], ['Micro 1:', pruebas[1] || 'sin probar'], ['Micro 2:', pruebas[2] || 'sin probar'], ['Micro 3:', pruebas[3] || 'sin probar']]);
   ponBotones();
 }
 function probar(f) { E.probando = f; escucha(f); }
@@ -94,8 +95,14 @@ function probar(f) { E.probando = f; escucha(f); }
 // ---------- Opciones, y abrirse al encender la tele ----------
 // A.arranque(-1 mirar, 0 quitar, 1 poner) -> 0 quitado, 1 puesto, 2 falta el permiso de la tele, 3 esta tele no deja darlo
 const TXT_ARR = ['Ahora: no.', 'Ahora: sí.', 'Falta el permiso de la tele.', 'Esta tele no deja dar el permiso.'];
+const nina = n => { try { return JSON.parse(A.nina(n)) || {}; } catch (e) { return { estado: 5 }; } };
+function txtNina(largo) { const n = nina(-1), t = ['no está; la traeré de internet', 'bajando, ' + n.ciento + ' %', 'preparándose', 'lista', 'esta tele va justa para ella', 'esta tele no puede con ella'][n.estado] || '?'; return (n.quiere === false ? 'quitada' : t) + (largo && n.lento ? ' · ×' + n.lento : ''); }
+function ponNina(si) {
+  const n = nina(si ? 1 : 0); if (E.tarjeta === 'opciones') opciones();
+  di(!si ? 'Vale, hablo con la voz de la tele.' : n.estado === 3 || n.estado === 2 ? '¡Hola! Esta es mi voz. ¿Te gusta?' : n.estado === 5 ? 'Esta tele no puede con mi voz nueva.' : 'Estoy trayendo mi voz nueva. Te aviso cuando la tenga.');
+}
 function opciones() {
-  tarjeta('opciones', 'Opciones', [['Abrirme al encender la tele.', TXT_ARR[A.arranque(-1)]], 'La tele pide un permiso llamado «Mostrar sobre otras apps». Si te lo pido, busca SOFIA en la lista y actívalo. Luego vuelve con Atrás.', 'Se quita aquí mismo cuando quieras.']); ponBotones();
+  tarjeta('opciones', 'Opciones', [['Abrirme al encender la tele.', TXT_ARR[A.arranque(-1)]], ['Mi voz de niña:', txtNina() + '.'], 'La tele pide un permiso llamado «Mostrar sobre otras apps». Si te lo pido, busca SOFIA en la lista y actívalo. Luego vuelve con Atrás.', 'Se quita aquí mismo cuando quieras.']); ponBotones();
 }
 function ponArranque(si) {
   const r = A.arranque(si ? 1 : 0); E.esperaArr = r === 2; opciones();
@@ -236,6 +243,12 @@ const HAZ = {
   resumen() { aPanel(true); di(resumen()); },
   opciones() { opciones(); di('Estas son mis opciones.'); },
   arranque(d) { ponArranque(d.si); },
+  voz(d) { ponNina(d.si === undefined ? nina(-1).quiere === false : d.si); },
+  traje(d) {
+    const l = Object.keys(ROPA); let k = d.quita ? '' : d.texto ? cualTraje(d.texto) : l[(l.indexOf(puesto) + 1) % l.length];
+    if (d.texto && !k) return di('Eso no lo tengo en el armario. Prueba con la corona, las gafas de sol, pirata, gatita o unicornio.');
+    if (E.tarjeta) aPanel(true); eligeTraje(k); di(k ? '¡Tachán! Me he puesto ' + ROPA[k][0] + '.' : 'Ya está, me lo quito.');
+  },
   youtube(d) { youtube(d.texto); },
   abrir(d) { const a = buscaApp(d.texto, lista()); if (a) return abre(a); di('No encuentro la app ' + d.texto + ' en esta tele.'); },
   poner(d) { const a = buscaApp(d.texto, lista()); if (a) abre(a); else if (esCanal(d.texto)) HAZ.tele({ canal: 1 }); else youtube(d.texto); },
@@ -256,7 +269,7 @@ function hazlo(f) {
 
 // ---------- Mando ----------
 const PRINCIPAL = [['🎤 Hablar', () => escucha()], ['⌨️ Escribir', () => A.escribe()], ['🎮 Jugar', () => HAZ.juego()], ['📝 Notas', () => HAZ.notas()], ['❔ Ayuda', () => HAZ.ayuda()], ['⚙️ Opciones', () => HAZ.opciones()]];
-const OPCIONES = [['⚡ Al encender', () => ponArranque(A.arranque(-1) === 0 || A.arranque(-1) === 2)], ['🎤 Probar micro', () => HAZ.prueba()], ['⚙️ Ajustes de la tele', () => HAZ.ajustes()], ['Volver', () => atras()]];
+const OPCIONES = [['⚡ Al encender', () => ponArranque(A.arranque(-1) === 0 || A.arranque(-1) === 2)], ['🗣️ Voz', () => HAZ.voz({})], ['🎩 Disfraz', () => HAZ.traje({})], ['🎤 Probar micro', () => HAZ.prueba()], ['⚙️ Ajustes de la tele', () => HAZ.ajustes()], ['Volver', () => atras()]];
 const PRUEBA = [['Micro 1', () => probar(1)], ['Micro 2', () => probar(2)], ['Micro 3', () => probar(3)], ['Volver', () => atras()]];
 const MENUS = { principal: PRINCIPAL, prueba: PRUEBA, opciones: OPCIONES };
 let foco = 0, hay = '';
@@ -301,7 +314,7 @@ function dibuja() {
 }
 /** Cambia el color en unos pocos pasos. Tras un minuto sin usarla, la bola se para: la tele descansa. */
 function bola() {
-  const q = COL[E.estado]; clearTimeout(tQuieto); $('bola').className = E.fuera ? 'quieto' : E.estado; if (!E.fuera && E.estado === 'quieta') tQuieto = setTimeout(() => { $('bola').className = 'quieto'; }, 60000);
+  const q = COL[E.estado]; clearTimeout(tQuieto); $('bola').className = E.fuera ? 'quieto' : E.estado + (E.mudo ? ' callada' : ''); if (!E.fuera && E.estado === 'quieta') tQuieto = setTimeout(() => { $('bola').className = 'quieto'; }, 60000);
   clearTimeout(tBola); let n = 4; const p = () => { rgb = rgb.map((v, i) => v + (q[i] - v) / n); dibuja(); if (--n) tBola = setTimeout(p, 45); }; if (!E.fuera && q.some((v, i) => Math.abs(v - rgb[i]) > 1)) p();
 }
 dibuja(); bola();

@@ -20,7 +20,7 @@ import org.robolectric.shadows.*;
 @RunWith(RobolectricTestRunner.class) @Config(manifest = Config.NONE, sdk = 34)
 public class PrincipalTest {
     ActivityController<Principal> c; Principal a; Application app;
-    @Before public void abre() {
+    @Before public void abre() { RuntimeEnvironment.getApplication().getSharedPreferences("nina", 0).edit().putBoolean("quiere", false).commit();
         app = RuntimeEnvironment.getApplication(); ShadowPackageManager m = shadowOf(app.getPackageManager());
         ComponentName s = new ComponentName("voz.mentira", "voz.mentira.Servicio"); m.addServiceIfNotPresent(s);
         IntentFilter f = new IntentFilter(RecognitionService.SERVICE_INTERFACE); try { m.addIntentFilterForService(s, f); } catch (Exception e) { throw new RuntimeException(e); }

@@ -140,6 +140,7 @@ const solDe = d => {   // si no hay previsión, horas corrientes
   return [7.5, 19.5].map(h => +new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(h), 30));
 };
 function pintaPanel() {
+  viste();
   const d = new Date(), c = ciudad(), p = P.p, h = d.getHours(), n = lee('nombre', ''), [a, b] = solDe(d), cod = p ? p.current.weather_code : 1, k = [cod, a, Math.floor(d / 3e5)].join();
   if (k !== P.cielo) { P.cielo = k; const x = pintaCielo(d, a, b, cod), q = cod + ',' + Math.round(x.h * 3); if (q !== P.capas) { P.capas = q; pintaCapas(cod, x.h); } $('rayo').hidden = cod < 95; }   // es lo que más cuesta: cada cinco minutos
   $('pHola').textContent = (h < 6 || h > 20 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes') + (n ? ', ' + n : ''); $('pFecha').textContent = mayusc(SEM[d.getDay()]) + ', ' + d.getDate() + ' de ' + MES[d.getMonth()];
