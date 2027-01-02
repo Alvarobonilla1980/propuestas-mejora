@@ -5,6 +5,7 @@
 //            CUENTA  enlace a la clase Cuenta (Durable Object): lleva lo gastado hoy, para no pasar nunca de lo gratis.
 //
 // POST /  {"p": "pregunta", "h": [["pregunta anterior", "respuesta"], …]}  ->  {"r": "respuesta"}  o  {"e": "motivo"}
+//         con "o": 1 (desde la 0.5), si lo que se pide es una orden para la tele  ->  {"o": "abre Netflix"}
 // La dirección es pública (va dentro de la app): por eso hay un tope al día para todos y otro por conexión.
 // No se guarda ninguna pregunta ni respuesta. De cada conexión solo queda una huella que cambia cada día, para contar.
 
@@ -21,6 +22,21 @@ Si no lo sabes o no estás segura, dilo; no inventes datos. No tienes internet n
 En esta conversación solo puedes hablar: nunca digas que has puesto, abierto, apuntado o apagado algo.
 La frase viene de un reconocimiento de voz y puede traer palabras mal oídas.
 Si es algo de salud o una urgencia, recomienda un médico o el 112.`;
+
+const ORDENES = `
+EXCEPCIÓN: si la persona te PIDE que hagas algo que está en esta lista, aunque lo diga con rodeos o con palabras mal oídas, contesta únicamente una línea que empiece por «ORDEN:» y copie una de estas formas, sin nada más:
+ORDEN: pon <lo que quiere ver u oír> en YouTube
+ORDEN: abre <nombre de la app>
+ORDEN: sube el volumen | ORDEN: baja el volumen
+ORDEN: pon la tele
+ORDEN: qué tiempo hace <hoy o mañana> en <ciudad, si la dice>
+ORDEN: avísame en <número> minutos de <qué>
+ORDEN: apunta <texto>
+ORDEN: abre Saltos | ORDEN: abre Parejas
+Ejemplos: «estoy aburrida, quiero reírme un rato» -> ORDEN: pon monólogos de humor en YouTube. «Que se oiga más, hombre» -> ORDEN: sube el volumen. «Que no se me queme el arroz, diez minutos» -> ORDEN: avísame en 10 minutos de mirar el arroz.
+Si es una pregunta, un chiste, un cuento, una receta o charla, contesta normal, sin ORDEN. Si pide algo que no está en la lista, di que eso no lo sabes hacer.`;
+/** La orden que propone la IA, o ''. */
+export const orden = t => { const m = String(t || '').match(/^[\s*«"]*ORDEN:\s*([^\n|<>]{2,120})/i); return m ? m[1].replace(/[\s.*»"]+$/, '') : ''; };
 
 /** Deja el texto listo para leerlo en voz alta. */
 export function limpia(t) {
@@ -44,9 +60,10 @@ export default {
     let gasto = RESERVA;
     try {
       const hoy = new Intl.DateTimeFormat('es-ES', { dateStyle: 'full', timeZone: 'Europe/Madrid' }).format(new Date());
-      const r = await env.AI.run(MODELO, { messages: [{ role: 'system', content: quien(hoy) }, ...antes.flatMap(x => [{ role: 'user', content: trozo(x[0]) }, { role: 'assistant', content: trozo(x[1]) }]), { role: 'user', content: p }], max_tokens: FICHAS, temperature: .4, chat_template_kwargs: { enable_thinking: false } });
+      const r = await env.AI.run(MODELO, { messages: [{ role: 'system', content: quien(hoy) + (b.o === 1 ? ORDENES : '') }, ...antes.flatMap(x => [{ role: 'user', content: trozo(x[0]) }, { role: 'assistant', content: trozo(x[1]) }]), { role: 'user', content: p }], max_tokens: FICHAS, temperature: .4, chat_template_kwargs: { enable_thinking: false } });
       const u = r.usage || {}; if (u.total_tokens) gasto = (u.prompt_tokens || 0) * ENTRA + (u.completion_tokens || 0) * SALE;
-      const x = limpia(r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content)); if (!x) throw Error('vacía');
+      const y = r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content), z = b.o === 1 ? orden(y) : ''; if (z) return di({ o: z });
+      const x = limpia(y); if (!x) throw Error('vacía');
       return di({ r: entera(x) });
     } catch (e) {
       const t = String(e); return /3036|daily free allocation|neurons/i.test(t) ? di({ e: 'hoy' }, 429) : di({ e: 'fallo' }, 502);

@@ -85,6 +85,7 @@ function aviso(frase, t, x) {
   const s = duracion(x), d = { seg: s, hora: s ? null : horaDe(x), manana: /\bmañana\b/.test(x.replace(/la mañana/g, '')), texto: '' };
   let m = t.match(/(?:minutos?|horas?|segundos?|media|cuarto|mañana|tarde|noche|las? [\wñ]+)(?: (?:de que|para que|que|para|de|a)) ((?!la mañana|la tarde|la noche|\d).+)$/);
   if (m) d.texto = original(frase, t, m[1]);
+  else if (/^(?:recuerda|avisa)/.test(t) && (m = t.match(/(?:minutos?|segundos?|horas?(?: y (?:media|cuarto))?) ((?!y |de la |por la |\d)[a-zñ].+)$/))) d.texto = original(frase, t, m[1]);
   else if ((m = t.match(/^(?:recuerda(?:me)?|avisa(?:me)?)(?: de)?(?: que)? (.+?) (?:dentro de|en|a las?) \w+/)) && !duracion(m[1])) d.texto = m[1];
   return d;
 }
@@ -103,28 +104,42 @@ function tiempo(frase, t) {
   if (m && !/^(?:casa|la calle|aqui|mi (?:pueblo|ciudad|casa)|fuera)$/.test(m[1])) d.lugar = parte(frase, t, m[1]);
   return d;
 }
+// «me abres», «abrir», «ábreme», «súbele»… -> «abre», «sube». Cambia una palabra por otra, o quita «me»: el final de la frase no se toca.
+const VERBOS = { abre: 'abr(?:es|ir|eme|as|elo)', pon: 'pon(?:es|er|erme|gas|le|lo|la|nos|ga)', dime: 'di(?:ces|gas|me)|decir(?:me)?', busca: 'busc(?:as|ar|arme|ame|ues|anos)|busques', sube: 'sub(?:es|ir|ele|elo|ela|as|eme)', baja: 'baj(?:as|ar|ale|alo|ala|es|ame)',
+  quita: 'quit(?:as|ar|ale|alo|es|ame)', apunta: 'apunt(?:as|es)', avisame: 'avis(?:as|es|arme|ar)', cuentame: 'cuent(?:as|es)|contarme', escucha: 'escuchar|oir|oigamos|escuchemos', lee: 'le(?:es|er|as)', recuerdame: 'recuerd(?:as|es)|recordarme|acuerdate' };
+const RV = Object.keys(VERBOS).map(k => [RegExp('^(?:(?:me|nos|te|le|lo) )?(?:' + VERBOS[k] + ')(?= |$)'), k]);
+function imperativo(t) { for (const v of RV) if (v[0].test(t)) return t.replace(v[0], v[1]); return t; }
 const ART = '(?:el |la |los |las |un |una |unos |unas )?';
 
 function entiende(frase) {
   frase = sinNombre(frase.trim()); if (!frase) return ['saludo', {}];
   let t = llano(frase).replace(/ (?:por favor|gracias|anda)$/, '')
-    .replace(/^(?:(?:por favor|oye|venga|anda|vale|bueno|a ver|y|pues|ahora) )*(?:(?:me )?(?:puedes|podrias|puede|quiero que|quiero|quisiera|necesito que|me gustaria que|te importa) )?/, '').trim();
+    .replace(/^(?:(?:por favor|oye|venga|anda|vale|bueno|a ver|y|pues|ahora) )*(?:(?:me )?(?:puedes|podrias|puede|quiero que|quieres|quiero|quisiera|necesito que|necesito|me gustaria que|me gustaria|te importa) )?/, '').trim();
+  t = imperativo(t);
   if (!t) return null;
   frase = frase.replace(/[\s,]+(?:por favor|gracias|anda)[.!?]*$/i, '');
   const tn = numeros(t), es = (p, x) => (x === undefined ? t : x).match(p); let m;
 
-  if (es(/^(?:para(?: ya)?|calla(?:te)?|silencio|basta|stop|ya(?: esta)?|dejalo|cancela|nada|olvidalo)$/)) return ['calla', {}];
+  if (es(/^(?:para(?: ya)?|calla(?:te)?|silencio|callate ya|(?:para|quita) (?:la )?(?:musica|cancion|video)|basta|stop|ya(?: esta)?|dejalo|cancela|nada|olvidalo)$/)) return ['calla', {}];
   if (es(/^(?:repite|repitelo|repitemelo|que has dicho|como dices|otra vez|no te he (?:oido|entendido))/)) return ['repite', {}];
   if (es(/^(?:si|claro|vale|dale|venga|adelante|correcto|eso es|hazlo|confirmo|si \w+|afirmativo)$/)) return ['si', {}];
   if (es(/^(?:no|no no|que no|mejor no|ni hablar|negativo|no quiero)$/)) return ['no', {}];
   if (es(/^(?:apaga(?:te|r)?|enciende)(?: la)?(?: (?:tele|television|pantalla|sistema))?$/)) return ['apagar', {}];
 
+  {   // «sube un poco», «está muy bajo», «volumen 30», «silencia la tele»
+    const mucho = /\b(?:mucho|bastante)\b/.test(t) ? 20 : 10;
+    if (es(/^(sube|baja)(?: (?:un poco|un poquito|poco|mucho|bastante|mas|la tele(?:vision)?|la musica|el volumen|el sonido|a la tele(?:vision)?|a esto|esto))+$/)) return ['volumen', { mas: /^sube/.test(t) ? mucho : -mucho }];
+    if (es(/(?:esta|se oye|suena|se escucha|tan) (?:muy |demasiado |un poco |tan )?(?:bajo|bajito|flojo|poco)$|^(?:no|casi no|apenas) se (?:oye|escucha)(?: nada| bien)?$|^no (?:lo |la )?oigo|^que (?:se )?(?:oiga|escuche|suene)(?: un poco)? (?:mas|mejor)\b/)) return ['volumen', { mas: 10 }];
+    if (es(/(?:esta|se oye|suena|se escucha|tan) (?:muy |demasiado |un poco |tan )?(?:alto|fuerte)$|^que (?:se )?(?:oiga|escuche|suene)(?: un poco)? menos\b/)) return ['volumen', { mas: -10 }];
+    if (es(/^(?:mute|mutea(?:r|la|lo)?|silenciar?|silencia(?:la|lo)?|sin (?:sonido|volumen|voz))(?: la)?(?: tele(?:vision)?)?$/)) return ['volumen', { a: 0 }];
+    if ((m = es(/^(?:(?:pon|sube|baja) )?(?:el )?volumen (\d+)$/, tn))) return ['volumen', { a: Math.min(100, +m[1]) }];
+  }
   if (es(/\b(?:volumen|sonido|voz)\b/) || es(/(?:mas|menos) (?:alto|bajo|fuerte|flojo)$|^(?:sube|baja)lo$|^(?:sube|baja)$|no (?:te )?oigo|no se te (?:oye|escucha)/)) {
     if ((m = es(/(?:volumen|sonido|voz)(?: \w+)? al? (\d+)/, tn))) return ['volumen', { a: Math.min(100, +m[1]) }];
     if (es(/maximo|a tope/)) return ['volumen', { a: 100 }];
     if (es(/^(?:quita|apaga|silencia)\b/)) return ['volumen', { a: 0 }];
     if (es(/^(?:pon|activa)\b.*(?:sonido|volumen)$/)) return ['volumen', { a: 30 }];
-    if (es(/\b(?:sub\w+|aument\w+)|mas (?:volumen|alto|fuerte)|menos bajo|no (?:te )?oigo|no se te (?:oye|escucha)/)) return ['volumen', { mas: 10 }];
+    if (es(/\b(?:sub\w+|aument\w+)|mas (?:volumen|voz|sonido|alto|fuerte)|menos bajo|no (?:te )?oigo|no se te (?:oye|escucha)/)) return ['volumen', { mas: 10 }];
     if (es(/\b(?:baj\w+|reduc\w+)|menos (?:volumen|alto|fuerte)|mas (?:bajo|flojo)/)) return ['volumen', { mas: -10 }];
   }
 
@@ -135,15 +150,16 @@ function entiende(frase) {
     if (/^recuerdame/.test(t) && horaDe(x)) return ['aviso', aviso(frase, t, x)];
     return ['apuntar', { texto: x ? original(frase, t, x) : '' }];
   }
+  if ((m = es(/^(?:añade|añadir|añademe|mete|pon|agrega) (.+?) (?:a|en) (?:la |las |mi |mis )?(?:lista|notas?|compra)(?: de la compra)?$/))) return ['apuntar', { texto: parte(frase, t, m[1]) }];
   if (es(/(?:borra|elimina|quita|tacha)\w* (?:todas las|todas mis|todas|las|mis) notas/)) return ['borrarNotas', {}];
   if ((m = es(/(?:borra|elimina|quita|tacha)\w* (?:la )?(?:nota )?(?:numero )?(\d+|una|uno|primera|segunda|tercera|ultima)(?: nota)?$/, tn)) && (/nota/.test(t) || /^(?:borra|tacha)\w* la/.test(t))) return ['borrarNota', { n: ORD[m[1]] || +m[1] }];
   if (es(/(?:lee|leeme|dime|di|abre|muestra|enseña|ver|cuales son)\w*(?: todas)? (?:las|mis|las mis) notas|que (?:notas )?(?:tengo|hay) apuntad|^que notas(?: (?:hay|tengo))?$|^(?:mis )?notas$|que he apuntado/)) return ['notas', {}];
 
   if (es(/(?:quita|cancela|borra|para|apaga)\w* (?:la |el |las |los |todas las |todos los )?(?:alarma|aviso|temporizador)/)) return ['quitarAvisos', {}];
   if (es(/cuanto (?:tiempo )?(?:queda|falta)|que (?:alarmas|avisos)|(?:dime|ver) (?:las|mis|los) (?:alarmas|avisos)/)) return ['avisos', {}];
-  if (es(/\b(?:alarma|aviso|avisa(?:me)?|temporizador|despiertame|despertador|cuenta atras)\b/)) return ['aviso', aviso(frase, t, t)];
+  if (es(/\b(?:alarma|aviso|avisa(?:me)?|temporizador|despiertame|despertador|cuenta atras)\b/) || (es(/^(?:cuenta|cronometra) /) && duracion(t))) return ['aviso', aviso(frase, t, t)];
 
-  if (es(/^(?:que|como) (?:tiempo|temperatura) (?:hace|hay|hara|va a hacer|tenemos|tendremos)\b|^(?:como|que tal) (?:esta|estara|va a estar) el tiempo\b|^(?:(?:dime|busca|buscame|pon|ponme|ver|mira) )?(?:en internet )?(?:el )?(?:tiempo|pronostico)(?: del tiempo)?(?: (?:en|de|para|que hace|que hara|hoy|mañana|pasado|este|esta|el) ?.*)?$|^(?:va a |ira a )?(?:llover|nevar)\b|^(?:llueve|llovera|nieva|nevara|lloviendo)\b|^esta (?:lloviendo|nevando)|^(?:hace|hara|va a hacer) (?:mucho )?(?:frio|calor|sol|viento|bueno|malo)\b|cuantos grados (?:hace|hay|hara)|(?:necesito|cojo|hace falta) (?:el )?paraguas/)) return ['tiempo', tiempo(frase, t)];
+  if (es(/^(?:que|como) (?:tiempo|temperatura) (?:hace|hay|hara|va a hacer|tenemos|tendremos)\b|^(?:como|que tal) (?:esta|estara|va a estar) el tiempo\b|^(?:(?:dime|busca|buscame|pon|ponme|ver|mira) )?(?:en internet )?(?:el )?(?:tiempo|pronostico)(?: del tiempo)?(?: (?:en|de|para|que hace|que hara|hoy|mañana|pasado|este|esta|el) ?.*)?$|^(?:va a |ira a )?(?:llover|nevar)\b|^(?:llueve|llovera|nieva|nevara|lloviendo)\b|^esta (?:lloviendo|nevando)|^(?:hace|hara|va a hacer) (?:mucho )?(?:frio|calor|sol|viento|bueno|malo)\b|cuantos grados (?:hace|hay|hara)|(?:necesito|cojo|hace falta|llevo|me llevo) (?:el )?(?:paraguas|abrigo|chaqueta)/)) return ['tiempo', tiempo(frase, t)];
   if ((m = es(/^(?:vivo en|mi (?:ciudad|pueblo) es|(?:cambia|pon)(?:me)? (?:mi |la )?(?:ciudad|pueblo) (?:a|por|en)) (.+)$/))) return ['ciudad', { texto: original(frase, t, m[1]) }];
 
   if (es(/que hora|dime la hora|^(?:la )?hora$|hora es/)) return ['hora', {}];
@@ -151,7 +167,7 @@ function entiende(frase) {
   if ((m = es(/^(?:me llamo|mi nombre es|llamame) ([\wñ]+(?: [\wñ]+)?)$/))) return ['nombre', { texto: original(frase, t, m[1]) }];
   if (es(/que (?:puedes|sabes) hacer|^ayuda(?:me)?$|que (?:te )?puedo (?:pedir|decir)|como (?:funcionas|te uso)|que ordenes/)) return ['ayuda', {}];
   if (es(/^(?:hola|buenas|buenos dias|buenas tardes|buenas noches|hey|ey)$/)) return ['saludo', {}];
-  if (es(/^(?:adios|hasta luego|hasta mañana|sal|salir|cierra(?:te)?|cierra sofia)$/)) return ['adios', {}];
+  if (es(/^(?:adios|hasta luego|hasta mañana|sal|salir|cierra(?:te)?|cierra sofia|(?:vuelve|volver|ve|vete|ir) al? (?:inicio|menu|principio)(?: de la tele)?|(?:pantalla de )?inicio)$/)) return ['adios', {}];
   if (es(/^(?:gracias|muchas(?: gracias)?)$/)) return ['gracias', {}];
   if (es(/quien eres|como te llamas|que eres/)) return ['quien', {}];
   if (es(/(?:prueba|probar)(?: \w+)? (?:micro|microfono|mando)|^prueba$/)) return ['prueba', {}];
@@ -161,9 +177,11 @@ function entiende(frase) {
   if ((m = es(/^(quita|apaga|desactiva|pon|enciende|activa)(?: la)? (?:ia|inteligencia(?: artificial)?)$/))) return ['ponIA', { si: /^(?:pon|enciende|activa)/.test(m[1]) }];
   if ((m = es(/^(?:pregunta(?:le)?|preguntar)(?: a la (?:ia|inteligencia(?: artificial)?))?(?: que)? (.+)$/))) return ['ia', { texto: original(frase, t, m[1]) }];
 
+  if (es(/\b(?:abre|abrete|abras|arranca|arranques|inicia|inicies|pon|ponte|pongas|sal|salgas|enciende|enciendete)\b.*\b(?:al|cuando|cada vez que) (?:se )?(?:enc(?:ender|iend)\w*|arran\w+)|^(?:arranque|inicio) automatico/)) return ['arranque', { si: !/^(?:no|ya no|quita)\b/.test(t) }];
+  if (es(/^(?:ver |abre )?(?:las |tus )?opciones(?: de sofia)?$/)) return ['opciones', {}];
   if (es(/que (?:apps|aplicaciones|programas)|^(?:mis |abre (?:las |mis )?|ver (?:las |mis )?)?(?:apps|aplicaciones)$/)) return ['apps', {}];
-  if (es(/^(?:abre |ve a |ir a )?(?:los |las )?(?:ajustes|configuracion|opciones)(?: de la tele(?:vision)?)?$/)) return ['ajustes', {}];
-  if (es(/^(?:pon|ponme|ve a|vuelve a|abre|ver|quiero ver)?(?: ?la)? ?(?:tele|television|tdt|canales)$/)) return ['tele', {}];
+  if (es(/^(?:abre |ve a |ir a )?(?:los |las )?(?:ajustes|configuracion|opciones)(?: (?:de la tele(?:vision)?|de(?:l)? (?:wifi|internet|sonido|imagen|pantalla)))?$|^(?:configura|cambia) (?:el )?wifi$/)) return ['ajustes', {}];
+  if (es(/^(?:pon|ponme|ve a|vuelve a|abre|ver|quiero ver)?(?: ?la)? ?(?:tele|television|tdt|canales)$|^(?:cambia|cambiar) (?:de|el) canal$/)) return ['tele', {}];
 
   if (es(/\d|\buno?\b/, tn)) {
     const c = cuenta(t.replace(/^.*?(?:cuanto (?:es|son|da|hace|seria)|calcula(?:me)?|cuanto)\b/, '').trim());
@@ -172,17 +190,18 @@ function entiende(frase) {
 
   if (es(/^(?:sigue|sigue leyendo|continua|cuentame mas|dime mas|mas|quiero saber mas|lee mas)$/)) return ['mas', {}];
   if ((m = es(RegExp('^(?:busca|buscame|mira)(?:lo)? en (?:la )?wikipedia (?:que es |quien es |quien fue )?' + ART + '(.+)$')) || es(RegExp('^(?:quien(?:es)?|que) (?:es|era|eran|fue|son|fueron|significa) ' + ART + '(.+)$')) ||
-    es(RegExp('^(?:hablame|cuentame|explicame|dime|sabes)(?: algo| cosas)? (?:del? |sobre |que (?:es|son) |quien (?:es|fue|era) )' + ART + '(.+)$')))) return ['wiki', { texto: original(frase, t, m[1]) }];
+    es(RegExp('^(?:hablame|cuentame|explicame|dime|sabes)(?: algo| cosas)? (?:del? |sobre | acerca de  |que (?:es|son) |quien (?:es|fue|era) )' + ART + '(.+)$')))) return ['wiki', { texto: original(frase, t, m[1]) }];
   if ((m = es(RegExp('^(?:busca|buscame|mira) ' + ART + '(.+) en (?:la )?wikipedia$')))) return ['wiki', { texto: parte(frase, t, m[1]) }];
 
   const YT = ' en (?:el )?(?:youtube|yutub|you tube)';
-  if ((m = es(RegExp('^(?:pon|busca|buscame|reproduce|ponme|abre)(?: (?:un |el |los )?videos? de)? (.+?)' + YT + '$')))) return ['youtube', { texto: parte(frase, t, m[1]) }];
-  if ((m = es(RegExp('^(?:busca|buscame|pon|abre)' + YT + ' (.+)$')))) return ['youtube', { texto: original(frase, t, m[1]) }];
-  if ((m = es(/^(?:pon|ponme|reproduce)(?: un| una| el| la)? ?(?:videos?|cancion(?:es)?|musica) (?:de|sobre) (.+)$/))) return ['youtube', { texto: (/musica|cancion/.test(t) ? 'música de ' : '') + original(frase, t, m[1]) }];
-  if (es(/^(?:pon|ponme|reproduce)(?: un poco de)? musica$/)) return ['youtube', { texto: 'música' }];
-  if ((m = es(/^(?:abre|abreme|abrir|ve a|entra en|ir a|lanza)(?: (?:el|la|las|los))? (.+)$/))) return ['abrir', { texto: original(frase, t, m[1]) }];
-  if ((m = es(/^(?:busca|buscame|buscar)(?: en internet| en google)? (.+)$/))) return ['youtube', { texto: original(frase, t, m[1]) }];
-  if ((m = es(/^(?:pon|ponme|reproduce|quiero ver|ver) (.+)$/))) return ['poner', { texto: original(frase, t, m[1]) }];
+  if ((m = es(RegExp('^(?:pon|busca|buscame|reproduce|ponme|abre|escucha|ver)(?: (?:un |el |los |unos )?videos? de)? (.+?)' + YT + '$')))) return ['youtube', { texto: parte(frase, t, m[1]) }];
+  if ((m = es(RegExp('^(?:(?:busca|buscame|pon|ponme|abre|ver)' + YT + '|en (?:el )?youtube(?: (?:busca|pon|ponme|buscame))?)(?: y (?:busca|pon))? (.+)$')))) return ['youtube', { texto: original(frase, t, m[1]) }];
+  if ((m = es(/^(?:pon|ponme|reproduce|escucha|ver|busca|buscame)(?: un| una| el| la| unos| algun| algo de| un poco de)? ?(?:videos?|cancion(?:es)?|musica) (?:de|sobre) (.+)$/))) return ['youtube', { texto: (/musica|cancion/.test(t) ? 'música de ' : '') + original(frase, t, m[1]) }];
+  if (es(/^(?:pon|ponme|reproduce|escucha)(?: un poco de| algo de)? musica$/)) return ['youtube', { texto: 'música' }];
+  if ((m = es(/^(?:abre|abreme|abrir|ve a|vete a|entra (?:en|a)|metete en|ir a|sal a|pasa a|cambia a|llevame a|inicia|arranca|lanza|ejecuta|conecta)(?: (?:el|la|las|los))?(?: (?:app|aplicacion|programa)(?: de)?)? (.+)$/))) return ['abrir', { texto: original(frase, t, m[1]) }];
+  if ((m = es(/^(?:busca|buscame|buscar|encuentra)(?: en internet| en google)? (.+)$/))) return ['youtube', { texto: original(frase, t, m[1]) }];
+  if ((m = es(/^(?:escucha|reproduce)(?: a| la| el)? (.+)$/))) return ['youtube', { texto: original(frase, t, m[1]) }];
+  if ((m = es(/^(?:pon|ponme|reproduce|quiero ver|ver)(?: a| la app de| la aplicacion de)? (.+)$/))) return ['poner', { texto: original(frase, t, m[1]) }];
   if (!es(/^que (?:hay|echan|ponen|dan|puedo ver|me recomiendas)\b/) && (m = es(RegExp('^(?:en |de |a )?(?:cual(?:es)?|cuando|donde|quien(?:es)?|que|cuant[oa]s?|por que) (?:es |son |fue |era |esta |estan )?' + ART + '(.+)$')))) return ['duda', { texto: original(frase, t, m[1]) }];
   return null;
 }
@@ -192,17 +211,35 @@ function parte(frase, t, x) {   // trozo de en medio, con sus tildes si las pala
 }
 
 // ---------- Buscar la app por su nombre, aunque se oiga regular ----------
-const ALIAS = { prime: 'primevideo', amazon: 'primevideo', amazonprime: 'primevideo', yutub: 'youtube', disney: 'disney', hbo: 'max', hbomax: 'max', movistar: 'movistarplus', atresplayer: 'atresplayer', antena3: 'atresplayer', mitele: 'mitele', rtve: 'rtveplay', tienda: 'playstore', playstore: 'playstore', googleplay: 'playstore' };
+const ALIAS = { yutu: 'youtube', yutube: 'youtube', yutubi: 'youtube', iutub: 'youtube', yutup: 'youtube', youtu: 'youtube', yutubkids: 'youtubekids', espotifai: 'spotify', espotifay: 'spotify', spotifai: 'spotify', espoti: 'spotify', praim: 'primevideo', praimvideo: 'primevideo', amazonpraim: 'primevideo', amazonvideo: 'primevideo', tuich: 'twitch', dazon: 'dazn', dason: 'dazn', dazone: 'dazn', pleistor: 'playstore', rteve: 'rtveplay', radiotelevisionespañola: 'rtveplay', erreteuvee: 'rtveplay', prime: 'primevideo', amazon: 'primevideo', amazonprime: 'primevideo', yutub: 'youtube', disney: 'disney', hbo: 'max', hbomax: 'max', movistar: 'movistarplus', atresplayer: 'atresplayer', mitele: 'mitele', rtve: 'rtveplay', tienda: 'playstore', playstore: 'playstore', googleplay: 'playstore' };
 const junto = t => llano(t).replace(/[+]/g, 'plus').replace(/[^a-z0-9ñ]/g, '');
 function lejos(a, b) {   // cuántas letras cambian
   let p = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q.push(Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))); p = q; }
   return p[b.length];
 }
+// Cómo suena: «neflis», «nesflix» y «Netflix» quedan casi iguales
+const suena = q => q.replace(/ch/g, '#').replace(/h/g, '').replace(/c(?=[ei])|[xz]/g, 's').replace(/qu|[ck]/g, 'k').replace(/v/g, 'b').replace(/w/g, 'u').replace(/ll/g, 'y').replace(/y(?![aeiou])/g, 'i').replace(/(.)\1+/g, '$1');
+// Los canales de siempre: la app donde se ven. Si no está, se abre la tele normal.
+const CANALES = { la1: 'rtveplay', launo: 'rtveplay', la2: 'rtveplay', lados: 'rtveplay', canal24horas: 'rtveplay', clan: 'rtveplay', telecinco: 'mitele', tele5: 'mitele', cuatro: 'mitele', antena3: 'atresplayer', antenatres: 'atresplayer', lasexta: 'atresplayer', la6: 'atresplayer' };
+const esCanal = x => tiene(CANALES, junto(x)) || /^(?:el )?canal \w+$/.test(llano(x));
 function buscaApp(x, apps) {
-  const q0 = junto(x), ops = [q0]; if (tiene(ALIAS, q0)) ops.push(ALIAS[q0]); if (!q0) return null;
+  const q0 = junto(x), ops = [q0]; if (tiene(ALIAS, q0)) ops.push(ALIAS[q0]); if (tiene(CANALES, q0)) ops.push(CANALES[q0]); if (!q0) return null;
   const l = apps.map(a => [a, junto(a.n)]).filter(a => a[1]), mira = f => { for (const q of ops) for (const a of l) if (f(a[1], q)) return a[0]; return null; };
   return mira((n, q) => n === q) || mira((n, q) => q.length > 2 && n.indexOf(q) === 0) || mira((n, q) => q.length > 3 && n.indexOf(q) > 0) ||
-    mira((n, q) => n.length > 3 && q.indexOf(n) === 0 && q.length - n.length < 4) || mira((n, q) => q.length > 4 && lejos(n, q) <= (q.length > 6 ? 2 : 1));
+    mira((n, q) => n.length > 3 && q.indexOf(n) === 0 && q.length - n.length < 4) || mira((n, q) => q.length > 4 && lejos(n, q) <= (q.length > 6 ? 2 : 1)) || mira((n, q) => q.length > 4 && lejos(suena(n), suena(q)) <= (q.length > 7 ? 2 : 1));
 }
-if (typeof module !== 'undefined') module.exports = { entiende, llano, numeros, cuenta, duracion, horaDe, bonito, buscaApp };
+
+// ---------- Elegir entre lo que ha podido oír ----------
+// El micrófono manda varias versiones de la misma frase. Se usa la primera, salvo que no cuadre y otra sea una orden clara.
+const CLARAS = ['volumen', 'notas', 'hora', 'fecha', 'avisos', 'ayuda', 'juego', 'ponIA', 'apps', 'ajustes', 'tele', 'tiempo', 'cuenta', 'mas', 'repite', 'opciones', 'youtube'], DUDOSAS = ['duda', 'abrir', 'poner', 'ia', 'wiki'];
+/** La app, si la frase es solo su nombre: «Netflix». */
+const soloApp = (f, apps) => { const t = llano(sinNombre(f)).replace(/^(?:quiero|el|la|la app de|la aplicacion de) /, ''); return t.split(' ').length < 4 && junto(t).length > 2 ? buscaApp(t, apps) : null; };
+function claraEs(f, apps) { const r = entiende(f); return r ? CLARAS.indexOf(r[0]) >= 0 || (r[0] === 'aviso' && !!(r[1].seg || r[1].hora)) || ((r[0] === 'abrir' || r[0] === 'poner') && !!buscaApp(r[1].texto, apps)) : !!soloApp(f, apps); }
+/** sino: se ha hecho una pregunta de sí o no. */
+function mejor(l, apps, sino) {
+  if (sino) return l.filter(f => { const r = entiende(f); return r && (r[0] === 'si' || r[0] === 'no'); })[0] || l[0];
+  const r = entiende(l[0]); if (r && DUDOSAS.indexOf(r[0]) < 0) return l[0];
+  return l.filter(f => claraEs(f, apps))[0] || l[0];
+}
+if (typeof module !== 'undefined') module.exports = { entiende, llano, numeros, cuenta, duracion, horaDe, bonito, buscaApp, mejor, soloApp };

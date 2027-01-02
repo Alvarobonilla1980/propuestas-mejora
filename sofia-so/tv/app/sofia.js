@@ -1,7 +1,8 @@
 /* La cara de SOFIA en la tele y lo que hace con cada orden. Android (Principal.java) avisa con llega({...}). */
 'use strict';
 const $ = i => document.getElementById(i), A = window.AppSofia;
-const E = { estado: 'quieta', nivel: 0, ultimo: '', espera: null, id: 0, tarjeta: '', fallos: 0, probando: 0, fuera: false, pico: 0 };
+let est = 'quieta', niv = 0;
+const E = { get estado() { return est; }, set estado(v) { if (v !== est) { est = v; bola(); } }, get nivel() { return niv; }, set nivel(v) { if (v !== niv) { niv = v; $('bola').style.transform = v ? 'scale(' + (1 + v * .3).toFixed(3) + ')' : ''; } }, ultimo: '', espera: null, id: 0, tarjeta: '', fallos: 0, probando: 0, fuera: false, pico: 0, despierta: false, hora: '', av: '' };
 const lee = (k, d) => { try { const v = JSON.parse(localStorage.getItem('sofia_' + k)); return v === null ? d : v; } catch (e) { return d; } };
 const guarda = (k, v) => { try { localStorage.setItem('sofia_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 let notas = lee('notas', []), avisos = lee('avisos', []), forma = lee('forma', 1), pruebas = {};
@@ -35,23 +36,23 @@ function noOido(cod, f) {
     return di('No te oigo bien. Voy a probar con otro micrófono. Háblame ahora.', { sigue: true });
   }
   if (silencio) { if (E.fallos >= 2) { forma = 1; } return di(E.fallos > 1 ? 'Sigo sin oírte. Habla cerca del mando, o usa el botón Escribir.' : 'No te he oído. Pulsa OK y habla cerca del mando.'); }
-  forma = 1; di('No consigo usar el micrófono de la tele. Puedes usar Escribir. Entra también en Prueba y haz una foto de la pantalla.');
+  forma = 1; di('No consigo usar el micrófono de la tele. Puedes usar Escribir. Entra también en Opciones, Probar micro, y haz una foto de la pantalla.');
 }
 window.llega = d => {
   if ('tecla' in d) return tecla(d.tecla);
   if ('fin' in d) { if (d.fin === E.id && E.alFin) { clearTimeout(E.reloj); E.alFin(); } return; }
-  if ('fuera' in d) { E.fuera = d.fuera; if (d.fuera) { E.pide = 0; if (E.estado !== 'habla') E.estado = 'quieta'; } else mira(); return; }
+  if ('fuera' in d) { E.fuera = d.fuera; if (d.fuera) { E.pide = 0; if (E.estado !== 'habla') E.estado = 'quieta'; } else { mira(); vuelve(); } bola(); return; }
   if ('voz' in d) { if (E.tarjeta === 'prueba') prueba(); return; }
-  if ('listo' in d) { E.estado = 'escucha'; $('oido').textContent = 'Te escucho, habla al mando…'; return; }
+  if ('listo' in d) { E.estado = 'escucha'; if (conIA()) preparaIA(); $('oido').textContent = 'Te escucho, habla al mando…'; return; }
   if ('nivel' in d) { E.nivel = d.nivel; E.pico = Math.max(E.pico, d.nivel); return; }
   if ('pensando' in d) { E.estado = 'piensa'; E.nivel = 0; return; }
   if ('parcial' in d) { $('oido').textContent = '«' + d.parcial + '»'; return; }
   if ('error' in d) return noOido(d.error, d.forma);
   if ('oido' in d) {
-    $('oido').textContent = '«' + d.oido + '»'; E.fallos = 0;
+    const otra = d.mas && d.mas.length && !(E.espera && E.espera.texto) ? mejor([d.oido].concat(d.mas), lista(), !!E.espera) : d.oido; $('oido').textContent = '«' + otra + '»'; E.fallos = 0;
     if (E.probando) return apuntaPrueba(d.forma, 'FUNCIONA · «' + d.oido + '»', true);
     if (d.forma) { forma = d.forma; guarda('forma', forma); }
-    hazlo(d.oido);
+    hazlo(otra);
   }
 };
 
@@ -62,7 +63,7 @@ function tarjeta(id, t, l) {
   l.forEach(f => { const p = document.createElement('p'); if (Array.isArray(f)) { const i = document.createElement('i'); i.textContent = f[0] + ' '; p.appendChild(i); p.appendChild(document.createTextNode(f[1])); } else p.textContent = f; x.appendChild(p); });
 }
 const verNotas = () => tarjeta('notas', 'Notas', notas.length ? notas.slice(-8).map((n, i) => [notas.length - Math.min(8, notas.length) + i + 1 + '.', n]) : ['No hay ninguna']);
-const AYUDA = ['«Pon música de Estopa»', '«Abre Netflix»', '«Sube el volumen»', '«Apunta comprar pan»', '«Avísame en diez minutos»', '«¿Qué tiempo hace mañana?»', '«¿Quién es Rafa Nadal?»', '«¿Por qué el cielo es azul?»', '«Abre el Juego Sofía»'];
+const AYUDA = ['«Pon música de Estopa»', '«Abre Netflix»', '«Sube el volumen»', '«Apunta comprar pan»', '«Avísame en diez minutos»', '«¿Qué tiempo hace mañana?»', '«¿Quién es Rafa Nadal?»', '«¿Por qué el cielo es azul?»', '«Abre el Juego Sofía»', '«Ábrete al encender la tele»'];
 
 // ---------- Prueba del micrófono ----------
 function apuntaPrueba(f, r, bien) { E.probando = 0; pruebas[f] = r; if (bien) { forma = f; guarda('forma', f); } E.estado = 'quieta'; $('oido').textContent = ''; prueba(); di(bien ? 'Te he oído. Usaré esta forma.' : 'Por aquí no te oigo. Prueba otra.'); }
@@ -75,18 +76,35 @@ function prueba() {
 }
 function probar(f) { E.probando = f; escucha(f); }
 
+// ---------- Opciones, y abrirse al encender la tele ----------
+// A.arranque(-1 mirar, 0 quitar, 1 poner) -> 0 quitado, 1 puesto, 2 falta el permiso de la tele, 3 esta tele no deja darlo
+const TXT_ARR = ['Ahora: no.', 'Ahora: sí.', 'Falta el permiso de la tele.', 'Esta tele no deja dar el permiso.'];
+function opciones() {
+  tarjeta('opciones', 'Opciones', [['Abrirme al encender la tele.', TXT_ARR[A.arranque(-1)]], 'La tele pide un permiso llamado «Mostrar sobre otras apps». Si te lo pido, busca SOFIA en la lista y actívalo. Luego vuelve con Atrás.', 'Se quita aquí mismo cuando quieras.']); ponBotones();
+}
+function ponArranque(si) {
+  const r = A.arranque(si ? 1 : 0); E.esperaArr = r === 2; opciones();
+  di(r === 1 ? 'Hecho. Me abriré al encender la tele.' : r === 2 ? 'Falta un permiso. Busca SOFIA en la lista, actívalo y vuelve con Atrás.' : r === 3 ? 'Tu tele no me deja pedir ese permiso.' : 'Vale. Ya no me abriré al encender la tele.');
+}
+/** Al volver de los ajustes de la tele. */
+function vuelve() {
+  if (!E.esperaArr) return; E.esperaArr = false; const r = A.arranque(-1); opciones();
+  di(r === 1 ? 'Hecho. Me abriré al encender la tele.' : 'Todavía falta el permiso. Inténtalo otra vez en Opciones.');
+}
+
 // ---------- Avisos ----------
 const cuanto = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), g = s % 60, l = []; if (h) l.push(h + (h > 1 ? ' horas' : ' hora')); if (m) l.push(m + (m > 1 ? ' minutos' : ' minuto')); if (g && !h) l.push(g + (g > 1 ? ' segundos' : ' segundo')); return l.join(' y ') || 'nada'; };
 const reloj = (h, m) => h + ':' + dos(m);
 function mira() {
-  const a = new Date(), t = a.getTime(); $('hora').textContent = reloj(a.getHours(), a.getMinutes());
+  const a = new Date(), t = a.getTime(); { const h = reloj(a.getHours(), a.getMinutes()); if (h !== E.hora) $('hora').textContent = E.hora = h; }
   const ya = avisos.filter(x => x.t <= t);
   if (ya.length && E.estado !== 'escucha' && E.estado !== 'espera' && E.estado !== 'piensa' && E.estado !== 'habla') {
     avisos = avisos.filter(x => x.t > t); guarda('avisos', avisos);
     di(ya.map(x => t - x.t > 90000 ? 'El aviso de las ' + reloj(new Date(x.t).getHours(), new Date(x.t).getMinutes()) + (x.x ? ', ' + x.x : '') + ', ya ha pasado.' : x.x ? 'Aviso: ' + x.x + '.' : '¡Ya es la hora! Se ha cumplido el aviso.').join(' '));
   }
   const s = avisos.slice(0, 3).map(x => { const q = Math.max(0, Math.ceil((x.t - t) / 1000)), h = Math.floor(q / 3600); return '⏰ ' + (h ? h + ':' : '') + dos(Math.floor(q % 3600 / 60)) + ':' + dos(q % 60) + ' ' + x.x; });
-  if ($('avisos').children.length || s.length) { $('avisos').textContent = ''; s.forEach(x => { const e = document.createElement('span'); e.textContent = x; $('avisos').appendChild(e); }); }
+  if (!!avisos.length !== E.despierta) A.despierta(E.despierta = !!avisos.length);   // con un aviso puesto, la tele no se duerme
+  if (s.join() !== E.av) { E.av = s.join(); $('avisos').textContent = ''; s.forEach(x => { const e = document.createElement('span'); e.textContent = x; $('avisos').appendChild(e); }); }
 }
 
 // ---------- El tiempo y Wikipedia ----------
@@ -121,18 +139,24 @@ const conIA = () => lee('ia', true);
 function ia(t, siNo) {
   if (Date.now() - charlaT > 6e5) charla = [];
   busca(preguntaIA(t, charla).catch(e => ({ e: e && e.ia })), r => {
+    if (r.orden) return ordenIA(r.orden);
     if (typeof r !== 'string') return siNo ? siNo(r.e) : di(r.e === 'hoy' ? 'Por hoy he gastado las preguntas gratis a la IA. Mañana vuelvo a tener.' : r.e === 'espera' ? 'Vas muy deprisa. Espera un minuto y me lo repites.' : 'No me llega internet, o la IA no contesta. Prueba en un rato.');
     charla = charla.concat([[t, r]]).slice(-3); charlaT = Date.now(); E.art = null;
     tarjeta('ia', t.replace(/[a-záéíóúñ]/i, x => x.toUpperCase()), [r]); if (r.length > 320) $('tarjeta').className = 'junta'; pieTarjeta('Respuesta de una IA: puede equivocarse'); di(r, { ver: r.length > 110 ? 'Te cuento…' : '' });
   });
 }
 
+// Cuando no entiendo una frase, la IA puede decirme qué orden es. Solo valen estas, y ninguna borra nada.
+const DE_IA = ['youtube', 'poner', 'abrir', 'volumen', 'tiempo', 'juego', 'tele', 'hora', 'fecha', 'aviso', 'apuntar', 'notas', 'avisos', 'ajustes', 'apps', 'wiki', 'cuenta'];
+function ordenIA(o) { const r = entiende(o); if (r && DE_IA.indexOf(r[0]) >= 0) return HAZ[r[0]](r[1], o); di('No te he entendido bien. Dímelo de otra forma.'); }
+
 // ---------- Órdenes ----------
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const lista = () => { try { return JSON.parse(A.apps()); } catch (e) { return []; } };
+let apTxt = '', apL = []; const lista = () => { try { const x = A.apps(); if (x !== apTxt) { apL = JSON.parse(x); apTxt = x; } return apL; } catch (e) { return []; } };
 function pregunta(t, si, no) { E.espera = { si, no }; di(t, { sigue: true }); }
-function abre(a) { di('Abro ' + a.n + '.', { luego: () => { if (!A.abre(a.p)) di('No he podido abrir ' + a.n + '.'); } }); }
-function youtube(t) { di('Busco ' + t + ' en YouTube.', { luego: () => { if (!A.youtube(t)) di('No he podido abrir YouTube.'); } }); }
+// Se abre al momento, y se dice mientras carga
+function abre(a) { di(A.abre(a.p) ? 'Abro ' + a.n + '.' : 'No he podido abrir ' + a.n + '.'); }
+function youtube(t) { di(A.youtube(t) ? 'Busco ' + t + ' en YouTube.' : 'No he podido abrir YouTube.'); }
 function apunta(t) { notas.push(t); if (!guarda('notas', notas)) { notas.pop(); return di('No he podido guardar la nota.'); } verNotas(); di('Apuntado: ' + t + '.'); }
 
 const HAZ = {
@@ -153,7 +177,7 @@ const HAZ = {
   duda(d, f) { if (conIA()) ia(f, () => wiki(d.texto, true)); else wiki(d.texto, true); },
   ia(d) { if (conIA()) ia(d.texto); else di('Tengo la IA quitada. Para volver a ponerla, di: pon la IA.'); },
   ponIA(d) { guarda('ia', d.si); charla = []; di(d.si ? 'IA puesta. Pregúntame lo que quieras.' : 'IA quitada. Ya no le envío ninguna pregunta.'); },
-  juego(d) { di('¡A jugar!', { luego: () => { if (!A.juego((d && d.cual) || '')) di('No he podido abrir el juego.'); } }); },
+  juego(d) { calla(); if (!A.juego((d && d.cual) || '')) di('No he podido abrir el juego.'); },
   mas() { const a = E.art; if (!a && charla.length && conIA()) return ia('Cuéntame más sobre eso'); if (!a || a.i >= a.p.length) return di('No tengo nada más que contar.'); di(pagina(), { ver: a.titulo }); },
   cuenta(d) { di(d.r === 'cero' ? 'No se puede dividir entre cero.' : 'Son ' + bonito(d.r) + '.'); },
   volumen(d) {
@@ -183,11 +207,13 @@ const HAZ = {
   quitarAvisos() { const n = avisos.length; avisos = []; guarda('avisos', avisos); mira(); di(n ? 'Avisos quitados.' : 'No había ningún aviso.'); },
   prueba() { prueba(); di('Prueba los tres micrófonos y haz una foto de la pantalla.'); },
   apps() { const l = lista(); tarjeta('apps', 'Apps de la tele', l.slice(0, 12).map(a => a.n)); di('Hay ' + l.length + '. Di, por ejemplo: abre ' + (l[0] ? l[0].n : 'YouTube') + '.'); },
-  ajustes() { di('Abro los ajustes.', { luego: () => { if (!A.ajustes()) di('No he podido abrirlos.'); } }); },
-  tele() { di('Pongo la tele.', { luego: () => { if (!A.tele()) di('No he podido. Usa el botón de la tele del mando.'); } }); },
+  ajustes() { di(A.ajustes() ? 'Abro los ajustes.' : 'No he podido abrirlos.'); },
+  tele(d) { di(A.tele() ? 'Pongo la tele.' + (d && d.canal ? ' El canal, elígelo con el mando.' : '') : 'No he podido. Usa el botón de la tele del mando.'); },
+  opciones() { opciones(); di('Estas son mis opciones.'); },
+  arranque(d) { ponArranque(d.si); },
   youtube(d) { youtube(d.texto); },
   abrir(d) { const a = buscaApp(d.texto, lista()); if (a) return abre(a); di('No encuentro la app ' + d.texto + ' en esta tele.'); },
-  poner(d) { const a = buscaApp(d.texto, lista()); if (a) abre(a); else youtube(d.texto); },
+  poner(d) { const a = buscaApp(d.texto, lista()); if (a) abre(a); else if (esCanal(d.texto)) HAZ.tele({ canal: 1 }); else youtube(d.texto); },
 };
 function hazlo(f) {
   const r = entiende(f), e = E.espera; E.espera = null;
@@ -196,28 +222,32 @@ function hazlo(f) {
     if (r && r[0] === 'si') return e.si();
     if (!r || r[0] === 'no' || r[0] === 'calla') return e.no ? e.no() : di('Vale, no hago nada.');
   } else if (r && (r[0] === 'si' || r[0] === 'no')) return di('Dime.', { sigue: true });
-  if (E.tarjeta && E.tarjeta !== 'prueba' && !(r && r[0] === 'mas')) tarjeta();
-  const s = sinNombre(f).trim(); if (r) return HAZ[r[0]](r[1], s);
+  if (E.tarjeta && !MENUS[E.tarjeta] && !(r && r[0] === 'mas')) tarjeta();
+  const s = sinNombre(f).trim(), app = !r || r[0] === 'duda' ? soloApp(f, lista()) : null; if (app) return abre(app);
+  if (r) return HAZ[r[0]](r[1], s);
   const yt = e => pregunta((e === 'hoy' ? 'Por hoy he gastado las preguntas a la IA.' : 'Eso no lo sé.') + ' ¿Lo busco en YouTube?', () => youtube(s.replace(/^[¿¡]|[?!.]$/g, '')));
   if (conIA()) ia(s, yt); else yt();
 }
 
 // ---------- Mando ----------
-const PRINCIPAL = [['🎤 Hablar', () => escucha()], ['⌨️ Escribir', () => A.escribe()], ['🎮 Jugar', () => HAZ.juego()], ['📝 Notas', () => HAZ.notas()], ['❔ Ayuda', () => HAZ.ayuda()], ['🔧 Prueba', () => HAZ.prueba()]];
+const PRINCIPAL = [['🎤 Hablar', () => escucha()], ['⌨️ Escribir', () => A.escribe()], ['🎮 Jugar', () => HAZ.juego()], ['📝 Notas', () => HAZ.notas()], ['❔ Ayuda', () => HAZ.ayuda()], ['⚙️ Opciones', () => HAZ.opciones()]];
+const OPCIONES = [['⚡ Al encender', () => ponArranque(A.arranque(-1) === 0 || A.arranque(-1) === 2)], ['🎤 Probar micro', () => HAZ.prueba()], ['⚙️ Ajustes de la tele', () => HAZ.ajustes()], ['Volver', () => atras()]];
 const PRUEBA = [['Micro 1', () => probar(1)], ['Micro 2', () => probar(2)], ['Micro 3', () => probar(3)], ['Volver', () => atras()]];
+const MENUS = { principal: PRINCIPAL, prueba: PRUEBA, opciones: OPCIONES };
 let foco = 0, hay = '';
 function ponBotones() {
-  const q = E.tarjeta === 'prueba' ? 'prueba' : 'principal'; if (hay !== q) { foco = 0; hay = q; }
-  $('botones').textContent = '';
-  (q === 'prueba' ? PRUEBA : PRINCIPAL).forEach((b, i) => { const x = document.createElement('button'); x.textContent = b[0]; x.className = i === foco ? 'foco' : ''; x.onclick = () => { foco = i; pulsa(); }; $('botones').appendChild(x); });
+  const q = MENUS[E.tarjeta] ? E.tarjeta : 'principal', B = $('botones');
+  if (hay === q) { for (let i = 0; i < B.children.length; i++) { const k = i === foco ? 'foco' : ''; if (B.children[i].className !== k) B.children[i].className = k; } return; }   // solo cambia el elegido
+  foco = 0; hay = q; B.textContent = '';
+  MENUS[q].forEach((b, i) => { const x = document.createElement('button'); x.textContent = b[0]; x.className = i === foco ? 'foco' : ''; x.onclick = () => { foco = i; pulsa(); }; B.appendChild(x); });
 }
 function pulsa() {
   ponBotones(); E.pide = 0; E.espera = E.estado === 'habla' ? E.espera : null;
   if (E.estado === 'escucha' || E.estado === 'espera' || E.estado === 'piensa') { A.noEscuches(); E.estado = 'quieta'; E.probando = 0; $('oido').textContent = 'Pulsa OK para hablar'; return; }
-  const b = (hay === 'prueba' ? PRUEBA : PRINCIPAL)[foco]; if (foco || hay === 'prueba') E.espera = null; calla(); b[1]();
+  const b = MENUS[hay][foco]; if (foco || hay !== 'principal') E.espera = null; calla(); b[1]();
 }
 function tecla(t) {
-  const n = (hay === 'prueba' ? PRUEBA : PRINCIPAL).length;
+  const n = MENUS[hay].length;
   if (t === 'ok') return pulsa();
   if (t === 'izq') foco = Math.max(0, foco - 1); else if (t === 'der') foco = Math.min(n - 1, foco + 1); else return;
   ponBotones();
@@ -229,18 +259,25 @@ window.atras = () => {   // true = ya lo he resuelto yo; false = salir
   return false;
 };
 
-// ---------- La esfera ----------
-const c = $('c').getContext('2d'), COL = { quieta: [139, 92, 246], espera: [100, 130, 246], escucha: [34, 211, 238], piensa: [251, 191, 36], habla: [236, 72, 153] }; let r = COL.quieta.slice(), n = 0, t = 0;
+// ---------- La bola ----------
+// Solo se dibuja al cambiar de color. Girar, latir y crecer con la voz lo hace el CSS, que no frena lo demás.
+const COL = { quieta: [139, 92, 246], espera: [100, 130, 246], escucha: [34, 211, 238], piensa: [251, 191, 36], habla: [236, 72, 153] };
+let rgb = COL.quieta.slice(), tBola = 0, tQuieto = 0;
+const capa = i => { const c = $('c' + i).getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 320, 320); c.scale(320 / 720, 320 / 720); return c; };
 function dibuja() {
-  const q = COL[E.estado]; r = r.map((v, i) => v + (q[i] - v) * .15); t += E.estado === 'piensa' ? .2 : .13;
-  n += ((E.estado === 'habla' ? .45 + .35 * Math.sin(t * 2.3) * Math.sin(t * 1.1) : E.nivel) - n) * .3;
-  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 320, 320); c.scale(320 / 720, 320 / 720); const k = r.map(Math.round).join(), R = 165 + n * 55 + 6 * Math.sin(t);
-  let g = c.createRadialGradient(360, 360, R * .5, 360, 360, 350); g.addColorStop(0, 'rgba(' + k + ',.55)'); g.addColorStop(.5, 'rgba(' + k + ',.16)'); g.addColorStop(1, 'rgba(' + k + ',0)'); c.fillStyle = g; c.fillRect(0, 0, 720, 720);
-  for (let j = 0; j < 3; j++) {
-    c.beginPath(); for (let a = 0; a <= 48; a++) { const w = a / 48 * Math.PI * 2, x = R + j * 16 + (6 + n * 34) * Math.sin(w * (3 + j) + t * (1 + j * .4)) * Math.cos(w * 2 - t * .7); c[a ? 'lineTo' : 'moveTo'](360 + Math.cos(w) * x, 360 + Math.sin(w) * x); } c.closePath();
-    if (!j) { g = c.createRadialGradient(300, 280, 10, 360, 360, R * 1.2); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.25, 'rgba(' + k + ',.95)'); g.addColorStop(1, 'rgba(' + k + ',.35)'); c.fillStyle = g; c.fill(); } else { c.strokeStyle = 'rgba(' + k + ',' + .5 / j + ')'; c.lineWidth = 3; c.stroke(); }
+  const k = rgb.map(Math.round).join(), R = 165; let c = capa(0), g = c.createRadialGradient(360, 360, R * .5, 360, 360, 350);
+  g.addColorStop(0, 'rgba(' + k + ',.55)'); g.addColorStop(.5, 'rgba(' + k + ',.16)'); g.addColorStop(1, 'rgba(' + k + ',0)'); c.fillStyle = g; c.fillRect(0, 0, 720, 720);
+  for (let j = 1; j < 4; j++) {   // dos anillos y, el tercero, el cuerpo ondulado
+    c = capa(j); c.beginPath(); for (let a = 0; a <= 72; a++) { const w = a / 72 * Math.PI * 2, x = (j === 3 ? R + 4 : R + 12 + j * 12) + 11 * Math.sin(w * (2 + j)) * Math.cos(w * 2 + j); c[a ? 'lineTo' : 'moveTo'](360 + Math.cos(w) * x, 360 + Math.sin(w) * x); } c.closePath();
+    if (j === 3) { c.fillStyle = 'rgba(' + k + ',.8)'; c.fill(); } else { c.strokeStyle = 'rgba(' + k + ',' + .6 / j + ')'; c.lineWidth = 3; c.stroke(); }
   }
+  c = capa(4); g = c.createRadialGradient(300, 285, 8, 360, 360, R); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.28, 'rgba(' + k + ',.95)'); g.addColorStop(1, 'rgba(' + k + ',0)'); c.fillStyle = g; c.beginPath(); c.arc(360, 360, R, 0, 7); c.fill();   // el brillo no gira
 }
-let u = 0; setInterval(() => { if (!E.fuera && (++u % 3 === 0 || E.estado !== 'quieta')) dibuja(); }, 66);
+/** Cambia el color en unos pocos pasos. Tras un minuto sin usarla, la bola se para: la tele descansa. */
+function bola() {
+  const q = COL[E.estado]; clearTimeout(tQuieto); $('bola').className = E.fuera ? 'quieto' : E.estado; if (!E.fuera && E.estado === 'quieta') tQuieto = setTimeout(() => { $('bola').className = 'quieto'; }, 60000);
+  clearTimeout(tBola); let n = 4; const p = () => { rgb = rgb.map((v, i) => v + (q[i] - v) / n); dibuja(); if (--n) tBola = setTimeout(p, 45); }; if (!E.fuera && q.some((v, i) => Math.abs(v - rgb[i]) > 1)) p();
+}
+dibuja(); bola();
 setInterval(mira, 1000); ponBotones(); mira();
 if (E.estado === 'quieta') { if (lee('visto', false)) di('Hola' + (lee('nombre', '') ? ', ' + lee('nombre', '') : '') + '. Pulsa OK y dime.'); else { guarda('visto', true); tarjeta('ayuda', 'Puedes decirme', AYUDA); di('Hola, soy SOFIA. Pulsa OK en el mando y háblame.'); } }

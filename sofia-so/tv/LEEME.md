@@ -12,12 +12,17 @@ servicio de voz de la tele, normalmente el de Google.
   Si falla, Wikipedia o YouTube. «Quita la IA» / «Pon la IA». Publicar: `python3 desarrollo/publicar_servidor_sofia.py`. Prueba: `node desarrollo/prueba_servidor_sofia.mjs`.
 - **Saltos y Parejas, del Juego Sofía** (`juego/`, `Juego.java`; «abre el Juego Sofía» o botón Jugar, que dan a elegir; «abre Parejas» o «abre Saltos» entran directos; para añadir otro juego, `DE_TELE` en `tele.js`): `juego/prepara.py` copia de `pintar/` lo justo al hacer el APK (con solo las frases de voz que usa) y `juego/tele.js`, encima, pone el mando.
   `pintar/` no se toca. Si cambian allí, hay que volver a hacer el APK. Sin internet. El premio no lleva al árbol, que es de arrastrar con el dedo.
+- **Abrirse al encender la tele** (`Vigia.java`, Opciones o «ábrete al encender la tele»; de fábrica, quitado): un servicio pequeño en su propio proceso ve encenderse la pantalla (`SCREEN_ON`) o arrancar la tele (`BOOT_COMPLETED`) y abre SOFIA.
+  Necesita el permiso «Mostrar sobre otras apps», que se da en los ajustes de la tele. No sustituye a la pantalla de inicio de Google: el botón Inicio sigue yendo a la suya. **Sin probar en la tele real.**
+- **Entender mejor**: el micrófono manda hasta 5 versiones de la frase y `mejor()` (`logica.js`) elige otra solo si la primera no cuadra; `imperativo()` junta «me abres», «abrir», «ábreme»; `suena()` compara apps por cómo suenan; `soloApp()` abre con solo decir el nombre.
+  Lo que aun así no entiende va a la IA, que puede contestar o devolver una orden (`ORDEN: …` en el worker, campo `o`); la app solo acepta las de `DE_IA`, y ninguna borra nada. Una frase nueva que falle, a `F` en `pruebas/prueba.py`.
+- **Fluidez**: la bola son capas quietas que mueve el CSS; `dibuja()` solo se llama al cambiar de color (lo vigila una prueba). Los botones no se rehacen al mover el foco. El micrófono se guarda entre frases y los nombres de las apps se leen una vez, aparte. Las apps se abren antes de hablar.
 - `src/`: lo que solo puede hacer Android (escuchar, hablar, abrir apps, volumen, teclas del mando).
 - `construye.sh` → `descargas/sofia-tv.apk`. La llave de firma la tiene Álvaro (`llave-sofia-tv.zip`), **nunca en el repositorio**. Sube `versionCode` en cada versión.
 - Pruebas: `python3 pruebas/prueba.py [capturas]`, `python3 pruebas/prueba_juego.py [capturas]` y `pruebas/android/prueba.sh` (Android 14 simulado).
 
 **Micrófono**, lo más dudoso: hay tres formas (`Principal.escucha(1|2|3)`) y la app pasa sola de una a otra y recuerda la que funciona.
-El botón «Prueba» enseña el modelo, los servicios de voz y el resultado de cada forma, para verlo en una foto. Códigos: 1-9 los de Android,
+«Opciones → Probar micro» enseña el modelo, los servicios de voz y el resultado de cada forma, para verlo en una foto. Códigos: 1-9 los de Android,
 50 no existe, 51 sin permiso, 52 no arranca, 53 ventana cerrada sin hablar.
 
 La tele de Álvaro es una Inves con Android TV 14. 1,4 GB de memoria (no cabe una IA dentro), 32 bits, sin micrófono propio.

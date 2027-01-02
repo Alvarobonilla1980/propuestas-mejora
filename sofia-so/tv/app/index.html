@@ -8,7 +8,11 @@ body{display:flex;flex-direction:column;padding:2.6vw 4.6vw 2.4vw;background:rad
 header{display:flex;align-items:center;justify-content:space-between;color:#fff}header b{letter-spacing:.34em;font-size:1.9vw}#hora{font-size:2.8vw}
 main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4vw}
 #centro{flex:1 1 0;min-width:0;max-width:72vw;display:flex;flex-direction:column;align-items:center;text-align:center}
-canvas{width:19vw;height:19vw}
+/* La bola: capas dibujadas una vez; moverlas es cosa del chip gráfico, no del JavaScript */
+#bola,#pulso{position:relative;width:19vw;height:19vw;will-change:transform}#bola{transition:transform .14s linear}canvas{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}
+#c1{animation:gira 9s linear infinite}#c2{animation:gira 13s linear infinite reverse}#c3{animation:gira 17s linear infinite}#pulso{animation:respira 4s ease-in-out infinite}
+#bola.habla #pulso{animation:habla .9s ease-in-out infinite}#bola.piensa #pulso{animation:piensa .8s ease-in-out infinite}#bola.quieto canvas,#bola.quieto #pulso{animation-play-state:paused}
+@keyframes gira{to{transform:rotate(360deg)}}@keyframes respira{50%{transform:scale(1.035)}}@keyframes habla{0%,100%{transform:scale(1)}20%{transform:scale(1.13)}45%{transform:scale(1.04)}70%{transform:scale(1.16)}}@keyframes piensa{50%{transform:scale(.9)}}
 #oido{min-height:1.4em;color:#b3a9df;font-size:1.9vw}#dice{min-height:2.7em;max-height:15vw;overflow:hidden;font-size:2.9vw;line-height:1.3;margin-top:.3vw}#dice.largo{font-size:2.2vw}
 #tarjeta{flex:0 0 40vw;max-height:35vw;overflow:hidden;background:#ffffff12;border:1px solid #ffffff24;border-radius:1.6vw;padding:1.5vw 2vw;font-size:1.75vw}
 #tarjeta h2{font-size:1.9vw;color:#c9b8ff;margin-bottom:.6vw}#tarjeta p{margin:.35vw 0;overflow-wrap:anywhere}#tarjeta p i{color:#a99fd6;font-style:normal}
@@ -20,6 +24,6 @@ button.foco{background:#7c3aed;color:#fff;border-color:#fff;transform:scale(1.06
 [hidden]{display:none!important}
 </style>
 <header><b>SOFIA</b><span id="hora"></span></header>
-<main><div id="centro"><canvas width="320" height="320" id="c"></canvas><div id="oido"></div><div id="dice"></div></div><section id="tarjeta" hidden></section></main>
+<main><div id="centro"><div id="bola"><div id="pulso"><canvas width="320" height="320" id="c0"></canvas><canvas width="320" height="320" id="c1"></canvas><canvas width="320" height="320" id="c2"></canvas><canvas width="320" height="320" id="c3"></canvas><canvas width="320" height="320" id="c4"></canvas></div></div><div id="oido"></div><div id="dice"></div></div><section id="tarjeta" hidden></section></main>
 <div id="avisos"></div><footer id="botones"></footer>
 <script src="logica.js"></script><script src="internet.js"></script><script src="sofia.js"></script></html>

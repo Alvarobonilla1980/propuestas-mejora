@@ -30,13 +30,12 @@ public class Principal extends Activity {
     static final int PERMISO = 1, VENTANA = 2;
     static final String YT = "com.google.android.youtube.tv";
     WebView web; TextToSpeech voz; boolean vozLista; String pendiente; int pendienteId, esperaPermiso;
-    SpeechRecognizer oido; int turno; AlertDialog hoja;
+    SpeechRecognizer oido; int formaOido, turno; boolean usado; volatile String apps; volatile ArrayList<String> nombres = new ArrayList<>(); AlertDialog hoja;
     final Handler reloj = new Handler(Looper.getMainLooper());
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         try { web = new WebView(this); }
         catch (RuntimeException e) {   // hay teles sin navegador interno
             TextView t = new TextView(this); t.setTextSize(28); t.setGravity(Gravity.CENTER); t.setTextColor(Color.WHITE);
@@ -89,10 +88,13 @@ public class Principal extends Activity {
     List<ResolveInfo> servicios() { return getPackageManager().queryIntentServices(new Intent(RecognitionService.SERVICE_INTERFACE), 0); }
     Intent pedido() {
         return new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-ES").putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3).putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-ES").putExtra("android.speech.extra.LANGUAGE_PREFERENCE", "es-ES").putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5).putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName())
+            .putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", nombres);   // palabras que es fácil que salgan (Android 13 o más; si no lo conoce, no pasa nada)
     }
     void noOye(int forma, int cod) { manda("error", cod, "forma", forma); }
 
+    /** El micrófono se guarda para la próxima vez: volver a crearlo tarda. Solo se tira si falla o al salir. */
+    void dejaOido(boolean corta) { turno++; reloj.removeCallbacksAndMessages(null); if (oido != null && corta) try { oido.cancel(); } catch (RuntimeException e) { } }
     void sueltaOido() {
         turno++; reloj.removeCallbacksAndMessages(null);
         if (oido != null) { try { oido.cancel(); oido.destroy(); } catch (RuntimeException e) { } oido = null; }
@@ -100,7 +102,7 @@ public class Principal extends Activity {
 
     /** Códigos de error: los de Android (1 a 9 y más), 50 no existe esa forma, 51 sin permiso, 52 no arranca, 53 cerrada sin hablar. */
     void escucha(final int forma) {
-        sueltaOido(); if (vozLista) voz.stop();
+        if (oido != null && (forma != formaOido || !usado)) sueltaOido(); else dejaOido(false); if (vozLista) voz.stop();
         if (forma == 3) {
             try { startActivityForResult(pedido().putExtra(RecognizerIntent.EXTRA_PROMPT, "Dime, te escucho"), VENTANA); }
             catch (RuntimeException e) { noOye(3, 50); }
@@ -113,19 +115,26 @@ public class Principal extends Activity {
         }
         final int mio = turno;
         try {
-            oido = forma == 1 ? SpeechRecognizer.createSpeechRecognizer(this)
+            final boolean viejo = oido != null; usado = false;
+            if (!viejo) oido = forma == 1 ? SpeechRecognizer.createSpeechRecognizer(this)
                 : SpeechRecognizer.createSpeechRecognizer(this, new ComponentName(s.get(0).serviceInfo.packageName, s.get(0).serviceInfo.name));
+            formaOido = forma;
             oido.setRecognitionListener(new RecognitionListener() {
-                boolean vale() { return mio == turno; }
-                public void onReadyForSpeech(Bundle p) { if (vale()) { arranco(); manda("listo", forma); } }
+                boolean vale() { return mio == turno; } boolean listo; String medio; long ultimo = -999;
+                public void onReadyForSpeech(Bundle p) { if (vale()) { listo = true; arranco(); manda("listo", forma); } }
                 public void onBeginningOfSpeech() { if (vale()) arranco(); }
-                public void onRmsChanged(float db) { if (vale()) manda("nivel", (double) Math.max(0, Math.min(1, (db + 2) / 12))); }
+                public void onRmsChanged(float db) { long t = SystemClock.uptimeMillis(); if (vale() && t - ultimo > 110) { ultimo = t; manda("nivel", (double) Math.max(0, Math.min(1, (db + 2) / 12))); } }
                 public void onBufferReceived(byte[] x) { }
                 public void onEndOfSpeech() { if (vale()) manda("pensando", true); }
                 public void onEvent(int t, Bundle p) { }
-                public void onPartialResults(Bundle p) { String t = primero(p); if (vale() && t != null) manda("parcial", t); }
-                public void onResults(Bundle p) { if (!vale()) return; String t = primero(p); sueltaOido(); if (t == null) noOye(forma, 7); else manda("oido", t, "forma", forma); }
-                public void onError(int cod) { if (!vale()) return; sueltaOido(); noOye(forma, cod); }
+                public void onPartialResults(Bundle p) { String t = primero(p); if (vale() && t != null && !t.equals(medio)) { medio = t; manda("parcial", t); } }
+                public void onResults(Bundle p) { if (!vale()) return; ArrayList<String> l = todos(p); usado = true; dejaOido(false); if (l.isEmpty() && medio != null) l.add(medio); if (l.isEmpty()) noOye(forma, 7); else oyo(l, forma); }
+                public void onError(int cod) { 
+                    if (!vale()) return; sueltaOido();
+                    if (viejo && !listo && cod != 6 && cod != 7) { escucha(forma); return; }        // el guardado ya no valía: otro nuevo
+                    if (medio != null && (cod == 6 || cod == 7)) { ArrayList<String> l = new ArrayList<>(); l.add(medio); oyo(l, forma); return; }   // se había oído algo: se aprovecha
+                    noOye(forma, cod);
+                }
             });
             oido.startListening(pedido().putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true));
             reloj.postDelayed(new Runnable() { public void run() { if (mio == turno) { sueltaOido(); noOye(forma, 52); } } }, 6000);
@@ -136,6 +145,10 @@ public class Principal extends Activity {
         final int mio = turno; reloj.removeCallbacksAndMessages(null);
         reloj.postDelayed(new Runnable() { public void run() { if (mio == turno) { sueltaOido(); manda("error", 6, "forma", 0); } } }, 25000);
     }
+    void oyo(List<String> l, int forma) { manda("oido", l.get(0), "mas", new JSONArray(l.subList(1, l.size())), "forma", forma); }
+    /** Todas las versiones de lo que ha podido oír, la mejor primero. */
+    static ArrayList<String> limpias(List<String> l) { ArrayList<String> r = new ArrayList<>(); if (l != null) for (String x : l) if (x != null && !x.trim().isEmpty() && !r.contains(x.trim())) r.add(x.trim()); return r; }
+    static ArrayList<String> todos(Bundle p) { return limpias(p == null ? null : p.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)); }
     static String primero(Bundle p) {
         ArrayList<String> l = p == null ? null : p.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
         return l == null || l.isEmpty() || l.get(0) == null || l.get(0).trim().isEmpty() ? null : l.get(0).trim();
@@ -146,12 +159,19 @@ public class Principal extends Activity {
     }
     @Override protected void onActivityResult(int c, int r, Intent d) {
         if (c != VENTANA) return;
-        ArrayList<String> l = d == null ? null : d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-        if (r == RESULT_OK && l != null && !l.isEmpty() && !l.get(0).trim().isEmpty()) manda("oido", l.get(0).trim(), "forma", 3); else noOye(3, 53);
+        ArrayList<String> l = limpias(d == null ? null : d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS));
+        if (r == RESULT_OK && !l.isEmpty()) oyo(l, 3); else noOye(3, 53);
     }
 
     // ---------- Apps ----------
     boolean lanza(Intent i) { try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (RuntimeException e) { return false; } }
+    /** Preguntar los nombres de las apps es lento: se hace aparte al abrir, y se guardan. */
+    String leeApps() {
+        JSONArray a = new JSONArray(); PackageManager m = getPackageManager(); ArrayList<String> n = new ArrayList<>(Arrays.asList("Sofía", "abre", "pon", "sube el volumen", "baja el volumen", "Juego Sofía", "Saltos", "Parejas", "apunta", "avísame"));
+        for (ResolveInfo r : m.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER), 0))
+            if (!r.activityInfo.packageName.equals(getPackageName())) try { String x = r.loadLabel(m).toString(); a.put(new JSONObject().put("n", x).put("p", r.activityInfo.packageName)); if (n.size() < 60) n.add(x); } catch (JSONException e) { }
+        nombres = n; return apps = a.toString();
+    }
     boolean abreApp(String p) { Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(p); return i != null && lanza(i); }
 
     /** Para escribir en vez de hablar: con el teclado de la tele o con el del móvil (app Google TV). */
@@ -172,16 +192,13 @@ public class Principal extends Activity {
     class Puente {
         void ui(Runnable r) { runOnUiThread(r); }
         @JavascriptInterface public void escucha(final int forma) { ui(new Runnable() { public void run() { Principal.this.escucha(forma); } }); }
-        @JavascriptInterface public void noEscuches() { ui(new Runnable() { public void run() { sueltaOido(); } }); }
+        @JavascriptInterface public void noEscuches() { ui(new Runnable() { public void run() { usado = false; dejaOido(true); } }); }
         @JavascriptInterface public void di(final String t, final int id) { ui(new Runnable() { public void run() { habla(t, id); } }); }
         @JavascriptInterface public void calla() { ui(new Runnable() { public void run() { pendiente = null; if (vozLista) voz.stop(); } }); }
         @JavascriptInterface public void escribe() { ui(new Runnable() { public void run() { pideTexto(); } }); }
         @JavascriptInterface public void sal() { ui(new Runnable() { public void run() { finish(); } }); }
         @JavascriptInterface public String apps() {
-            JSONArray a = new JSONArray(); PackageManager m = getPackageManager();
-            for (ResolveInfo r : m.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER), 0))
-                if (!r.activityInfo.packageName.equals(getPackageName())) try { a.put(new JSONObject().put("n", r.loadLabel(m).toString()).put("p", r.activityInfo.packageName)); } catch (JSONException e) { }
-            return a.toString();
+            String a = apps; return a != null ? a : leeApps();
         }
         @JavascriptInterface public boolean abre(String p) { return abreApp(p); }
         @JavascriptInterface public boolean youtube(String q) {
@@ -190,6 +207,17 @@ public class Principal extends Activity {
         }
         @JavascriptInterface public boolean tele() { return lanza(new Intent(Intent.ACTION_VIEW, android.media.tv.TvContract.Channels.CONTENT_URI)); }
         @JavascriptInterface public boolean juego(String cual) { return lanza(new Intent(Principal.this, Juego.class).putExtra("cual", cual)); }
+        /** Con un aviso puesto, la pantalla no se duerme. */
+        @JavascriptInterface public void despierta(final boolean si) { ui(new Runnable() { public void run() { int k = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON; if (si) getWindow().addFlags(k); else getWindow().clearFlags(k); } }); }
+        /** Abrirse al encender la tele. n: -1 mirar, 0 quitar, 1 poner. Devuelve Vigia.QUITADO, PUESTO, FALTA (y abre el permiso) o IMPOSIBLE. */
+        @JavascriptInterface public int arranque(int n) {
+            Context c = getApplicationContext(); if (n < 0) return Vigia.como(c);
+            Vigia.guarda(c, n == 1); if (n == 0) { Vigia.para(c); return Vigia.QUITADO; }
+            if (Vigia.puede(c)) { Vigia.arranca(c, false); return Vigia.PUESTO; }
+            String k = "android.settings.action.MANAGE_OVERLAY_PERMISSION";
+            if (lanza(new Intent(k, Uri.parse("package:" + getPackageName()))) || lanza(new Intent(k))) return Vigia.FALTA;
+            Vigia.guarda(c, false); return Vigia.IMPOSIBLE;
+        }
         @JavascriptInterface public boolean ajustes() { return lanza(new Intent(Settings.ACTION_SETTINGS)); }
         /** n: nuevo volumen de 0 a 100, o -1 para solo mirar. Devuelve cómo queda, o -1 si la tele no deja cambiarlo. */
         @JavascriptInterface public int volumen(int n) {
@@ -234,7 +262,9 @@ public class Principal extends Activity {
         web.evaluateJavascript("window.atras?atras():false", new ValueCallback<String>() { public void onReceiveValue(String v) { if (!"true".equals(v)) finish(); } });
     }
     @Override protected void onStop() { super.onStop(); sueltaOido(); manda("fuera", true); }
-    @Override protected void onStart() { super.onStart(); manda("fuera", false); }
+    @Override protected void onStart() { super.onStart(); manda("fuera", false); Vigia.arranca(getApplicationContext(), false);
+        new Thread() { @Override public void run() { try { leeApps(); } catch (RuntimeException e) { } } }.start();
+    }
     @Override protected void onDestroy() {
         sueltaOido(); if (hoja != null) hoja.dismiss(); if (voz != null) { voz.shutdown(); voz = null; vozLista = false; } if (web != null) { web.destroy(); web = null; } super.onDestroy();
     }

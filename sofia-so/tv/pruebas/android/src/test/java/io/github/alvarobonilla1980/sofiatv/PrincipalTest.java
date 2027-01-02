@@ -41,13 +41,34 @@ public class PrincipalTest {
     }
     @Test public void oyeBien() {
         ShadowSpeechRecognizer s = oye(2); s.triggerOnReadyForSpeech(new Bundle()); hay("listo"); s.triggerOnRmsChanged(5); hay("nivel");
-        Bundle b = new Bundle(); b.putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, new ArrayList<>(Arrays.asList("pon \"música\"\u2028"))); s.triggerOnPartialResults(b); hay("parcial"); s.triggerOnResults(b); hay("pon \\\"música\\\""); assertNull(a.oido);
+        Bundle b = new Bundle(); b.putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, new ArrayList<>(Arrays.asList("pon \"música\"\u2028"))); s.triggerOnPartialResults(b); hay("parcial"); s.triggerOnResults(b); hay("pon \\\"música\\\""); assertNotNull(a.oido);
         int t = a.turno; s.triggerOnError(5); espera(); assertEquals(t, a.turno); assertFalse(js().contains("error"));     // un aviso atrasado no cuenta
     }
     @Test public void errorYEspera() {
         oye(2).triggerOnError(7); hay("\"error\":7"); oye(2); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(7)); hay("\"error\":52");
         oye(2).triggerOnReadyForSpeech(new Bundle()); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(26)); hay("\"error\":6");
     }
+    static Bundle dicho(String... x) { Bundle b = new Bundle(); b.putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, new ArrayList<>(Arrays.asList(x))); return b; }
+    @Test public void variasVersionesYMicroGuardado() {
+        ShadowSpeechRecognizer s = oye(2); SpeechRecognizer uno = a.oido; s.triggerOnReadyForSpeech(new Bundle()); s.triggerOnResults(dicho("abre nubes", " abre YouTube ", "", "abre nubes")); hay("\"oido\":\"abre nubes\""); hay("\"mas\":[\"abre YouTube\"]");
+        s = oye(2); assertSame("usa el mismo micrófono", uno, a.oido); s.triggerOnError(8); espera(); assertNotNull(a.oido); assertNotSame("si el guardado no vale, otro nuevo", uno, a.oido); assertFalse(js(), js().contains("error"));
+        s = shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer()); s.triggerOnError(8); hay("\"error\":8"); assertNull(a.oido);
+        s = oye(2); s.triggerOnReadyForSpeech(new Bundle()); s.triggerOnPartialResults(dicho("sube el volumen")); s.triggerOnError(7); hay("\"oido\":\"sube el volumen\"");
+        assertTrue(a.nombres.size() > 5); assertEquals(a.nombres, a.pedido().getStringArrayListExtra("android.speech.extra.BIASING_STRINGS"));
+    }
+    @Test public void abrirseAlEncender() {
+        Principal.Puente p = a.new Puente(); Vigia.Encendido e = new Vigia.Encendido(); Intent boot = new Intent(Intent.ACTION_BOOT_COMPLETED); while (shadowOf(app).getNextStartedService() != null) { }
+        e.onReceive(app, boot); assertNull("sin pedirlo, nada", shadowOf(app).getNextStartedService()); assertEquals(0, p.arranque(-1));
+        ShadowSettings.setCanDrawOverlays(false); assertEquals(2, p.arranque(1)); assertEquals("package:" + a.getPackageName(), shadowOf(a).getNextStartedActivity().getDataString()); e.onReceive(app, boot); assertNull("sin permiso, nada", shadowOf(app).getNextStartedService());
+        ShadowSettings.setCanDrawOverlays(true); assertEquals(1, p.arranque(-1)); c.pause().stop().start().resume(); Intent i = shadowOf(app).getNextStartedService(); assertEquals(Vigia.class.getName(), i.getComponent().getClassName()); assertFalse(i.getBooleanExtra("abre", true));
+        e.onReceive(app, boot); i = shadowOf(app).getNextStartedService(); assertTrue(i.getBooleanExtra("abre", false));
+        org.robolectric.android.controller.ServiceController<Vigia> k = Robolectric.buildService(Vigia.class, i).create(); Vigia v = k.get(); assertNotNull(shadowOf(v).getLastForegroundNotification()); k.startCommand(0, 1);
+        while (shadowOf(app).getNextStartedActivity() != null) { } shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2)); assertEquals(Principal.class.getName(), shadowOf(app).getNextStartedActivity().getComponent().getClassName()); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(9)); while (shadowOf(app).getNextStartedActivity() != null) { }
+        app.sendBroadcast(new Intent(Intent.ACTION_SCREEN_ON)); espera(); app.sendBroadcast(new Intent(Intent.ACTION_SCREEN_OFF)); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(9)); assertNull("si se apaga enseguida, no", shadowOf(app).getNextStartedActivity());
+        app.sendBroadcast(new Intent(Intent.ACTION_SCREEN_ON)); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1)); assertNotNull("al volver la pantalla", shadowOf(app).getNextStartedActivity());
+        k.destroy(); assertEquals(0, p.arranque(0)); while (shadowOf(app).getNextStartedService() != null) { } e.onReceive(app, boot); assertNull("quitado", shadowOf(app).getNextStartedService());
+    }
+    @Test public void pantallaDespierta() { int k = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON; assertEquals(0, a.getWindow().getAttributes().flags & k); a.new Puente().despierta(true); espera(); assertEquals(k, a.getWindow().getAttributes().flags & k); a.new Puente().despierta(false); espera(); assertEquals(0, a.getWindow().getAttributes().flags & k); }
     @Test public void ventana() {
         a.onActivityResult(2, Activity.RESULT_OK, new Intent().putStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS, new ArrayList<>(Arrays.asList("hola")))); hay("\"oido\":\"hola\""); a.onActivityResult(2, Activity.RESULT_CANCELED, null); hay("\"error\":53");
     }

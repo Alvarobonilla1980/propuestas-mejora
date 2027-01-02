@@ -58,10 +58,12 @@ function trozos(t) {
 }
 // ---------- La IA ----------
 const IA = 'https://sofia-ia.cumple-sofia.workers.dev';
-/** antes: las últimas preguntas y respuestas, para poder decir «¿y cuántos años tiene?». Solo se envía eso y la pregunta. */
+/** Mientras hablas, deja la conexión abierta: la respuesta llega antes. No envía nada de lo que dices. */
+function preparaIA() { const a = document.getElementById('prepara'); if (a) a.remove(); const l = document.createElement('link'); l.id = 'prepara'; l.rel = 'preconnect'; l.href = IA; l.crossOrigin = 'anonymous'; document.head.appendChild(l); }
+/** Contesta con texto, o con {orden} si lo que se pide es algo que SOFIA sabe hacer. antes: las últimas preguntas y respuestas, para poder decir «¿y cuántos años tiene?». Solo se envía eso y la pregunta. */
 function preguntaIA(p, antes) {   // text/plain: así el navegador no hace una petición de más
-  const r = fetch(IA, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ p, h: antes }) })
-    .then(x => x.json().then(d => { if (d.r) return d.r; throw Object.assign(Error(d.e), { ia: d.e || 'fallo' }); }));
+  const r = fetch(IA, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ p, h: antes, o: 1 }) })
+    .then(x => x.json().then(d => { if (d.o) return { orden: d.o }; if (d.r) return d.r; throw Object.assign(Error(d.e), { ia: d.e || 'fallo' }); }));
   return Promise.race([r, new Promise((_, no) => setTimeout(() => no(Error('tarda')), 20000))]);
 }
 if (typeof module !== 'undefined') module.exports = { trozos, cuentaTiempo };

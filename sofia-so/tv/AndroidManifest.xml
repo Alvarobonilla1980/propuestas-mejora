@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.alvarobonilla1980.sofiatv" android:versionCode="4" android:versionName="0.4">
-  <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.alvarobonilla1980.sofiatv" android:versionCode="5" android:versionName="0.5">
+  <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33" />   <!-- 33 y no 34: el servicio de abrirse al encender pediría en 34 cosas que no conoce el compilador de Ubuntu -->
   <!-- Micrófono, e internet solo para el tiempo (Open-Meteo), Wikipedia y la IA de SOFIA: la lista cerrada está en app/index.html. Lo que se dice lo entiende el servicio de voz de la tele. -->
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <!-- Solo si se pide en Opciones: abrirse al encender la tele (Vigia.java) -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
   <uses-feature android:name="android.software.leanback" android:required="false" />
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
   <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
@@ -23,5 +27,9 @@
       </intent-filter>
     </activity>
     <activity android:name=".Juego" android:exported="false" android:launchMode="singleTask" android:screenOrientation="landscape" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale" />
+    <service android:name=".Vigia" android:exported="false" android:process=":vigia" />
+    <receiver android:name=".Vigia$Encendido" android:exported="true" android:process=":vigia">
+      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
+    </receiver>
   </application>
 </manifest>

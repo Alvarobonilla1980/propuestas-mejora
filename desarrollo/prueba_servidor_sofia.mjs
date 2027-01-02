@@ -1,5 +1,5 @@
 // Prueba del servidor de la IA de SOFIA, con una IA de mentira.  Uso: node desarrollo/prueba_servidor_sofia.mjs
-import w, { Cuenta, limpia, entera } from '../worker/sofia-ia.js';
+import w, { Cuenta, limpia, entera, orden } from '../worker/sofia-ia.js';
 let mal = 0; const ok = (c, t, x) => { if (!c) { mal++; console.log('FALLO', t, x ?? ''); } };
 const nuevo = (run) => { const s = new Map(), c = new Cuenta({ storage: { get: async k => structuredClone(s.get(k)), put: async (k, v) => { s.set(k, structuredClone(v)); } } }, {}); return { s, env: { AI: { run }, CUENTA: { idFromName: x => x, get: () => c } } }; };
 const pide = async (env, b, ip = '1.1.1.1', m = 'POST') => { const r = await w.fetch(new Request('https://s/', { method: m, headers: { 'cf-connecting-ip': ip }, body: m === 'POST' ? typeof b === 'string' ? b : JSON.stringify(b) : undefined }), env); return { st: r.status, cors: r.headers.get('access-control-allow-origin'), ...(await r.json().catch(() => ({}))) }; };
@@ -15,4 +15,6 @@ for (const b of ['{', {}, { p: '  ' }, { p: 5 }, 'null', { p: 'x'.repeat(7000) }
 ({ env, s } = nuevo(async () => { throw Error('3036: You have used up your daily free allocation'); })); r = await pide(env, { p: 'a' }); ok(r.st === 429 && r.e === 'hoy', 'Cloudflare dice basta', r);
 ({ env, s } = nuevo(async () => ({ response: '' }))); r = await pide(env, { p: 'a' }); ok(r.st === 502 && s.get('d').gasto === 40, 'respuesta vacía, y cuenta lo apartado', r);
 ok(limpia('## Hola\n- uno\n- [dos](http://x)') === 'Hola uno dos', 'limpia', limpia('## Hola\n- uno\n- [dos](http://x)')); ok(entera('Una frase. Otra a med') === 'Una frase.', 'sin frases a medias'); ok(entera('Sin punto') === 'Sin punto…', 'sin punto');
+({ env, s } = nuevo(async (m, o) => { visto = o; return { response: 'ORDEN: abre Netflix.\nVale' }; })); r = await pide(env, { p: 'pon lo de las pelis', o: 1 }); ok(r.st === 200 && r.o === 'abre Netflix' && !r.r && visto.messages[0].content.includes('ORDEN: abre'), 'orden', r);
+r = await pide(env, { p: 'pon lo de las pelis' }); ok(r.r && !r.o && !visto.messages[0].content.includes('ORDEN'), 'las versiones viejas no reciben órdenes', r); ok(orden('Te cuento. ORDEN: no') === '' && orden('**ORDEN: sube el volumen**') === 'sube el volumen', 'orden suelta', orden('**ORDEN: sube el volumen**'));
 console.log(mal ? 'FALLOS: ' + mal : 'Todo bien'); process.exit(mal ? 1 : 0);
