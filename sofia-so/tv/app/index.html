@@ -27,7 +27,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 40vw;g
 #oido{min-height:1.4em;color:#fffc;font-size:1.7vw;max-width:100%}#dice{min-height:9.2vw;font-size:2.5vw;line-height:1.28;max-width:38vw}#dice.largo{font-size:2.15vw}#dice span{opacity:.5}#dice.reposo{font-size:2vw;color:#ffffffd0}
 #tarjeta{max-height:37vw;overflow:hidden;background:#0a0c2a99;border:1px solid #ffffff24;border-radius:1.6vw;padding:1.5vw 2vw;font-size:1.75vw}
 #tarjeta h2{font-size:1.9vw;color:#d3c6ff;margin-bottom:.6vw}#tarjeta p{margin:.35vw 0;overflow-wrap:anywhere}#tarjeta p i{color:#c3baf0;font-style:normal}
-#tarjeta img{float:right;max-width:13vw;max-height:16vw;border-radius:1vw;margin:0 0 .6vw 1.2vw}#tarjeta.junta{font-size:1.5vw}#tarjeta small{display:block;color:#c3baf0;font-size:1.4vw;margin-top:.7vw}
+#tarjeta img{float:right;max-width:13vw;max-height:16vw;border-radius:1vw;margin:0 0 .6vw 1.2vw}#tarjeta canvas{position:static;float:left;width:17vw;height:17vw;border-radius:1vw;margin:.4vw 1.6vw .4vw 0}#tarjeta.junta{font-size:1.5vw}#tarjeta small{display:block;color:#c3baf0;font-size:1.4vw;margin-top:.7vw}
 #avisos{display:flex;gap:1vw;justify-content:center;min-height:2.8vw;font-size:1.7vw}#avisos span{background:#0a0c2a80;border-radius:9vw;padding:.2vw 1.5vw}
 footer{display:flex;justify-content:center;gap:1vw;margin-top:.6vw}
 button{font:inherit;color:#e6e1fb;background:#0a0c2a80;border:.25vw solid transparent;border-radius:1.3vw;padding:.7vw 1.6vw;outline:0;white-space:nowrap}
@@ -57,5 +57,5 @@ body.panel #hora{display:none}#pIzq,#pDer{display:none;min-width:0;flex-directio
 <div id="pDer"><div class="vid"><canvas id="pHoras" width="560" height="224"></canvas></div><div id="pDias" class="vid"></div><div id="pFila" class="vid"><canvas id="pSol" width="400" height="170"></canvas><div><span id="pOrto"></span><span id="pOcaso"></span></div></div></div><section id="tarjeta" hidden></section></main>
 <div id="intro" hidden><div></div><p><b>S</b>istema <b>O</b>perativo <b>F</b>lexible<br>de <b>I</b>nteligencia <b>A</b>rtificial</p><p>Háblale. Ella se encarga.</p></div>
 <div id="avisos"></div><footer id="botones"></footer>
-<script src="logica.js"></script><script src="internet.js"></script><script src="panel.js"></script><script src="disfraz.js"></script>
+<script src="qr.js"></script><script src="logica.js"></script><script src="internet.js"></script><script src="panel.js"></script><script src="disfraz.js"></script>
 <script src="intro.js"></script><script src="sofia.js"></script></html>

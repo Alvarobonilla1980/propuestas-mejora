@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.alvarobonilla1980.sofiatv" android:versionCode="10" android:versionName="0.10">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.alvarobonilla1980.sofiatv" android:versionCode="11" android:versionName="0.11">
   <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33" />   <!-- 33 y no 34: el servicio de abrirse al encender pediría en 34 cosas que no conoce el compilador de Ubuntu -->
   <!-- Micrófono, e internet solo para el tiempo (Open-Meteo), Wikipedia y la IA de SOFIA (la lista cerrada está en app/index.html) y para traer una vez su voz (Nina.java). Lo que se dice lo entiende el servicio de voz de la tele. -->
   <uses-permission android:name="android.permission.INTERNET" />
@@ -8,6 +8,8 @@
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+  <!-- Solo si se pide en Opciones: recados del iPhone por el wifi (Recados.java), que pueden encender la pantalla -->
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
   <uses-feature android:name="android.software.leanback" android:required="false" />
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
   <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />

@@ -13,7 +13,7 @@ const elige = l => l[Math.floor(Math.random() * l.length)], dos = n => String(n)
 function di(t, o) {
   o = o || {}; E.pide = 0; E.ultimo = t; E.estado = 'habla'; E.nivel = 0; const id = ++E.id;
   aPanel(); subtitula(t);
-  E.alFin = () => { E.alFin = null; if (E.estado === 'habla') { E.estado = 'quieta'; ilumina(1e9); } if (o.luego) o.luego(); else if (o.sigue && !E.fuera) escucha(); };
+  E.alFin = () => { E.alFin = null; if (E.estado === 'habla') { E.estado = 'quieta'; ilumina(1e9); } if (o.luego) o.luego(); else if (o.sigue && !E.fuera && !E.lejos) escucha(); };
   clearTimeout(E.reloj); E.mudo = false; E.reloj = setTimeout(() => { if (E.id === id && E.alFin) E.alFin(); }, 2500 + t.length * 110);   // por si la voz no avisa
   A.di(t, id);
 }
@@ -53,7 +53,8 @@ function noOido(cod, f) {
   forma = 1; di('No consigo usar el micrófono de la tele. Puedes usar Escribir. Entra también en Opciones, Probar micro, y haz una foto de la pantalla.');
 }
 window.llega = d => {
-  if (d.tecla || d.oido || d.error || d.fuera) INTRO.quita();
+  if (d.tecla || d.oido || d.recado || d.error || d.fuera) INTRO.quita();
+  if (d.recado) { E.lejos = true; E.probando = 0; calla(); d = { oido: d.recado, forma: 0 }; } else if (d.tecla) E.lejos = false;   // del iPhone: al acabar no se queda escuchando por el mando
   if ('tecla' in d) return tecla(d.tecla);
   if ('fin' in d) { if (d.fin === E.id && E.alFin) { clearTimeout(E.reloj); E.alFin(); } return; }
   if ('va' in d) { if (d.id === E.id && E.estado === 'habla') { SUB.real = true; if (E.mudo !== !d.va) { E.mudo = !d.va; bola(); } clearTimeout(E.reloj); E.reloj = setTimeout(() => { if (E.id === d.id && E.alFin) E.alFin(); }, 15000); ilumina(d.va); }  return; }   // 0: está preparando la voz
@@ -111,8 +112,25 @@ function ponArranque(si) {
 }
 /** Al volver de los ajustes de la tele. */
 function vuelve() {
+  if (E.esperaSiri) { E.esperaSiri = false; verSiri(); di(siri(-1).permiso ? 'Hecho. Ya puedes llamarme con cualquier app delante.' : 'Todavía falta el permiso.'); return; }
   if (!E.esperaArr) return; E.esperaArr = false; const r = A.arranque(-1); opciones();
   di(r === 1 ? 'Hecho. Me abriré al encender la tele.' : 'Todavía falta el permiso. Inténtalo otra vez en Opciones.');
+}
+
+// ---------- Siri ----------
+// A.siri(-1 mirar, 0 quitar, 1 poner, 2 pedir el permiso) -> {si, permiso, url}
+const siri = n => { try { return JSON.parse(A.siri(n)) || {}; } catch (e) { return {}; } };
+function verSiri() {
+  const s = siri(-1), B = MENUS.siri; B.length = 0;
+  const cambia = [s.si ? 'Quitar' : '📱 Poner', () => { const x = siri(s.si ? 0 : 1); verSiri(); di(!x.si ? 'Quitado. Ya no escucho al iPhone.' : x.url ? 'Apunta con la cámara del iPhone al cuadro y sigue los pasos.' : 'No tengo red. Mira el wifi de la tele.'); }]; if (!s.si) B.push(cambia);   // «Quitar» va al final, para no darle sin querer
+  if (s.si && !s.permiso) B.push(['Dar permiso', () => { E.esperaSiri = true; siri(2); }]); B.push(['Volver', () => atras()]); if (s.si) B.push(cambia);
+  tarjeta('siri', 'Siri y SOFÍA', !s.si ? ['Dile «Oye Siri» a tu iPhone y él me lo cuenta a mí por el wifi de casa.', 'El iPhone y la tele tienen que estar en el mismo wifi.', 'Pulsa Poner para empezar.']
+    : !s.url ? ['No tengo red. Mira el wifi de la tele y vuelve a entrar aquí.'] : ['1. Apunta al cuadro con la cámara del iPhone.', '2. Abre la página y sigue los pasos.', s.permiso ? 'Lo puedes usar también con otra app delante.' : 'Para usarlo con otra app delante, como Netflix, pulsa «Dar permiso».', 'No compartas el cuadro: quien lo tenga y esté en tu wifi puede mandarme cosas.']);
+  if (s.url) {
+    const q = qrcode(0, 'M'); q.addData(s.url); q.make(); const n = q.getModuleCount(), c = document.createElement('canvas'), k = 8, x = c.getContext('2d'); c.width = c.height = (n + 8) * k; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.width); x.fillStyle = '#000';
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) x.fillRect((j + 4) * k, (i + 4) * k, k, k); $('tarjeta').insertBefore(c, $('tarjeta').children[1]);
+  }
+  hay = ''; ponBotones();
 }
 
 // ---------- Avisos ----------
@@ -160,7 +178,7 @@ function wiki(t, duda) {
 /** Si nadie dice nada en medio minuto, vuelve el panel. */
 function aPanel(ya) {
   clearTimeout(E.tPanel); if (ya) { if (E.tarjeta) tarjeta(); $('oido').textContent = ''; $('dice').className = 'reposo'; $('dice').textContent = 'Pulsa OK y háblame'; E.espera = null; verPanel(true); foco = 0; ponBotones(); return; }
-  E.tPanel = setTimeout(() => { if (E.estado !== 'quieta' || E.tarjeta === 'prueba' || E.pide) aPanel(); else aPanel(true); }, E.vuelta);
+  E.tPanel = setTimeout(() => { if (E.estado !== 'quieta' || E.tarjeta === 'prueba' || E.tarjeta === 'siri' || E.pide) aPanel(); else aPanel(true); }, E.vuelta);
 }
 
 // ---------- La IA ----------
@@ -244,6 +262,7 @@ const HAZ = {
   resumen() { aPanel(true); di(resumen()); },
   opciones() { opciones(); di('Estas son mis opciones.'); },
   arranque(d) { ponArranque(d.si); },
+  siri() { verSiri(); di(siri(-1).si ? 'Aquí tienes lo de Siri.' : 'Con esto me puedes hablar desde el iPhone.'); },
   salva(d) { guarda('salva', d.si); mira(); if (E.tarjeta === 'opciones') opciones(); di(d.si ? 'Vale. El salvapantallas saldrá cuando la tele quiera.' : 'Hecho. Mientras esté yo en la pantalla, no saldrá el salvapantallas.'); },
   voz(d) { ponNina(d.si === undefined ? nina(-1).quiere === false : d.si); },
   traje(d) {
@@ -271,9 +290,9 @@ function hazlo(f) {
 
 // ---------- Mando ----------
 const PRINCIPAL = [['🎤 Hablar', () => escucha()], ['⌨️ Escribir', () => A.escribe()], ['🎮 Jugar', () => HAZ.juego()], ['📝 Notas', () => HAZ.notas()], ['❔ Ayuda', () => HAZ.ayuda()], ['⚙️ Opciones', () => HAZ.opciones()]];
-const OPCIONES = [['⚡ Al encender', () => ponArranque(A.arranque(-1) === 0 || A.arranque(-1) === 2)], ['🗣️ Voz', () => HAZ.voz({})], ['🎩 Disfraz', () => HAZ.traje({})], ['🎤 Probar micro', () => HAZ.prueba()], ['⚙️ Ajustes de la tele', () => HAZ.ajustes()], ['Volver', () => atras()]];
+const OPCIONES = [['⚡ Al encender', () => ponArranque(A.arranque(-1) === 0 || A.arranque(-1) === 2)], ['🗣️ Voz', () => HAZ.voz({})], ['🎩 Disfraz', () => HAZ.traje({})], ['🎤 Probar micro', () => HAZ.prueba()], ['📱 Siri', () => HAZ.siri()], ['⚙️ Ajustes', () => HAZ.ajustes()], ['Volver', () => atras()]];
 const PRUEBA = [['Micro 1', () => probar(1)], ['Micro 2', () => probar(2)], ['Micro 3', () => probar(3)], ['Volver', () => atras()]];
-const MENUS = { principal: PRINCIPAL, prueba: PRUEBA, opciones: OPCIONES };
+const MENUS = { principal: PRINCIPAL, prueba: PRUEBA, opciones: OPCIONES, siri: [] };
 let foco = 0, hay = '';
 function ponBotones() {
   const q = MENUS[E.tarjeta] ? E.tarjeta : 'principal', B = $('botones');

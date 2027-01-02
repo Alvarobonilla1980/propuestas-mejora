@@ -46,6 +46,7 @@ public class Principal extends Activity {
         web.addJavascriptInterface(new Puente(), "AppSofia");
         web.setWebViewClient(new WebViewClient() {
             @SuppressWarnings("deprecation") @Override public boolean shouldOverrideUrlLoading(WebView v, String u) { return true; }
+            @Override public void onPageFinished(WebView v, String u) { cargada = true; daRecado(); }
         });
         setContentView(web);
         voz = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
@@ -58,8 +59,17 @@ public class Principal extends Activity {
             public void estrena() { runOnUiThread(new Runnable() { public void run() { manda("estrena", true); } }); }
         });
         nina.arranca(); nina.prepara(new String[] { "Para entenderte necesito internet, y ahora no tengo. Mira el wifi de la tele.", "No te he oído. Pulsa OK y habla cerca del mando.", "Ahora no tengo internet, o el servicio no contesta. Prueba en un rato.", "¡Uy! No te he entendido. Dímelo de otra forma.", "¡Hasta luego!" });
-        web.loadUrl("file:///android_asset/app/index.html");
+        if (b == null) mira(getIntent()); web.loadUrl("file:///android_asset/app/index.html");
     }
+
+    // ---------- Recados del iPhone (vienen de Vigia) ----------
+    boolean cargada, vista; String recado;
+    /** Esta pantalla la puede abrir cualquier app: sin la clave, el recado no cuenta. */
+    void mira(Intent i) { String t = i == null ? null : i.getStringExtra("recado"), k = Vigia.clave(this); if (t != null && Vigia.siri(this) && !k.isEmpty() && k.equals(i.getStringExtra("clave"))) recado = t; if (i != null) i.removeExtra("recado"); }
+    void daRecado() { if (recado == null || !cargada || !vista) return; String t = recado; recado = null; if (hoja != null) hoja.dismiss(); usado = false; dejaOido(true); callaVoz(); manda("recado", t); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); mira(i); }
+    @Override protected void onResume() { super.onResume(); vista = true; daRecado(); }
+    @Override protected void onPause() { vista = false; super.onPause(); }
 
     // ---------- Hablar con la página ----------
     void manda(Object... d) {
@@ -226,11 +236,20 @@ public class Principal extends Activity {
         /** Abrirse al encender la tele. n: -1 mirar, 0 quitar, 1 poner. Devuelve Vigia.QUITADO, PUESTO, FALTA (y abre el permiso) o IMPOSIBLE. */
         @JavascriptInterface public int arranque(int n) {
             Context c = getApplicationContext(); if (n < 0) return Vigia.como(c);
-            Vigia.guarda(c, n == 1); if (n == 0) { Vigia.para(c); return Vigia.QUITADO; }
+            Vigia.guarda(c, n == 1); if (n == 0) { Vigia.arranca(c, false); return Vigia.QUITADO; }
             if (Vigia.puede(c)) { Vigia.arranca(c, false); return Vigia.PUESTO; }
-            String k = "android.settings.action.MANAGE_OVERLAY_PERMISSION";
-            if (lanza(new Intent(k, Uri.parse("package:" + getPackageName()))) || lanza(new Intent(k))) return Vigia.FALTA;
+            if (pidePermiso()) return Vigia.FALTA;
             Vigia.guarda(c, false); return Vigia.IMPOSIBLE;
+        }
+        boolean pidePermiso() {
+            String k = "android.settings.action.MANAGE_OVERLAY_PERMISSION";
+            return lanza(new Intent(k, Uri.parse("package:" + getPackageName()))) || lanza(new Intent(k));
+        }
+        /** Recados del iPhone. n: -1 mirar, 0 quitar, 1 poner, 2 pedir el permiso. url: la dirección con la clave, o "" sin red. */
+        @JavascriptInterface public String siri(int n) {
+            Context c = getApplicationContext(); if (n == 0 || n == 1) { Vigia.guardaSiri(c, n == 1); Vigia.arranca(c, false); } if (n == 2) pidePermiso();
+            String ip = Recados.ip(); boolean si = Vigia.siri(c);
+            try { return new JSONObject().put("si", si).put("permiso", Vigia.puede(c)).put("url", si && !ip.isEmpty() ? "http://" + ip + ":" + Recados.PUERTO + "/" + Vigia.clave(c) : "").toString(); } catch (JSONException e) { return "{}"; }
         }
         @JavascriptInterface public boolean ajustes() { return lanza(new Intent(Settings.ACTION_SETTINGS)); }
         /** n: nuevo volumen de 0 a 100, o -1 para solo mirar. Devuelve cómo queda, o -1 si la tele no deja cambiarlo. */
