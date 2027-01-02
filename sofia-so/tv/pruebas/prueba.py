@@ -1,5 +1,5 @@
 """python3 pruebas/prueba.py [carpeta de capturas]. Lo que entiende y la pantalla, con una tele de mentira."""
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 from playwright.sync_api import sync_playwright
 Q = os.path.dirname(os.path.abspath(__file__)); APP = os.path.join(Q, '..', 'app'); cap = sys.argv[1] if len(sys.argv) > 1 else None
 sys.path.insert(0, os.path.join(Q, '..', '..', 'sofia')); import ordenes as py
@@ -17,7 +17,11 @@ F = [('Sofía, ¿qué hora es?', 'hora'), ('Qué día es hoy', 'fecha'), ('Apunt
  ('Busca en YouTube recetas de paella', 'youtube', {'texto': 'recetas de paella'}), ('Busca dibujos de Bluey', 'youtube', {'texto': 'dibujos de Bluey'}), ('Abre Netflix', 'abrir', {'texto': 'Netflix'}), ('Pon Netflix', 'poner', {'texto': 'Netflix'}), ('Abre la Play Store', 'abrir', {'texto': 'Play Store'}),
  ('Pon la tele', 'tele'), ('Ajustes', 'ajustes'), ('Abre los ajustes de la tele', 'ajustes'), ('Qué apps tengo', 'apps'), ('Me llamo Álvaro', 'nombre', {'texto': 'Álvaro'}), ('¿Qué puedes hacer?', 'ayuda'), ('Hola, Sofía', 'saludo'), ('Sofía', 'saludo'), ('Adiós', 'adios'),
  ('Sí', 'si'), ('Sí, por favor', 'si'), ('No', 'no'), ('Cállate', 'calla'), ('Repite', 'repite'), ('Apaga la tele', 'apagar'), ('Muchas gracias', 'gracias'), ('¿Quién eres?', 'quien'), ('Prueba el micrófono', 'prueba'),
- ('Cuál es la capital de Francia', None), ('Qué tiempo hace', None), ('Por qué el cielo es azul', None), ('Cuántas horas tiene un día', None)]
+ ('Cuál es la capital de Francia', 'duda', {'texto': 'capital de Francia'}), ('Por qué el cielo es azul', 'duda'), ('Cómo se hace una tortilla', None), ('Qué echan en la tele', None), ('Cuéntame un chiste', None),
+ ('¿Qué tiempo hace?', 'tiempo', {'dia': 0, 'lugar': ''}), ('¿Qué tiempo hace mañana en Valencia?', 'tiempo', {'dia': 1, 'lugar': 'Valencia'}), ('Qué tiempo hará en Alcalá de Henares el sábado', 'tiempo', {'dia': 'sabado', 'lugar': 'Alcalá de Henares'}), ('El tiempo de Palma de Mallorca para pasado mañana', 'tiempo', {'dia': 2, 'lugar': 'Palma de Mallorca'}),
+ ('Va a llover mañana', 'tiempo', {'dia': 1, 'lugar': ''}), ('¿Va a llover este fin de semana?', 'tiempo', {'dia': 'finde', 'lugar': ''}), ('El tiempo', 'tiempo'), ('Dime el tiempo para mañana por la tarde', 'tiempo', {'dia': 1, 'lugar': ''}), ('Hace frío en la calle', 'tiempo', {'lugar': ''}), ('Hace frío en León', 'tiempo', {'lugar': 'León'}), ('Qué tiempo hace esta mañana', 'tiempo', {'dia': 0}),
+ ('El tiempo de esta semana', 'tiempo', {'dia': 'semana', 'lugar': ''}), ('Cuántos grados hace', 'tiempo'), ('Busca el tiempo en A Coruña', 'tiempo', {'lugar': 'A Coruña'}), ('Sofía, qué tiempo hace en Soria hoy', 'tiempo', {'dia': 0, 'lugar': 'Soria'}), ('Cuánto tiempo queda', 'avisos'), ('Vivo en Sueca', 'ciudad', {'texto': 'Sueca'}), ('Cambia mi ciudad a Gandía', 'ciudad', {'texto': 'Gandía'}),
+ ('¿Quién es Rafa Nadal?', 'wiki', {'texto': 'Rafa Nadal'}), ('Quién fue Cervantes', 'wiki', {'texto': 'Cervantes'}), ('¿Qué es la fotosíntesis?', 'wiki', {'texto': 'fotosíntesis'}), ('Háblame de los delfines', 'wiki', {'texto': 'delfines'}), ('Cuéntame algo sobre Egipto', 'wiki', {'texto': 'Egipto'}), ('Busca en Wikipedia la Alhambra', 'wiki', {'texto': 'Alhambra'}), ('Busca la Alhambra en Wikipedia', 'wiki', {'texto': 'Alhambra'}), ('Qué es la lluvia', 'wiki', {'texto': 'lluvia'}), ('Sigue', 'mas')]
 CU = ['dos mil trescientos mas cuarenta y cinco', 'cien entre ocho', 'diez menos tres por dos', 'la mitad de ciento cincuenta', 'raiz cuadrada de 81', 'el triple de 14', 'menos', '21 por ciento de 800', 'dos millones mas uno', '7 menos', '-3 mas 5']
 DU = ['tres cuartos de hora', 'un cuarto de hora', 'una hora y media', 'dos minutos y media', '90 segundos', 'media hora', 'nada']; HO = ['a las ocho menos cuarto', 'a las doce de la noche', 'a la una y media', 'a las 13:05', 'a las 8 y 70', 'hola']
 BO = [1234567.5, -12345, 420, 1234, .1 + .2]
@@ -32,11 +36,32 @@ for a, b in zip(HO, R['h']): ve('hora ' + a, (list(py.hora_de(a)) if py.hora_de(
 for a, b in zip(BO, R['b']): ve('número', py.bonito(a) == b, (a, b))
 for (a, e), b in zip(BA, R['a']): ve('app ' + a, (b or {}).get('n') == e, b)
 
+T = json.loads(subprocess.run(['node', '-e', '''const I=require(process.argv[1]),d=['2027-01-01','2027-01-02','2027-01-03','2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08'],p={current:{temperature_2m:-1.2,weather_code:3},daily:{time:d,weather_code:[0,61,95,3,3,3,3,3],temperature_2m_max:[12.4,9,8,7,7,7,7,7],temperature_2m_min:[-2.6,1,1,1,1,1,1,1],precipitation_probability_max:[0,80,100,5,5,5,5,null]}},L={n:'Soria'};
+const s={current:p.current,daily:{}};for(const k in p.daily)s.daily[k]=p.daily[k].slice(2);console.log(JSON.stringify({h:I.cuentaTiempo(L,p,0),m:I.cuentaTiempo(L,p,1).dice,f:I.cuentaTiempo(L,p,'finde').dice,d:I.cuentaTiempo(L,s,'finde').dice,x:I.cuentaTiempo(L,p,'miercoles').dice,
+w:I.trozos('Rafael Nadal Parera (Manacor, 3 de junio de 1986 [nota (1)]) es un extenista español. Nació en el s. XX y fue entrenado por J. C. Ferrero en EE. UU. durante años. '+'Otra frase más para llenar el hueco. '.repeat(14))}))''', os.path.join(APP, 'internet.js')], capture_output=True, text=True, check=True).stdout)
+ve('hoy', T['h']['dice'] == 'En Soria: Ahora hay menos 1 grado. Hoy, despejado, máxima de 12 y mínima de menos 3, sin lluvia.', T['h']['dice']); ve('mañana', T['m'] == 'En Soria: Mañana, con lluvia débil, máxima de 9 y mínima de 1, lluvia al 80 %.', T['m'])
+ve('finde', 'Mañana' in T['f'] and 'El domingo, con tormenta' in T['f'] and T['f'].count('máxima') == 2, T['f']); ve('finde en domingo', T['d'].count('máxima') == 1 and 'Hoy' in T['d'], T['d']); ve('día con tilde', 'El miércoles' in T['x'], T['x'])
+ve('Wikipedia se lee bien', T['w'][0].startswith('Rafael Nadal Parera es un extenista español. Nació en el s. XX y fue entrenado por J. C. Ferrero en EE. UU. durante años.') and max(map(len, T['w'])) < 490 and len(T['w']) > 1, T['w'])
+
 FALSA = """window.H=[];window.VOL=20;const ap=%s;window.AppSofia={di:(t,i)=>{H.push('di '+t);window.ID=i},calla(){},escucha:f=>H.push('escucha '+f),noEscuches:()=>H.push('no'),escribe:()=>H.push('escribe'),sal:()=>H.push('sal'),
 apps:()=>JSON.stringify(ap),abre:p=>{H.push('abre '+p);return true},youtube:q=>{H.push('yt '+q);return true},tele:()=>{H.push('tele');return true},ajustes:()=>{H.push('ajustes');return true},volumen:n=>{if(n>=0&&VOL>=0)VOL=n;return VOL},
-datos:()=>JSON.stringify({modelo:'INVES SMART TV',android:'14',ram:1980,chip:'armeabi-v7a',servicios:['com.google.android.tts'],ventana:'com.google.android.katniss',normal:true,permiso:true,voz:true,micro:false})};""" % json.dumps(AP)
+datos:()=>JSON.stringify({modelo:'Expressluck INVES SMART TV',android:'14',ram:1414,chip:'armeabi-v7a',servicios:['com.google.android.katniss','com.google.android.tts'],ventana:'com.google.android.tts',normal:true,permiso:true,voz:true,micro:false,version:'0.2'})};""" % json.dumps(AP)
 with sync_playwright() as p:
     b = p.chromium.launch(**({"executable_path": "/opt/pw-browsers/chromium"} if os.path.exists("/opt/pw-browsers/chromium") else {})); c = b.new_context(viewport={'width': 960, 'height': 540}); c.add_init_script(FALSA); g = c.new_page(); er = []; g.on('pageerror', lambda e: er.append(str(e)))
+    PIDE = []; modo = {'x': 'bien'}
+    PAG = [{'title': 'Nadal', 'index': 1, 'extract': 'Nadal puede referirse a varias cosas distintas y a otras.', 'pageprops': {'disambiguation': ''}}, {'title': 'Carlos Moyá', 'index': 2, 'extract': 'Carlos Moyá es un extenista español nacido en Palma.'},
+           {'title': 'Rafa Nadal', 'index': 3, 'extract': 'Rafael Nadal Parera (Manacor, 1986) es un extenista <b>español</b>. ' + 'Ganó muchos torneos importantes a lo largo de su vida. ' * 9, 'thumbnail': {'source': 'https://thumb.wikimedia.org/x.jpg'}}]
+    def red(r):
+        u = r.request.url; PIDE.append(u)
+        if modo['x'] == 'corte': return r.abort()
+        if modo['x'] == 'nada': d = {}
+        elif 'geocoding' in u: d = {'results': [{'name': 'Valencia', 'country_code': 'VE', 'population': 1619470, 'latitude': 10.16, 'longitude': -68}, {'name': 'Valencia', 'country_code': 'ES', 'population': 792492, 'latitude': 39.4739, 'longitude': -.3797, 'feature_code': 'PPLA'}]}
+        elif 'open-meteo' in u:
+            import datetime as h; d = {'current': {'temperature_2m': 14.3, 'weather_code': 2}, 'daily': {'time': [str(h.date.today() + h.timedelta(i)) for i in range(8)], 'weather_code': [2, 61, 0, 3, 95, 45, 71, 1], 'temperature_2m_max': [17, 15, 18, 16, 12, 11, 9, 14], 'temperature_2m_min': [8, 7, 6, 9, 5, 4, 1, 3], 'precipitation_probability_max': [5, 70, 0, 20, 90, 0, 55, 0]}}
+        elif 'wikipedia' in u: d = {'query': {'pages': PAG}}
+        else: return r.fulfill(status=404)
+        r.fulfill(json=d, headers={'access-control-allow-origin': '*'})
+    c.route(re.compile('^https://'), red)
     U = 'file://' + os.path.realpath(APP) + '/index.html'; g.goto(U)
     H = lambda: g.evaluate('H.splice(0)'); M = lambda **d: g.evaluate('d=>llega(d)', d); fin = lambda: g.evaluate('llega({fin:ID})')
     dice = lambda: g.inner_text('#dice')
@@ -52,7 +77,21 @@ with sync_playwright() as p:
     habla('borra la nota uno'); fin(); ve('pregunta y escucha', 'escucha 1' in H()); M(oido='no', forma=1); ve('no borra', g.evaluate('notas.length') == 2); habla('borra la nota uno'); fin(); M(oido='sí', forma=1); ve('borra', g.evaluate('notas') == ['Llamar a Jesús'])
     habla('borra todas las notas'); M(tecla='ok'); M(oido='sí', forma=1); ve('OK durante la pregunta también vale', g.evaluate('notas.length') == 0)
     habla('borra todas las notas'); habla('apunta prueba'); habla('borra todas las notas'); habla('qué hora es'); habla('sí'); ve('un sí suelto no borra', g.evaluate('notas') == ['prueba'])
-    habla('cuál es la capital de Francia'); ve('no lo sabe', 'no lo sé' in dice()); fin(); M(oido='sí', forma=1); fin(); ve('lo busca', 'yt cuál es la capital de Francia' in H())
+    habla('cómo se hace una tortilla'); ve('no lo sabe', 'no lo sé' in dice()); fin(); M(oido='sí', forma=1); fin(); ve('lo busca', 'yt cómo se hace una tortilla' in H())
+    def hasta(t):
+        try: g.wait_for_function('t=>document.querySelector("#dice").textContent.includes(t)', arg=t, timeout=4000)
+        except Exception: ve('esperaba ' + t, False, dice())
+    def cabe(n): ve(n + ' cabe', g.evaluate("$('tarjeta').scrollHeight<=$('tarjeta').clientHeight+2&&$('dice').scrollHeight<=$('dice').clientHeight+4&&document.documentElement.scrollHeight<=540"), g.evaluate("[$('tarjeta').scrollHeight,$('tarjeta').clientHeight,$('dice').scrollHeight,$('dice').clientHeight]"))
+    habla('qué tiempo hace'); ve('pide la ciudad', 'ciudad' in dice()); fin(); M(oido='En Valencia.', forma=1); hasta('Ahora hay 14 grados'); ve('la de España', g.evaluate("lee('ciudad').lat") == 39.47); cabe('el tiempo'); foto('tv5_tiempo')
+    PIDE.clear(); habla('va a llover mañana'); hasta('lluvia al 70 %'); ve('ya no busca la ciudad', len(PIDE) == 1 and 'geocoding' not in PIDE[0], PIDE); habla('qué tiempo hace en Soria'); hasta('Ahora'); ve('otra ciudad no cambia la suya', g.evaluate("lee('ciudad').n") == 'Valencia')
+    habla('quién es Rafa Nadal'); hasta('Rafa Nadal'); ve('lo dice entero y sin interpretar', 'di Rafael Nadal Parera es un extenista <b>español</b>. Ganó' in '|'.join(H()) and 'extenista <b>' in g.inner_text('#tarjeta')); ve('título exacto, sin desambiguación', g.inner_text('#tarjeta h2') == 'Rafa Nadal' and not g.evaluate("!!document.querySelector('#tarjeta b')")); cabe('Wikipedia'); foto('tv6_wiki'); habla('sigue'); x = '|'.join(H()); ve('sigue', 'Ganó' in x and 'Rafael' not in x and 'Ganó' in g.inner_text('#tarjeta'), x)
+    habla('cuál es la capital de Francia'); hasta('No lo sé seguro. En Wikipedia sale')
+    modo['x'] = 'corte'; habla('qué tiempo hace'); hasta('No me llega internet'); H(); habla('quién es Rafa Nadal'); g.wait_for_timeout(600); modo['x'] = 'bien'; hasta('Rafa Nadal'); modo['x'] = 'nada'; habla('quién es Xyzzy'); hasta('No encuentro nada sobre Xyzzy'); habla('qué tiempo hace en Xyzzy'); hasta('No encuentro Xyzzy'); modo['x'] = 'bien'
+    habla('quién es Rafa Nadal'); ve('atrás corta la espera', g.evaluate('atras()') is True); g.wait_for_timeout(300); ve('y no habla luego', 'Rafael' not in dice(), dice())
+    PAG[2]['extract'] = 'Rafael Nadal es ' + 'una persona muy conocida, ' * 30; import base64, io; from PIL import Image as Im; b_ = io.BytesIO(); Im.new('RGB', (400, 530), '#888').save(b_, 'PNG'); PAG[2]['thumbnail']['source'] = 'https://thumb.wikimedia.org/f.png'
+    c.route('https://thumb.wikimedia.org/f.png', lambda r: r.fulfill(body=b_.getvalue(), content_type='image/png')); habla('quién es Rafa Nadal'); hasta('Rafa Nadal'); g.wait_for_function("(document.querySelector('#tarjeta img')||{}).naturalWidth==400", timeout=4000); cabe('frase larguísima con foto'); foto('tv7_foto')
+    habla('el tiempo de esta semana'); hasta('El tiempo en Valencia'); cabe('la semana')
+    ve('solo sitios permitidos', all(u.split('/')[2] in ('es.wikipedia.org', 'api.open-meteo.com', 'geocoding-api.open-meteo.com', 'thumb.wikimedia.org') for u in PIDE)); ve('otros sitios, no', g.evaluate("fetch('https://ejemplo.es/').then(()=>1).catch(()=>0)") == 0); H()
     habla('avísame en 2 segundos de la pizza'); ve('aviso', 'Te aviso en 2 segundos' in dice(), dice()); fin(); g.wait_for_timeout(3400); ve('suena', 'pizza' in dice() and 'Aviso' in dice(), dice())
     habla('avísame en una hora'); ve('se ve', '⏰' in g.inner_text('#avisos')); habla('quita el aviso'); ve('se quita', g.inner_text('#avisos') == '')
     fin(); g.evaluate("A.di=(t,i)=>{H.push('di '+t);window.ID=i}"); M(tecla='ok'); H()                                                            # formas de escuchar

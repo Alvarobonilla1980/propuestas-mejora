@@ -20,7 +20,7 @@ import java.util.*;
 import org.json.*;
 
 /**
- * SOFIA para la tele. La cara y lo que entiende están en app/ (HTML y JavaScript, sin internet);
+ * SOFIA para la tele. La cara y lo que entiende están en app/ (HTML y JavaScript);
  * aquí va lo que solo puede hacer Android: escuchar, hablar, abrir apps y cambiar el volumen.
  *
  * Tres formas de escuchar, porque cada tele es un mundo:
@@ -204,12 +204,12 @@ public class Principal extends Activity {
             JSONArray s = new JSONArray(); for (ResolveInfo r : servicios()) s.put(r.serviceInfo.packageName);
             ComponentName v = pedido().resolveActivity(m);
             try {
-                o.put("modelo", Build.MANUFACTURER + " " + Build.MODEL).put("android", Build.VERSION.RELEASE).put("ram", i.totalMem / 1048576)
+                o.put("version", m.getPackageInfo(getPackageName(), 0).versionName).put("modelo", Build.MANUFACTURER + " " + Build.MODEL).put("android", Build.VERSION.RELEASE).put("ram", i.totalMem / 1048576)
                     .put("chip", Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "").put("servicios", s).put("ventana", v == null ? "" : v.getPackageName())
                     .put("normal", SpeechRecognizer.isRecognitionAvailable(Principal.this))
                     .put("permiso", Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
                     .put("voz", vozLista).put("motor", voz == null ? "" : "" + voz.getDefaultEngine()).put("micro", m.hasSystemFeature(PackageManager.FEATURE_MICROPHONE));
-            } catch (JSONException e) { }
+            } catch (JSONException | PackageManager.NameNotFoundException e) { }
             return o.toString();
         }
     }

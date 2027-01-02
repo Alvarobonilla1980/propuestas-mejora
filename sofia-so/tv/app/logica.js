@@ -1,4 +1,4 @@
-/* Lo que SOFIA entiende, sin IA y sin internet. Es la versión para la tele de ../../sofia/ordenes.py
+/* Lo que SOFIA entiende, sin IA. Es la versión para la tele de ../../sofia/ordenes.py
    (las cuentas, duraciones y horas son las mismas: si cambia una, cambia la otra). entiende(frase) -> [orden, datos] o null. */
 'use strict';
 const llano = t => t.toLowerCase().replace(/ñ/g, '\0').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\0/g, 'ñ')
@@ -93,6 +93,18 @@ function sinNombre(f) {   // «Sofía, ¿qué hora es?» -> «¿qué hora es?»
 }
 const ORD = { primera: 1, segunda: 2, tercera: 3, ultima: -1, una: 1, uno: 1 };
 
+// ---------- El tiempo: de qué día y de dónde ----------
+const SEMANA = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+const DIA = /(?:^| )(?:para |de |en )?(?:el |la |este |esta )?(?:pasado mañana|mañana|hoy|ahora(?: mismo)?|proximo |que viene|fin de semana|finde|semana|tarde|noche|lunes|martes|miercoles|jueves|viernes|sabado|domingo)(?: por la (?:mañana|tarde|noche))?(?= |$)/g;
+function tiempo(frase, t) {
+  const d = { dia: 0, lugar: '' }, s = SEMANA.filter(x => RegExp('\\b' + x + '\\b').test(t))[0];
+  if (/pasado mañana/.test(t)) d.dia = 2; else if (/fin de semana|finde/.test(t)) d.dia = 'finde'; else if (/\bsemana\b/.test(t)) d.dia = 'semana'; else if (s) d.dia = s; else if (/(?:^|[^a] )mañana|a mañana/.test(t.replace(/(?:por|de|esta) la mañana|esta mañana/g, ''))) d.dia = 1;
+  const r = t.replace(DIA, ' ').replace(/\s+/g, ' ').trim(), m = r.match(/ (?:en|de|para) (.+)$/);
+  if (m && !/^(?:casa|la calle|aqui|mi (?:pueblo|ciudad|casa)|fuera)$/.test(m[1])) d.lugar = parte(frase, t, m[1]);
+  return d;
+}
+const ART = '(?:el |la |los |las |un |una |unos |unas )?';
+
 function entiende(frase) {
   frase = sinNombre(frase.trim()); if (!frase) return ['saludo', {}];
   let t = llano(frase).replace(/ (?:por favor|gracias|anda)$/, '')
@@ -131,6 +143,9 @@ function entiende(frase) {
   if (es(/cuanto (?:tiempo )?(?:queda|falta)|que (?:alarmas|avisos)|(?:dime|ver) (?:las|mis|los) (?:alarmas|avisos)/)) return ['avisos', {}];
   if (es(/\b(?:alarma|aviso|avisa(?:me)?|temporizador|despiertame|despertador|cuenta atras)\b/)) return ['aviso', aviso(frase, t, t)];
 
+  if (es(/^(?:que|como) (?:tiempo|temperatura) (?:hace|hay|hara|va a hacer|tenemos|tendremos)\b|^(?:como|que tal) (?:esta|estara|va a estar) el tiempo\b|^(?:(?:dime|busca|buscame|pon|ponme|ver|mira) )?(?:en internet )?(?:el )?(?:tiempo|pronostico)(?: del tiempo)?(?: (?:en|de|para|que hace|que hara|hoy|mañana|pasado|este|esta|el) ?.*)?$|^(?:va a |ira a )?(?:llover|nevar)\b|^(?:llueve|llovera|nieva|nevara|lloviendo)\b|^esta (?:lloviendo|nevando)|^(?:hace|hara|va a hacer) (?:mucho )?(?:frio|calor|sol|viento|bueno|malo)\b|cuantos grados (?:hace|hay|hara)|(?:necesito|cojo|hace falta) (?:el )?paraguas/)) return ['tiempo', tiempo(frase, t)];
+  if ((m = es(/^(?:vivo en|mi (?:ciudad|pueblo) es|(?:cambia|pon)(?:me)? (?:mi |la )?(?:ciudad|pueblo) (?:a|por|en)) (.+)$/))) return ['ciudad', { texto: original(frase, t, m[1]) }];
+
   if (es(/que hora|dime la hora|^(?:la )?hora$|hora es/)) return ['hora', {}];
   if (es(/que (?:dia|fecha) (?:es|estamos|tenemos)|a que (?:dia )?estamos|dime la fecha|^(?:la )?fecha$/)) return ['fecha', {}];
   if ((m = es(/^(?:me llamo|mi nombre es|llamame) ([\wñ]+(?: [\wñ]+)?)$/))) return ['nombre', { texto: original(frase, t, m[1]) }];
@@ -150,6 +165,11 @@ function entiende(frase) {
     if (c !== null) return ['cuenta', { r: c }];
   }
 
+  if (es(/^(?:sigue|sigue leyendo|continua|cuentame mas|dime mas|mas|quiero saber mas|lee mas)$/)) return ['mas', {}];
+  if ((m = es(RegExp('^(?:busca|buscame|mira)(?:lo)? en (?:la )?wikipedia (?:que es |quien es |quien fue )?' + ART + '(.+)$')) || es(RegExp('^(?:quien(?:es)?|que) (?:es|era|eran|fue|son|fueron|significa) ' + ART + '(.+)$')) ||
+    es(RegExp('^(?:hablame|cuentame|explicame|dime|sabes)(?: algo| cosas)? (?:del? |sobre |que (?:es|son) |quien (?:es|fue|era) )' + ART + '(.+)$')))) return ['wiki', { texto: original(frase, t, m[1]) }];
+  if ((m = es(RegExp('^(?:busca|buscame|mira) ' + ART + '(.+) en (?:la )?wikipedia$')))) return ['wiki', { texto: parte(frase, t, m[1]) }];
+
   const YT = ' en (?:el )?(?:youtube|yutub|you tube)';
   if ((m = es(RegExp('^(?:pon|busca|buscame|reproduce|ponme|abre)(?: (?:un |el |los )?videos? de)? (.+?)' + YT + '$')))) return ['youtube', { texto: parte(frase, t, m[1]) }];
   if ((m = es(RegExp('^(?:busca|buscame|pon|abre)' + YT + ' (.+)$')))) return ['youtube', { texto: original(frase, t, m[1]) }];
@@ -158,11 +178,12 @@ function entiende(frase) {
   if ((m = es(/^(?:abre|abreme|abrir|ve a|entra en|ir a|lanza)(?: (?:el|la|las|los))? (.+)$/))) return ['abrir', { texto: original(frase, t, m[1]) }];
   if ((m = es(/^(?:busca|buscame|buscar)(?: en internet| en google)? (.+)$/))) return ['youtube', { texto: original(frase, t, m[1]) }];
   if ((m = es(/^(?:pon|ponme|reproduce|quiero ver|ver) (.+)$/))) return ['poner', { texto: original(frase, t, m[1]) }];
+  if (!es(/^que (?:hay|echan|ponen|dan|puedo ver|me recomiendas)\b/) && (m = es(RegExp('^(?:en |de |a )?(?:cual(?:es)?|cuando|donde|quien(?:es)?|que|cuant[oa]s?|por que) (?:es |son |fue |era |esta |estan )?' + ART + '(.+)$')))) return ['duda', { texto: original(frase, t, m[1]) }];
   return null;
 }
 function parte(frase, t, x) {   // trozo de en medio, con sus tildes si las palabras cuadran
   const a = t.split(' '), b = frase.trim().split(/\s+/), n = x.split(' ').length, i = a.length - t.slice(t.indexOf(x)).split(' ').length, d = b.length - a.length;
-  return d >= 0 && llano(b.slice(i + d, i + d + n).join(' ')) === x ? b.slice(i + d, i + d + n).join(' ') : x;
+  return d >= 0 && llano(b.slice(i + d, i + d + n).join(' ')) === x ? b.slice(i + d, i + d + n).join(' ').replace(/^[\s.,;¿?¡!]+|[\s.,;¿?¡!]+$/g, '') : x;
 }
 
 // ---------- Buscar la app por su nombre, aunque se oiga regular ----------

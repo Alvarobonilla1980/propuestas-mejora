@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.alvarobonilla1980.sofiatv" android:versionCode="1" android:versionName="0.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.alvarobonilla1980.sofiatv" android:versionCode="2" android:versionName="0.2">
   <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
-  <!-- Solo el micrófono. Sin permiso de internet: SOFIA no puede enviar nada por su cuenta (lo que se dice lo entiende el servicio de voz de la tele). -->
+  <!-- Micrófono, e internet solo para el tiempo (Open-Meteo) y Wikipedia: la lista cerrada está en app/index.html. Lo que se dice lo entiende el servicio de voz de la tele. -->
+  <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.RECORD_AUDIO" />
   <uses-feature android:name="android.software.leanback" android:required="false" />
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

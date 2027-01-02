@@ -1,4 +1,5 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><title>SOFIA</title><meta name="viewport" content="width=device-width">
+<!doctype html><html lang="es"><meta charset="utf-8"><title>SOFIA</title>
+<meta http-equiv="Content-Security-Policy" content="connect-src https://es.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com; img-src https://*.wikimedia.org"><meta name="viewport" content="width=device-width">
 <style>
 /* Una tele mide 960×540 puntos. Márgenes del 5 %: algunas recortan los bordes. */
 *{box-sizing:border-box;margin:0}
@@ -11,6 +12,7 @@ canvas{width:19vw;height:19vw}
 #oido{min-height:1.4em;color:#b3a9df;font-size:1.9vw}#dice{min-height:2.7em;max-height:15vw;overflow:hidden;font-size:2.9vw;line-height:1.3;margin-top:.3vw}#dice.largo{font-size:2.2vw}
 #tarjeta{flex:0 0 40vw;max-height:35vw;overflow:hidden;background:#ffffff12;border:1px solid #ffffff24;border-radius:1.6vw;padding:1.5vw 2vw;font-size:1.75vw}
 #tarjeta h2{font-size:1.9vw;color:#c9b8ff;margin-bottom:.6vw}#tarjeta p{margin:.35vw 0;overflow-wrap:anywhere}#tarjeta p i{color:#a99fd6;font-style:normal}
+#tarjeta img{float:right;max-width:13vw;max-height:16vw;border-radius:1vw;margin:0 0 .6vw 1.2vw}#tarjeta.junta{font-size:1.5vw}#tarjeta small{display:block;color:#a99fd6;font-size:1.4vw;margin-top:.7vw}
 #avisos{display:flex;gap:1vw;justify-content:center;min-height:2.8vw;font-size:1.7vw}#avisos span{background:#ffffff14;border-radius:9vw;padding:.2vw 1.5vw}
 footer{display:flex;justify-content:center;gap:1.3vw;margin-top:.6vw}
 button{font:inherit;color:#d9d2f5;background:#ffffff14;border:.25vw solid transparent;border-radius:1.3vw;padding:.7vw 1.9vw;outline:0;white-space:nowrap}
@@ -20,4 +22,4 @@ button.foco{background:#7c3aed;color:#fff;border-color:#fff;transform:scale(1.06
 <header><b>SOFIA</b><span id="hora"></span></header>
 <main><div id="centro"><canvas width="320" height="320" id="c"></canvas><div id="oido"></div><div id="dice"></div></div><section id="tarjeta" hidden></section></main>
 <div id="avisos"></div><footer id="botones"></footer>
-<script src="logica.js"></script><script src="sofia.js"></script></html>
+<script src="logica.js"></script><script src="internet.js"></script><script src="sofia.js"></script></html>
