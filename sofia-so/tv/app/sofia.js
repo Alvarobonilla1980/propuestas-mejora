@@ -178,26 +178,26 @@ function ia(t, siNo) {
 
 // Cuando no entiendo una frase, la IA puede decirme qué orden es. Solo valen estas, y ninguna borra nada.
 const DE_IA = ['youtube', 'poner', 'abrir', 'volumen', 'tiempo', 'juego', 'tele', 'hora', 'fecha', 'aviso', 'apuntar', 'notas', 'avisos', 'ajustes', 'apps', 'wiki', 'cuenta'];
-function ordenIA(o) { const r = entiende(o); if (r && DE_IA.indexOf(r[0]) >= 0) return HAZ[r[0]](r[1], o); di('No te he entendido bien. Dímelo de otra forma.'); }
+function ordenIA(o) { const r = entiende(o); if (r && DE_IA.indexOf(r[0]) >= 0) return HAZ[r[0]](r[1], o); di(elige(['No te he entendido bien. Dímelo de otra forma.', '¡Uy! No te he entendido. Dímelo de otra forma.'])); }
 
 // ---------- Órdenes ----------
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 let apTxt = '', apL = []; const lista = () => { try { const x = A.apps(); if (x !== apTxt) { apL = JSON.parse(x); apTxt = x; } return apL; } catch (e) { return []; } };
 function pregunta(t, si, no) { E.espera = { si, no }; di(t, { sigue: true }); }
 // Se abre al momento, y se dice mientras carga
-function abre(a) { di(A.abre(a.p) ? 'Abro ' + a.n + '.' : 'No he podido abrir ' + a.n + '.'); }
-function youtube(t) { di(A.youtube(t) ? 'Busco ' + t + ' en YouTube.' : 'No he podido abrir YouTube.'); }
+function abre(a) { di(A.abre(a.p) ? elige(['Abro ', '¡Vamos! Abro ', '¡Marchando! Abro ']) + a.n + '.' : 'No he podido abrir ' + a.n + '.'); }
+function youtube(t) { di(A.youtube(t) ? elige(['Busco ', '¡Qué bien! Busco ', 'A ver… Busco ']) + t + ' en YouTube.' : 'No he podido abrir YouTube.'); }
 function apunta(t) { notas.push(t); if (!guarda('notas', notas)) { notas.pop(); return di('No he podido guardar la nota.'); } verNotas(); di('Apuntado: ' + t + '.'); }
 
 const HAZ = {
   calla() { calla(); $('oido').textContent = ''; },
   repite() { di(E.ultimo || 'Todavía no he dicho nada.'); },
-  saludo() { const n = lee('nombre', ''), h = new Date().getHours(); di((h < 6 || h > 20 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes') + (n ? ', ' + n : '') + '. ¿Qué necesitas?', { sigue: true }); },
-  gracias() { di(elige(['De nada.', 'A ti.', 'Para eso estoy.'])); },
+  saludo() { const n = lee('nombre', ''), h = new Date().getHours(); di((h < 6 || h > 20 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes') + (n ? ', ' + n : '') + elige(['. ¿Qué necesitas?', '. ¡Qué ganas de verte! ¿Qué hacemos?', '. ¿Qué te apetece?']), { sigue: true }); },
+  gracias() { di(elige(['¡De nada!', '¡A ti!', '¡Para eso estoy!'])); },
   quien() { di('Soy SOFIA, y vivo en tu tele. Háblame con el mando.'); },
-  adios() { di('Hasta luego.', { luego: () => A.sal() }); },
+  adios() { di(elige(['¡Hasta luego!', '¡Adiós! Vuelve pronto, ¿vale?', '¡Chao! Me voy a jugar.']), { luego: () => A.sal() }); },
   apagar() { di('Eso no me deja hacerlo la tele. Usa el botón rojo del mando.'); },
-  nombre(d) { guarda('nombre', d.texto); di('Encantada, ' + d.texto + '.'); },
+  nombre(d) { guarda('nombre', d.texto); di('¡Encantada, ' + d.texto + '!'); },
   ayuda() { tarjeta('ayuda', 'Puedes decirme', AYUDA); di('Puedo poner vídeos y música, abrir apps, decirte el tiempo, contestar preguntas, guardar notas, avisarte y abrir el Juego Sofía.'); },
   hora() { const a = new Date(), h = a.getHours(), m = a.getMinutes(); di((h % 12 === 1 ? 'Es la ' : 'Son las ') + reloj(h, m) + '.'); },
   fecha() { const a = new Date(); di('Hoy es ' + DIAS[a.getDay()] + ', ' + a.getDate() + ' de ' + MESES[a.getMonth()] + ' de ' + a.getFullYear() + '.'); },
@@ -208,7 +208,7 @@ const HAZ = {
   ia(d) { if (conIA()) ia(d.texto); else di('Tengo la IA quitada. Para volver a ponerla, di: pon la IA.'); },
   ponIA(d) { guarda('ia', d.si); charla = []; di(d.si ? 'IA puesta. Pregúntame lo que quieras.' : 'IA quitada. Ya no le envío ninguna pregunta.'); },
   juego(d) { calla(); if (!A.juego((d && d.cual) || '')) di('No he podido abrir el juego.'); },
-  mas() { const a = E.art; if (!a && charla.length && conIA()) return ia('Cuéntame más sobre eso'); if (!a || a.i >= a.p.length) return di('No tengo nada más que contar.'); di(pagina()); },
+  mas() { const a = E.art; if (!a && charla.length && conIA()) return ia('Cuéntame más sobre eso'); if (!a || a.i >= a.p.length) return di('¡Ya está! No tengo nada más que contar.'); di(pagina()); },
   cuenta(d) { di(d.r === 'cero' ? 'No se puede dividir entre cero.' : 'Son ' + bonito(d.r) + '.'); },
   volumen(d) {
     const v = A.volumen(-1); if (v < 0) return di('La tele no me deja cambiar el volumen. Usa el mando.');
@@ -247,7 +247,7 @@ const HAZ = {
   traje(d) {
     const l = Object.keys(ROPA); let k = d.quita ? '' : d.texto ? cualTraje(d.texto) : l[(l.indexOf(puesto) + 1) % l.length];
     if (d.texto && !k) return di('Eso no lo tengo en el armario. Prueba con la corona, las gafas de sol, pirata, gatita o unicornio.');
-    if (E.tarjeta) aPanel(true); eligeTraje(k); di(k ? '¡Tachán! Me he puesto ' + ROPA[k][0] + '.' : 'Ya está, me lo quito.');
+    if (E.tarjeta) aPanel(true); eligeTraje(k); di(k ? elige(['¡Tachán! Me he puesto ', '¡Mira, mira! Me he puesto ', '¿A que estoy guapa? Me he puesto ']) + ROPA[k][0] + '.' : 'Ya está, me lo quito.');
   },
   youtube(d) { youtube(d.texto); },
   abrir(d) { const a = buscaApp(d.texto, lista()); if (a) return abre(a); di('No encuentro la app ' + d.texto + ' en esta tele.'); },

@@ -74,9 +74,9 @@ class Nina {
     }
     Motor crea() throws IOException {
         System.loadLibrary("onnxruntime"); System.loadLibrary("sherpa-onnx-jni");
-        BufferedReader r = new BufferedReader(new FileReader(new File(casa, "voz.txt"))); final String[] a; try { a = r.readLine().trim().split(" "); } finally { r.close(); }   // quién, prisa y tono
-        final int quien = Integer.parseInt(a[0]); final float prisa = Float.parseFloat(a[1]), tono = Float.parseFloat(a[2]);
-        OfflineTtsConfig g = new OfflineTtsConfig(); g.model.numThreads = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors())); g.model.vits.model = casa + "/voz.onnx"; g.model.vits.tokens = casa + "/tokens.txt"; g.model.vits.dataDir = casa + "/espeak-ng-data";
+        BufferedReader r = new BufferedReader(new FileReader(new File(casa, "voz.txt"))); final String[] a; try { a = r.readLine().trim().split(" "); } finally { r.close(); }   // quién, prisa, tono y vida (cuánto sube y baja la voz)
+        final int quien = Integer.parseInt(a[0]); final float prisa = Float.parseFloat(a[1]), tono = Float.parseFloat(a[2]), vida = a.length > 3 ? Float.parseFloat(a[3]) : .667f;
+        OfflineTtsConfig g = new OfflineTtsConfig(); g.model.numThreads = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors())); g.model.vits.model = casa + "/voz.onnx"; g.model.vits.tokens = casa + "/tokens.txt"; g.model.vits.noiseScale = vida; g.model.vits.dataDir = casa + "/espeak-ng-data";
         final OfflineTts t = new OfflineTts(g); if (!t.vale()) throw new IOException("motor"); final int ritmo = Math.round(t.ritmo() * tono);
         return new Motor() { public float[] haz(String x) { return t.genera(x, quien, prisa / tono); } public int ritmo() { return ritmo; } public void suelta() { t.suelta(); } };
     }

@@ -103,7 +103,7 @@ with sync_playwright() as p:
     def habla(t, f=1): H(); M(oido=t, forma=f)
     foto('tv1_inicio'); ve('bienvenida', 'Pulsa OK' in dice()); fin(); H()
     M(tecla='ok'); ve('OK escucha', H() == ['escucha 1']); M(listo=1); M(nivel=.6); M(parcial='pon música'); foto('tv2_escucha')
-    habla('Pon música de Estopa'); ve('abre ya, y lo dice', H() == ['yt música de Estopa', 'di Busco música de Estopa en YouTube.']); habla('Netflix'); ve('solo el nombre', 'abre p.Netflix' in H()); H(); M(oido='abre nubes', mas=['abre YouTube'], forma=1); ve('otra versión', 'abre p.YouTube' in H() and 'YouTube' in g.inner_text('#oido')); habla('pon Telecinco'); ve('canal sin app', 'tele' in H() and 'mando' in dice())
+    habla('Pon música de Estopa'); ve('abre ya, y lo dice', (lambda h: h[0] == 'yt música de Estopa' and len(h) == 2 and h[1].endswith('usco música de Estopa en YouTube.'))(H())); habla('Netflix'); ve('solo el nombre', 'abre p.Netflix' in H()); H(); M(oido='abre nubes', mas=['abre YouTube'], forma=1); ve('otra versión', 'abre p.YouTube' in H() and 'YouTube' in g.inner_text('#oido')); habla('pon Telecinco'); ve('canal sin app', 'tele' in H() and 'mando' in dice())
     habla('abre nesflis'); fin(); ve('Netflix', 'abre p.Netflix' in H()); habla('abre tiktok'); ve('sin app', 'No encuentro' in dice())
     habla('sube el volumen'); ve('volumen', g.evaluate('VOL') == 30 and '30' in dice()); g.evaluate('VOL=-1'); habla('sube el volumen'); ve('volumen fijo', 'no me deja' in dice())
     habla('apunta comprar pan'); habla('apunta'); fin(); ve('dictar nota', 'escucha 1' in H()); M(oido='Llamar a Jesús.', forma=1); habla('mis notas'); ve('notas', 'comprar pan' in dice() and 'Llamar a Jesús' in dice(), dice()); foto('tv3_notas')
